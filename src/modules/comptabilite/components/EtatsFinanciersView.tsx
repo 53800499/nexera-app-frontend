@@ -8,6 +8,7 @@ import type {
   EtatFinancierResponse,
 } from "../types/comptabilite.types";
 import { ChartBarIcon, DocumentArrowDownIcon } from "./ComptaIcons";
+import { Select2 } from "@/components/ui/Select2";
 
 export const EtatsFinanciersView: React.FC = () => {
   const { showResult } = useActionFeedback();
@@ -70,7 +71,7 @@ export const EtatsFinanciersView: React.FC = () => {
           </p>
         </div>
         <div className="flex items-center gap-3">
-          <select
+          <Select2
             value={systeme}
             onChange={(e: any) => {
               setSysteme(e.target.value);
@@ -80,9 +81,9 @@ export const EtatsFinanciersView: React.FC = () => {
           >
             <option value="SN">Système Normal (SN)</option>
             <option value="SMT">Système Minimal de Trésorerie (SMT)</option>
-          </select>
+          </Select2>
 
-          <select
+          <Select2
             value={selectedExercice}
             onChange={(e) => {
               setSelectedExercice(e.target.value);
@@ -95,7 +96,7 @@ export const EtatsFinanciersView: React.FC = () => {
                 Exercice {ex.annee} ({ex.statut})
               </option>
             ))}
-          </select>
+          </Select2>
 
           <button
             onClick={() => window.print()}

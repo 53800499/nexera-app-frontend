@@ -9,6 +9,7 @@ import type {
   ComptaRegleComptabilisation,
 } from "../types/comptabilite.types";
 import { CogFlowIcon, PlusIcon, ArrowPathIcon } from "./ComptaIcons";
+import { Select2 } from "@/components/ui/Select2";
 
 export const EvenementsReglesView: React.FC = () => {
   const { showResult } = useActionFeedback();
@@ -302,7 +303,7 @@ export const EvenementsReglesView: React.FC = () => {
                 <label className="text-xs font-medium text-gray-700 dark:text-gray-300">
                   Type d'événement source
                 </label>
-                <select
+                <Select2
                   value={typeEvenement}
                   onChange={(e) => setTypeEvenement(e.target.value)}
                   className="mt-1 w-full rounded border border-gray-300 p-2 text-xs dark:border-gray-700 dark:bg-gray-800 dark:text-white"
@@ -312,7 +313,7 @@ export const EvenementsReglesView: React.FC = () => {
                   <option value="stock.inventory_closed">M2 — Variation de Stock (stock.inventory_closed)</option>
                   <option value="rh.payroll.cycle_validated">M4 — Cycle Paie Validé (rh.payroll.cycle_validated)</option>
                   <option value="ndf.expense_approved">M5 — Note de Frais Approuvée (ndf.expense_approved)</option>
-                </select>
+                </Select2>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
@@ -346,7 +347,7 @@ export const EvenementsReglesView: React.FC = () => {
                   <label className="text-xs font-medium text-gray-700 dark:text-gray-300">
                     Compte Débit
                   </label>
-                  <select
+                  <Select2
                     value={compteDebitId}
                     onChange={(e) => setCompteDebitId(e.target.value)}
                     className="mt-1 w-full rounded border border-gray-300 p-2 text-xs dark:border-gray-700 dark:bg-gray-800 dark:text-white"
@@ -357,14 +358,14 @@ export const EvenementsReglesView: React.FC = () => {
                         {c.numero} — {c.intitule}
                       </option>
                     ))}
-                  </select>
+                  </Select2>
                 </div>
 
                 <div>
                   <label className="text-xs font-medium text-gray-700 dark:text-gray-300">
                     Compte Crédit
                   </label>
-                  <select
+                  <Select2
                     value={compteCreditId}
                     onChange={(e) => setCompteCreditId(e.target.value)}
                     className="mt-1 w-full rounded border border-gray-300 p-2 text-xs dark:border-gray-700 dark:bg-gray-800 dark:text-white"
@@ -375,7 +376,7 @@ export const EvenementsReglesView: React.FC = () => {
                         {c.numero} — {c.intitule}
                       </option>
                     ))}
-                  </select>
+                  </Select2>
                 </div>
               </div>
 
@@ -383,7 +384,7 @@ export const EvenementsReglesView: React.FC = () => {
                 <label className="text-xs font-medium text-gray-700 dark:text-gray-300">
                   Journal Cible
                 </label>
-                <select
+                <Select2
                   value={journalCibleId}
                   onChange={(e) => setJournalCibleId(e.target.value)}
                   className="mt-1 w-full rounded border border-gray-300 p-2 text-xs dark:border-gray-700 dark:bg-gray-800 dark:text-white"
@@ -393,7 +394,7 @@ export const EvenementsReglesView: React.FC = () => {
                       {j.codeJournal} — {j.libelle}
                     </option>
                   ))}
-                </select>
+                </Select2>
               </div>
 
               <div className="mt-6 flex justify-end gap-3">

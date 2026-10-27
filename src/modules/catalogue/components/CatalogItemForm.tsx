@@ -12,6 +12,7 @@ import {
   type CatalogItemFormValues,
 } from "../schemas/catalogItemForm.schema";
 import { ITEM_TYPE_LABELS } from "../utils/catalogueLabels";
+import { Select2 } from "@/components/ui/Select2";
 
 type Props = {
   isSubmitting: boolean;
@@ -94,7 +95,7 @@ export function CatalogItemForm({
             <Label>
               Type <span className="text-red-600">*</span>
             </Label>
-            <select
+            <Select2
               {...register("itemType")}
               className="h-11 w-full rounded-lg border border-gray-300 bg-white px-4 text-sm dark:border-gray-700 dark:bg-gray-900"
             >
@@ -108,11 +109,11 @@ export function CatalogItemForm({
                   {label}
                 </option>
               ))}
-            </select>
+            </Select2>
           </div>
           <div>
             <Label>Catégorie</Label>
-            <select
+            <Select2
               {...register("categoryId")}
               className="h-11 w-full rounded-lg border border-gray-300 bg-white px-4 text-sm dark:border-gray-700 dark:bg-gray-900"
             >
@@ -124,7 +125,7 @@ export function CatalogItemForm({
                     {category.name}
                   </option>
                 ))}
-            </select>
+            </Select2>
           </div>
         </div>
       </section>
@@ -149,7 +150,7 @@ export function CatalogItemForm({
             <Label>
               TVA <span className="text-red-600">*</span>
             </Label>
-            <select
+            <Select2
               {...register("defaultTaxRateId")}
               className="h-11 w-full rounded-lg border border-gray-300 bg-white px-4 text-sm dark:border-gray-700 dark:bg-gray-900"
               disabled={activeTaxRates.length === 0}
@@ -163,7 +164,7 @@ export function CatalogItemForm({
                   </option>
                 ))
               )}
-            </select>
+            </Select2>
             {errors.defaultTaxRateId ? (
               <p className="mt-1 text-xs text-error-500">
                 {errors.defaultTaxRateId.message}

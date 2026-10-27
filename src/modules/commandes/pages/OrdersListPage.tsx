@@ -14,6 +14,7 @@ import { useOrderAccess } from "../hooks/useOrderAccess";
 import { useOrders } from "../hooks/useOrders";
 import { useOrdersSyncStore } from "../offline/store/ordersSyncStore";
 import { ORDER_STATUS_LABELS } from "../utils/orderLabels";
+import { Select2 } from "@/components/ui/Select2";
 
 const STATUS_FILTERS: { value: string; label: string }[] = [
   { value: "", label: "Tous les statuts" },
@@ -77,7 +78,7 @@ export default function OrdersListPage() {
             />
           </div>
           <div>
-            <select
+            <Select2
               value={status}
               onChange={(event) => {
                 setStatus(event.target.value);
@@ -90,7 +91,7 @@ export default function OrdersListPage() {
                   {option.label}
                 </option>
               ))}
-            </select>
+            </Select2>
           </div>
           <button
             type="submit"

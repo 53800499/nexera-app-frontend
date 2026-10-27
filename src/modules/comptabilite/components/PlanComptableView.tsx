@@ -15,6 +15,7 @@ import {
   UserGroupIcon,
   PowerIcon,
 } from "./ComptaIcons";
+import { Select2 } from "@/components/ui/Select2";
 
 const CLASSES_SYSCOHADA = [
   { classe: 1, libelle: "Classe 1 — Ressources Stables & Capitaux" },
@@ -530,7 +531,7 @@ export const PlanComptableView: React.FC = () => {
                   <label className="block text-xs font-medium text-gray-700 dark:text-gray-300">
                     Sens attendu
                   </label>
-                  <select
+                  <Select2
                     value={newSens}
                     onChange={(e: any) => setNewSens(e.target.value)}
                     className="mt-1 w-full rounded-lg border border-gray-300 p-2.5 text-sm dark:border-gray-700 dark:bg-gray-800 dark:text-white"
@@ -538,7 +539,7 @@ export const PlanComptableView: React.FC = () => {
                     <option value="DEBITEUR">Débiteur (Actif / Charges)</option>
                     <option value="CREDITEUR">Créditeur (Passif / Produits)</option>
                     <option value="INDETERMINE">Indéterminé (Mixte)</option>
-                  </select>
+                  </Select2>
                 </div>
 
                 <div className="rounded-lg bg-gray-50 p-2.5 text-xs text-gray-600 dark:bg-gray-800/60 dark:text-gray-400">
@@ -727,7 +728,7 @@ export const PlanComptableView: React.FC = () => {
                 <label className="block text-xs font-medium text-gray-700 dark:text-gray-300">
                   Sens attendu
                 </label>
-                <select
+                <Select2
                   value={editSens}
                   onChange={(e: any) => setEditSens(e.target.value)}
                   className="mt-1 w-full rounded-lg border border-gray-300 p-2.5 text-sm dark:border-gray-700 dark:bg-gray-800 dark:text-white"
@@ -735,7 +736,7 @@ export const PlanComptableView: React.FC = () => {
                   <option value="DEBITEUR">Débiteur (Actif / Charges)</option>
                   <option value="CREDITEUR">Créditeur (Passif / Produits)</option>
                   <option value="INDETERMINE">Indéterminé (Mixte)</option>
-                </select>
+                </Select2>
               </div>
 
               <div className="mt-6 flex justify-end gap-3">
@@ -826,7 +827,7 @@ export const PlanComptableView: React.FC = () => {
                     <label className="text-[11px] font-medium text-gray-700 dark:text-gray-300">
                       Type de tiers
                     </label>
-                    <select
+                    <Select2
                       value={newAuxType}
                       onChange={(e: any) => setNewAuxType(e.target.value)}
                       className="mt-1 w-full rounded border border-gray-300 p-2 text-xs dark:border-gray-700 dark:bg-gray-800 dark:text-white"
@@ -835,7 +836,7 @@ export const PlanComptableView: React.FC = () => {
                       <option value="FOURNISSEUR">Fournisseur</option>
                       <option value="SALARIE">Salarié</option>
                       <option value="AUTRE">Autre</option>
-                    </select>
+                    </Select2>
                   </div>
                   <div className="flex justify-end gap-2 pt-2">
                     <button

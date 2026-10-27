@@ -14,6 +14,7 @@ import { useQuotationAccess } from "../hooks/useQuotationAccess";
 import { useQuotations } from "../hooks/useQuotations";
 import { useQuotationsSyncStore } from "../offline/store/quotationsSyncStore";
 import { QUOTATION_STATUS_LABELS } from "../utils/quotationLabels";
+import { Select2 } from "@/components/ui/Select2";
 
 const STATUS_FILTERS: { value: string; label: string }[] = [
   { value: "", label: "Tous les statuts" },
@@ -77,7 +78,7 @@ export default function QuotationsListPage() {
             />
           </div>
           <div>
-            <select
+            <Select2
               value={status}
               onChange={(event) => {
                 setStatus(event.target.value);
@@ -90,7 +91,7 @@ export default function QuotationsListPage() {
                   {option.label}
                 </option>
               ))}
-            </select>
+            </Select2>
           </div>
           <button
             type="submit"

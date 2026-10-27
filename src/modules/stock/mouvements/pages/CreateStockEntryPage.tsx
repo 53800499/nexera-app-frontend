@@ -28,6 +28,7 @@ import {
   STOCK_ENTRY_TYPE_LABELS,
   STOCK_QUALITY_LABELS,
 } from "../utils/movementLabels";
+import { Select2 } from "@/components/ui/Select2";
 
 type LineDraft = {
   key: string;
@@ -205,7 +206,7 @@ export default function CreateStockEntryPage() {
             <section className="grid gap-4 rounded-xl border border-gray-200 p-4 md:grid-cols-2 dark:border-gray-800">
               <div>
                 <Label>Type d&apos;entrée</Label>
-                <select
+                <Select2
                   value={movementType}
                   onChange={(e) =>
                     setMovementType(e.target.value as StockEntryType)
@@ -219,11 +220,11 @@ export default function CreateStockEntryPage() {
                       </option>
                     ),
                   )}
-                </select>
+                </Select2>
               </div>
               <div>
                 <Label>Entrepôt destination</Label>
-                <select
+                <Select2
                   value={warehouseId}
                   onChange={(e) => {
                     setWarehouseId(e.target.value);
@@ -241,7 +242,7 @@ export default function CreateStockEntryPage() {
                       {w.isDefault ? " (défaut)" : ""}
                     </option>
                   ))}
-                </select>
+                </Select2>
               </div>
               <div>
                 <Label>Date de réception</Label>
@@ -262,7 +263,7 @@ export default function CreateStockEntryPage() {
               </div>
               <div>
                 <Label>Contrôle qualité</Label>
-                <select
+                <Select2
                   value={qualityStatus}
                   onChange={(e) =>
                     setQualityStatus(e.target.value as StockQualityStatus)
@@ -274,7 +275,7 @@ export default function CreateStockEntryPage() {
                       {label}
                     </option>
                   ))}
-                </select>
+                </Select2>
               </div>
               {movementType === "IN_ADJUSTMENT" ? (
                 <div className="md:col-span-2">
@@ -340,7 +341,7 @@ export default function CreateStockEntryPage() {
                     <div className="grid gap-3 md:grid-cols-2">
                       <div className="md:col-span-2">
                         <Label>Article</Label>
-                        <select
+                        <Select2
                           value={line.stockItemId}
                           onChange={(e) =>
                             updateLine(line.key, {
@@ -356,7 +357,7 @@ export default function CreateStockEntryPage() {
                               {a.reference} — {a.name}
                             </option>
                           ))}
-                        </select>
+                        </Select2>
                       </div>
                       <div>
                         <Label>Qté reçue</Label>
@@ -399,7 +400,7 @@ export default function CreateStockEntryPage() {
                       </div>
                       <div>
                         <Label>Emplacement</Label>
-                        <select
+                        <Select2
                           value={line.locationId}
                           onChange={(e) =>
                             updateLine(line.key, {
@@ -416,7 +417,7 @@ export default function CreateStockEntryPage() {
                                 {l.code}
                               </option>
                             ))}
-                        </select>
+                        </Select2>
                       </div>
                       {item?.trackLots ? (
                         <>

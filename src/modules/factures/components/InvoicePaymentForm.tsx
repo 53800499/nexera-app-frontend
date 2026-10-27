@@ -8,6 +8,7 @@ import { ApiValidationError } from "@/shared/core/ApiValidationError";
 import { scrollToFormField } from "@/shared/forms/formErrorFocus";
 import { resolveFormErrorMessage } from "@/shared/http/resolveFormErrorMessage";
 import type { PaymentMethod } from "../types/invoice.types";
+import { Select2 } from "@/components/ui/Select2";
 
 type Props = {
   amountDue: number;
@@ -177,7 +178,7 @@ export function InvoicePaymentForm({
       </div>
       <div data-form-field="paymentMethod">
         <Label>Mode de paiement</Label>
-        <select
+        <Select2
           value={paymentMethod}
           onChange={(event) => {
             clearFieldError("paymentMethod");
@@ -194,7 +195,7 @@ export function InvoicePaymentForm({
               {option.label}
             </option>
           ))}
-        </select>
+        </Select2>
         {fieldErrors.paymentMethod ? (
           <p className="mt-1 text-xs text-red-600">{fieldErrors.paymentMethod}</p>
         ) : null}

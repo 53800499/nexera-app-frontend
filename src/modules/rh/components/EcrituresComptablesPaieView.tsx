@@ -10,6 +10,7 @@ import type {
 import { useActionFeedback, useToast } from "@/shared/components/feedback";
 import { BoltIcon, DocsIcon, UserCircleIcon, CheckCircleIcon, CloseIcon } from "@/icons";
 import { getPayrollCycleStatusBadge } from "../utils/rhFormatters";
+import { Select2 } from "@/components/ui/Select2";
 
 type OdTabType = "CYCLES" | "STC";
 
@@ -265,7 +266,7 @@ export const EcrituresComptablesPaieView: React.FC = () => {
             <span className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider whitespace-nowrap">
               Cycle de Paie :
             </span>
-            <select
+            <Select2
               value={selectedCycleId}
               onChange={(e) => setSelectedCycleId(e.target.value)}
               className="w-full sm:w-auto rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm font-semibold text-gray-700 shadow-2xs focus:border-brand-500 focus:outline-hidden dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
@@ -276,14 +277,14 @@ export const EcrituresComptablesPaieView: React.FC = () => {
                   {c.codeCycle} - {c.etablissement?.raisonSociale} ({getPayrollCycleStatusBadge(c.statut).label})
                 </option>
               ))}
-            </select>
+            </Select2>
           </div>
         ) : (
           <div className="flex items-center gap-3 text-sm w-full sm:w-auto">
             <span className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider whitespace-nowrap">
               Collaborateur sortant (STC) :
             </span>
-            <select
+            <Select2
               value={selectedStcId}
               onChange={(e) => setSelectedStcId(e.target.value)}
               className="w-full sm:w-auto rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm font-semibold text-gray-700 shadow-2xs focus:border-brand-500 focus:outline-hidden dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
@@ -294,7 +295,7 @@ export const EcrituresComptablesPaieView: React.FC = () => {
                   {s.employe?.matricule} • {s.employe?.nom} {s.employe?.prenoms} ({formatCurrency(s.montantTotalNet)})
                 </option>
               ))}
-            </select>
+            </Select2>
           </div>
         )}
 

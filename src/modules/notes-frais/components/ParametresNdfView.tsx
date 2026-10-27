@@ -20,6 +20,7 @@ import {
   IconBike,
   IconPin,
 } from "./NdfIcons";
+import { Select2 } from "@/components/ui/Select2";
 
 export const ParametresNdfView: React.FC = () => {
   const { runAction } = useActionFeedback();
@@ -1104,7 +1105,7 @@ export const ParametresNdfView: React.FC = () => {
                 <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300">
                   Catégorie de Dépense *
                 </label>
-                <select
+                <Select2
                   required
                   value={polCatId}
                   onChange={(e) => setPolCatId(e.target.value)}
@@ -1116,13 +1117,13 @@ export const ParametresNdfView: React.FC = () => {
                       {c.libelle}
                     </option>
                   ))}
-                </select>
+                </Select2>
               </div>
               <div>
                 <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300">
                   Niveau Hiérarchique Cible
                 </label>
-                <select
+                <Select2
                   value={polNiveau}
                   onChange={(e) => setPolNiveau(e.target.value)}
                   className="mt-1 w-full rounded-lg border border-gray-300 bg-white p-2 text-sm text-gray-900 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
@@ -1131,7 +1132,7 @@ export const ParametresNdfView: React.FC = () => {
                   <option value="EMPLOYE">Employé / Agent de maîtrise</option>
                   <option value="CADRE">Cadre / Responsable</option>
                   <option value="DIRECTION">Direction Générale / Exécutif</option>
-                </select>
+                </Select2>
               </div>
               <div>
                 <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300">
@@ -1193,7 +1194,7 @@ export const ParametresNdfView: React.FC = () => {
                 <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300">
                   Type de Véhicule *
                 </label>
-                <select
+                <Select2
                   value={kmTypeVehicule}
                   onChange={(e: any) => setKmTypeVehicule(e.target.value)}
                   className="mt-1 w-full rounded-lg border border-gray-300 bg-white p-2 text-sm text-gray-900 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
@@ -1201,7 +1202,7 @@ export const ParametresNdfView: React.FC = () => {
                   <option value="VOITURE">Voiture Particulière</option>
                   <option value="MOTO">Moto / 2 Roues</option>
                   <option value="AUTRE">Autre véhicule</option>
-                </select>
+                </Select2>
               </div>
 
               <div className="grid grid-cols-2 gap-3">

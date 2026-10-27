@@ -6,6 +6,7 @@ import type {
   ComptaExercice,
   GrandLivreCompte,
 } from "../types/comptabilite.types";
+import { Select2 } from "@/components/ui/Select2";
 
 export const GrandLivreView: React.FC = () => {
   const [exercices, setExercices] = useState<ComptaExercice[]>([]);
@@ -79,7 +80,7 @@ export const GrandLivreView: React.FC = () => {
           <label className="text-xs font-medium text-gray-600 dark:text-gray-400">
             Exercice
           </label>
-          <select
+          <Select2
             value={selectedExercice}
             onChange={(e) => {
               setSelectedExercice(e.target.value);
@@ -92,7 +93,7 @@ export const GrandLivreView: React.FC = () => {
                 {ex.annee} ({ex.statut})
               </option>
             ))}
-          </select>
+          </Select2>
         </div>
 
         <div>

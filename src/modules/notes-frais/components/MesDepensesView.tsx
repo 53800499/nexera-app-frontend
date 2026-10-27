@@ -21,6 +21,7 @@ import {
   IconAlertTriangle,
   IconClose,
 } from "./NdfIcons";
+import { Select2 } from "@/components/ui/Select2";
 
 export const MesDepensesView: React.FC = () => {
   const { runAction } = useActionFeedback();
@@ -504,7 +505,7 @@ export const MesDepensesView: React.FC = () => {
                     </span>
                   </div>
                 ) : (
-                  <select
+                  <Select2
                     required
                     value={rapportId}
                     onChange={(e) => setRapportId(e.target.value)}
@@ -516,7 +517,7 @@ export const MesDepensesView: React.FC = () => {
                         {r.numeroRapport} — {r.objet} ({r.statut})
                       </option>
                     ))}
-                  </select>
+                  </Select2>
                 )}
               </div>
 
@@ -527,14 +528,14 @@ export const MesDepensesView: React.FC = () => {
                       <label className="block text-xs font-medium text-gray-600 dark:text-gray-400">
                         Type de Véhicule
                       </label>
-                      <select
+                      <Select2
                         value={typeVehiculeKm}
                         onChange={(e: any) => setTypeVehiculeKm(e.target.value)}
                         className="mt-1 w-full rounded border border-gray-300 p-1.5 text-xs dark:border-gray-700 dark:bg-gray-800 dark:text-white"
                       >
                         <option value="VOITURE">Voiture Particulière</option>
                         <option value="MOTO">Moto / 2 Roues</option>
-                      </select>
+                      </Select2>
                     </div>
                     <div>
                       <label className="block text-xs font-medium text-gray-600 dark:text-gray-400">
@@ -621,7 +622,7 @@ export const MesDepensesView: React.FC = () => {
                       <label className="block text-xs font-medium text-gray-600 dark:text-gray-400">
                         Zone Géographique de Mission
                       </label>
-                      <select
+                      <Select2
                         value={zoneGeo}
                         onChange={(e) => {
                           setZoneGeo(e.target.value);
@@ -637,7 +638,7 @@ export const MesDepensesView: React.FC = () => {
                             {b.zoneGeographique} ({formatCurrency(b.montantJour)}/j)
                           </option>
                         ))}
-                      </select>
+                      </Select2>
                     </div>
                   </div>
 
@@ -662,7 +663,7 @@ export const MesDepensesView: React.FC = () => {
                   <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300">
                     Catégorie de Dépense *
                   </label>
-                  <select
+                  <Select2
                     value={selectedCategorie}
                     onChange={(e) => setSelectedCategorie(e.target.value)}
                     className="mt-1 w-full rounded-lg border border-gray-300 bg-white p-2 text-sm text-gray-900 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
@@ -672,7 +673,7 @@ export const MesDepensesView: React.FC = () => {
                         {c.libelle} (Compte {c.compteSyscohadaDefaut || "6251"})
                       </option>
                     ))}
-                  </select>
+                  </Select2>
                 </div>
 
                 <div>
@@ -705,7 +706,7 @@ export const MesDepensesView: React.FC = () => {
                   <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300">
                     Mode de Paiement *
                   </label>
-                  <select
+                  <Select2
                     value={modePaiement}
                     onChange={(e: any) => setModePaiement(e.target.value)}
                     className="mt-1 w-full rounded-lg border border-gray-300 bg-white p-2 text-sm text-gray-900 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
@@ -713,7 +714,7 @@ export const MesDepensesView: React.FC = () => {
                     <option value="CARTE_PERSONNELLE">Carte Bancaire Personnelle</option>
                     <option value="ESPECES">Espèces (Contrôle seuil 100k CGI Art 21)</option>
                     <option value="CARTE_AFFAIRE">Carte Affaire Entreprise</option>
-                  </select>
+                  </Select2>
                 </div>
 
                 <div>

@@ -9,6 +9,7 @@ import { ErrorState, LoadingBlock } from "@/shared/components/feedback";
 import { RequireCabinetAccess } from "./RequireCabinetAccess";
 import type { CabinetTypeMandat } from "../types/cabinet.types";
 import { formatTypeMandat, formatStatutMandat } from "../utils/cabinetLabels";
+import { Select2 } from "@/components/ui/Select2";
 
 export function MandatsView() {
   const { mandatsQuery, createMandatMutation } = usePortefeuille();
@@ -153,7 +154,7 @@ export function MandatsView() {
                   <label className="block text-xs font-medium text-gray-700 dark:text-gray-300">
                     Entreprise Cliente (Dossier) *
                   </label>
-                  <select
+                  <Select2
                     value={selectedCompanyId}
                     onChange={(e) => setSelectedCompanyId(e.target.value)}
                     required
@@ -165,14 +166,14 @@ export function MandatsView() {
                         {c.name}
                       </option>
                     ))}
-                  </select>
+                  </Select2>
                 </div>
 
                 <div>
                   <label className="block text-xs font-medium text-gray-700 dark:text-gray-300">
                     Type de Mandat *
                   </label>
-                  <select
+                  <Select2
                     value={typeMandat}
                     onChange={(e) => setTypeMandat(e.target.value as CabinetTypeMandat)}
                     required
@@ -184,7 +185,7 @@ export function MandatsView() {
                     <option value="ASSISTANCE_FISCALE">Fiscalité & Déclarations</option>
                     <option value="AUDIT_CONTRACTUEL">Audit contractuel</option>
                     <option value="MISSION_PONCTUELLE">Conseil & Mission ponctuelle</option>
-                  </select>
+                  </Select2>
                 </div>
 
                 <div className="grid grid-cols-2 gap-3">
@@ -217,7 +218,7 @@ export function MandatsView() {
                   <label className="block text-xs font-medium text-gray-700 dark:text-gray-300">
                     Collaborateur Responsable du Dossier
                   </label>
-                  <select
+                  <Select2
                     value={responsableId}
                     onChange={(e) => setResponsableId(e.target.value)}
                     className="mt-1 block w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-brand-500 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-white"
@@ -228,7 +229,7 @@ export function MandatsView() {
                         {collab.nomPrenoms} ({collab.role?.libelle || "Collaborateur"})
                       </option>
                     ))}
-                  </select>
+                  </Select2>
                 </div>
 
                 <div className="mt-6 flex justify-end gap-3">

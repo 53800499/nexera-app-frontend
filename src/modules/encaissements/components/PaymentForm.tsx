@@ -27,6 +27,7 @@ import {
   formatPaymentMoney,
   PAYMENT_METHOD_LABELS,
 } from "../utils/paymentLabels";
+import { Select2 } from "@/components/ui/Select2";
 
 type Props = {
   isSubmitting: boolean;
@@ -354,7 +355,7 @@ export function PaymentForm({
           </div>
           <div>
             <Label>Mode de paiement</Label>
-            <select
+            <Select2
               className="h-11 w-full rounded-lg border border-gray-300 px-3 text-sm dark:border-gray-700 dark:bg-gray-900"
               {...register("paymentMethod")}
             >
@@ -363,7 +364,7 @@ export function PaymentForm({
                   {label}
                 </option>
               ))}
-            </select>
+            </Select2>
           </div>
           <div>
             <Label>Devise</Label>
@@ -395,13 +396,13 @@ export function PaymentForm({
           </div>
           <div className="md:col-span-2" data-form-field="allocationMode">
             <Label>Mode d&apos;imputation</Label>
-            <select
+            <Select2
               className="h-11 w-full rounded-lg border border-gray-300 px-3 text-sm dark:border-gray-700 dark:bg-gray-900"
               {...register("allocationMode")}
             >
               <option value="fifo">Automatique (FIFO — plus ancienne en premier)</option>
               <option value="manual">Manuelle</option>
-            </select>
+            </Select2>
           </div>
         </div>
         {allocationMode === "manual" ? (

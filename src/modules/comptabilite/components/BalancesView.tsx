@@ -9,6 +9,7 @@ import type {
   LigneBalanceAuxiliaire,
 } from "../types/comptabilite.types";
 import { PlusIcon, EyeIcon, LinkIcon } from "./ComptaIcons";
+import { Select2 } from "@/components/ui/Select2";
 
 export const BalancesView: React.FC = () => {
   const { showResult } = useActionFeedback();
@@ -119,7 +120,7 @@ export const BalancesView: React.FC = () => {
           </p>
         </div>
         <div className="flex items-center gap-3">
-          <select
+          <Select2
             value={selectedExercice}
             onChange={(e) => {
               setSelectedExercice(e.target.value);
@@ -132,7 +133,7 @@ export const BalancesView: React.FC = () => {
                 Exercice {ex.annee} ({ex.statut})
               </option>
             ))}
-          </select>
+          </Select2>
           <button
             onClick={() => setShowAddAuxModal(true)}
             className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3 py-2 text-xs font-semibold text-white shadow hover:bg-blue-500 transition"
@@ -417,7 +418,7 @@ export const BalancesView: React.FC = () => {
                 <label className="block text-xs font-medium text-gray-700 dark:text-gray-300">
                   Compte Collectif (Classe 4)
                 </label>
-                <select
+                <Select2
                   required
                   value={selectedCollectifId}
                   onChange={(e) => setSelectedCollectifId(e.target.value)}
@@ -428,7 +429,7 @@ export const BalancesView: React.FC = () => {
                       {c.numero} — {c.intitule}
                     </option>
                   ))}
-                </select>
+                </Select2>
               </div>
 
               <div>
@@ -463,7 +464,7 @@ export const BalancesView: React.FC = () => {
                 <label className="block text-xs font-medium text-gray-700 dark:text-gray-300">
                   Type de Tiers
                 </label>
-                <select
+                <Select2
                   value={newAuxType}
                   onChange={(e: any) => setNewAuxType(e.target.value)}
                   className="mt-1 w-full rounded-lg border border-gray-300 p-2 text-xs dark:border-gray-700 dark:bg-gray-800 dark:text-white"
@@ -472,7 +473,7 @@ export const BalancesView: React.FC = () => {
                   <option value="FOURNISSEUR">Fournisseur</option>
                   <option value="SALARIE">Salarié</option>
                   <option value="AUTRE">Autre tiers</option>
-                </select>
+                </Select2>
               </div>
 
               <div className="mt-6 flex justify-end gap-3">

@@ -7,6 +7,7 @@ import type { RhContrat, RhProbationStatus } from "../types/rh.types";
 import { useActionFeedback, useToast } from "@/shared/components/feedback";
 import { formatContractType, formatProbationStatus } from "../utils/rhFormatters";
 import { CheckCircleIcon, TimeIcon, CloseIcon } from "@/icons";
+import { Select2 } from "@/components/ui/Select2";
 
 interface Props {
   isOpen: boolean;
@@ -341,7 +342,7 @@ export const ContratPeriodeEssaiModal: React.FC<Props> = ({
                 <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5">
                   Initiative de la Rupture
                 </label>
-                <select
+                <Select2
                   value={statutRupture}
                   onChange={(e) =>
                     setStatutRupture(
@@ -352,7 +353,7 @@ export const ContratPeriodeEssaiModal: React.FC<Props> = ({
                 >
                   <option value="ROMPUE_EMPLOYEUR">Décision Employeur</option>
                   <option value="ROMPUE_SALARIE">Initiative Salarié (Démission essai)</option>
-                </select>
+                </Select2>
               </div>
               <div>
                 <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5">

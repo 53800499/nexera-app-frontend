@@ -8,6 +8,7 @@ import type {
   ComptaCompteAuxiliaire,
 } from "../types/comptabilite.types";
 import { CheckStampIcon, PlusIcon, EyeIcon } from "./ComptaIcons";
+import { Select2 } from "@/components/ui/Select2";
 
 export const LettrageView: React.FC = () => {
   const { showResult } = useActionFeedback();
@@ -208,7 +209,7 @@ export const LettrageView: React.FC = () => {
           <label className="text-xs font-medium text-gray-700 dark:text-gray-300">
             Compte Collectif de Tiers
           </label>
-          <select
+          <Select2
             value={selectedCollectif}
             onChange={(e) => {
               setSelectedCollectif(e.target.value);
@@ -221,7 +222,7 @@ export const LettrageView: React.FC = () => {
                 {c.numero} — {c.intitule}
               </option>
             ))}
-          </select>
+          </Select2>
         </div>
 
         <div>
@@ -240,7 +241,7 @@ export const LettrageView: React.FC = () => {
               </button>
             )}
           </div>
-          <select
+          <Select2
             value={selectedAuxiliaire}
             onChange={(e) => {
               setSelectedAuxiliaire(e.target.value);
@@ -257,7 +258,7 @@ export const LettrageView: React.FC = () => {
                 </option>
               ))
             )}
-          </select>
+          </Select2>
         </div>
       </div>
 
@@ -437,7 +438,7 @@ export const LettrageView: React.FC = () => {
                 <label className="block text-xs font-medium text-gray-700 dark:text-gray-300">
                   Type de Tiers
                 </label>
-                <select
+                <Select2
                   value={newAuxType}
                   onChange={(e: any) => setNewAuxType(e.target.value)}
                   className="mt-1 w-full rounded-lg border border-gray-300 p-2 text-xs dark:border-gray-700 dark:bg-gray-800 dark:text-white"
@@ -446,7 +447,7 @@ export const LettrageView: React.FC = () => {
                   <option value="FOURNISSEUR">Fournisseur</option>
                   <option value="SALARIE">Salarié</option>
                   <option value="AUTRE">Autre tiers</option>
-                </select>
+                </Select2>
               </div>
 
               <div className="mt-6 flex justify-end gap-3">

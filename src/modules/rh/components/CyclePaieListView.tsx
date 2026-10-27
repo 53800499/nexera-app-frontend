@@ -8,6 +8,7 @@ import { Modal } from "@/components/ui/modal";
 import { useActionFeedback, useToast, ErrorState } from "@/shared/components/feedback";
 import { PlusIcon, CalenderIcon } from "@/icons";
 import { getPayrollCycleStatusBadge } from "../utils/rhFormatters";
+import { Select2 } from "@/components/ui/Select2";
 
 export const CyclePaieListView: React.FC = () => {
   const { runAction } = useActionFeedback();
@@ -132,14 +133,14 @@ export const CyclePaieListView: React.FC = () => {
       <div className="flex flex-col gap-3 rounded-2xl border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-gray-900 shadow-xs sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-2 text-sm">
           <span className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Année fiscale :</span>
-          <select
+          <Select2
             value={annee}
             onChange={(e) => setAnnee(parseInt(e.target.value, 10))}
             className="rounded-xl border border-gray-200 bg-white px-3 py-1.5 text-sm font-semibold text-gray-700 shadow-2xs focus:border-brand-500 focus:outline-hidden dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
           >
             <option value={2026}>2026 (CGI 2026)</option>
             <option value={2025}>2025</option>
-          </select>
+          </Select2>
         </div>
         <div className="rounded-lg bg-gray-100 px-2.5 py-1 text-xs font-semibold text-gray-600 dark:bg-gray-800 dark:text-gray-400">
           {safeCycles.length} cycle(s) en {annee}
@@ -256,7 +257,7 @@ export const CyclePaieListView: React.FC = () => {
           </div>
           <div>
             <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Établissement *</label>
-            <select
+            <Select2
               required
               value={openForm.etablissementId}
               onChange={(e) => setOpenForm({ ...openForm, etablissementId: e.target.value })}
@@ -267,12 +268,12 @@ export const CyclePaieListView: React.FC = () => {
                   {etab.raisonSociale} ({etab.paysCode})
                 </option>
               ))}
-            </select>
+            </Select2>
           </div>
           <div className="grid grid-cols-2 gap-3 text-sm">
             <div>
               <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Mois *</label>
-              <select
+              <Select2
                 value={openForm.mois}
                 onChange={(e) => setOpenForm({ ...openForm, mois: parseInt(e.target.value, 10) })}
                 className="w-full rounded-xl border border-gray-300 p-2.5 text-sm dark:bg-gray-800 dark:border-gray-700 dark:text-white focus:ring-2 focus:ring-brand-500 outline-hidden"
@@ -295,7 +296,7 @@ export const CyclePaieListView: React.FC = () => {
                     {m}
                   </option>
                 ))}
-              </select>
+              </Select2>
             </div>
             <div>
               <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Année *</label>

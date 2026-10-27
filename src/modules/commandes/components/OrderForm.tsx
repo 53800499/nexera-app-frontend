@@ -38,6 +38,7 @@ import {
   orderFormSchema,
   type OrderFormValues,
 } from "../schemas/orderForm.schema";
+import { Select2 } from "@/components/ui/Select2";
 
 type Props = {
   isSubmitting: boolean;
@@ -477,7 +478,7 @@ export function OrderForm({
                 data-form-field={`lines.${index}.taxRateId`}
               >
                 <Label>TVA</Label>
-                <select
+                <Select2
                   className={`h-11 w-full rounded-lg border px-2 text-sm dark:bg-gray-900 ${
                     lineErrors?.taxRateId
                       ? "border-red-500 dark:border-red-500"
@@ -490,7 +491,7 @@ export function OrderForm({
                       {rate.rate}%
                     </option>
                   ))}
-                </select>
+                </Select2>
                 {lineErrors?.taxRateId ? (
                   <p className="mt-1 text-xs text-red-600">
                     {lineErrors.taxRateId.message}

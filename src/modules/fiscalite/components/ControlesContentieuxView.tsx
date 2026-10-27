@@ -8,6 +8,7 @@ import { ScaleJusticeIcon } from "./FiscaliteIcons";
 import { ChevronLeftIcon, PlusIcon } from "@/icons";
 import { useActionFeedback, useToast } from "@/shared/components/feedback";
 import { FormErrorAlert, useFormError } from "./FormErrorAlert";
+import { Select2 } from "@/components/ui/Select2";
 
 export const ControlesContentieuxView: React.FC = () => {
   const { showResult } = useActionFeedback();
@@ -408,7 +409,7 @@ export const ControlesContentieuxView: React.FC = () => {
                 <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">
                   Type de procédure
                 </label>
-                <select
+                <Select2
                   value={ctrlType}
                   onChange={(e) => setCtrlType(e.target.value as any)}
                   className="w-full rounded-lg border border-gray-300 p-2 text-sm dark:border-gray-700 dark:bg-gray-900 dark:text-white"
@@ -416,7 +417,7 @@ export const ControlesContentieuxView: React.FC = () => {
                   <option value="SUR_PIECES">Contrôle sur pièces (Vérification ponctuelle au bureau)</option>
                   <option value="SUR_PLACE">Vérification générale de comptabilité (Sur place en entreprise)</option>
                   <option value="PONCTUEL">Contrôle inopiné / Ponctuel</option>
-                </select>
+                </Select2>
               </div>
 
               <div>
@@ -516,7 +517,7 @@ export const ControlesContentieuxView: React.FC = () => {
                 <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">
                   Nature de la réclamation ou recours
                 </label>
-                <select
+                <Select2
                   value={recoursType}
                   onChange={(e) => setRecoursType(e.target.value as any)}
                   className="w-full rounded-lg border border-gray-300 p-2 text-sm dark:border-gray-700 dark:bg-gray-900 dark:text-white"
@@ -525,7 +526,7 @@ export const ControlesContentieuxView: React.FC = () => {
                   <option value="RECOURS_HIERARCHIQUE">Recours hiérarchique auprès du Ministre de l&apos;Économie et des Finances</option>
                   <option value="RECOURS_JURIDICTIONNEL">Recours juridictionnel devant la Chambre Administrative</option>
                   <option value="DEMANDE_GRACIEUSE">Demande gracieuse en remise / modération de pénalités</option>
-                </select>
+                </Select2>
               </div>
 
               <div>

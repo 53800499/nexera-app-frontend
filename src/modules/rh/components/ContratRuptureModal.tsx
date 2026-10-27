@@ -7,6 +7,7 @@ import type { RhContrat, RhTerminationType } from "../types/rh.types";
 import { useActionFeedback, useToast } from "@/shared/components/feedback";
 import { formatContractType } from "../utils/rhFormatters";
 import { AlertIcon } from "@/icons";
+import { Select2 } from "@/components/ui/Select2";
 
 interface Props {
   isOpen: boolean;
@@ -190,7 +191,7 @@ export const ContratRuptureModal: React.FC<Props> = ({
             <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wider mb-1.5">
               Type / Motif Juridique de Rupture *
             </label>
-            <select
+            <Select2
               value={typeRupture}
               onChange={(e) => setTypeRupture(e.target.value as RhTerminationType)}
               className="w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2 text-sm text-gray-900 shadow-2xs focus:border-brand-500 focus:outline-hidden dark:border-gray-700 dark:bg-gray-800 dark:text-white"
@@ -206,7 +207,7 @@ export const ContratRuptureModal: React.FC<Props> = ({
               <option value="MISE_A_RETRAITE">Mise à la Retraite par l'Employeur</option>
               <option value="FORCE_MAJEURE">Cas de Force Majeure</option>
               <option value="DECES">Décès du Salarié</option>
-            </select>
+            </Select2>
           </div>
 
           <div className="grid grid-cols-2 gap-2">

@@ -10,6 +10,7 @@ import { useActionFeedback, useToast, ErrorState } from "@/shared/components/fee
 import { BoltIcon, LockIcon, FileIcon, DocsIcon, DownloadIcon, EyeIcon, CheckCircleIcon, CloseIcon } from "@/icons";
 import { useBulletinPdf } from "../pdf/useBulletinPdf";
 import { getPayrollCycleStatusBadge } from "../utils/rhFormatters";
+import { Select2 } from "@/components/ui/Select2";
 
 interface Props {
   cycleId: string;
@@ -664,7 +665,7 @@ export const CyclePaieDetailView: React.FC<Props> = ({ cycleId }) => {
           </h2>
           <div>
             <label className="block text-xs font-medium mb-1">Salarié *</label>
-            <select
+            <Select2
               required
               value={varForm.employeId}
               onChange={(e) => setVarForm({ ...varForm, employeId: e.target.value })}
@@ -676,11 +677,11 @@ export const CyclePaieDetailView: React.FC<Props> = ({ cycleId }) => {
                   {b.employe?.matricule} - {b.employe?.nom} {b.employe?.prenoms}
                 </option>
               ))}
-            </select>
+            </Select2>
           </div>
           <div>
             <label className="block text-xs font-medium mb-1">Rubrique de Paie *</label>
-            <select
+            <Select2
               required
               value={varForm.rubriquePaieId}
               onChange={(e) => setVarForm({ ...varForm, rubriquePaieId: e.target.value })}
@@ -692,7 +693,7 @@ export const CyclePaieDetailView: React.FC<Props> = ({ cycleId }) => {
                   {r.code} - {r.libelle} ({r.typeRubrique})
                 </option>
               ))}
-            </select>
+            </Select2>
           </div>
           <div>
             <label className="block text-xs font-medium mb-1">Montant (FCFA) *</label>

@@ -16,6 +16,7 @@ import { useActionFeedback, useToast } from "@/shared/components/feedback";
 import { useFiscalitePdf } from "../pdf";
 import { FiscalitePdfPreviewModal } from "./FiscalitePdfPreviewModal";
 import { FormErrorAlert, useFormError } from "./FormErrorAlert";
+import { Select2 } from "@/components/ui/Select2";
 
 export const LiasseFiscaleView: React.FC = () => {
   const { confirm, showResult } = useActionFeedback();
@@ -217,7 +218,7 @@ export const LiasseFiscaleView: React.FC = () => {
             <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">
               Exercice fiscal
             </label>
-            <select
+            <Select2
               value={selectedExId}
               onChange={(e) => handleSelectExercice(e.target.value)}
               className="rounded-lg border border-gray-300 p-2 text-sm dark:border-gray-700 dark:bg-gray-900 dark:text-white font-semibold"
@@ -227,21 +228,21 @@ export const LiasseFiscaleView: React.FC = () => {
                   Exercice {new Date(ex.dateDebut).getFullYear()} ({ex.statut})
                 </option>
               ))}
-            </select>
+            </Select2>
           </div>
 
           <div>
             <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">
               Système Comptable SYSCOHADA
             </label>
-            <select
+            <Select2
               value={systemeComptable}
               onChange={(e) => setSystemeComptable(e.target.value as any)}
               className="rounded-lg border border-gray-300 p-2 text-sm dark:border-gray-700 dark:bg-gray-900 dark:text-white"
             >
               <option value="SYSTEME_NORMAL">Système Normal (Grandes entreprises &amp; PME)</option>
               <option value="SMT">Système Minimal de Trésorerie (SMT - TPE)</option>
-            </select>
+            </Select2>
           </div>
         </div>
 

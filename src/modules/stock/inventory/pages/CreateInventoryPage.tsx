@@ -18,6 +18,7 @@ import { useWarehouses } from "../../hooks/useStock";
 import { useInventories } from "../hooks/useInventory";
 import type { InventorySessionType } from "../types/inventory.types";
 import { INVENTORY_TYPE_LABELS } from "../utils/inventoryLabels";
+import { Select2 } from "@/components/ui/Select2";
 
 export default function CreateInventoryPage() {
   const router = useRouter();
@@ -103,7 +104,7 @@ export default function CreateInventoryPage() {
           <section className="grid gap-4 rounded-xl border border-gray-200 p-4 md:grid-cols-2 dark:border-gray-800">
             <div>
               <Label>Type</Label>
-              <select
+              <Select2
                 value={type}
                 onChange={(e) =>
                   setType(e.target.value as InventorySessionType)
@@ -115,11 +116,11 @@ export default function CreateInventoryPage() {
                     {label}
                   </option>
                 ))}
-              </select>
+              </Select2>
             </div>
             <div>
               <Label>Entrepôt</Label>
-              <select
+              <Select2
                 value={warehouseId}
                 onChange={(e) => setWarehouseId(e.target.value)}
                 required
@@ -131,7 +132,7 @@ export default function CreateInventoryPage() {
                     {w.code} — {w.name}
                   </option>
                 ))}
-              </select>
+              </Select2>
             </div>
             {type === "partial" ? (
               <div className="md:col-span-2">

@@ -9,6 +9,7 @@ import {
   useActionFeedbackStore,
 } from "@/shared/components/feedback";
 import { IconCash, IconCreditCard, IconClose } from "./NdfIcons";
+import { Select2 } from "@/components/ui/Select2";
 
 export const RemboursementsView: React.FC = () => {
   const { runAction } = useActionFeedback();
@@ -456,7 +457,7 @@ export const RemboursementsView: React.FC = () => {
                 <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300">
                   Collaborateur Porteur *
                 </label>
-                <select
+                <Select2
                   required
                   value={carteEmployeId}
                   onChange={(e) => setCarteEmployeId(e.target.value)}
@@ -468,7 +469,7 @@ export const RemboursementsView: React.FC = () => {
                       {e.matricule} - {e.nom} {e.prenoms}
                     </option>
                   ))}
-                </select>
+                </Select2>
               </div>
               <div>
                 <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300">

@@ -14,6 +14,7 @@ import {
   formatStatutMission,
   formatMandatSelectOption,
 } from "../utils/cabinetLabels";
+import { Select2 } from "@/components/ui/Select2";
 
 export function MissionsView() {
   const [filterMandat, setFilterMandat] = useState("");
@@ -118,7 +119,7 @@ export function MissionsView() {
         {/* FILTRES */}
         <div className="flex flex-wrap items-center gap-3 rounded-xl border border-gray-200 bg-white p-4 shadow-xs dark:border-gray-800 dark:bg-gray-900">
           <div className="w-full sm:w-72">
-            <select
+            <Select2
               value={filterMandat}
               onChange={(e) => setFilterMandat(e.target.value)}
               className="w-full rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs text-gray-900 focus:border-brand-500 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-white"
@@ -129,11 +130,11 @@ export function MissionsView() {
                   {formatMandatSelectOption(m, getClientName(m.clientTenantId))}
                 </option>
               ))}
-            </select>
+            </Select2>
           </div>
 
           <div className="w-full sm:w-56">
-            <select
+            <Select2
               value={filterStatut}
               onChange={(e) => setFilterStatut(e.target.value)}
               className="w-full rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs text-gray-900 focus:border-brand-500 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-white"
@@ -144,7 +145,7 @@ export function MissionsView() {
               <option value="EN_REVUE">En revue / Contrôle</option>
               <option value="EN_RETARD">En retard (Échéance dépassée)</option>
               <option value="TERMINEE">Terminée et validée</option>
-            </select>
+            </Select2>
           </div>
         </div>
 
@@ -173,7 +174,7 @@ export function MissionsView() {
                     <span className="inline-flex rounded-md bg-brand-50 px-2 py-0.5 text-xs font-semibold text-brand-700 dark:bg-brand-500/15 dark:text-brand-300">
                       {formatTypeMission(m.typeMission)}
                     </span>
-                    <select
+                    <Select2
                       value={m.statut}
                       onChange={(e) =>
                         handleStatusChange(m.id, e.target.value as CabinetStatutMission)
@@ -191,7 +192,7 @@ export function MissionsView() {
                       <option value="EN_REVUE">En revue / Supervision</option>
                       <option value="EN_RETARD">En retard</option>
                       <option value="TERMINEE">Terminée ✓</option>
-                    </select>
+                    </Select2>
                   </div>
 
                   <h3 className="mt-3 text-base font-bold text-gray-900 dark:text-white">
@@ -266,7 +267,7 @@ export function MissionsView() {
                   <label className="block text-xs font-medium text-gray-700 dark:text-gray-300">
                     Mandat Client Associé *
                   </label>
-                  <select
+                  <Select2
                     value={mandatId}
                     onChange={(e) => setMandatId(e.target.value)}
                     required
@@ -278,7 +279,7 @@ export function MissionsView() {
                         {formatMandatSelectOption(m, getClientName(m.clientTenantId))}
                       </option>
                     ))}
-                  </select>
+                  </Select2>
                 </div>
 
                 <div>
@@ -300,14 +301,14 @@ export function MissionsView() {
                     <label className="block text-xs font-medium text-gray-700 dark:text-gray-300">
                       Type de Mission
                     </label>
-                    <select
+                    <Select2
                       value={typeMission}
                       onChange={(e) => setTypeMission(e.target.value as CabinetTypeMission)}
                       className="mt-1 block w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-brand-500 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-white"
                     >
                       <option value="RECURRENTE">Mission récurrente (mensuelle, trimestrielle, annuelle)</option>
                       <option value="PONCTUELLE">Mission ponctuelle (audit, conseil exceptionnel)</option>
-                    </select>
+                    </Select2>
                   </div>
                   <div>
                     <label className="block text-xs font-medium text-gray-700 dark:text-gray-300">
@@ -383,7 +384,7 @@ export function MissionsView() {
                   <label className="block text-xs font-medium text-gray-700 dark:text-gray-300">
                     Collaborateur Assigné
                   </label>
-                  <select
+                  <Select2
                     value={assigneId}
                     onChange={(e) => setAssigneId(e.target.value)}
                     className="mt-1 block w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-brand-500 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-white"
@@ -394,7 +395,7 @@ export function MissionsView() {
                         {collab.nomPrenoms} — {collab.role?.libelle || "Collaborateur"}
                       </option>
                     ))}
-                  </select>
+                  </Select2>
                 </div>
 
                 <div>

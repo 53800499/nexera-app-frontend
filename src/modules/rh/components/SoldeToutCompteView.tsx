@@ -7,6 +7,7 @@ import { Modal } from "@/components/ui/modal";
 import { useActionFeedback, useToast, ErrorState } from "@/shared/components/feedback";
 import { DocsIcon, CheckCircleIcon, PencilIcon, PlusIcon } from "@/icons";
 import { formatStcSignatureStatus } from "../utils/rhFormatters";
+import { Select2 } from "@/components/ui/Select2";
 
 export const SoldeToutCompteView: React.FC = () => {
   const { runAction } = useActionFeedback();
@@ -324,7 +325,7 @@ export const SoldeToutCompteView: React.FC = () => {
           </div>
           <div>
             <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Salarié *</label>
-            <select
+            <Select2
               required
               value={form.employeId}
               onChange={(e) => setForm({ ...form, employeId: e.target.value })}
@@ -336,7 +337,7 @@ export const SoldeToutCompteView: React.FC = () => {
                   {e.matricule} - {e.nom} {e.prenoms}
                 </option>
               ))}
-            </select>
+            </Select2>
           </div>
           <div>
             <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Date d'Établissement *</label>

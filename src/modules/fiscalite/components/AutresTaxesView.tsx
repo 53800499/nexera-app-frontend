@@ -8,6 +8,7 @@ import { LandmarkIcon } from "./FiscaliteIcons";
 import { ChevronLeftIcon, PlusIcon, CheckCircleIcon, EyeIcon, TrashBinIcon, DollarLineIcon, CloseIcon, PaperPlaneIcon } from "@/icons";
 import { useActionFeedback, useToast } from "@/shared/components/feedback";
 import { FormErrorAlert, useFormError } from "./FormErrorAlert";
+import { Select2 } from "@/components/ui/Select2";
 
 export const AutresTaxesView: React.FC = () => {
   const { confirm, showResult } = useActionFeedback();
@@ -288,7 +289,7 @@ export const AutresTaxesView: React.FC = () => {
             <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">
               Zone administrative de l&apos;établissement (CGI Art. 202)
             </label>
-            <select
+            <Select2
               value={patenteZone}
               onChange={(e) => {
                 const z = e.target.value as any;
@@ -299,7 +300,7 @@ export const AutresTaxesView: React.FC = () => {
             >
               <option value="ZONE_1">1ère Zone (Cotonou, Porto-Novo, Parakou, Abomey-Calavi)</option>
               <option value="ZONE_2">2ème Zone (Autres communes du Bénin)</option>
-            </select>
+            </Select2>
           </div>
 
           {patenteSimResult && (
@@ -478,7 +479,7 @@ export const AutresTaxesView: React.FC = () => {
                 <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">
                   Type d&apos;impôt ou taxe
                 </label>
-                <select
+                <Select2
                   value={formTaxTypeId}
                   onChange={(e) => setFormTaxTypeId(e.target.value)}
                   required
@@ -489,7 +490,7 @@ export const AutresTaxesView: React.FC = () => {
                       {t.libelle} ({t.code})
                     </option>
                   ))}
-                </select>
+                </Select2>
               </div>
 
               <div className="grid grid-cols-2 gap-3">

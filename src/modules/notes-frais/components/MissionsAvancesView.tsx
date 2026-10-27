@@ -8,6 +8,7 @@ import {
   useActionFeedbackStore,
 } from "@/shared/components/feedback";
 import { IconClose } from "./NdfIcons";
+import { Select2 } from "@/components/ui/Select2";
 
 export const MissionsAvancesView: React.FC = () => {
   const { runAction } = useActionFeedback();
@@ -326,7 +327,7 @@ export const MissionsAvancesView: React.FC = () => {
                 <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300">
                   Salarié en mission *
                 </label>
-                <select
+                <Select2
                   required
                   value={missionEmployeId}
                   onChange={(e) => setMissionEmployeId(e.target.value)}
@@ -338,7 +339,7 @@ export const MissionsAvancesView: React.FC = () => {
                       {e.matricule} - {e.nom} {e.prenoms}
                     </option>
                   ))}
-                </select>
+                </Select2>
               </div>
               <div>
                 <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300">
@@ -431,7 +432,7 @@ export const MissionsAvancesView: React.FC = () => {
                 <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300">
                   Salarié bénéficiaire *
                 </label>
-                <select
+                <Select2
                   required
                   value={avanceEmployeId}
                   onChange={(e) => setAvanceEmployeId(e.target.value)}
@@ -443,13 +444,13 @@ export const MissionsAvancesView: React.FC = () => {
                       {e.matricule} - {e.nom} {e.prenoms}
                     </option>
                   ))}
-                </select>
+                </Select2>
               </div>
               <div>
                 <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300">
                   Ordre de Mission Associé (Optionnel)
                 </label>
-                <select
+                <Select2
                   value={avanceMissionId}
                   onChange={(e) => setAvanceMissionId(e.target.value)}
                   className="mt-1 w-full rounded-lg border border-gray-300 bg-white p-2 text-sm text-gray-900 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
@@ -460,7 +461,7 @@ export const MissionsAvancesView: React.FC = () => {
                       {m.objet} ({m.lieuDestination || "Bénin"})
                     </option>
                   ))}
-                </select>
+                </Select2>
               </div>
               <div>
                 <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300">

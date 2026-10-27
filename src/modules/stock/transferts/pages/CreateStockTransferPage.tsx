@@ -26,6 +26,7 @@ import type {
   StockArticleRow,
   Warehouse,
 } from "../../types/stock.types";
+import { Select2 } from "@/components/ui/Select2";
 
 type LineDraft = {
   key: string;
@@ -213,7 +214,7 @@ function TransferLineFields({
       <div className="grid gap-4 md:grid-cols-2">
         <div className="md:col-span-2">
           <Label>Article à transférer</Label>
-          <select
+          <Select2
             value={line.stockItemId}
             onChange={(e) =>
               onChange({
@@ -232,7 +233,7 @@ function TransferLineFields({
                 {a.reference} — {a.name}
               </option>
             ))}
-          </select>
+          </Select2>
 
           {/* Indicateur de stock en temps réel dans l'entrepôt source */}
           {line.stockItemId ? (
@@ -333,7 +334,7 @@ function TransferLineFields({
         {item?.trackLots ? (
           <div>
             <Label>Lot source (obligatoire)</Label>
-            <select
+            <Select2
               value={line.lotId}
               onChange={(e) => onChange({ lotId: e.target.value })}
               required
@@ -348,13 +349,13 @@ function TransferLineFields({
                     {l.locationCode ? ` @ ${l.locationCode}` : ""}
                   </option>
                 ))}
-            </select>
+            </Select2>
           </div>
         ) : null}
 
         <div>
           <Label>Emplacement source</Label>
-          <select
+          <Select2
             value={line.sourceLocationId}
             onChange={(e) => onChange({ sourceLocationId: e.target.value })}
             className="h-11 w-full rounded-lg border border-gray-300 bg-white px-4 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100"
@@ -365,12 +366,12 @@ function TransferLineFields({
                 {l.code}
               </option>
             ))}
-          </select>
+          </Select2>
         </div>
 
         <div>
           <Label>Emplacement destination</Label>
-          <select
+          <Select2
             value={line.destLocationId}
             onChange={(e) => onChange({ destLocationId: e.target.value })}
             className="h-11 w-full rounded-lg border border-gray-300 bg-white px-4 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100"
@@ -381,7 +382,7 @@ function TransferLineFields({
                 {l.code}
               </option>
             ))}
-          </select>
+          </Select2>
         </div>
 
         {item?.trackSerials ? (
@@ -637,7 +638,7 @@ export default function CreateStockTransferPage() {
             <section className="grid gap-4 rounded-xl border border-gray-200 bg-white p-4 shadow-sm md:grid-cols-2 dark:border-gray-800 dark:bg-gray-900/40">
               <div>
                 <Label>Entrepôt source (départ)</Label>
-                <select
+                <Select2
                   value={sourceWarehouseId}
                   onChange={(e) => {
                     const newSource = e.target.value;
@@ -657,12 +658,12 @@ export default function CreateStockTransferPage() {
                       {w.isDefault ? " (défaut)" : ""}
                     </option>
                   ))}
-                </select>
+                </Select2>
               </div>
 
               <div>
                 <Label>Entrepôt destination (arrivée)</Label>
-                <select
+                <Select2
                   value={destWarehouseId}
                   onChange={(e) => setDestWarehouseId(e.target.value)}
                   required
@@ -676,7 +677,7 @@ export default function CreateStockTransferPage() {
                         {w.code} — {w.name}
                       </option>
                     ))}
-                </select>
+                </Select2>
               </div>
 
               {isSameWarehouse ? (

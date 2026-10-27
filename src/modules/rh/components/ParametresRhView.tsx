@@ -26,6 +26,7 @@ import {
   DollarLineIcon,
   UserCircleIcon,
 } from "@/icons";
+import { Select2 } from "@/components/ui/Select2";
 
 export const ParametresRhView: React.FC = () => {
   const { runAction } = useActionFeedback();
@@ -1363,7 +1364,7 @@ export const ParametresRhView: React.FC = () => {
             </div>
             <div>
               <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Pays</label>
-              <select
+              <Select2
                 value={etabForm.paysCode}
                 onChange={(e) => setEtabForm({ ...etabForm, paysCode: e.target.value })}
                 className="w-full rounded-xl border border-gray-300 p-2.5 text-sm dark:bg-gray-800 dark:border-gray-700 dark:text-white focus:ring-2 focus:ring-brand-500 outline-hidden"
@@ -1372,7 +1373,7 @@ export const ParametresRhView: React.FC = () => {
                 <option value="CI">Côte d'Ivoire (CI)</option>
                 <option value="SN">Sénégal (SN)</option>
                 <option value="TG">Togo (TG)</option>
-              </select>
+              </Select2>
             </div>
           </div>
           <div>
@@ -1433,7 +1434,7 @@ export const ParametresRhView: React.FC = () => {
           </div>
           <div>
             <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Établissement de rattachement *</label>
-            <select
+            <Select2
               required
               value={deptForm.etablissementId}
               onChange={(e) => setDeptForm({ ...deptForm, etablissementId: e.target.value })}
@@ -1444,7 +1445,7 @@ export const ParametresRhView: React.FC = () => {
                   {e.raisonSociale} ({e.code})
                 </option>
               ))}
-            </select>
+            </Select2>
           </div>
           <div>
             <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Code *</label>
@@ -1470,7 +1471,7 @@ export const ParametresRhView: React.FC = () => {
           </div>
           <div>
             <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Département Parent (Optionnel)</label>
-            <select
+            <Select2
               value={deptForm.departementParentId}
               onChange={(e) => setDeptForm({ ...deptForm, departementParentId: e.target.value })}
               className="w-full rounded-xl border border-gray-300 p-2.5 text-sm dark:bg-gray-800 dark:border-gray-700 dark:text-white focus:ring-2 focus:ring-brand-500 outline-hidden"
@@ -1483,7 +1484,7 @@ export const ParametresRhView: React.FC = () => {
                     {d.libelle} ({d.code})
                   </option>
                 ))}
-            </select>
+            </Select2>
           </div>
           <div className="flex justify-end gap-3 pt-4 border-t dark:border-gray-800">
             <button
@@ -1521,7 +1522,7 @@ export const ParametresRhView: React.FC = () => {
           </div>
           <div>
             <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Département *</label>
-            <select
+            <Select2
               required
               value={posteForm.departementId}
               onChange={(e) => setPosteForm({ ...posteForm, departementId: e.target.value })}
@@ -1532,7 +1533,7 @@ export const ParametresRhView: React.FC = () => {
                   {d.libelle}
                 </option>
               ))}
-            </select>
+            </Select2>
           </div>
           <div>
             <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Code *</label>
@@ -1638,7 +1639,7 @@ export const ParametresRhView: React.FC = () => {
             </div>
             <div>
               <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Type de Rubrique *</label>
-              <select
+              <Select2
                 value={rubriqueForm.typeRubrique}
                 onChange={(e) => setRubriqueForm({ ...rubriqueForm, typeRubrique: e.target.value })}
                 className="w-full rounded-xl border border-gray-300 p-2.5 text-sm dark:bg-gray-800 dark:border-gray-700 dark:text-white focus:ring-2 focus:ring-brand-500 outline-hidden"
@@ -1650,7 +1651,7 @@ export const ParametresRhView: React.FC = () => {
                 <option value="AVANTAGE_NATURE">Avantage en nature</option>
                 <option value="RETENUE">Retenue Diverse</option>
                 <option value="ACOMPTE">Acompte / Prêt</option>
-              </select>
+              </Select2>
             </div>
           </div>
           <div>
@@ -1667,7 +1668,7 @@ export const ParametresRhView: React.FC = () => {
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Sens par Défaut</label>
-              <select
+              <Select2
                 value={rubriqueForm.sensDefaut}
                 onChange={(e) => setRubriqueForm({ ...rubriqueForm, sensDefaut: e.target.value })}
                 className="w-full rounded-xl border border-gray-300 p-2.5 text-sm dark:bg-gray-800 dark:border-gray-700 dark:text-white focus:ring-2 focus:ring-brand-500 outline-hidden"
@@ -1675,7 +1676,7 @@ export const ParametresRhView: React.FC = () => {
                 <option value="GAIN">GAIN (Ajout au Brut)</option>
                 <option value="RETENUE">RETENUE (Déduction du Net)</option>
                 <option value="NEUTRE">NEUTRE (Information)</option>
-              </select>
+              </Select2>
             </div>
             <div>
               <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Ordre d'affichage</label>

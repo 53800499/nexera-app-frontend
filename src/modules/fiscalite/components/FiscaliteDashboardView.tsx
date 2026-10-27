@@ -272,7 +272,7 @@ export const FiscaliteDashboardView: React.FC = () => {
               Impôt sur les Sociétés (IS)
             </h3>
             <p className="mt-1 text-xs text-gray-500 dark:text-gray-400 line-clamp-2">
-              Retraitements extra-comptables, acomptes 1-2-3, transmission M3 et liquidation annuelle.
+              Retraitements extra-comptables, acomptes 1-2-3, comptabilisation automatique et liquidation annuelle.
             </p>
           </Link>
 

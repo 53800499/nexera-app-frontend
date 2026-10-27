@@ -18,6 +18,7 @@ import { useWarehouses } from "../../hooks/useStock";
 import { StockSyncStatusBadge } from "../../offline";
 import { buildLocationCodePreview } from "../utils/locationCode";
 import type { Warehouse } from "../../types/stock.types";
+import { Select2 } from "@/components/ui/Select2";
 
 export default function WarehousesPage() {
   const { canManageStock } = useStockAccess();
@@ -424,7 +425,7 @@ export default function WarehousesPage() {
               </h2>
               <div>
                 <Label>Entrepôt</Label>
-                <select
+                <Select2
                   value={locationWarehouseId}
                   onChange={(e) => setLocationWarehouseId(e.target.value)}
                   required
@@ -436,7 +437,7 @@ export default function WarehousesPage() {
                       {w.code} — {w.name}
                     </option>
                   ))}
-                </select>
+                </Select2>
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>

@@ -3,13 +3,14 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { fiscaliteApi } from "../services/fiscaliteApi.service";
-import type { TaxContribuable, TaxDeclarationTva } from "../types/fiscalite.types";
-import { PercentBadgeIcon, CreditCardIcon } from "./FiscaliteIcons";
+import type { TaxContribuable, TaxDeclarationTva, CadrageTvaResult } from "../types/fiscalite.types";
+import { PercentBadgeIcon, CreditCardIcon, SyncIcon } from "./FiscaliteIcons";
 import { ChevronLeftIcon, PlusIcon, CheckCircleIcon, DocsIcon } from "@/icons";
 import { useActionFeedback, useToast } from "@/shared/components/feedback";
 import { useFiscalitePdf } from "../pdf";
 import { FiscalitePdfPreviewModal } from "./FiscalitePdfPreviewModal";
 import { FormErrorAlert, useFormError } from "./FormErrorAlert";
+import { Select2 } from "@/components/ui/Select2";
 
 export const TvaDeclarationsView: React.FC = () => {
   const { confirm, showResult } = useActionFeedback();
@@ -28,6 +29,10 @@ export const TvaDeclarationsView: React.FC = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [isCreating, setIsCreating] = useState(false);
   const [actionLoading, setActionLoading] = useState(false);
+  const [cadrageData, setCadrageData] = useState<CadrageTvaResult | null>(null);
+  const [loadingCadrage, setLoadingCadrage] = useState(false);
+  const [showCadrageModal, setShowCadrageModal] = useState(false);
+  const [isGeneratingOd, setIsGeneratingOd] = useState(false);
 
   // Gestion des erreurs de formulaire
   const { error: declarationError, captureError: captureDeclarationError, clearError: clearDeclarationError } = useFormError();
@@ -72,8 +77,49 @@ export const TvaDeclarationsView: React.FC = () => {
     try {
       const detailed = await fiscaliteApi.getDeclarationTva(id);
       setSelectedDec(detailed);
+      try {
+        const cadrage = await fiscaliteApi.getCadrageTva(id);
+        setCadrageData(cadrage);
+      } catch {
+        setCadrageData(null);
+      }
     } catch (e) {
       console.error(e);
+    }
+  };
+
+  const handleRefreshCadrage = async (id: string) => {
+    setLoadingCadrage(true);
+    try {
+      const cadrage = await fiscaliteApi.getCadrageTva(id);
+      setCadrageData(cadrage);
+      toast.success(
+        "Rapprochement comptable actualisé",
+        `Concordance : ${cadrage.concordanceGlobale === 'CONFORME' ? 'Parfaite (100% conforme)' : cadrage.concordanceGlobale === 'AUCUNE_ECRITURE' ? 'Aucune écriture comptabilisée' : 'Écart détecté'}`
+      );
+    } catch (e: any) {
+      toast.error("Erreur de rapprochement", e.message || "Impossible de charger les données du Grand Livre comptable.");
+    } finally {
+      setLoadingCadrage(false);
+    }
+  };
+
+  const handleGenererOd = async (id: string) => {
+    setIsGeneratingOd(true);
+    try {
+      const res = await fiscaliteApi.genererOdLiquidationTva(id);
+      await handleSelectDec(id);
+      await loadData();
+      await showResult({
+        variant: "success",
+        title: "Écriture de liquidation comptabilisée",
+        message: res.message || "L'écriture de liquidation a été générée au statut brouillon dans le Grand Livre.",
+        closeLabel: "Parfait",
+      });
+    } catch (e: any) {
+      toast.error("Erreur de comptabilisation", e.message || "Erreur lors de la génération de l'écriture comptable.");
+    } finally {
+      setIsGeneratingOd(false);
     }
   };
 
@@ -360,6 +406,17 @@ export const TvaDeclarationsView: React.FC = () => {
 
                     <button
                       type="button"
+                      onClick={() => handleRefreshCadrage(selectedDec.id)}
+                      disabled={loadingCadrage}
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50 px-2.5 py-1.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-100 dark:border-indigo-800 dark:bg-indigo-950/40 dark:text-indigo-300 transition shadow-sm"
+                      title="Vérifier la concordance avec les comptes du Grand Livre (TVA et Chiffre d'affaires)"
+                    >
+                      <span className={`h-2 w-2 rounded-full ${cadrageData?.concordanceGlobale === 'CONFORME' ? 'bg-emerald-500' : cadrageData?.concordanceGlobale === 'AUCUNE_ECRITURE' ? 'bg-gray-400' : 'bg-amber-500'}`} />
+                      <span>{loadingCadrage ? "Vérification..." : "Rapprochement comptable"}</span>
+                    </button>
+
+                    <button
+                      type="button"
                       onClick={() => previewTva(selectedDec, contribuable)}
                       disabled={isExporting}
                       className="inline-flex items-center gap-1.5 rounded-lg border border-gray-300 bg-white px-2.5 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 transition shadow-sm"
@@ -378,6 +435,127 @@ export const TvaDeclarationsView: React.FC = () => {
                       <span>{isExporting ? "Export..." : "Déclaration (PDF)"}</span>
                     </button>
                   </div>
+                </div>
+
+                {/* Panneau de Cadrage Comptable M3 (Rapprochement Fiscalité ⟷ Grand Livre) */}
+                <div className="rounded-xl border border-indigo-200/80 bg-gradient-to-r from-indigo-50/50 via-white to-indigo-50/30 p-4 dark:border-indigo-900/50 dark:from-indigo-950/20 dark:via-gray-800 dark:to-indigo-950/10 shadow-sm space-y-3">
+                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-indigo-100 dark:border-indigo-900/40 pb-2">
+                    <div className="flex items-center gap-2">
+                      <span className={`flex h-2.5 w-2.5 rounded-full ${cadrageData?.concordanceGlobale === 'CONFORME' ? 'bg-emerald-500 animate-pulse' : cadrageData?.concordanceGlobale === 'AUCUNE_ECRITURE' ? 'bg-gray-400' : 'bg-amber-500 animate-pulse'}`} />
+                      <span className="text-xs font-bold uppercase tracking-wider text-indigo-950 dark:text-indigo-200">
+                        Rapprochement Comptable • Concordance Grand Livre
+                      </span>
+                      {cadrageData && (
+                        <span className={`text-[11px] px-2 py-0.5 rounded-full font-bold ${
+                          cadrageData.concordanceGlobale === 'CONFORME'
+                            ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300'
+                            : cadrageData.concordanceGlobale === 'AUCUNE_ECRITURE'
+                            ? 'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300'
+                            : 'bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-300'
+                        }`}>
+                          {cadrageData.concordanceGlobale === 'CONFORME' ? '✓ Concordance parfaite' : cadrageData.concordanceGlobale === 'AUCUNE_ECRITURE' ? 'Aucune écriture comptabilisée' : '⚠ Écart détecté'}
+                        </span>
+                      )}
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => handleRefreshCadrage(selectedDec.id)}
+                        disabled={loadingCadrage}
+                        className="text-xs font-semibold text-indigo-600 hover:text-indigo-800 dark:text-indigo-400 hover:underline inline-flex items-center gap-1"
+                      >
+                        <SyncIcon className={`h-3 w-3 ${loadingCadrage ? "animate-spin" : ""}`} />
+                        <span>{loadingCadrage ? "Vérification en cours..." : "Actualiser le rapprochement"}</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  {cadrageData ? (
+                    <div className="space-y-3">
+                      {/* Tableau d'audit comparatif */}
+                      <div className="overflow-x-auto rounded-lg border border-indigo-100 dark:border-indigo-900/40 bg-white/80 dark:bg-gray-800/80">
+                        <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700 text-xs">
+                          <thead className="bg-indigo-50/60 dark:bg-indigo-950/40 font-semibold text-gray-600 dark:text-gray-300">
+                            <tr>
+                              <th className="px-3 py-2 text-left">Poste / Compte SYSCOHADA</th>
+                              <th className="px-3 py-2 text-right">Montant Déclaré</th>
+                              <th className="px-3 py-2 text-right">Solde Comptable (Grand Livre)</th>
+                              <th className="px-3 py-2 text-right">Écart</th>
+                              <th className="px-3 py-2 text-center">Concordance</th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-gray-100 dark:divide-gray-700/60 text-[11px]">
+                            {cadrageData.lignesAudit.map((l) => (
+                              <tr key={l.compte} className="hover:bg-gray-50/50 dark:hover:bg-gray-700/30">
+                                <td className="px-3 py-2">
+                                  <span className="font-bold text-gray-900 dark:text-white">{l.compte}</span>
+                                  <span className="text-gray-500 dark:text-gray-400 block">{l.intitule}</span>
+                                </td>
+                                <td className="px-3 py-2 text-right font-medium text-gray-800 dark:text-gray-200">
+                                  {formatCurrency(l.montantDeclare)}
+                                </td>
+                                <td className="px-3 py-2 text-right font-medium text-indigo-700 dark:text-indigo-300">
+                                  {formatCurrency(l.soldeComptable)}
+                                </td>
+                                <td className={`px-3 py-2 text-right font-bold ${Math.abs(l.ecart) < 1 ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'}`}>
+                                  {formatCurrency(l.ecart)}
+                                </td>
+                                <td className="px-3 py-2 text-center">
+                                  <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                                    l.statut === 'CONFORME'
+                                      ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300'
+                                      : 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300'
+                                  }`}>
+                                    {l.statut === 'CONFORME' ? '✓ Conforme' : '⚠ Anomalie'}
+                                  </span>
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+
+                      {/* Statut Écriture Liquidation Comptable */}
+                      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 bg-indigo-50/70 dark:bg-indigo-950/30 p-2.5 rounded-lg border border-indigo-100 dark:border-indigo-900/30 text-xs">
+                        <div className="flex items-center gap-2">
+                          <DocsIcon className="h-4 w-4 text-indigo-600 shrink-0" />
+                          {cadrageData.ecritureLiquidationM3 ? (
+                            <span>
+                              <strong>Écriture de liquidation :</strong> Réf. <span className="font-mono font-bold text-indigo-700 dark:text-indigo-300">{cadrageData.ecritureLiquidationM3.numEcriture || cadrageData.ecritureLiquidationM3.libelle}</span> • Statut : <span className="font-semibold text-emerald-600">{cadrageData.ecritureLiquidationM3.statut}</span> (Journal des Opérations Diverses)
+                            </span>
+                          ) : (
+                            <span className="text-gray-600 dark:text-gray-300">
+                              {selectedDec.statut === 'VALIDEE' || selectedDec.statut === 'PAYEE'
+                                ? "L'écriture de liquidation (comptes 4431 / 4451 / 4441 ou 4449) peut être régénérée en comptabilité."
+                                : "L'écriture de liquidation sera générée automatiquement en comptabilité au statut brouillon dès validation."}
+                            </span>
+                          )}
+                        </div>
+                        {(selectedDec.statut === 'VALIDEE' || selectedDec.statut === 'PAYEE') && (
+                          <button
+                            type="button"
+                            onClick={() => handleGenererOd(selectedDec.id)}
+                            disabled={isGeneratingOd}
+                            className="px-2.5 py-1 rounded bg-indigo-600 text-white font-medium hover:bg-indigo-700 shadow-sm transition shrink-0"
+                          >
+                            {isGeneratingOd ? "Génération..." : cadrageData.ecritureLiquidationM3 ? "Régénérer l'écriture comptable" : "Générer l'écriture comptable"}
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="flex items-center justify-between text-xs text-indigo-800 dark:text-indigo-300 py-1">
+                      <span>Cliquez sur « Rapprochement comptable » pour vérifier la concordance entre cette déclaration et les comptes du Grand Livre.</span>
+                      <button
+                        type="button"
+                        onClick={() => handleRefreshCadrage(selectedDec.id)}
+                        disabled={loadingCadrage}
+                        className="px-3 py-1 rounded bg-indigo-600 text-white font-medium hover:bg-indigo-700 shadow-sm transition"
+                      >
+                        {loadingCadrage ? "Chargement..." : "Lancer le rapprochement comptable"}
+                      </button>
+                    </div>
+                  )}
                 </div>
 
                 {/* KPI de la déclaration */}
@@ -572,7 +750,7 @@ export const TvaDeclarationsView: React.FC = () => {
                 <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">
                   Nature de l&apos;opération
                 </label>
-                <select
+                <Select2
                   value={ligneNature}
                   onChange={(e) => setLigneNature(e.target.value as any)}
                   className="w-full rounded-lg border border-gray-300 p-2 text-sm dark:border-gray-700 dark:bg-gray-900 dark:text-white"
@@ -581,7 +759,7 @@ export const TvaDeclarationsView: React.FC = () => {
                   <option value="ACHAT_DEDUCTIBLE">Achat ouvrant droit à déduction (Déductible)</option>
                   <option value="IMPORTATION">Importation déductible</option>
                   <option value="NOTE_FRAIS_DEDUCTIBLE">TVA sur Note de Frais (Déductible)</option>
-                </select>
+                </Select2>
               </div>
 
               <div>

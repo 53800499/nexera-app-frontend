@@ -19,6 +19,7 @@ import {
   REPLENISHMENT_STATUS_LABELS,
   alertBadgeClass,
 } from "../utils/alertsLabels";
+import { Select2 } from "@/components/ui/Select2";
 
 type Tab = "alerts" | "replenishments";
 
@@ -129,7 +130,7 @@ export default function StockAlertsPage() {
         {tab === "alerts" ? (
           <div className="space-y-4">
             <div className="flex flex-wrap gap-2">
-              <select
+              <Select2
                 value={alertType}
                 onChange={(e) =>
                   setAlertType(e.target.value as StockAlertType | "")
@@ -141,8 +142,8 @@ export default function StockAlertsPage() {
                     {f.label}
                   </option>
                 ))}
-              </select>
-              <select
+              </Select2>
+              <Select2
                 value={statusFilter}
                 onChange={(e) =>
                   setStatusFilter(e.target.value as "open" | "")
@@ -151,7 +152,7 @@ export default function StockAlertsPage() {
               >
                 <option value="open">Ouvertes / actives</option>
                 <option value="">Tous les statuts</option>
-              </select>
+              </Select2>
             </div>
 
             {alertsQuery.isLoading && (

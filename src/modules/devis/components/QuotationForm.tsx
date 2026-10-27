@@ -30,6 +30,7 @@ import {
 import { QuotationTotalsPanel } from "./QuotationTotalsPanel";
 import { computeQuotationTotals } from "../utils/quotationCalculations";
 import { usePaymentTerms } from "../hooks/usePaymentTerms";
+import { Select2 } from "@/components/ui/Select2";
 
 type Props = {
   isSubmitting: boolean;
@@ -459,7 +460,7 @@ export function QuotationForm({
                 data-form-field={`lines.${index}.taxRateId`}
               >
                 <Label>TVA</Label>
-                <select
+                <Select2
                   className={`h-11 w-full rounded-lg border px-2 text-sm dark:bg-gray-900 ${
                     lineErrors?.taxRateId
                       ? "border-red-500 dark:border-red-500"
@@ -472,7 +473,7 @@ export function QuotationForm({
                       {rate.rate}%
                     </option>
                   ))}
-                </select>
+                </Select2>
                 {lineErrors?.taxRateId ? (
                   <p className="mt-1 text-xs text-red-600">
                     {lineErrors.taxRateId.message}
@@ -511,7 +512,7 @@ export function QuotationForm({
               {paymentTermsQuery.isLoading ? (
                 <LoadingBlock label="Chargement des conditions de paiement..." />
               ) : (
-                <select
+                <Select2
                   className="h-11 w-full rounded-lg border border-gray-300 px-3 text-sm dark:border-gray-700 dark:bg-gray-900"
                   {...register("paymentTermId")}
                 >
@@ -521,7 +522,7 @@ export function QuotationForm({
                       {term.name}
                     </option>
                   ))}
-                </select>
+                </Select2>
               )}
               {errors.paymentTermId ? (
                 <p className="mt-1 text-xs text-red-600">

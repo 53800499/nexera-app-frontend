@@ -5,6 +5,7 @@ import { Modal } from "@/components/ui/modal";
 import { rhApi } from "../services/rhApi.service";
 import type { RhEmploye, RhEtablissement, RhPoste, RhContrat } from "../types/rh.types";
 import { useActionFeedback, useToast } from "@/shared/components/feedback";
+import { Select2 } from "@/components/ui/Select2";
 
 interface Props {
   isOpen: boolean;
@@ -205,7 +206,7 @@ export const ContratFormModal: React.FC<Props> = ({
             <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5">
               Salarié Bénéficiaire *
             </label>
-            <select
+            <Select2
               required
               value={formData.employeId}
               onChange={(e) => setFormData({ ...formData, employeId: e.target.value })}
@@ -217,14 +218,14 @@ export const ContratFormModal: React.FC<Props> = ({
                   {emp.matricule} - {emp.nom} {emp.prenoms}
                 </option>
               ))}
-            </select>
+            </Select2>
           </div>
 
           <div>
             <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5">
               Type de Contrat *
             </label>
-            <select
+            <Select2
               value={formData.typeContrat}
               onChange={(e) => setFormData({ ...formData, typeContrat: e.target.value as any })}
               className="w-full rounded-xl border border-gray-300 px-3.5 py-2.5 text-sm dark:border-gray-700 dark:bg-gray-800 dark:text-white focus:ring-2 focus:ring-brand-500 outline-hidden"
@@ -235,14 +236,14 @@ export const ContratFormModal: React.FC<Props> = ({
               <option value="APPRENTISSAGE">Contrat d'Apprentissage</option>
               <option value="INTERIM">Mission Intérim</option>
               <option value="CONSULTANT">Prestation / Consultant</option>
-            </select>
+            </Select2>
           </div>
 
           <div>
             <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5">
               Établissement *
             </label>
-            <select
+            <Select2
               value={formData.etablissementId}
               onChange={(e) => setFormData({ ...formData, etablissementId: e.target.value })}
               className="w-full rounded-xl border border-gray-300 px-3.5 py-2.5 text-sm dark:border-gray-700 dark:bg-gray-800 dark:text-white focus:ring-2 focus:ring-brand-500 outline-hidden"
@@ -252,14 +253,14 @@ export const ContratFormModal: React.FC<Props> = ({
                   {etab.raisonSociale} ({etab.paysCode})
                 </option>
               ))}
-            </select>
+            </Select2>
           </div>
 
           <div>
             <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5">
               Poste / Emploi *
             </label>
-            <select
+            <Select2
               value={formData.posteId}
               onChange={(e) => setFormData({ ...formData, posteId: e.target.value })}
               className="w-full rounded-xl border border-gray-300 px-3.5 py-2.5 text-sm dark:border-gray-700 dark:bg-gray-800 dark:text-white focus:ring-2 focus:ring-brand-500 outline-hidden"
@@ -269,7 +270,7 @@ export const ContratFormModal: React.FC<Props> = ({
                   {p.intitule} ({p.departement?.libelle || "Département"})
                 </option>
               ))}
-            </select>
+            </Select2>
           </div>
 
           <div>

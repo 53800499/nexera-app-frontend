@@ -12,6 +12,7 @@ import {
 } from "../schemas/stockItemForm.schema";
 import { VALUATION_METHOD_LABELS } from "../utils/stockMappers";
 import type { Warehouse } from "../../types/stock.types";
+import { Select2 } from "@/components/ui/Select2";
 
 type Props = {
   isSubmitting: boolean;
@@ -143,7 +144,7 @@ export function StockItemForm({
           <Label>
             Méthode <span className="text-red-600">*</span>
           </Label>
-          <select
+          <Select2
             {...register("valuationMethod")}
             disabled={valuationLocked}
             className="h-11 w-full rounded-lg border border-gray-300 bg-white px-4 text-sm disabled:opacity-60 dark:border-gray-700 dark:bg-gray-900"
@@ -153,7 +154,7 @@ export function StockItemForm({
                 {label}
               </option>
             ))}
-          </select>
+          </Select2>
           {valuationLocked ? (
             <p className="mt-1 text-xs text-amber-600">
               Méthode verrouillée tant que le stock est positif (RM-S01).
@@ -213,7 +214,7 @@ export function StockItemForm({
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <div>
             <Label>Entrepôt</Label>
-            <select
+            <Select2
               {...register("defaultWarehouseId")}
               className="h-11 w-full rounded-lg border border-gray-300 bg-white px-4 text-sm dark:border-gray-700 dark:bg-gray-900"
             >
@@ -225,11 +226,11 @@ export function StockItemForm({
                     {w.code} — {w.name}
                   </option>
                 ))}
-            </select>
+            </Select2>
           </div>
           <div>
             <Label>Emplacement</Label>
-            <select
+            <Select2
               {...register("defaultLocationId")}
               className="h-11 w-full rounded-lg border border-gray-300 bg-white px-4 text-sm dark:border-gray-700 dark:bg-gray-900"
             >
@@ -241,7 +242,7 @@ export function StockItemForm({
                     {l.code}
                   </option>
                 ))}
-            </select>
+            </Select2>
           </div>
           <div className="md:col-span-2">
             <label className="inline-flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300">

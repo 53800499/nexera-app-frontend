@@ -8,6 +8,7 @@ import { ErrorState, LoadingBlock } from "@/shared/components/feedback";
 import { RequireCabinetAccess } from "./RequireCabinetAccess";
 import type { CabinetStatutEcheance } from "../types/cabinet.types";
 import { formatTypeMandat, formatStatutEcheance, formatMandatSelectOption } from "../utils/cabinetLabels";
+import { Select2 } from "@/components/ui/Select2";
 
 export function CalendrierView() {
   const [filterMandat, setFilterMandat] = useState("");
@@ -82,7 +83,7 @@ export function CalendrierView() {
         {/* FILTRES */}
         <div className="flex flex-wrap items-center gap-3 rounded-xl border border-gray-200 bg-white p-4 shadow-xs dark:border-gray-800 dark:bg-gray-900">
           <div className="w-full sm:w-72">
-            <select
+            <Select2
               value={filterMandat}
               onChange={(e) => setFilterMandat(e.target.value)}
               className="w-full rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs text-gray-900 focus:border-brand-500 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-white"
@@ -93,11 +94,11 @@ export function CalendrierView() {
                   {formatMandatSelectOption(m, getClientName(m.clientTenantId))}
                 </option>
               ))}
-            </select>
+            </Select2>
           </div>
 
           <div className="w-full sm:w-56">
-            <select
+            <Select2
               value={filterStatut}
               onChange={(e) => setFilterStatut(e.target.value)}
               className="w-full rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs text-gray-900 focus:border-brand-500 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-white"
@@ -107,7 +108,7 @@ export function CalendrierView() {
               <option value="DUE">Échue (À traiter)</option>
               <option value="TRAITEE">Traitée (Validée)</option>
               <option value="EN_RETARD">En retard (Action requise)</option>
-            </select>
+            </Select2>
           </div>
         </div>
 
@@ -224,7 +225,7 @@ export function CalendrierView() {
                   <label className="block text-xs font-medium text-gray-700 dark:text-gray-300">
                     Dossier Client associé *
                   </label>
-                  <select
+                  <Select2
                     value={mandatId}
                     onChange={(e) => setMandatId(e.target.value)}
                     required
@@ -236,7 +237,7 @@ export function CalendrierView() {
                         {formatMandatSelectOption(m, getClientName(m.clientTenantId))}
                       </option>
                     ))}
-                  </select>
+                  </Select2>
                 </div>
 
                 <div>

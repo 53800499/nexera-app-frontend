@@ -17,6 +17,7 @@ import {
   PencilSquareIcon,
   PaperAirplaneIcon,
 } from "./ComptaIcons";
+import { Select2 } from "@/components/ui/Select2";
 
 interface NouvelleLigne {
   compteId: string;
@@ -467,7 +468,7 @@ export const EcrituresJournalView: React.FC = () => {
           <label className="block text-xs font-medium text-gray-600 dark:text-gray-400">
             Journal
           </label>
-          <select
+          <Select2
             value={selectedJournal}
             onChange={(e) => setSelectedJournal(e.target.value)}
             className="mt-1 w-full rounded-lg border border-gray-300 p-2 text-xs dark:border-gray-700 dark:bg-gray-800 dark:text-white"
@@ -478,14 +479,14 @@ export const EcrituresJournalView: React.FC = () => {
                 {j.codeJournal} — {j.libelle}
               </option>
             ))}
-          </select>
+          </Select2>
         </div>
 
         <div>
           <label className="block text-xs font-medium text-gray-600 dark:text-gray-400">
             Exercice
           </label>
-          <select
+          <Select2
             value={selectedExercice}
             onChange={(e) => setSelectedExercice(e.target.value)}
             className="mt-1 w-full rounded-lg border border-gray-300 p-2 text-xs dark:border-gray-700 dark:bg-gray-800 dark:text-white"
@@ -495,14 +496,14 @@ export const EcrituresJournalView: React.FC = () => {
                 {ex.annee} ({ex.statut})
               </option>
             ))}
-          </select>
+          </Select2>
         </div>
 
         <div>
           <label className="block text-xs font-medium text-gray-600 dark:text-gray-400">
             Statut
           </label>
-          <select
+          <Select2
             value={selectedStatut}
             onChange={(e) => setSelectedStatut(e.target.value)}
             className="mt-1 w-full rounded-lg border border-gray-300 p-2 text-xs dark:border-gray-700 dark:bg-gray-800 dark:text-white"
@@ -512,7 +513,7 @@ export const EcrituresJournalView: React.FC = () => {
             <option value="EN_ATTENTE_VALIDATION">En attente de validation</option>
             <option value="VALIDEE">Validée</option>
             <option value="REJETEE">Rejetée</option>
-          </select>
+          </Select2>
         </div>
 
         <div className="flex items-end">
@@ -696,7 +697,7 @@ export const EcrituresJournalView: React.FC = () => {
                 <label className="text-xs font-medium text-gray-700 dark:text-gray-300">
                   Journal
                 </label>
-                <select
+                <Select2
                   value={journalId}
                   onChange={(e) => setJournalId(e.target.value)}
                   className="mt-1 w-full rounded border border-gray-300 p-2 text-xs dark:border-gray-700 dark:bg-gray-800 dark:text-white"
@@ -706,7 +707,7 @@ export const EcrituresJournalView: React.FC = () => {
                       {j.codeJournal} — {j.libelle}
                     </option>
                   ))}
-                </select>
+                </Select2>
               </div>
 
               <div>
@@ -738,7 +739,7 @@ export const EcrituresJournalView: React.FC = () => {
                 <label className="text-xs font-medium text-gray-700 dark:text-gray-300">
                   Période
                 </label>
-                <select
+                <Select2
                   value={periodeId}
                   onChange={(e) => setPeriodeId(e.target.value)}
                   className="mt-1 w-full rounded border border-gray-300 p-2 text-xs dark:border-gray-700 dark:bg-gray-800 dark:text-white"
@@ -750,7 +751,7 @@ export const EcrituresJournalView: React.FC = () => {
                         {p.libelle} ({p.statut})
                       </option>
                     ))}
-                </select>
+                </Select2>
               </div>
             </div>
 
@@ -790,7 +791,7 @@ export const EcrituresJournalView: React.FC = () => {
                     className="grid grid-cols-12 gap-2 items-center rounded-lg border border-gray-200 bg-gray-50/50 p-2.5 dark:border-gray-800 dark:bg-gray-800/40"
                   >
                     <div className="col-span-4">
-                      <select
+                      <Select2
                         value={ligne.compteId}
                         onChange={(e) => handleCompteChange(idx, e.target.value)}
                         className="w-full rounded border border-gray-300 p-1.5 text-xs dark:border-gray-700 dark:bg-gray-800 dark:text-white"
@@ -801,7 +802,7 @@ export const EcrituresJournalView: React.FC = () => {
                             {c.numero} — {c.intitule}
                           </option>
                         ))}
-                      </select>
+                      </Select2>
                     </div>
 
                     <div className="col-span-4">
@@ -1191,7 +1192,7 @@ export const EcrituresJournalView: React.FC = () => {
                       className="grid grid-cols-12 gap-2 items-center rounded-lg border border-gray-200 bg-gray-50/50 p-2 dark:border-gray-800 dark:bg-gray-800/40 text-xs"
                     >
                       <div className="col-span-4">
-                        <select
+                        <Select2
                           required
                           value={ligne.compteId}
                           onChange={(e) => handleCompteChangeEdit(index, e.target.value)}
@@ -1203,7 +1204,7 @@ export const EcrituresJournalView: React.FC = () => {
                               {c.numero} — {c.intitule}
                             </option>
                           ))}
-                        </select>
+                        </Select2>
                       </div>
                       <div className="col-span-4">
                         <input

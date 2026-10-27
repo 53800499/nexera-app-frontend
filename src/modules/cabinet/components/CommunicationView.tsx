@@ -8,6 +8,7 @@ import { ErrorState, LoadingBlock } from "@/shared/components/feedback";
 import { RequireCabinetAccess } from "./RequireCabinetAccess";
 import type { CabinetStatutDemandePiece } from "../types/cabinet.types";
 import { formatTypeMandat, formatStatutDemandePiece, formatMandatSelectOption } from "../utils/cabinetLabels";
+import { Select2 } from "@/components/ui/Select2";
 
 export function CommunicationView() {
   const [activeTab, setActiveTab] = useState<"demandes" | "messages" | "documents">(
@@ -127,7 +128,7 @@ export function CommunicationView() {
           <label className="block text-xs font-medium text-gray-700 dark:text-gray-300">
             Filtrer par Dossier Client
           </label>
-          <select
+          <Select2
             value={selectedMandatId}
             onChange={(e) => setSelectedMandatId(e.target.value)}
             className="mt-1 block w-full sm:w-96 rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs text-gray-900 focus:border-brand-500 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-white"
@@ -138,7 +139,7 @@ export function CommunicationView() {
                 {formatMandatSelectOption(m, getClientName(m.clientTenantId))}
               </option>
             ))}
-          </select>
+          </Select2>
         </div>
 
         {/* ONGLETS */}
@@ -379,7 +380,7 @@ export function CommunicationView() {
                   <label className="block text-xs font-medium text-gray-700 dark:text-gray-300">
                     Dossier Client concerné *
                   </label>
-                  <select
+                  <Select2
                     value={selectedMandatId}
                     onChange={(e) => setSelectedMandatId(e.target.value)}
                     required
@@ -391,7 +392,7 @@ export function CommunicationView() {
                         {formatMandatSelectOption(m, getClientName(m.clientTenantId))}
                       </option>
                     ))}
-                  </select>
+                  </Select2>
                 </div>
 
                 <div>
@@ -454,7 +455,7 @@ export function CommunicationView() {
                   <label className="block text-xs font-medium text-gray-700 dark:text-gray-300">
                     Dossier Client destinataire *
                   </label>
-                  <select
+                  <Select2
                     value={selectedMandatId}
                     onChange={(e) => setSelectedMandatId(e.target.value)}
                     required
@@ -466,7 +467,7 @@ export function CommunicationView() {
                         {formatMandatSelectOption(m, getClientName(m.clientTenantId))}
                       </option>
                     ))}
-                  </select>
+                  </Select2>
                 </div>
 
                 <div>

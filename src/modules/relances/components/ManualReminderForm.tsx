@@ -14,6 +14,7 @@ import {
   type ManualReminderFormValues,
 } from "../schemas/reminderForm.schema";
 import { REMINDER_LEVEL_LABELS } from "../utils/reminderLabels";
+import { Select2 } from "@/components/ui/Select2";
 
 type Props = {
   isSubmitting: boolean;
@@ -98,21 +99,21 @@ export function ManualReminderForm({
 
       <div data-form-field="channel">
         <Label>Canal</Label>
-        <select
+        <Select2
           className="h-11 w-full rounded-lg border border-gray-300 px-3 text-sm dark:border-gray-700 dark:bg-gray-900"
           {...register("channel")}
         >
           <option value="email">E-mail</option>
           <option value="sms">SMS</option>
           <option value="print">Courrier</option>
-        </select>
+        </Select2>
         {errors.channel ? (
           <p className="mt-1 text-xs text-red-600">{errors.channel.message}</p>
         ) : null}
       </div>
       <div data-form-field="level">
         <Label>Niveau affiché</Label>
-        <select
+        <Select2
           className="h-11 w-full rounded-lg border border-gray-300 px-3 text-sm dark:border-gray-700 dark:bg-gray-900"
           {...register("level", { valueAsNumber: true })}
         >
@@ -121,7 +122,7 @@ export function ManualReminderForm({
               {label}
             </option>
           ))}
-        </select>
+        </Select2>
         {errors.level ? (
           <p className="mt-1 text-xs text-red-600">{errors.level.message}</p>
         ) : null}

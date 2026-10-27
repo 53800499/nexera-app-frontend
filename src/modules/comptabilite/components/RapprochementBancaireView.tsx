@@ -5,6 +5,7 @@ import { useActionFeedback } from "@/shared/components/feedback";
 import { comptabiliteApi } from "../services/comptabiliteApi.service";
 import type { ComptaJournal } from "../types/comptabilite.types";
 import { BankIcon, CheckStampIcon, PlusIcon } from "./ComptaIcons";
+import { Select2 } from "@/components/ui/Select2";
 
 export const RapprochementBancaireView: React.FC = () => {
   const { showResult } = useActionFeedback();
@@ -139,7 +140,7 @@ export const RapprochementBancaireView: React.FC = () => {
         <label className="text-xs font-semibold text-gray-700 dark:text-gray-300">
           Compte de Banque (Journal Cible)
         </label>
-        <select
+        <Select2
           value={selectedJournal}
           onChange={(e) => setSelectedJournal(e.target.value)}
           className="mt-1 w-full max-w-md rounded-lg border border-gray-300 p-2 text-xs dark:border-gray-700 dark:bg-gray-800 dark:text-white"
@@ -149,7 +150,7 @@ export const RapprochementBancaireView: React.FC = () => {
               {j.codeJournal} — {j.libelle} ({j.compteContrepartie?.numero || "521"})
             </option>
           ))}
-        </select>
+        </Select2>
       </div>
 
       {/* État de Rapprochement Summary */}

@@ -12,6 +12,7 @@ import { SimulateurIndemniteModal } from "./SimulateurIndemniteModal";
 import { EyeIcon, PencilIcon, FileIcon, TimeIcon, CalenderIcon, UserIcon, CheckCircleIcon, PlusIcon, AlertIcon } from "@/icons";
 import { formatContractStatus, formatProbationStatus, formatContractType } from "../utils/rhFormatters";
 import { ErrorState } from "@/shared/components/feedback";
+import { Select2 } from "@/components/ui/Select2";
 
 export const ContratListView: React.FC = () => {
   const [contrats, setContrats] = useState<RhContrat[]>([]);
@@ -332,7 +333,7 @@ export const ContratListView: React.FC = () => {
           {/* Filtre Type de Contrat */}
           <div className="flex items-center gap-2 text-sm">
             <span className="text-xs font-semibold uppercase tracking-wider text-gray-400">Type :</span>
-            <select
+            <Select2
               value={typeFilter}
               onChange={(e) => setTypeFilter(e.target.value)}
               className="rounded-xl border border-gray-200 bg-white px-3 py-1.5 text-sm text-gray-700 shadow-2xs focus:border-brand-500 focus:outline-hidden dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
@@ -344,13 +345,13 @@ export const ContratListView: React.FC = () => {
               <option value="APPRENTISSAGE">Apprentissage</option>
               <option value="INTERIM">Intérim</option>
               <option value="CONSULTANT">Consultant</option>
-            </select>
+            </Select2>
           </div>
 
           {/* Filtre Statut */}
           <div className="flex items-center gap-2 text-sm">
             <span className="text-xs font-semibold uppercase tracking-wider text-gray-400">Statut :</span>
-            <select
+            <Select2
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
               className="rounded-xl border border-gray-200 bg-white px-3 py-1.5 text-sm text-gray-700 shadow-2xs focus:border-brand-500 focus:outline-hidden dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
@@ -361,7 +362,7 @@ export const ContratListView: React.FC = () => {
               <option value="SUSPENDU">Suspendu</option>
               <option value="TERMINE">Terminé / Clôturé</option>
               <option value="ROMPU">Rompu / Résilié</option>
-            </select>
+            </Select2>
           </div>
         </div>
 

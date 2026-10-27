@@ -40,6 +40,7 @@ import {
   invoiceFormSchema,
   type InvoiceFormValues,
 } from "../schemas/invoiceForm.schema";
+import { Select2 } from "@/components/ui/Select2";
 
 type Props = {
   isSubmitting: boolean;
@@ -340,7 +341,7 @@ export function InvoiceForm({
             <Label>
               Type de facture <span className="text-red-600">*</span>
             </Label>
-            <select
+            <Select2
               className="h-11 w-full rounded-lg border border-gray-300 px-3 text-sm dark:border-gray-700 dark:bg-gray-900"
               {...register("invoiceType")}
             >
@@ -349,7 +350,7 @@ export function InvoiceForm({
                   {option.label}
                 </option>
               ))}
-            </select>
+            </Select2>
             {errors.invoiceType ? (
               <p className="mt-1 text-xs text-red-600">
                 {errors.invoiceType.message}
@@ -430,7 +431,7 @@ export function InvoiceForm({
           </div>
           <div data-form-field="paymentTermId">
             <Label>Conditions de paiement</Label>
-            <select
+            <Select2
               className="h-11 w-full rounded-lg border border-gray-300 px-3 text-sm dark:border-gray-700 dark:bg-gray-900"
               {...register("paymentTermId")}
             >
@@ -440,7 +441,7 @@ export function InvoiceForm({
                   {term.name} ({term.days} j)
                 </option>
               ))}
-            </select>
+            </Select2>
             {errors.paymentTermId ? (
               <p className="mt-1 text-xs text-red-600">
                 {errors.paymentTermId.message}
@@ -571,7 +572,7 @@ export function InvoiceForm({
                 data-form-field={`lines.${index}.taxRateId`}
               >
                 <Label>TVA</Label>
-                <select
+                <Select2
                   className={`h-11 w-full rounded-lg border px-2 text-sm dark:bg-gray-900 ${
                     lineErrors?.taxRateId
                       ? "border-red-500 dark:border-red-500"
@@ -584,7 +585,7 @@ export function InvoiceForm({
                       {rate.rate}%
                     </option>
                   ))}
-                </select>
+                </Select2>
                 {lineErrors?.taxRateId ? (
                   <p className="mt-1 text-xs text-red-600">
                     {lineErrors.taxRateId.message}

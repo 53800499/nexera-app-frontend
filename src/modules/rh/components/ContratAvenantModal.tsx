@@ -7,6 +7,7 @@ import type { RhContrat, RhAmendmentType } from "../types/rh.types";
 import { useActionFeedback, useToast } from "@/shared/components/feedback";
 
 import { formatContractType } from "../utils/rhFormatters";
+import { Select2 } from "@/components/ui/Select2";
 
 interface Props {
   isOpen: boolean;
@@ -169,7 +170,7 @@ export const ContratAvenantModal: React.FC<Props> = ({
             <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wider mb-1.5">
               Objet Principal de l'Avenant
             </label>
-            <select
+            <Select2
               value={formData.typeModification}
               onChange={(e) =>
                 setFormData((prev) => ({
@@ -185,7 +186,7 @@ export const ContratAvenantModal: React.FC<Props> = ({
               <option value="LIEU_TRAVAIL">Mutation / Lieu de Travail</option>
               <option value="STATUT">Évolution de Statut / Catégorie</option>
               <option value="AUTRE">Autre Modification Contractuelle</option>
-            </select>
+            </Select2>
           </div>
         </div>
 

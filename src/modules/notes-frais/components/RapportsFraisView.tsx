@@ -10,6 +10,7 @@ import {
   useActionFeedbackStore,
 } from "@/shared/components/feedback";
 import { IconClose, IconChartBar } from "./NdfIcons";
+import { Select2 } from "@/components/ui/Select2";
 
 export const RapportsFraisView: React.FC = () => {
   const { runAction } = useActionFeedback();
@@ -263,7 +264,7 @@ export const RapportsFraisView: React.FC = () => {
                 <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300">
                   Salarié déclarant *
                 </label>
-                <select
+                <Select2
                   required
                   value={employeRefId}
                   onChange={(e) => setEmployeRefId(e.target.value)}
@@ -275,7 +276,7 @@ export const RapportsFraisView: React.FC = () => {
                       {emp.matricule} - {emp.nom} {emp.prenoms}
                     </option>
                   ))}
-                </select>
+                </Select2>
               </div>
 
               <div>
@@ -323,7 +324,7 @@ export const RapportsFraisView: React.FC = () => {
                 <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300">
                   Ordre de Mission Associé (Optionnel)
                 </label>
-                <select
+                <Select2
                   value={missionId}
                   onChange={(e) => setMissionId(e.target.value)}
                   className="mt-1 w-full rounded-lg border border-gray-300 bg-white p-2 text-sm text-gray-900 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
@@ -334,14 +335,14 @@ export const RapportsFraisView: React.FC = () => {
                       {m.objet} ({m.lieuDestination || "Bénin"})
                     </option>
                   ))}
-                </select>
+                </Select2>
               </div>
 
               <div>
                 <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300">
                   Avance de Trésorerie à Imputer (Optionnel)
                 </label>
-                <select
+                <Select2
                   value={avanceFraisId}
                   onChange={(e) => setAvanceFraisId(e.target.value)}
                   className="mt-1 w-full rounded-lg border border-gray-300 bg-white p-2 text-sm text-gray-900 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
@@ -352,7 +353,7 @@ export const RapportsFraisView: React.FC = () => {
                       Avance du {new Date(a.dateVersement).toLocaleDateString("fr-FR")} - {formatCurrency(a.montant)} (Statut: {a.statut})
                     </option>
                   ))}
-                </select>
+                </Select2>
               </div>
 
               <div className="flex justify-end gap-3 pt-4 border-t border-gray-100 dark:border-gray-800">

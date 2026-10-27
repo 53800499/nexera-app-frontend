@@ -23,6 +23,7 @@ import {
 } from "@/icons";
 import { useActionFeedback, useToast } from "@/shared/components/feedback";
 import { FormErrorAlert, useFormError } from "./FormErrorAlert";
+import { Select2 } from "@/components/ui/Select2";
 
 export const VeilleReferentielView: React.FC = () => {
   const { confirm, showResult } = useActionFeedback();
@@ -793,7 +794,7 @@ export const VeilleReferentielView: React.FC = () => {
         {/* Filtres contextuels selon l'onglet */}
         <div className="flex items-center gap-2 flex-wrap">
           {activeTab === "VEILLE" && (
-            <select
+            <Select2
               value={filterVeilleStatut}
               onChange={(e) => setFilterVeilleStatut(e.target.value)}
               className="rounded-lg border border-gray-300 bg-white px-2.5 py-1.5 text-xs font-medium text-gray-700 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300"
@@ -804,12 +805,12 @@ export const VeilleReferentielView: React.FC = () => {
               <option value="PARAMETRAGE_EN_COURS">Paramétrage en cours</option>
               <option value="APPLIQUEE">Appliquée</option>
               <option value="SANS_IMPACT_LOGICIEL">Sans impact logiciel</option>
-            </select>
+            </Select2>
           )}
 
           {activeTab === "BAREMES" && (
             <>
-              <select
+              <Select2
                 value={filterBaremeStatut}
                 onChange={(e) => setFilterBaremeStatut(e.target.value)}
                 className="rounded-lg border border-gray-300 bg-white px-2.5 py-1.5 text-xs font-medium text-gray-700 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300"
@@ -818,9 +819,9 @@ export const VeilleReferentielView: React.FC = () => {
                 <option value="ACTIF">Actif</option>
                 <option value="BROUILLON">Brouillon</option>
                 <option value="REMPLACE">Remplacé / Obsolète</option>
-              </select>
+              </Select2>
 
-              <select
+              <Select2
                 value={filterBaremeType}
                 onChange={(e) => setFilterBaremeType(e.target.value)}
                 className="rounded-lg border border-gray-300 bg-white px-2.5 py-1.5 text-xs font-medium text-gray-700 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300"
@@ -831,12 +832,12 @@ export const VeilleReferentielView: React.FC = () => {
                     {t.code} — {t.libelle}
                   </option>
                 ))}
-              </select>
+              </Select2>
             </>
           )}
 
           {activeTab === "PARAMETRES" && (
-            <select
+            <Select2
               value={filterParamType}
               onChange={(e) => setFilterParamType(e.target.value)}
               className="rounded-lg border border-gray-300 bg-white px-2.5 py-1.5 text-xs font-medium text-gray-700 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300"
@@ -846,7 +847,7 @@ export const VeilleReferentielView: React.FC = () => {
               <option value="POURCENTAGE">Pourcentage</option>
               <option value="TEXTE">Texte</option>
               <option value="BOOLEEN">Booléen</option>
-            </select>
+            </Select2>
           )}
         </div>
       </div>
@@ -1267,7 +1268,7 @@ export const VeilleReferentielView: React.FC = () => {
                   <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">
                     Type de source *
                   </label>
-                  <select
+                  <Select2
                     value={sourceForm.typeSource}
                     onChange={(e) => setSourceForm({ ...sourceForm, typeSource: e.target.value })}
                     className="w-full rounded-lg border border-gray-300 p-2 text-xs dark:border-gray-700 dark:bg-gray-900 dark:text-white"
@@ -1279,7 +1280,7 @@ export const VeilleReferentielView: React.FC = () => {
                     <option value="CODE_GENERAL_IMPOTS">Code Général des Impôts</option>
                     <option value="DECISION_JUSTICE">Décision de justice</option>
                     <option value="AUTRE">Autre source légale</option>
-                  </select>
+                  </Select2>
                 </div>
 
                 <div>
@@ -1343,7 +1344,7 @@ export const VeilleReferentielView: React.FC = () => {
                   <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">
                     Statut de veille
                   </label>
-                  <select
+                  <Select2
                     value={sourceForm.statutVeille}
                     onChange={(e) => setSourceForm({ ...sourceForm, statutVeille: e.target.value })}
                     className="w-full rounded-lg border border-gray-300 p-2 text-xs dark:border-gray-700 dark:bg-gray-900 dark:text-white"
@@ -1353,7 +1354,7 @@ export const VeilleReferentielView: React.FC = () => {
                     <option value="PARAMETRAGE_EN_COURS">Paramétrage en cours</option>
                     <option value="APPLIQUEE">Appliquée</option>
                     <option value="SANS_IMPACT_LOGICIEL">Sans impact logiciel</option>
-                  </select>
+                  </Select2>
                 </div>
               )}
 
@@ -1553,7 +1554,7 @@ export const VeilleReferentielView: React.FC = () => {
                     <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">
                       Type d'Impôt *
                     </label>
-                    <select
+                    <Select2
                       value={baremeForm.taxTypeId}
                       onChange={(e) => setBaremeForm({ ...baremeForm, taxTypeId: e.target.value })}
                       required
@@ -1565,14 +1566,14 @@ export const VeilleReferentielView: React.FC = () => {
                           {t.code} — {t.libelle}
                         </option>
                       ))}
-                    </select>
+                    </Select2>
                   </div>
 
                   <div>
                     <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">
                       Source Réglementaire *
                     </label>
-                    <select
+                    <Select2
                       value={baremeForm.sourceReglementaireId}
                       onChange={(e) => setBaremeForm({ ...baremeForm, sourceReglementaireId: e.target.value })}
                       required
@@ -1584,7 +1585,7 @@ export const VeilleReferentielView: React.FC = () => {
                           {s.reference}
                         </option>
                       ))}
-                    </select>
+                    </Select2>
                   </div>
                 </div>
               )}
@@ -1833,7 +1834,7 @@ export const VeilleReferentielView: React.FC = () => {
                   <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">
                     Type de valeur *
                   </label>
-                  <select
+                  <Select2
                     value={parametreForm.typeValeur}
                     onChange={(e) => setParametreForm({ ...parametreForm, typeValeur: e.target.value })}
                     className="w-full rounded-lg border border-gray-300 p-2 text-xs dark:border-gray-700 dark:bg-gray-900 dark:text-white"
@@ -1842,7 +1843,7 @@ export const VeilleReferentielView: React.FC = () => {
                     <option value="POURCENTAGE">Pourcentage</option>
                     <option value="TEXTE">Texte</option>
                     <option value="BOOLEEN">Booléen</option>
-                  </select>
+                  </Select2>
                 </div>
 
                 <div>
@@ -1877,7 +1878,7 @@ export const VeilleReferentielView: React.FC = () => {
                 <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">
                   Source Réglementaire Rattachée
                 </label>
-                <select
+                <Select2
                   value={parametreForm.sourceReglementaireId}
                   onChange={(e) => setParametreForm({ ...parametreForm, sourceReglementaireId: e.target.value })}
                   className="w-full rounded-lg border border-gray-300 p-2 text-xs dark:border-gray-700 dark:bg-gray-900 dark:text-white"
@@ -1888,7 +1889,7 @@ export const VeilleReferentielView: React.FC = () => {
                       {s.reference} — {s.titre}
                     </option>
                   ))}
-                </select>
+                </Select2>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
@@ -2084,7 +2085,7 @@ export const VeilleReferentielView: React.FC = () => {
                   <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">
                     Obligation Comptable *
                   </label>
-                  <select
+                  <Select2
                     value={regimeForm.obligationComptable}
                     onChange={(e) => setRegimeForm({ ...regimeForm, obligationComptable: e.target.value })}
                     className="w-full rounded-lg border border-gray-300 p-2 text-xs dark:border-gray-700 dark:bg-gray-900 dark:text-white"
@@ -2092,7 +2093,7 @@ export const VeilleReferentielView: React.FC = () => {
                     <option value="COMPTABILITE_COMPLETE">Comptabilité Complète (Système Normal)</option>
                     <option value="COMPTABILITE_SIMPLIFIEE">Comptabilité Simplifiée (Système Allégé)</option>
                     <option value="DECLARATION_FORFAITAIRE">Déclaration Forfaitaire / TPS</option>
-                  </select>
+                  </Select2>
                 </div>
               </div>
 

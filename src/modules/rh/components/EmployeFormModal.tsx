@@ -5,6 +5,7 @@ import { Modal } from "@/components/ui/modal";
 import { rhApi } from "../services/rhApi.service";
 import type { RhDepartement, RhEmploye, RhEtablissement, RhPoste } from "../types/rh.types";
 import { useActionFeedback, useToast } from "@/shared/components/feedback";
+import { Select2 } from "@/components/ui/Select2";
 
 interface Props {
   isOpen: boolean;
@@ -222,21 +223,21 @@ export const EmployeFormModal: React.FC<Props> = ({
             <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">
               Sexe
             </label>
-            <select
+            <Select2
               value={formData.sexe}
               onChange={(e) => setFormData({ ...formData, sexe: e.target.value as "M" | "F" })}
               className="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm dark:border-gray-700 dark:bg-gray-800 dark:text-white focus:ring-2 focus:ring-brand-500 outline-hidden"
             >
               <option value="M">Masculin</option>
               <option value="F">Féminin</option>
-            </select>
+            </Select2>
           </div>
 
           <div>
             <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">
               Situation Familiale
             </label>
-            <select
+            <Select2
               value={formData.situationFamiliale}
               onChange={(e) => setFormData({ ...formData, situationFamiliale: e.target.value })}
               className="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm dark:border-gray-700 dark:bg-gray-800 dark:text-white focus:ring-2 focus:ring-brand-500 outline-hidden"
@@ -246,7 +247,7 @@ export const EmployeFormModal: React.FC<Props> = ({
               <option value="DIVORCE">Divorcé(e)</option>
               <option value="VEUF">Veuf(ve)</option>
               <option value="PACS">Pacsé(e) / Union Légale</option>
-            </select>
+            </Select2>
           </div>
 
           <div>
@@ -291,7 +292,7 @@ export const EmployeFormModal: React.FC<Props> = ({
             <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">
               Statut Collaborateur
             </label>
-            <select
+            <Select2
               value={formData.statutEmploi}
               onChange={(e) => setFormData({ ...formData, statutEmploi: e.target.value })}
               className="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm dark:border-gray-700 dark:bg-gray-800 dark:text-white focus:ring-2 focus:ring-brand-500 outline-hidden"
@@ -302,7 +303,7 @@ export const EmployeFormModal: React.FC<Props> = ({
               <option value="DEMISSIONNE">Démissionné</option>
               <option value="LICENCIE">Licencié</option>
               <option value="RETRAITE">Retraité</option>
-            </select>
+            </Select2>
           </div>
 
           <div>
@@ -380,7 +381,7 @@ export const EmployeFormModal: React.FC<Props> = ({
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
               <div>
                 <label className="block font-semibold mb-1 text-gray-600 dark:text-gray-400">Établissement</label>
-                <select
+                <Select2
                   value={formData.etablissementId}
                   onChange={(e) => setFormData({ ...formData, etablissementId: e.target.value })}
                   className="w-full rounded-xl border border-gray-300 p-2 dark:border-gray-700 dark:bg-gray-800 dark:text-white focus:ring-2 focus:ring-brand-500 outline-hidden"
@@ -391,12 +392,12 @@ export const EmployeFormModal: React.FC<Props> = ({
                       {e.raisonSociale}
                     </option>
                   ))}
-                </select>
+                </Select2>
               </div>
 
               <div>
                 <label className="block font-semibold mb-1 text-gray-600 dark:text-gray-400">Département</label>
-                <select
+                <Select2
                   value={formData.departementId}
                   onChange={(e) => setFormData({ ...formData, departementId: e.target.value })}
                   className="w-full rounded-xl border border-gray-300 p-2 dark:border-gray-700 dark:bg-gray-800 dark:text-white focus:ring-2 focus:ring-brand-500 outline-hidden"
@@ -409,12 +410,12 @@ export const EmployeFormModal: React.FC<Props> = ({
                         {d.libelle}
                       </option>
                     ))}
-                </select>
+                </Select2>
               </div>
 
               <div>
                 <label className="block font-semibold mb-1 text-gray-600 dark:text-gray-400">Poste</label>
-                <select
+                <Select2
                   value={formData.posteId}
                   onChange={(e) => {
                     const pId = e.target.value;
@@ -437,7 +438,7 @@ export const EmployeFormModal: React.FC<Props> = ({
                         {p.intitule}
                       </option>
                     ))}
-                </select>
+                </Select2>
               </div>
             </div>
           </div>

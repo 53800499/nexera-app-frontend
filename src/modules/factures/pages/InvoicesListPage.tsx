@@ -17,6 +17,7 @@ import {
   INVOICE_STATUS_LABELS,
   INVOICE_TYPE_LABELS,
 } from "../utils/invoiceLabels";
+import { Select2 } from "@/components/ui/Select2";
 
 const STATUS_FILTERS: { value: string; label: string }[] = [
   { value: "", label: "Tous les statuts" },
@@ -90,7 +91,7 @@ export default function InvoicesListPage() {
             />
           </div>
           <div>
-            <select
+            <Select2
               value={status}
               onChange={(event) => {
                 setStatus(event.target.value);
@@ -103,10 +104,10 @@ export default function InvoicesListPage() {
                   {option.label}
                 </option>
               ))}
-            </select>
+            </Select2>
           </div>
           <div>
-            <select
+            <Select2
               value={invoiceType}
               onChange={(event) => {
                 setInvoiceType(event.target.value);
@@ -119,7 +120,7 @@ export default function InvoicesListPage() {
                   {option.label}
                 </option>
               ))}
-            </select>
+            </Select2>
           </div>
           <button
             type="submit"

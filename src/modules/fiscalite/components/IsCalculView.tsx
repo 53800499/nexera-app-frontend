@@ -3,13 +3,14 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { fiscaliteApi } from "../services/fiscaliteApi.service";
-import type { TaxContribuable, TaxExerciceFiscal } from "../types/fiscalite.types";
+import type { TaxContribuable, TaxExerciceFiscal, DonneesComptablesIs } from "../types/fiscalite.types";
 import { CalculatorIcon, SyncIcon } from "./FiscaliteIcons";
 import { ChevronLeftIcon, PlusIcon, CheckCircleIcon, DocsIcon } from "@/icons";
 import { useActionFeedback, useToast } from "@/shared/components/feedback";
 import { useFiscalitePdf } from "../pdf";
 import { FiscalitePdfPreviewModal } from "./FiscalitePdfPreviewModal";
 import { FormErrorAlert, useFormError } from "./FormErrorAlert";
+import { Select2 } from "@/components/ui/Select2";
 
 export const IsCalculView: React.FC = () => {
   const { confirm, showResult } = useActionFeedback();
@@ -28,6 +29,9 @@ export const IsCalculView: React.FC = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [actionLoading, setActionLoading] = useState(false);
   const [isCreating, setIsCreating] = useState(false);
+  const [comptaSyncData, setComptaSyncData] = useState<DonneesComptablesIs | null>(null);
+  const [isSyncingCompta, setIsSyncingCompta] = useState(false);
+  const [showComptaDetails, setShowComptaDetails] = useState(false);
 
   // Gestion des erreurs de formulaire
   const { error: exerciceError, captureError: captureExerciceError, clearError: clearExerciceError } = useFormError();
@@ -82,8 +86,35 @@ export const IsCalculView: React.FC = () => {
         setResComptable(detailed.calculIs.resultatComptableNet || 0);
         setProduitsEncaissables(detailed.calculIs.produitsEncaissables || 0);
       }
+      try {
+        const cData = await fiscaliteApi.getDonneesComptablesPourIs(id);
+        setComptaSyncData(cData);
+      } catch {
+        setComptaSyncData(null);
+      }
     } catch (e) {
       console.error(e);
+    }
+  };
+
+  const handleSyncCompta = async () => {
+    if (!selectedEx) return;
+    setIsSyncingCompta(true);
+    try {
+      const res = await fiscaliteApi.synchroniserIsAvecCompta(selectedEx.id);
+      setComptaSyncData(res.donneesComptables);
+      setResComptable(res.donneesComptables.resultatComptableNet);
+      setProduitsEncaissables(res.donneesComptables.produitsEncaissables);
+      await handleSelectExercice(selectedEx.id);
+      await loadData();
+      toast.success(
+        "Synchronisation avec la Comptabilité réussie ✓",
+        `Résultat net extrait : ${formatCurrency(res.donneesComptables.resultatComptableNet)} • Produits : ${formatCurrency(res.donneesComptables.produitsEncaissables)} (${res.donneesComptables.nombreEcrituresComptabilisees} écritures analysées)`
+      );
+    } catch (err: any) {
+      toast.error("Erreur de synchronisation", err.message || "Impossible d'extraire les données du Grand Livre comptable.");
+    } finally {
+      setIsSyncingCompta(false);
     }
   };
 
@@ -169,10 +200,10 @@ export const IsCalculView: React.FC = () => {
   const handleValiderTransmissionM3 = async () => {
     if (!selectedEx) return;
     const confirmed = await confirm({
-      title: "Valider le calcul et transmettre l'OD à M3 ?",
+      title: "Valider le calcul et comptabiliser l'impôt ?",
       message:
-        "Cette action fige le calcul d'IS pour l'exercice et génère l'écriture comptable OD (Débit 695 / Crédit 444) dans le grand livre.",
-      confirmLabel: "Valider & Transmettre à M3",
+        "Cette action fige le calcul d'IS pour l'exercice et génère l'écriture comptable d'impôt sur les sociétés (comptes 695 / 444) dans le Grand Livre.",
+      confirmLabel: "Valider & Comptabiliser",
       cancelLabel: "Annuler",
       variant: "warning",
     });
@@ -183,14 +214,14 @@ export const IsCalculView: React.FC = () => {
       const res = await fiscaliteApi.validerIsTransmissionM3(selectedEx.id);
       await showResult({
         variant: "success",
-        title: "Validation & Transmission M3",
-        message: res.message || "L'IS est validé définitivement. L'écriture OD (695 / 444) a été enregistrée dans M3.",
+        title: "Validation & Comptabilisation de l'IS",
+        message: res.message || "L'IS est validé définitivement. L'écriture d'impôt sur les sociétés (comptes 695 / 444) a été enregistrée en comptabilité.",
         closeLabel: "Parfait",
       });
       await handleSelectExercice(selectedEx.id);
       await loadData();
     } catch (err: any) {
-      toast.error("Erreur de transmission", err.message || "Erreur validation transmission M3");
+      toast.error("Erreur de comptabilisation", err.message || "Erreur lors de la validation et comptabilisation de l'IS");
     } finally {
       setActionLoading(false);
     }
@@ -268,7 +299,7 @@ export const IsCalculView: React.FC = () => {
         <div className="flex items-center gap-2">
           <span className="font-bold">EF-016 &amp; EF-045 :</span>
           <span>
-            L&apos;IS dû est obligatoirement le maximum entre le taux proportionnel au résultat fiscal et le minimum de perception. La validation génère l&apos;écriture OD 695 / 444 vers M3.
+            L&apos;IS dû est obligatoirement le maximum entre le taux proportionnel au résultat fiscal et le minimum de perception. La validation génère automatiquement l&apos;écriture d&apos;impôt (comptes 695 / 444) en comptabilité.
           </span>
         </div>
         <span className="hidden sm:inline font-mono text-xs font-semibold px-2.5 py-1 bg-amber-200/60 dark:bg-amber-900/60 rounded">
@@ -368,6 +399,15 @@ export const IsCalculView: React.FC = () => {
 
                   <div className="flex flex-wrap items-center gap-2">
                     <button
+                      onClick={handleSyncCompta}
+                      disabled={isSyncingCompta || actionLoading}
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-2 text-xs font-medium text-white hover:bg-indigo-700 transition shadow-sm"
+                      title="Importer les données réelles de la comptabilité générale (Grand Livre)"
+                    >
+                      <SyncIcon className={`h-3.5 w-3.5 shrink-0 ${isSyncingCompta ? "animate-spin" : ""}`} />
+                      <span>{isSyncingCompta ? "Importation..." : "Importer de la comptabilité"}</span>
+                    </button>
+                    <button
                       onClick={handleCalculerIs}
                       disabled={actionLoading}
                       className="inline-flex items-center gap-1.5 rounded-lg bg-amber-600 px-4 py-2 text-xs font-medium text-white hover:bg-amber-700 transition shadow-sm"
@@ -383,12 +423,12 @@ export const IsCalculView: React.FC = () => {
                         className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-4 py-2 text-xs font-medium text-white hover:bg-emerald-700 transition shadow-sm"
                       >
                         <CheckCircleIcon className="h-3.5 w-3.5 shrink-0" />
-                        <span>Valider &amp; Transmettre à M3 (695 / 444)</span>
+                        <span>Valider &amp; Comptabiliser (695 / 444)</span>
                       </button>
                     ) : calc ? (
                       <span className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400 text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60">
                         <CheckCircleIcon className="h-3.5 w-3.5" />
-                        <span>Validé &amp; Transmis M3</span>
+                        <span>Validé &amp; Comptabilisé</span>
                       </span>
                     ) : null}
 
@@ -414,11 +454,131 @@ export const IsCalculView: React.FC = () => {
                   </div>
                 </div>
 
+                {/* Panneau de Liaison Comptabilité M3 (EF-044 / EF-019) */}
+                <div className="rounded-xl border border-indigo-200/80 bg-gradient-to-r from-indigo-50/50 via-white to-indigo-50/30 p-4 dark:border-indigo-900/50 dark:from-indigo-950/20 dark:via-gray-800 dark:to-indigo-950/10 shadow-sm space-y-3">
+                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-indigo-100 dark:border-indigo-900/40 pb-2">
+                    <div className="flex items-center gap-2">
+                      <span className="flex h-2.5 w-2.5 rounded-full bg-emerald-500 animate-pulse" />
+                      <span className="text-xs font-bold uppercase tracking-wider text-indigo-950 dark:text-indigo-200">
+                        Données de la Comptabilité Générale (Grand Livre SYSCOHADA)
+                      </span>
+                      {comptaSyncData && (
+                        <span className="text-[11px] px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800 dark:bg-indigo-900/50 dark:text-indigo-300 font-semibold">
+                          Exercice comptable : {comptaSyncData.statutExerciceComptable}
+                        </span>
+                      )}
+                    </div>
+                    <div className="flex items-center gap-3">
+                      {comptaSyncData && (
+                        <span className="text-xs text-gray-500 dark:text-gray-400">
+                          {comptaSyncData.nombreEcrituresComptabilisees} écriture(s) • {comptaSyncData.nombreLignesAnalyses} ligne(s)
+                        </span>
+                      )}
+                      <button
+                        type="button"
+                        onClick={handleSyncCompta}
+                        disabled={isSyncingCompta}
+                        className="text-xs font-semibold text-indigo-600 hover:text-indigo-800 dark:text-indigo-400 hover:underline inline-flex items-center gap-1"
+                      >
+                        <SyncIcon className={`h-3 w-3 ${isSyncingCompta ? "animate-spin" : ""}`} />
+                        <span>{isSyncingCompta ? "Lecture..." : "Actualiser soldes"}</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  {comptaSyncData ? (
+                    <div className="space-y-3">
+                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+                        <div className="bg-white/80 dark:bg-gray-800/80 p-2.5 rounded-lg border border-indigo-100 dark:border-indigo-900/30">
+                          <span className="text-gray-500 dark:text-gray-400 block">Total Produits (Cl. 7)</span>
+                          <span className="text-sm font-bold text-emerald-600 dark:text-emerald-400 mt-0.5 block">
+                            {formatCurrency(comptaSyncData.totalProduitsClasse7)}
+                          </span>
+                        </div>
+                        <div className="bg-white/80 dark:bg-gray-800/80 p-2.5 rounded-lg border border-indigo-100 dark:border-indigo-900/30">
+                          <span className="text-gray-500 dark:text-gray-400 block">Total Charges (Cl. 6)</span>
+                          <span className="text-sm font-bold text-rose-600 dark:text-rose-400 mt-0.5 block">
+                            {formatCurrency(comptaSyncData.totalChargesClasse6)}
+                          </span>
+                        </div>
+                        <div className="bg-white/80 dark:bg-gray-800/80 p-2.5 rounded-lg border border-indigo-100 dark:border-indigo-900/30">
+                          <span className="text-gray-500 dark:text-gray-400 block">Résultat Net (7 - 6)</span>
+                          <span className={`text-sm font-bold mt-0.5 block ${comptaSyncData.resultatComptableNet >= 0 ? "text-indigo-900 dark:text-indigo-200" : "text-rose-600"}`}>
+                            {formatCurrency(comptaSyncData.resultatComptableNet)}
+                          </span>
+                        </div>
+                        <div className="bg-white/80 dark:bg-gray-800/80 p-2.5 rounded-lg border border-indigo-100 dark:border-indigo-900/30">
+                          <span className="text-gray-500 dark:text-gray-400 block">CA Encaissable (70x)</span>
+                          <span className="text-sm font-bold text-gray-900 dark:text-white mt-0.5 block">
+                            {formatCurrency(comptaSyncData.chiffreAffairesClasse70)}
+                          </span>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center justify-between text-xs pt-1">
+                        <button
+                          type="button"
+                          onClick={() => setShowComptaDetails(!showComptaDetails)}
+                          className="text-xs text-indigo-700 dark:text-indigo-300 font-semibold hover:underline"
+                        >
+                          {showComptaDetails ? "Masquer le détail des comptes Classes 6 & 7 ▲" : "Afficher le détail des comptes Classes 6 & 7 ▼"}
+                        </button>
+                        <span className="text-[11px] text-gray-500 dark:text-gray-400">
+                          Dernière lecture enregistrée (EF-044) : {new Date(comptaSyncData.derniereLecture).toLocaleTimeString("fr-FR")}
+                        </span>
+                      </div>
+
+                      {showComptaDetails && (
+                        <div className="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs max-h-48 overflow-y-auto border-t border-indigo-100 dark:border-indigo-900/30 pt-2">
+                          <div className="space-y-1">
+                            <span className="font-bold text-rose-700 dark:text-rose-300 block">Charges Classe 6</span>
+                            {comptaSyncData.detailsClasses.classe6Charges.length === 0 ? (
+                              <p className="text-gray-400 italic">Aucune charge mouvementée.</p>
+                            ) : (
+                              comptaSyncData.detailsClasses.classe6Charges.map((c) => (
+                                <div key={c.numero} className="flex justify-between py-0.5 border-b border-gray-100 dark:border-gray-800 text-[11px]">
+                                  <span className="truncate pr-2">{c.numero} • {c.libelle}</span>
+                                  <span className="font-semibold text-rose-600">{formatCurrency(c.solde)}</span>
+                                </div>
+                              ))
+                            )}
+                          </div>
+                          <div className="space-y-1">
+                            <span className="font-bold text-emerald-700 dark:text-emerald-300 block">Produits Classe 7</span>
+                            {comptaSyncData.detailsClasses.classe7Produits.length === 0 ? (
+                              <p className="text-gray-400 italic">Aucun produit mouvementé.</p>
+                            ) : (
+                              comptaSyncData.detailsClasses.classe7Produits.map((p) => (
+                                <div key={p.numero} className="flex justify-between py-0.5 border-b border-gray-100 dark:border-gray-800 text-[11px]">
+                                  <span className="truncate pr-2">{p.numero} • {p.libelle}</span>
+                                  <span className="font-semibold text-emerald-600">{formatCurrency(p.solde)}</span>
+                                </div>
+                              ))
+                            )}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  ) : (
+                    <div className="flex items-center justify-between text-xs text-indigo-800 dark:text-indigo-300">
+                      <span>Cliquez sur &quot;Importer de la comptabilité&quot; pour charger automatiquement les soldes réels des comptes de charges et de produits.</span>
+                      <button
+                        type="button"
+                        onClick={handleSyncCompta}
+                        disabled={isSyncingCompta}
+                        className="px-3 py-1 rounded bg-indigo-600 text-white font-medium hover:bg-indigo-700 shadow-sm transition"
+                      >
+                        {isSyncingCompta ? "Importation..." : "Importer maintenant"}
+                      </button>
+                    </div>
+                  )}
+                </div>
+
                 {/* Paramètres d'assiette */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-gray-50 dark:bg-gray-700/30 p-4 rounded-xl">
                   <div>
                     <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">
-                      Résultat comptable net avant impôt (M3)
+                      Résultat comptable net avant impôt
                     </label>
                     <input
                       type="number"
@@ -691,14 +851,14 @@ export const IsCalculView: React.FC = () => {
                 <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">
                   Sens du retraitement
                 </label>
-                <select
+                <Select2
                   value={retraitementSens}
                   onChange={(e) => setRetraitementSens(e.target.value as any)}
                   className="w-full rounded-lg border border-gray-300 p-2 text-sm dark:border-gray-700 dark:bg-gray-900 dark:text-white"
                 >
                   <option value="REINTEGRATION">+ Réintégration fiscale (Augmente le résultat)</option>
                   <option value="DEDUCTION">- Déduction extracomptable (Diminue le résultat)</option>
-                </select>
+                </Select2>
               </div>
 
               <div>

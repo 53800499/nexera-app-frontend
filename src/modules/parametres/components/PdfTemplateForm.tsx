@@ -12,6 +12,7 @@ import {
   type PdfTemplateFormValues,
 } from "../schemas/settingsForm.schema";
 import type { PdfTemplate } from "../types/settings.types";
+import { Select2 } from "@/components/ui/Select2";
 
 type Props = {
   template: PdfTemplate;
@@ -97,7 +98,7 @@ export function PdfTemplateForm({
         </div>
         <div data-form-field="layoutType">
           <Label>Mise en page</Label>
-          <select
+          <Select2
             {...register("layoutType")}
             disabled={readOnly}
             className="h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 text-sm dark:border-gray-700 dark:bg-gray-900"
@@ -105,11 +106,11 @@ export function PdfTemplateForm({
             <option value="classic">Classique</option>
             <option value="modern">Moderne</option>
             <option value="minimal">Minimal</option>
-          </select>
+          </Select2>
         </div>
         <div>
           <Label>Police</Label>
-          <select
+          <Select2
             {...register("fontFamily")}
             disabled={readOnly}
             className="h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 text-sm dark:border-gray-700 dark:bg-gray-900"
@@ -117,7 +118,7 @@ export function PdfTemplateForm({
             <option value="Helvetica">Helvetica</option>
             <option value="Times-Roman">Times Roman</option>
             <option value="Courier">Courier</option>
-          </select>
+          </Select2>
         </div>
       </div>
 

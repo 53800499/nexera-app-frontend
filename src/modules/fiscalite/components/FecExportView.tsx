@@ -8,6 +8,7 @@ import { FileAuditIcon } from "./FiscaliteIcons";
 import { ChevronLeftIcon, DownloadIcon } from "@/icons";
 import { useActionFeedback, useToast } from "@/shared/components/feedback";
 import { FormErrorAlert, useFormError } from "./FormErrorAlert";
+import { Select2 } from "@/components/ui/Select2";
 
 export const FecExportView: React.FC = () => {
   const toast = useToast();
@@ -147,14 +148,14 @@ export const FecExportView: React.FC = () => {
               <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">
                 Séparateur de colonnes (Art. 6)
               </label>
-              <select
+              <Select2
                 value={separateur}
                 onChange={(e) => setSeparateur(e.target.value as any)}
                 className="w-full rounded-lg border border-gray-300 p-2 text-sm dark:border-gray-700 dark:bg-gray-900 dark:text-white"
               >
                 <option value="POINT_VIRGULE">Point-virgule (;) — Recommandé Excel / CSV</option>
                 <option value="TABULATION">Tabulation (\t) — Format officiel DGI / TXT</option>
-              </select>
+              </Select2>
             </div>
 
             <div>

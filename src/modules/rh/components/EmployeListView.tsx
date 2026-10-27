@@ -9,6 +9,7 @@ import { ContratFormModal } from "./ContratFormModal";
 import { GroupIcon, EyeIcon, PlusIcon, PencilIcon, TrashBinIcon, DocsIcon, LockIcon } from "@/icons";
 import { useActionFeedback, ErrorState } from "@/shared/components/feedback";
 import { getEmployeeStatusBadge } from "../utils/rhFormatters";
+import { Select2 } from "@/components/ui/Select2";
 
 export const EmployeListView: React.FC = () => {
   const { runAction } = useActionFeedback();
@@ -129,7 +130,7 @@ export const EmployeListView: React.FC = () => {
         <div className="flex items-center gap-3">
           <div className="flex items-center gap-2">
             <span className="text-xs font-semibold text-gray-500">Statut :</span>
-            <select
+            <Select2
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
               className="rounded-xl border border-gray-300 px-3 py-2 text-sm dark:border-gray-700 dark:bg-gray-800 dark:text-white focus:ring-2 focus:ring-brand-500 outline-hidden"
@@ -141,7 +142,7 @@ export const EmployeListView: React.FC = () => {
               <option value="DEMISSIONNE">Démissionné</option>
               <option value="LICENCIE">Licencié</option>
               <option value="RETRAITE">Retraité</option>
-            </select>
+            </Select2>
           </div>
 
           <div className="rounded-xl bg-gray-100 px-3 py-1.5 text-xs font-bold text-gray-700 dark:bg-gray-800 dark:text-gray-300">

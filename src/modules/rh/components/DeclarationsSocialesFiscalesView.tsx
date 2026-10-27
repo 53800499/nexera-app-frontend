@@ -6,6 +6,7 @@ import type { RhDeclarationSocialeFiscale } from "../types/rh.types";
 import { DocsIcon } from "@/icons";
 import { formatDeclarationType, formatDeclarationStatus } from "../utils/rhFormatters";
 import { ErrorState } from "@/shared/components/feedback";
+import { Select2 } from "@/components/ui/Select2";
 
 export const DeclarationsSocialesFiscalesView: React.FC = () => {
   const [declarations, setDeclarations] = useState<RhDeclarationSocialeFiscale[]>([]);
@@ -58,14 +59,14 @@ export const DeclarationsSocialesFiscalesView: React.FC = () => {
         </div>
         <div className="flex items-center gap-2 text-sm">
           <span className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Année :</span>
-          <select
+          <Select2
             value={annee}
             onChange={(e) => setAnnee(parseInt(e.target.value, 10))}
             className="rounded-xl border border-gray-200 bg-white px-3 py-1.5 text-sm font-bold text-gray-700 shadow-2xs focus:border-brand-500 focus:outline-hidden dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
           >
             <option value={2026}>2026 (CGI 2026)</option>
             <option value={2025}>2025</option>
-          </select>
+          </Select2>
         </div>
       </div>
 

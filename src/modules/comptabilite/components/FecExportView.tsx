@@ -5,6 +5,7 @@ import { useActionFeedback } from "@/shared/components/feedback";
 import { comptabiliteApi } from "../services/comptabiliteApi.service";
 import type { ComptaExercice, ComptaFecExport } from "../types/comptabilite.types";
 import { DocumentArrowDownIcon, EyeIcon } from "./ComptaIcons";
+import { Select2 } from "@/components/ui/Select2";
 
 export const FecExportView: React.FC = () => {
   const { showResult } = useActionFeedback();
@@ -98,7 +99,7 @@ export const FecExportView: React.FC = () => {
             <label className="text-xs font-semibold text-gray-700 dark:text-gray-300">
               Exercice Comptable
             </label>
-            <select
+            <Select2
               value={selectedExercice}
               onChange={(e) => {
                 setSelectedExercice(e.target.value);
@@ -111,14 +112,14 @@ export const FecExportView: React.FC = () => {
                   Exercice {ex.annee} ({ex.statut})
                 </option>
               ))}
-            </select>
+            </Select2>
           </div>
 
           <div>
             <label className="text-xs font-semibold text-gray-700 dark:text-gray-300">
               Format de Délimitation
             </label>
-            <select
+            <Select2
               value={format}
               onChange={(e: any) => setFormat(e.target.value)}
               className="mt-1 w-full rounded-lg border border-gray-300 p-2.5 text-xs dark:border-gray-700 dark:bg-gray-800 dark:text-white"
@@ -126,14 +127,14 @@ export const FecExportView: React.FC = () => {
               <option value="CSV">CSV standard (Séparateur point-virgule ';')</option>
               <option value="TXT_TAB">Texte tabulé (Séparateur tabulation '\t')</option>
               <option value="TXT_PIPE">Texte délimité par barre verticale '|'</option>
-            </select>
+            </Select2>
           </div>
 
           <div>
             <label className="text-xs font-semibold text-gray-700 dark:text-gray-300">
               Motif de l'Export
             </label>
-            <select
+            <Select2
               value={motif}
               onChange={(e: any) => setMotif(e.target.value)}
               className="mt-1 w-full rounded-lg border border-gray-300 p-2.5 text-xs dark:border-gray-700 dark:bg-gray-800 dark:text-white"
@@ -141,7 +142,7 @@ export const FecExportView: React.FC = () => {
               <option value="A_LA_DEMANDE">À la demande / Contrôle interne</option>
               <option value="CONTROLE_FISCAL">Contrôle fiscal officiel DGI</option>
               <option value="ARCHIVAGE">Archivage annuel légal</option>
-            </select>
+            </Select2>
           </div>
         </div>
 

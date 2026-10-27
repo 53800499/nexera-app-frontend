@@ -33,6 +33,7 @@ import {
   TableIcon,
   BoxIcon,
 } from "@/icons";
+import { Select2 } from "@/components/ui/Select2";
 
 interface BaremesFiscauxParamViewProps {
   onRefreshParent?: () => void;
@@ -1434,7 +1435,7 @@ export const BaremesFiscauxParamView: React.FC<BaremesFiscauxParamViewProps> = (
                 <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300">
                   Barème ITS appliqué
                 </label>
-                <select
+                <Select2
                   value={simulBaremeId}
                   onChange={(e) => setSimulBaremeId(e.target.value)}
                   className="mt-1 w-full rounded-xl border border-gray-200 bg-white py-2 px-3 text-xs font-medium text-gray-900 focus:border-brand-500 focus:outline-hidden dark:border-gray-800 dark:bg-gray-800 dark:text-white"
@@ -1444,7 +1445,7 @@ export const BaremesFiscauxParamView: React.FC<BaremesFiscauxParamViewProps> = (
                       {b.libelle}
                     </option>
                   ))}
-                </select>
+                </Select2>
               </div>
 
               {/* Mois de paie (pour ORTB) */}
@@ -1452,7 +1453,7 @@ export const BaremesFiscauxParamView: React.FC<BaremesFiscauxParamViewProps> = (
                 <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300">
                   Mois d'imposition
                 </label>
-                <select
+                <Select2
                   value={simulMois}
                   onChange={(e) => setSimulMois(Number(e.target.value))}
                   className="mt-1 w-full rounded-xl border border-gray-200 bg-white py-2 px-3 text-xs font-medium text-gray-900 focus:border-brand-500 focus:outline-hidden dark:border-gray-800 dark:bg-gray-800 dark:text-white"
@@ -1461,7 +1462,7 @@ export const BaremesFiscauxParamView: React.FC<BaremesFiscauxParamViewProps> = (
                   <option value={3}>Mars (+ Redevance ORTB 1 000 FCFA)</option>
                   <option value={6}>Juin (+ Redevance ORTB 3 000 FCFA si {">"} 1ère tranche)</option>
                   <option value={12}>Décembre (Clôture fiscale)</option>
-                </select>
+                </Select2>
               </div>
 
               {/* Options de cotisations */}
@@ -1718,7 +1719,7 @@ export const BaremesFiscauxParamView: React.FC<BaremesFiscauxParamViewProps> = (
               <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300">
                 Mode de Calcul
               </label>
-              <select
+              <Select2
                 value={baremeForm.modeCalcul}
                 onChange={(e) => setBaremeForm({ ...baremeForm, modeCalcul: e.target.value as any })}
                 className="mt-1 w-full rounded-xl border border-gray-200 bg-white py-2 px-3 text-xs text-gray-900 focus:border-brand-500 focus:outline-hidden dark:border-gray-800 dark:bg-gray-800 dark:text-white"
@@ -1726,21 +1727,21 @@ export const BaremesFiscauxParamView: React.FC<BaremesFiscauxParamViewProps> = (
                 <option value="PROGRESSIF_PAR_TRANCHE">Progressif par Tranche</option>
                 <option value="TAUX_UNIQUE">Taux Unique</option>
                 <option value="QUOTIENT_FAMILIAL">Quotient Familial</option>
-              </select>
+              </Select2>
             </div>
 
             <div>
               <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300">
                 Périodicité
               </label>
-              <select
+              <Select2
                 value={baremeForm.periodiciteAssiette}
                 onChange={(e) => setBaremeForm({ ...baremeForm, periodiciteAssiette: e.target.value as any })}
                 className="mt-1 w-full rounded-xl border border-gray-200 bg-white py-2 px-3 text-xs text-gray-900 focus:border-brand-500 focus:outline-hidden dark:border-gray-800 dark:bg-gray-800 dark:text-white"
               >
                 <option value="MENSUELLE">Mensuelle</option>
                 <option value="ANNUELLE">Annuelle</option>
-              </select>
+              </Select2>
             </div>
           </div>
 
@@ -2092,7 +2093,7 @@ export const BaremesFiscauxParamView: React.FC<BaremesFiscauxParamViewProps> = (
               <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300">
                 Assiette
               </label>
-              <select
+              <Select2
                 value={chargeForm.typeAssiette}
                 onChange={(e) => setChargeForm({ ...chargeForm, typeAssiette: e.target.value as any })}
                 className="mt-1 w-full rounded-xl border border-gray-200 bg-white py-2 px-3 text-xs text-gray-900 focus:border-brand-500 focus:outline-hidden dark:border-gray-800 dark:bg-gray-800 dark:text-white"
@@ -2100,21 +2101,21 @@ export const BaremesFiscauxParamView: React.FC<BaremesFiscauxParamViewProps> = (
                 <option value="SALAIRE_BRUT">Salaire Brut</option>
                 <option value="SALAIRE_BRUT_PLAFONNE">Brut Plafonné</option>
                 <option value="SALAIRE_NET_IMPOSABLE">Net Imposable</option>
-              </select>
+              </Select2>
             </div>
 
             <div>
               <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300">
                 Statut
               </label>
-              <select
+              <Select2
                 value={chargeForm.actif ? "true" : "false"}
                 onChange={(e) => setChargeForm({ ...chargeForm, actif: e.target.value === "true" })}
                 className="mt-1 w-full rounded-xl border border-gray-200 bg-white py-2 px-3 text-xs text-gray-900 focus:border-brand-500 focus:outline-hidden dark:border-gray-800 dark:bg-gray-800 dark:text-white"
               >
                 <option value="true">Actif</option>
                 <option value="false">Désactivé</option>
-              </select>
+              </Select2>
             </div>
           </div>
 
@@ -2156,7 +2157,7 @@ export const BaremesFiscauxParamView: React.FC<BaremesFiscauxParamViewProps> = (
             <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300">
               Type d'avantage
             </label>
-            <select
+            <Select2
               value={avantageForm.typeAvantage}
               onChange={(e) => setAvantageForm({ ...avantageForm, typeAvantage: e.target.value as any })}
               className="mt-1 w-full rounded-xl border border-gray-200 bg-white py-2 px-3 text-xs text-gray-900 focus:border-brand-500 focus:outline-hidden dark:border-gray-800 dark:bg-gray-800 dark:text-white"
@@ -2168,7 +2169,7 @@ export const BaremesFiscauxParamView: React.FC<BaremesFiscauxParamViewProps> = (
               <option value="NOURRITURE">Nourriture &amp; Repas</option>
               <option value="VEHICULE">Véhicule</option>
               <option value="AUTRE">Autre avantage</option>
-            </select>
+            </Select2>
           </div>
 
           <div className="grid grid-cols-2 gap-3">
@@ -2176,14 +2177,14 @@ export const BaremesFiscauxParamView: React.FC<BaremesFiscauxParamViewProps> = (
               <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300">
                 Mode d'évaluation
               </label>
-              <select
+              <Select2
                 value={avantageForm.modeValeur}
                 onChange={(e) => setAvantageForm({ ...avantageForm, modeValeur: e.target.value as any })}
                 className="mt-1 w-full rounded-xl border border-gray-200 bg-white py-2 px-3 text-xs text-gray-900 focus:border-brand-500 focus:outline-hidden dark:border-gray-800 dark:bg-gray-800 dark:text-white"
               >
                 <option value="POURCENTAGE">Pourcentage (%)</option>
                 <option value="FORFAIT_FIXE">Montant Fixe (FCFA)</option>
-              </select>
+              </Select2>
             </div>
 
             <div>
@@ -2286,14 +2287,14 @@ export const BaremesFiscauxParamView: React.FC<BaremesFiscauxParamViewProps> = (
               <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300">
                 Type
               </label>
-              <select
+              <Select2
                 value={paramForm.typeValeur}
                 onChange={(e) => setParamForm({ ...paramForm, typeValeur: e.target.value as any })}
                 className="mt-1 w-full rounded-xl border border-gray-200 bg-white py-2 px-3 text-xs text-gray-900 focus:border-brand-500 focus:outline-hidden dark:border-gray-800 dark:bg-gray-800 dark:text-white"
               >
                 <option value="NOMBRE">Nombre</option>
                 <option value="TEXTE">Texte</option>
-              </select>
+              </Select2>
             </div>
 
             <div>

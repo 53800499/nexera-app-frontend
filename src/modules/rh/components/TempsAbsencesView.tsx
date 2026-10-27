@@ -8,6 +8,7 @@ import { useActionFeedback, useToast } from "@/shared/components/feedback";
 import { TimeIcon, CalenderIcon, PieChartIcon, PlusIcon, CheckCircleIcon, CloseIcon, PencilIcon } from "@/icons";
 import { AjusterSoldeCongeModal } from "./AjusterSoldeCongeModal";
 import { formatTimeRecordStatus, getAbsenceStatusBadge } from "../utils/rhFormatters";
+import { Select2 } from "@/components/ui/Select2";
 
 export const TempsAbsencesView: React.FC = () => {
   const { runAction } = useActionFeedback();
@@ -502,7 +503,7 @@ export const TempsAbsencesView: React.FC = () => {
                 <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider block mb-1">
                   Exercice / Année
                 </span>
-                <select
+                <Select2
                   value={selectedAnnee}
                   onChange={(e) => setSelectedAnnee(Number(e.target.value))}
                   className="rounded-xl border border-gray-300 bg-white px-3 py-2 text-sm font-semibold text-gray-900 dark:bg-gray-800 dark:border-gray-700 dark:text-white focus:ring-2 focus:ring-brand-500 outline-hidden"
@@ -511,7 +512,7 @@ export const TempsAbsencesView: React.FC = () => {
                   <option value={2025}>2025</option>
                   <option value={2026}>2026 (En cours)</option>
                   <option value={2027}>2027</option>
-                </select>
+                </Select2>
               </div>
 
               <div className="flex-1 sm:w-64">
@@ -702,7 +703,7 @@ export const TempsAbsencesView: React.FC = () => {
           </div>
           <div>
             <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Salarié *</label>
-            <select
+            <Select2
               required
               value={releveForm.employeId}
               onChange={(e) => setReleveForm({ ...releveForm, employeId: e.target.value })}
@@ -714,7 +715,7 @@ export const TempsAbsencesView: React.FC = () => {
                   {e.matricule} - {e.nom} {e.prenoms}
                 </option>
               ))}
-            </select>
+            </Select2>
           </div>
           <div>
             <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Date *</label>
@@ -805,7 +806,7 @@ export const TempsAbsencesView: React.FC = () => {
           </div>
           <div>
             <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Salarié *</label>
-            <select
+            <Select2
               required
               value={absenceForm.employeId}
               onChange={(e) => setAbsenceForm({ ...absenceForm, employeId: e.target.value })}
@@ -817,11 +818,11 @@ export const TempsAbsencesView: React.FC = () => {
                   {e.matricule} - {e.nom} {e.prenoms}
                 </option>
               ))}
-            </select>
+            </Select2>
           </div>
           <div>
             <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Type d'Absence *</label>
-            <select
+            <Select2
               required
               value={absenceForm.typeAbsenceId}
               onChange={(e) => setAbsenceForm({ ...absenceForm, typeAbsenceId: e.target.value })}
@@ -833,7 +834,7 @@ export const TempsAbsencesView: React.FC = () => {
                   {t.libelle} {t.estPaye ? "(Rémunéré)" : "(Non rémunéré)"}
                 </option>
               ))}
-            </select>
+            </Select2>
           </div>
           <div className="grid grid-cols-2 gap-3 text-xs">
             <div>

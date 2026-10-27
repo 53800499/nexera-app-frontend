@@ -13,6 +13,7 @@ import {
   formatDecisionConflit,
   formatMandatSelectOption,
 } from "../utils/cabinetLabels";
+import { Select2 } from "@/components/ui/Select2";
 
 export function DeontologieView() {
   const [activeTab, setActiveTab] = useState<"conflits" | "journal">("conflits");
@@ -189,7 +190,7 @@ export function DeontologieView() {
         ) : (
           <div>
             <div className="mb-4">
-              <select
+              <Select2
                 value={selectedMandatId}
                 onChange={(e) => setSelectedMandatId(e.target.value)}
                 className="block w-full sm:w-96 rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs text-gray-900 focus:border-brand-500 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-white"
@@ -200,7 +201,7 @@ export function DeontologieView() {
                     {formatMandatSelectOption(m, getClientName(m.clientTenantId))}
                   </option>
                 ))}
-              </select>
+              </Select2>
             </div>
 
             {journalAccesQuery.isLoading ? (
@@ -263,7 +264,7 @@ export function DeontologieView() {
                   <label className="block text-xs font-medium text-gray-700 dark:text-gray-300">
                     Dossier Client Concerné *
                   </label>
-                  <select
+                  <Select2
                     value={mandatId}
                     onChange={(e) => setMandatId(e.target.value)}
                     required
@@ -275,7 +276,7 @@ export function DeontologieView() {
                         {formatMandatSelectOption(m, getClientName(m.clientTenantId))}
                       </option>
                     ))}
-                  </select>
+                  </Select2>
                 </div>
 
                 <div>
@@ -326,7 +327,7 @@ export function DeontologieView() {
                   <label className="block text-xs font-medium text-gray-700 dark:text-gray-300">
                     Décision de l'Associé *
                   </label>
-                  <select
+                  <Select2
                     value={decision}
                     onChange={(e) =>
                       setDecision(e.target.value as CabinetDecisionConflit)
@@ -342,7 +343,7 @@ export function DeontologieView() {
                     <option value="AUCUNE_ACTION">
                       Aucune action nécessaire (Non avéré)
                     </option>
-                  </select>
+                  </Select2>
                 </div>
 
                 <div>

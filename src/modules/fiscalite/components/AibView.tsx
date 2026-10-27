@@ -9,6 +9,7 @@ import { useFiscalitePdf } from "../pdf";
 import { FiscalitePdfPreviewModal } from "./FiscalitePdfPreviewModal";
 import { FormErrorAlert, useFormError } from "./FormErrorAlert";
 import { DocsIcon } from "@/icons";
+import { Select2 } from "@/components/ui/Select2";
 
 export const AibView: React.FC = () => {
   const {
@@ -193,7 +194,7 @@ export const AibView: React.FC = () => {
             <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">
               Nature de l&apos;opération
             </label>
-            <select
+            <Select2
               value={simNature}
               onChange={(e) => {
                 setSimNature(e.target.value);
@@ -205,7 +206,7 @@ export const AibView: React.FC = () => {
               <option value="ACHAT_COMMERCIAL_IFU">Achat de marchandises – Fournisseur IFU (1%)</option>
               <option value="ACHAT_NON_IMMATRICULE">Fournisseur non-immatriculé (5%)</option>
               <option value="IMPORTATION">Importation (1%)</option>
-            </select>
+            </Select2>
           </div>
 
           <div>

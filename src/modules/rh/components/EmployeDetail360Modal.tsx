@@ -27,6 +27,7 @@ import {
   formatFamilyRelationship,
   formatDocumentType,
 } from "../utils/rhFormatters";
+import { Select2 } from "@/components/ui/Select2";
 
 interface Props {
   employe: RhEmploye | null;
@@ -524,7 +525,7 @@ export const EmployeDetail360Modal: React.FC<Props> = ({
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                     <div>
                       <label className="block font-semibold mb-1">Mode de règlement *</label>
-                      <select
+                      <Select2
                         value={bankForm.modePaiement}
                         onChange={(e) => setBankForm({ ...bankForm, modePaiement: e.target.value })}
                         className="w-full rounded-xl border border-gray-300 p-2 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
@@ -533,7 +534,7 @@ export const EmployeDetail360Modal: React.FC<Props> = ({
                         <option value="MOBILE_MONEY">Mobile Money (MTN / Moov)</option>
                         <option value="CHEQUE">Chèque</option>
                         <option value="ESPECES">Espèces</option>
-                      </select>
+                      </Select2>
                     </div>
 
                     {bankForm.modePaiement === "VIREMENT_BANCAIRE" && (
@@ -577,7 +578,7 @@ export const EmployeDetail360Modal: React.FC<Props> = ({
                       <>
                         <div>
                           <label className="block font-semibold mb-1">Opérateur *</label>
-                          <select
+                          <Select2
                             value={bankForm.operateurMobileMoney}
                             onChange={(e) => setBankForm({ ...bankForm, operateurMobileMoney: e.target.value })}
                             className="w-full rounded-xl border border-gray-300 p-2 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
@@ -585,7 +586,7 @@ export const EmployeDetail360Modal: React.FC<Props> = ({
                             <option value="MTN">MTN Mobile Money</option>
                             <option value="MOOV">Moov Money Flooz</option>
                             <option value="CELTIS">Celtis Cash</option>
-                          </select>
+                          </Select2>
                         </div>
                         <div>
                           <label className="block font-semibold mb-1">Numéro Mobile Money *</label>
@@ -692,7 +693,7 @@ export const EmployeDetail360Modal: React.FC<Props> = ({
                     </div>
                     <div>
                       <label className="block font-semibold mb-1">Lien de parenté *</label>
-                      <select
+                      <Select2
                         value={dependantForm.lienParente}
                         onChange={(e) => setDependantForm({ ...dependantForm, lienParente: e.target.value })}
                         className="w-full rounded-xl border border-gray-300 p-2 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
@@ -701,7 +702,7 @@ export const EmployeDetail360Modal: React.FC<Props> = ({
                         <option value="CONJOINT">Conjoint(e)</option>
                         <option value="ASCENDANT">Ascendant (Parent)</option>
                         <option value="AUTRE">Autre charge légale</option>
-                      </select>
+                      </Select2>
                     </div>
                     <div>
                       <label className="block font-semibold mb-1">Date de naissance</label>
@@ -790,7 +791,7 @@ export const EmployeDetail360Modal: React.FC<Props> = ({
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                     <div>
                       <label className="block font-semibold mb-1">Établissement *</label>
-                      <select
+                      <Select2
                         required
                         value={affectationForm.etablissementId}
                         onChange={(e) => setAffectationForm({ ...affectationForm, etablissementId: e.target.value })}
@@ -800,12 +801,12 @@ export const EmployeDetail360Modal: React.FC<Props> = ({
                         {safeEtabs.map((etab) => (
                           <option key={etab.id} value={etab.id}>{etab.raisonSociale}</option>
                         ))}
-                      </select>
+                      </Select2>
                     </div>
 
                     <div>
                       <label className="block font-semibold mb-1">Département *</label>
-                      <select
+                      <Select2
                         required
                         value={affectationForm.departementId}
                         onChange={(e) => setAffectationForm({ ...affectationForm, departementId: e.target.value })}
@@ -815,12 +816,12 @@ export const EmployeDetail360Modal: React.FC<Props> = ({
                         {safeDepts.map((d) => (
                           <option key={d.id} value={d.id}>{d.libelle}</option>
                         ))}
-                      </select>
+                      </Select2>
                     </div>
 
                     <div>
                       <label className="block font-semibold mb-1">Poste *</label>
-                      <select
+                      <Select2
                         required
                         value={affectationForm.posteId}
                         onChange={(e) => setAffectationForm({ ...affectationForm, posteId: e.target.value })}
@@ -830,7 +831,7 @@ export const EmployeDetail360Modal: React.FC<Props> = ({
                         {safePostes.map((p) => (
                           <option key={p.id} value={p.id}>{p.intitule}</option>
                         ))}
-                      </select>
+                      </Select2>
                     </div>
 
                     <div>
@@ -928,7 +929,7 @@ export const EmployeDetail360Modal: React.FC<Props> = ({
                     </div>
                     <div>
                       <label className="block font-semibold mb-1">Type de Document</label>
-                      <select
+                      <Select2
                         value={docForm.typeDocument}
                         onChange={(e) => setDocForm({ ...docForm, typeDocument: e.target.value })}
                         className="w-full rounded-xl border border-gray-300 p-2 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
@@ -939,7 +940,7 @@ export const EmployeDetail360Modal: React.FC<Props> = ({
                         <option value="CERTIFICAT_MEDICAL">Certificat Médical d'Aptitude</option>
                         <option value="RIB">RIB Bancaire</option>
                         <option value="AUTRE">Autre Document</option>
-                      </select>
+                      </Select2>
                     </div>
                     <div>
                       <label className="block font-semibold mb-1">Lien / URL du Fichier</label>

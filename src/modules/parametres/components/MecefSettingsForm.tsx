@@ -9,6 +9,7 @@ import type {
   MecefConfig,
   UpdateMecefConfigPayload,
 } from "@/modules/factures/types/invoice.types";
+import { Select2 } from "@/components/ui/Select2";
 
 type Props = {
   config: MecefConfig;
@@ -142,7 +143,7 @@ export function MecefSettingsForm({
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <div>
               <Label>Environnement actif</Label>
-              <select
+              <Select2
                 value={environment}
                 onChange={(e) =>
                   setEnvironment(e.target.value as "sandbox" | "production")
@@ -152,7 +153,7 @@ export function MecefSettingsForm({
               >
                 <option value="sandbox">Sandbox (Simulation de test locale)</option>
                 <option value="production">Production (Serveur officiel DGI)</option>
-              </select>
+              </Select2>
               <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
                 En production, chaque facture émise est signée légalement auprès de la DGI.
               </p>

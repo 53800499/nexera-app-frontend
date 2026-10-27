@@ -9,6 +9,7 @@ import { ErrorState, LoadingBlock } from "@/shared/components/feedback";
 import { RequireCabinetAccess } from "./RequireCabinetAccess";
 import type { CabinetStatutNoteHonoraires } from "../types/cabinet.types";
 import { formatTypeMandat, formatStatutNoteHonoraires, formatMandatSelectOption } from "../utils/cabinetLabels";
+import { Select2 } from "@/components/ui/Select2";
 
 export function HonorairesView() {
   const [activeTab, setActiveTab] = useState<"temps" | "notes">("temps");
@@ -289,7 +290,7 @@ export function HonorairesView() {
                           {n.montantTotalTtc.toLocaleString("fr-FR")} {n.deviseCode}
                         </td>
                         <td className="py-3.5 px-4">
-                          <select
+                          <Select2
                             value={n.statut}
                             onChange={(e) =>
                               handleStatusChange(n.id, e.target.value as CabinetStatutNoteHonoraires)
@@ -307,7 +308,7 @@ export function HonorairesView() {
                             <option value="PAYEE">Payée ✓</option>
                             <option value="EN_RETARD">En retard</option>
                             <option value="ANNULEE">Annulée</option>
-                          </select>
+                          </Select2>
                         </td>
                         <td className="py-3.5 pr-4 text-right">
                           <button
@@ -340,7 +341,7 @@ export function HonorairesView() {
                   <label className="block text-xs font-medium text-gray-700 dark:text-gray-300">
                     Mission associée *
                   </label>
-                  <select
+                  <Select2
                     value={missionId}
                     onChange={(e) => setMissionId(e.target.value)}
                     required
@@ -352,7 +353,7 @@ export function HonorairesView() {
                         {m.libelle} — {formatMandatSelectOption(m.mandat, getClientName(m.mandat?.clientTenantId))}
                       </option>
                     ))}
-                  </select>
+                  </Select2>
                 </div>
 
                 <div className="grid grid-cols-2 gap-3">
@@ -444,7 +445,7 @@ export function HonorairesView() {
                   <label className="block text-xs font-medium text-gray-700 dark:text-gray-300">
                     Mandat Client Bénéficiaire *
                   </label>
-                  <select
+                  <Select2
                     value={mandatId}
                     onChange={(e) => setMandatId(e.target.value)}
                     required
@@ -456,7 +457,7 @@ export function HonorairesView() {
                         {formatMandatSelectOption(m, getClientName(m.clientTenantId))}
                       </option>
                     ))}
-                  </select>
+                  </Select2>
                 </div>
 
                 <div className="grid grid-cols-2 gap-3">

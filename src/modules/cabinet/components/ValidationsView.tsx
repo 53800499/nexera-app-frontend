@@ -16,6 +16,7 @@ import {
   formatDecisionValidation,
   formatMethodeSignature,
 } from "../utils/cabinetLabels";
+import { Select2 } from "@/components/ui/Select2";
 
 export function ValidationsView() {
   const toast = useToast();
@@ -209,7 +210,7 @@ export function ValidationsView() {
                   <label className="block text-xs font-medium text-gray-700 dark:text-gray-300">
                     Circuit de validation applicable *
                   </label>
-                  <select
+                  <Select2
                     value={circuitId}
                     onChange={(e) => setCircuitId(e.target.value)}
                     required
@@ -221,7 +222,7 @@ export function ValidationsView() {
                         {formatObjetMetier(c.typeObjetCible)} — ({c.etapes.length} étapes de visa)
                       </option>
                     ))}
-                  </select>
+                  </Select2>
                 </div>
 
                 <div>
@@ -255,7 +256,7 @@ export function ValidationsView() {
                   <label className="block text-xs font-medium text-gray-700 dark:text-gray-300">
                     Décision de validation *
                   </label>
-                  <select
+                  <Select2
                     value={decision}
                     onChange={(e) =>
                       setDecision(e.target.value as CabinetDecisionValidation)
@@ -267,7 +268,7 @@ export function ValidationsView() {
                       Renvoyé pour correction (Modifications requises)
                     </option>
                     <option value="REJETE">Rejeté (Non conforme)</option>
-                  </select>
+                  </Select2>
                 </div>
 
                 <div>
@@ -349,7 +350,7 @@ export function ValidationsView() {
                   <label className="block text-xs font-medium text-gray-700 dark:text-gray-300">
                     Niveau de Signature *
                   </label>
-                  <select
+                  <Select2
                     value={methode}
                     onChange={(e) =>
                       setMethode(e.target.value as CabinetMethodeSignature)
@@ -365,7 +366,7 @@ export function ValidationsView() {
                     <option value="SIGNATURE_MANUSCRITE_SCANNEE">
                       Signature Manuscrite Numérisée (Griffe cabinet)
                     </option>
-                  </select>
+                  </Select2>
                 </div>
 
                 <div>

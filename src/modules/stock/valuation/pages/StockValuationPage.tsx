@@ -23,6 +23,7 @@ import {
   formatMoney,
   VALUATION_METHOD_LABELS,
 } from "../utils/valuationLabels";
+import { Select2 } from "@/components/ui/Select2";
 
 function defaultPeriod() {
   const to = new Date();
@@ -134,7 +135,7 @@ export default function StockValuationPage() {
           </div>
           <div>
             <Label>Entrepôt</Label>
-            <select
+            <Select2
               value={warehouseId}
               onChange={(e) => setWarehouseId(e.target.value)}
               className="h-11 w-full rounded-lg border border-gray-300 bg-white px-4 text-sm dark:border-gray-700 dark:bg-gray-900"
@@ -145,7 +146,7 @@ export default function StockValuationPage() {
                   {w.code} — {w.name}
                 </option>
               ))}
-            </select>
+            </Select2>
           </div>
           <div className="flex items-end">
             <Button variant="outline" onClick={applyFilters}>

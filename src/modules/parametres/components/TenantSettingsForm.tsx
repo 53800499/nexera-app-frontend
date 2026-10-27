@@ -18,6 +18,7 @@ import {
   type TenantSettingsFormValues,
 } from "../schemas/settingsForm.schema";
 import type { TenantSettings } from "../types/settings.types";
+import { Select2 } from "@/components/ui/Select2";
 
 type Props = {
   settings: TenantSettings;
@@ -122,14 +123,14 @@ export function TenantSettingsForm({
           </div>
           <div>
             <Label>Source des taux de change</Label>
-            <select
+            <Select2
               {...register("exchangeRateSource")}
               disabled={readOnly}
               className="h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 text-sm dark:border-gray-700 dark:bg-gray-900"
             >
               <option value="manual">Manuel</option>
               <option value="api">API</option>
-            </select>
+            </Select2>
           </div>
           <div>
             <Label>Pénalités de retard (% annuel)</Label>
