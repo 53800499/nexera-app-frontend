@@ -18,13 +18,12 @@ import { passwordApi } from "../services/passwordApi.service";
 import { AppError } from "@/shared/core/AppError";
 import { ApiValidationError } from "@/shared/core/ApiValidationError";
 
-const SUCCESS_MESSAGE =
-  "Si un compte existe pour cette adresse, un e-mail de réinitialisation vient d'être envoyé.";
-
 export default function ForgotPasswordForm() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isSuccess, setIsSuccess] = useState(false);
+  const [recipientEmail, setRecipientEmail] = useState<string | null>(null);
+  const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
   const {
     register,
@@ -33,6 +32,7 @@ export default function ForgotPasswordForm() {
     formState: { errors },
   } = useForm<ForgotPasswordFormValues>({
     resolver: zodResolver(forgotPasswordSchema),
+    mode: "onBlur",
     defaultValues: { email: "" },
   });
 
@@ -41,7 +41,14 @@ export default function ForgotPasswordForm() {
     setIsSubmitting(true);
 
     try {
-      await passwordApi.forgotPassword(values.email);
+      const normalized = values.email.toLowerCase().trim();
+      const response = await passwordApi.forgotPassword(normalized);
+      const targetEmail = response.recipientEmail || normalized;
+      setRecipientEmail(targetEmail);
+      setSuccessMessage(
+        response.message ||
+          `Un lien de réinitialisation a été envoyé avec succès à l'adresse ${targetEmail}.`,
+      );
       setIsSuccess(true);
     } catch (err) {
       if (err instanceof ApiValidationError) {
@@ -54,7 +61,7 @@ export default function ForgotPasswordForm() {
       const message =
         err instanceof AppError
           ? err.message
-          : "Impossible d'envoyer la demande. Réessayez plus tard.";
+          : "Impossible d'envoyer l'e-mail de réinitialisation. Vérifiez que l'adresse e-mail est valide et réessayez.";
       setError(message);
     } finally {
       setIsSubmitting(false);
@@ -79,21 +86,49 @@ export default function ForgotPasswordForm() {
             Mot de passe oublié
           </h1>
           <p className="text-sm text-gray-500 dark:text-gray-400">
-            Saisissez votre e-mail pour recevoir un lien de réinitialisation.
+            Saisissez l&apos;adresse e-mail de votre compte pour recevoir un lien de réinitialisation.
           </p>
         </div>
 
         {isSuccess ? (
-          <Alert
-            variant="success"
-            title="Demande envoyée"
-            message={SUCCESS_MESSAGE}
-          />
+          <div className="space-y-4">
+            <Alert
+              variant="success"
+              title={`E-mail envoyé à ${recipientEmail}`}
+              message={
+                successMessage ??
+                `Un lien de réinitialisation vient d'être envoyé à ${recipientEmail}.`
+              }
+            />
+            <div className="rounded-xl border border-emerald-200 bg-emerald-50/60 p-4 text-xs text-emerald-900 dark:border-emerald-800/50 dark:bg-emerald-950/30 dark:text-emerald-200">
+              <p className="font-semibold">
+                Destinataire confirmé :{" "}
+                <span className="underline">{recipientEmail}</span>
+              </p>
+              <p className="mt-1 text-emerald-700 dark:text-emerald-300">
+                Si vous ne voyez pas l&apos;e-mail d&apos;ici 1 à 2 minutes, vérifiez votre dossier Courriers indésirables (Spams).
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                setIsSuccess(false);
+                setError(null);
+              }}
+              className="text-xs font-medium text-brand-500 hover:text-brand-600 dark:text-brand-400 underline"
+            >
+              Saisir une autre adresse e-mail ou renvoyer le lien
+            </button>
+          </div>
         ) : (
           <>
             {error && (
               <div className="mb-4">
-                <Alert variant="error" title="Erreur" message={error} />
+                <Alert
+                  variant="error"
+                  title="Échec de l'envoi du mail de réinitialisation"
+                  message={error}
+                />
               </div>
             )}
 
@@ -113,7 +148,7 @@ export default function ForgotPasswordForm() {
               </div>
 
               <Button className="w-full" size="sm" disabled={isSubmitting}>
-                {isSubmitting ? "Envoi en cours..." : "Envoyer le lien"}
+                {isSubmitting ? "Vérification et envoi en cours..." : "Envoyer le lien"}
               </Button>
             </form>
           </>

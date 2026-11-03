@@ -1,7 +1,8 @@
 import { z } from "zod";
+import { deliverableEmailSchema } from "./emailValidation";
 
 export const forgotPasswordSchema = z.object({
-  email: z.string().email("Adresse e-mail invalide"),
+  email: deliverableEmailSchema,
 });
 
 export type ForgotPasswordFormValues = z.infer<typeof forgotPasswordSchema>;
