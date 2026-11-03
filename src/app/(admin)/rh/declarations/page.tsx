@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { DeclarationsFiscalesPage } from "@/modules/rh";
 
 export const metadata: Metadata = {
-  title: "Déclarations Fiscales & Sociales (M7) | NEXERA ERP",
+  title: "Déclarations Fiscales & Sociales | NEXERA ERP",
   description: "Déclarations mensuelles ITS, VPS et Cotisations CNSS Bénin",
 };
 

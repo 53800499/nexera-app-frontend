@@ -82,3 +82,7 @@ Chaque module métier respecte la séparation des responsabilités :
 - `utils/` : **Fonctions pures de calcul métier et de formatage (sans JSX).**
 
 Ne codez jamais de formule de calcul financier directement dans le JSX d'un composant ; placez-la toujours dans un helper pur dans le sous-dossier `utils/`.
+
+
+a suivre : il faut supprimer l'affichage des expressions comme M1 et autre dans tous le système car il est tant de passer en production, tous ce qui est de coordonnée des regle, module, ne doivent etre supprimer, utiliser les teme compréhensible a tous
+le select2 se différencie dans tous les formulaires de mon système ce qui n'est pas bon ergonomiquement et utilise lucide-react dans tous mes icones et sticker

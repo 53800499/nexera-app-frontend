@@ -181,7 +181,7 @@ export const LettrageView: React.FC = () => {
             Lettrage des Comptes de Tiers
           </h1>
           <p className="mt-1 text-sm text-gray-500">
-            Rapprochement des factures et règlements sur comptes clients (411) et fournisseurs (401) (EF-038).
+            Rapprochement des factures et règlements sur comptes clients (411) et fournisseurs (401).
           </p>
         </div>
         <div className="flex items-center gap-3">

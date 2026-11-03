@@ -276,8 +276,8 @@ export const TvaDeclarationsView: React.FC = () => {
       {/* Bannière Règle Fiscale */}
       <div className="rounded-xl border border-amber-200/80 bg-amber-50/60 p-4 dark:border-amber-900/40 dark:bg-amber-950/20 text-sm text-amber-900 dark:text-amber-200 flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <span className="font-bold">EF-020 &amp; EF-021 :</span>
-          <span>Alimentation continue par les ventes M2 et notes de frais M5. Si TVA déductible &gt; collectée, un crédit de TVA est reporté automatiquement sur le mois suivant.</span>
+          <span className="font-bold">Règles de liquidation :</span>
+          <span>Alimentation continue par les factures de ventes et les dépenses déductibles. Si la TVA déductible est supérieure à la TVA collectée, un crédit de TVA est reporté automatiquement sur le mois suivant.</span>
         </div>
         <span className="hidden sm:inline font-mono text-xs font-semibold px-2 py-1 bg-amber-200/60 dark:bg-amber-900/60 rounded">
           Taux : 18% standard
@@ -622,7 +622,7 @@ export const TvaDeclarationsView: React.FC = () => {
                               <td className="px-3 py-2.5 font-medium text-gray-900 dark:text-white">
                                 {l.nature === "VENTE_TAXABLE" && "Vente taxable"}
                                 {l.nature === "ACHAT_DEDUCTIBLE" && "Achat déductible"}
-                                {l.nature === "NOTE_FRAIS_DEDUCTIBLE" && "Note de frais déductible (M5)"}
+                                {l.nature === "NOTE_FRAIS_DEDUCTIBLE" && "Note de frais déductible"}
                                 {l.nature === "IMPORTATION" && "Importation directe"}
                               </td>
                               <td className="px-3 py-2.5 text-center text-gray-600 dark:text-gray-300">

@@ -1,5 +1,6 @@
 "use client";
 
+import { Calculator, Search } from "lucide-react";
 import React, { useEffect, useState, useMemo, useRef } from "react";
 import { rhApi } from "../services/rhApi.service";
 import type { RhContrat } from "../types/rh.types";
@@ -215,12 +216,7 @@ export const ContratListView: React.FC = () => {
             onClick={() => setIsSimulateurOpen(true)}
             className="inline-flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 shadow-2xs hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-750 transition-colors"
           >
-            <svg className="h-4 w-4 shrink-0 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-              <rect x="4" y="2" width="16" height="20" rx="2" />
-              <line x1="8" y1="6" x2="16" y2="6" />
-              <line x1="16" y1="14" x2="16" y2="18" />
-              <path d="M16 10h.01M12 10h.01M8 10h.01M12 14h.01M8 14h.01M12 18h.01M8 18h.01" strokeWidth={3} strokeLinecap="round" />
-            </svg>
+            <Calculator className="h-4 w-4 shrink-0 text-gray-500" strokeWidth={2} aria-hidden="true" />
             <span>Simulateur CCGT</span>
           </button>
           <button
@@ -325,9 +321,7 @@ export const ContratListView: React.FC = () => {
               placeholder="Rechercher par nom, matricule, N° contrat, poste..."
               className="w-full rounded-xl border border-gray-200 bg-white py-2 pl-9 pr-4 text-sm text-gray-900 shadow-2xs focus:border-brand-500 focus:outline-hidden dark:border-gray-700 dark:bg-gray-800 dark:text-white"
             />
-            <svg className="absolute left-3 top-2.5 h-4 w-4 text-gray-400 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-4.35-4.35m1.35-5.65a7 7 0 11-14 0 7 7 0 0114 0z" />
-            </svg>
+            <Search className="absolute left-3 top-2.5 h-4 w-4 text-gray-400 pointer-events-none" strokeWidth={2} aria-hidden="true" />
           </div>
 
           {/* Filtre Type de Contrat */}
@@ -640,12 +634,7 @@ export const ContratListView: React.FC = () => {
                                   }}
                                   className="w-full flex items-center gap-2.5 rounded-xl px-3 py-2 text-purple-600 hover:bg-purple-50 dark:text-purple-400 dark:hover:bg-purple-950/40 font-medium"
                                 >
-                                  <svg className="h-4 w-4 shrink-0 text-purple-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                                    <rect x="4" y="2" width="16" height="20" rx="2" />
-                                    <line x1="8" y1="6" x2="16" y2="6" />
-                                    <line x1="16" y1="14" x2="16" y2="18" />
-                                    <path d="M16 10h.01M12 10h.01M8 10h.01M12 14h.01M8 14h.01M12 18h.01M8 18h.01" strokeWidth={3} strokeLinecap="round" />
-                                  </svg>
+                                  <Calculator className="h-4 w-4 shrink-0 text-purple-500" strokeWidth={2} aria-hidden="true" />
                                   <span>Simulateur Indemnités CCGT</span>
                                 </button>
 

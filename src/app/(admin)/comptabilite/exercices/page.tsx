@@ -3,7 +3,7 @@ import { ExercicesClotureView } from "@/modules/comptabilite";
 
 export const metadata: Metadata = {
   title: "Clôtures Périodiques & Exercices | NEXERA ERP",
-  description: "Cycle de vie des exercices comptables : clôture mensuelle (EF-010), clôture annuelle, réouverture et archivage (EF-055).",
+  description: "Cycle de vie des exercices comptables : clôture mensuelle, clôture annuelle, réouverture et archivage.",
 };
 
 export default function ExercicesPage() {

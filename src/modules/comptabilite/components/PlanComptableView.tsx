@@ -129,7 +129,7 @@ export const PlanComptableView: React.FC = () => {
     if (classe !== 4 && !/^\d+$/.test(cleanNum)) {
       showResult({
         variant: "error",
-        title: "Règle SYSCOHADA EF-002",
+        title: "Règle de codification SYSCOHADA",
         message: `Seuls les comptes de classe 4 (Tiers) peuvent comporter des lettres. Pour la classe ${classe}, utilisez uniquement des chiffres (ex: ${classe}01...).`,
       });
       return;
@@ -503,7 +503,7 @@ export const PlanComptableView: React.FC = () => {
                   )}
                   {hasEF002Violation && (
                     <p className="mt-1 rounded bg-amber-50 p-2 text-xs text-amber-800 dark:bg-amber-950/40 dark:text-amber-300">
-                      ⚠️ <strong>Règle AUDCIF EF-002 :</strong> Seule la classe 4 (Tiers) autorise des lettres (ex: 411CLI01). Les autres classes (1, 2, 3, 5, 6, 7, 8, 9) doivent comporter des chiffres uniquement.
+                      ⚠️ <strong>Norme SYSCOHADA :</strong> Seule la classe 4 (Tiers) autorise des lettres (ex: 411CLI01). Les autres classes (1, 2, 3, 5, 6, 7, 8, 9) doivent comporter des chiffres uniquement.
                     </p>
                   )}
                   {isDuplicateNumero && (

@@ -1,5 +1,6 @@
 "use client";
 
+import { Lock } from "lucide-react";
 import Link from "next/link";
 import { getUserDisplayName } from "@/modules/auth";
 import { WORKSPACE_LABELS } from "@/modules/auth/constants/roles";
@@ -15,18 +16,7 @@ function ReadOnlyBadge() {
       role="status"
       aria-label="Mode lecture seule — droits limités"
     >
-      <svg
-        className="size-3.5 shrink-0"
-        viewBox="0 0 20 20"
-        fill="currentColor"
-        aria-hidden
-      >
-        <path
-          fillRule="evenodd"
-          d="M10 1a4.5 4.5 0 00-4.5 4.5V9H5a2 2 0 00-2 2v6a2 2 0 002 2h10a2 2 0 002-2v-6a2 2 0 00-2-2h-.5V5.5A4.5 4.5 0 0010 1zm3 8V5.5a3 3 0 10-6 0V9h6z"
-          clipRule="evenodd"
-        />
-      </svg>
+      <Lock className="size-3.5 shrink-0" aria-hidden="true" />
       Mode lecture seule — droits limités
     </span>
   );

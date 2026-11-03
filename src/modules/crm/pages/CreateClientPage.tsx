@@ -147,7 +147,7 @@ export default function CreateClientPage() {
             Nouveau client
           </h1>
           <p className="text-sm text-gray-500">
-            Création d&apos;une fiche client complète (UC-01).
+            Création d&apos;une fiche client complète.
           </p>
         </div>
 

@@ -356,7 +356,7 @@ export const FiscaliteDashboardView: React.FC = () => {
               Liasse Fiscale SYSCOHADA
             </h3>
             <p className="mt-1 text-xs text-gray-500 dark:text-gray-400 line-clamp-2">
-              États financiers Système Normal/SMT, visa expert-comptable (M6) et télédéclaration DGI.
+              États financiers Système Normal/SMT, visa de l'expert-comptable et télédéclaration DGI.
             </p>
           </Link>
 
@@ -419,7 +419,7 @@ export const FiscaliteDashboardView: React.FC = () => {
               Veille &amp; Référentiel Légal
             </h3>
             <p className="mt-1 text-xs text-gray-500 dark:text-gray-400 line-clamp-2">
-              Sources réglementaires, double validation EF-008 des barèmes et taux CGI applicables.
+              Sources réglementaires, double contrôle interne des barèmes et taux CGI applicables.
             </p>
           </Link>
         </div>

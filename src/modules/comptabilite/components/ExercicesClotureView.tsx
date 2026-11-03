@@ -139,7 +139,7 @@ export const ExercicesClotureView: React.FC = () => {
   const handleCloturerPeriode = async (p: ComptaPeriode) => {
     const confirmed = await confirm({
       title: "Clôturer la période",
-      message: `Confirmez-vous la clôture de la période ${p.libelle} ? Cette action verrouillera toute nouvelle saisie d'écriture sur ce mois (EF-010).`,
+      message: `Confirmez-vous la clôture de la période ${p.libelle} ? Cette action verrouillera toute nouvelle saisie d'écriture sur ce mois.`,
       confirmLabel: "Clôturer la période",
       cancelLabel: "Annuler",
       variant: "warning",
@@ -170,7 +170,7 @@ export const ExercicesClotureView: React.FC = () => {
     if (!selectedExercice) return;
     const confirmed = await confirm({
       title: "Clôture définitive de l'exercice",
-      message: `Êtes-vous sûr de vouloir clôturer définitivement l'exercice ${selectedExercice.annee} ? Cette action générera les écritures de détermination du résultat (131/139) et les à-nouveaux (journal AN avec libellé REPORT) (EF-051).`,
+      message: `Êtes-vous sûr de vouloir clôturer définitivement l'exercice ${selectedExercice.annee} ? Cette action générera les écritures de détermination du résultat et les à-nouveaux de réouverture.`,
       confirmLabel: "Clôturer définitivement",
       cancelLabel: "Annuler",
       variant: "danger",
@@ -201,7 +201,7 @@ export const ExercicesClotureView: React.FC = () => {
     if (!selectedExercice || !periodeToReopen || !motifReouverture.trim()) {
       showResult({
         variant: "error",
-        title: "Motif obligatoire (EF-052)",
+        title: "Motif obligatoire de réouverture",
         message: "Le motif de réouverture est obligatoire pour la traçabilité d'audit.",
       });
       return;
@@ -237,7 +237,7 @@ export const ExercicesClotureView: React.FC = () => {
   const handleArchiverExercice = async () => {
     if (!selectedExercice) return;
     const confirmed = await confirm({
-      title: "Archivage & Scellement FEC (EF-055)",
+      title: "Archivage & Scellement Légal du FEC",
       message: `ATTENTION ACTION IRRÉVERSIBLE : L'archivage de l'exercice ${selectedExercice.annee} scellera définitivement le FEC avec empreinte SHA-256 et interdira toute modification future. Continuer ?`,
       confirmLabel: "Archiver et sceller définitivement",
       cancelLabel: "Annuler",
@@ -274,7 +274,7 @@ export const ExercicesClotureView: React.FC = () => {
             Clôtures Périodiques & Exercices
           </h1>
           <p className="mt-1 text-sm text-gray-500">
-            Gestion du cycle de vie comptable : clôture mensuelle (EF-010), clôture annuelle, à-nouveaux et archivage irréversible (EF-055).
+            Gestion du cycle de vie comptable : clôtures mensuelles, clôture annuelle, à-nouveaux et archivage légal irréversible.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -401,7 +401,7 @@ export const ExercicesClotureView: React.FC = () => {
                             setSelectedExercice(ex);
                             handleCloturerExercice();
                           }}
-                          title="Clôturer l'exercice comptable (EF-048)"
+                          title="Clôturer l'exercice comptable"
                           aria-label="Clôturer"
                           className="inline-flex items-center justify-center rounded-lg border border-indigo-200 p-1.5 text-indigo-600 hover:bg-indigo-50 hover:border-indigo-300 dark:border-indigo-800/60 dark:text-indigo-400 dark:hover:bg-indigo-950/40 transition shadow-xs"
                         >
@@ -436,7 +436,7 @@ export const ExercicesClotureView: React.FC = () => {
         <div className="space-y-4">
           <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900">
             <h2 className="text-sm font-bold text-gray-900 dark:text-white pb-3 border-b border-gray-100 dark:border-gray-800">
-              Périodes Mensuelles de l'Exercice {selectedExercice.annee} (EF-048 Clôture séquentielle)
+              Périodes Mensuelles de l'Exercice {selectedExercice.annee} (Clôture séquentielle)
             </h2>
 
             <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
@@ -491,7 +491,7 @@ export const ExercicesClotureView: React.FC = () => {
                           className="inline-flex items-center gap-1.5 rounded-lg border border-amber-300 bg-amber-50 px-2.5 py-1 text-xs font-medium text-amber-800 hover:bg-amber-100 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-300 shadow-xs"
                         >
                           <PowerIcon className="w-3.5 h-3.5" />
-                          Rouvrir (EF-052)
+                          Rouvrir la période
                         </button>
                       )}
                     </div>
@@ -508,10 +508,10 @@ export const ExercicesClotureView: React.FC = () => {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm">
           <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl dark:bg-gray-900">
             <h2 className="text-base font-bold text-gray-900 dark:text-white">
-              Réouverture de Période pour Régularisation (UC-13)
+              Réouverture de Période pour Régularisation
             </h2>
             <p className="mt-1 text-xs text-gray-500">
-              Règle EF-052 : La réouverture ponctuelle exige un motif obligatoire et trace chaque écriture post-clôture.
+              Contrôle de réouverture : La réouverture ponctuelle exige un motif obligatoire et trace chaque écriture post-clôture.
             </p>
 
             <div className="mt-4">
@@ -688,10 +688,10 @@ export const ExercicesClotureView: React.FC = () => {
                 <span className="text-gray-500 dark:text-gray-400">Règles SYSCOHADA</span>
                 <p className="mt-1 text-gray-700 dark:text-gray-300 text-[11px]">
                   {detailExercice.statut === "OUVERT"
-                    ? "Saisies et validations actives. Clôtures mensuelles séquentielles (EF-048)."
+                    ? "Saisies et validations actives. Clôtures mensuelles séquentielles."
                     : detailExercice.statut === "CLOTURE"
                     ? "Exercice clôturé. Écritures de résultat et à-nouveaux (AN) générées."
-                    : "Exercice définitivement scellé et archivé. Fichier FEC certifié (EF-055)."}
+                    : "Exercice définitivement scellé et archivé. Fichier FEC certifié conforme."}
                 </p>
               </div>
             </div>

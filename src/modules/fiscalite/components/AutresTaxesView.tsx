@@ -241,7 +241,7 @@ export const AutresTaxesView: React.FC = () => {
             </h1>
           </div>
           <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-            Moteur fiscal générique (EF-001) • Contribution des Patentes (CGI Bénin Art. 202) • Taxe Professionnelle Synthétique (TPS) • Taxes locales.
+            Moteur fiscal certifié • Contribution des Patentes (CGI Bénin Art. 202) • Taxe Professionnelle Synthétique (TPS) • Taxes locales.
           </p>
         </div>
         <div className="flex items-center gap-3">

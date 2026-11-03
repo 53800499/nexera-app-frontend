@@ -3,7 +3,7 @@ import { EtatsFinanciersView } from "@/modules/comptabilite";
 
 export const metadata: Metadata = {
   title: "États Financiers SYSCOHADA | NEXERA ERP",
-  description: "Bilan, Compte de Résultat et Tableau des Flux de Trésorerie selon le Système Normal ou SMT (UC-17).",
+  description: "Bilan, Compte de Résultat et Tableau des Flux de Trésorerie selon le Système Normal ou SMT.",
 };
 
 export default function EtatsFinanciersPage() {

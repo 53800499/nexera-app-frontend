@@ -1,5 +1,6 @@
 "use client";
 
+import { Banknote, BarChart3, BookOpen, ChevronRight, FileText, Package, Scale, Ticket, Users } from "lucide-react";
 import Link from "next/link";
 import React from "react";
 
@@ -27,14 +28,7 @@ export function ModuleEcosystemGrid() {
       iconColor: "text-blue-600 dark:text-blue-400",
       tag: "e-MECeF DGI",
       icon: (
-        <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth={2}
-            d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-          />
-        </svg>
+        <FileText className="h-5 w-5" aria-hidden="true" />
       ),
     },
     {
@@ -47,14 +41,7 @@ export function ModuleEcosystemGrid() {
       iconColor: "text-emerald-600 dark:text-emerald-400",
       tag: "Balance Âgée",
       icon: (
-        <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth={2}
-            d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"
-          />
-        </svg>
+        <Banknote className="h-5 w-5" aria-hidden="true" />
       ),
     },
     {
@@ -67,14 +54,7 @@ export function ModuleEcosystemGrid() {
       iconColor: "text-amber-600 dark:text-amber-400",
       tag: "PMP & Lots",
       icon: (
-        <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth={2}
-            d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"
-          />
-        </svg>
+        <Package className="h-5 w-5" aria-hidden="true" />
       ),
     },
     {
@@ -87,14 +67,7 @@ export function ModuleEcosystemGrid() {
       iconColor: "text-indigo-600 dark:text-indigo-400",
       tag: "AUDCIF 2017",
       icon: (
-        <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth={2}
-            d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"
-          />
-        </svg>
+        <BookOpen className="h-5 w-5" aria-hidden="true" />
       ),
     },
     {
@@ -107,14 +80,7 @@ export function ModuleEcosystemGrid() {
       iconColor: "text-red-600 dark:text-red-400",
       tag: "Arrêté 1085-C",
       icon: (
-        <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth={2}
-            d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3"
-          />
-        </svg>
+        <Scale className="h-5 w-5" aria-hidden="true" />
       ),
     },
     {
@@ -127,14 +93,7 @@ export function ModuleEcosystemGrid() {
       iconColor: "text-purple-600 dark:text-purple-400",
       tag: "Bulletins & CNSS",
       icon: (
-        <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth={2}
-            d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"
-          />
-        </svg>
+        <Users className="h-5 w-5" aria-hidden="true" />
       ),
     },
     {
@@ -147,14 +106,7 @@ export function ModuleEcosystemGrid() {
       iconColor: "text-teal-600 dark:text-teal-400",
       tag: "Politique Frais",
       icon: (
-        <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth={2}
-            d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z"
-          />
-        </svg>
+        <Ticket className="h-5 w-5" aria-hidden="true" />
       ),
     },
     {
@@ -167,14 +119,7 @@ export function ModuleEcosystemGrid() {
       iconColor: "text-cyan-600 dark:text-cyan-400",
       tag: "Liasse Fiscale",
       icon: (
-        <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth={2}
-            d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"
-          />
-        </svg>
+        <BarChart3 className="h-5 w-5" aria-hidden="true" />
       ),
     },
   ];
@@ -226,14 +171,7 @@ export function ModuleEcosystemGrid() {
 
             <div className="mt-4 flex items-center justify-between border-t border-gray-100 pt-2 text-xs font-semibold text-brand-600 dark:border-gray-800 dark:text-brand-400">
               <span>Ouvrir l&apos;espace</span>
-              <svg
-                className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-              </svg>
+              <ChevronRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" aria-hidden="true" />
             </div>
           </Link>
         ))}

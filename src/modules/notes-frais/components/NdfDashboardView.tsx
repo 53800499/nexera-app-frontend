@@ -38,7 +38,7 @@ export const NdfDashboardView: React.FC = () => {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
-            Notes de Frais & Déplacements (M5)
+            Notes de Frais & Déplacements
           </h1>
           <p className="text-sm text-gray-500 dark:text-gray-400">
             Gestion intelligente des dépenses, barèmes fiscaux Bénin 2026, détection IA et intégration SYSCOHADA / Paie

@@ -162,7 +162,7 @@ export const RemboursementsView: React.FC = () => {
             Remboursements & Cartes Affaires
           </h1>
           <p className="text-sm text-gray-500 dark:text-gray-400">
-            Exécution des règlements, intégration paie M4 et rapprochement bancaire des cartes d'entreprise
+            Exécution des règlements, intégration en paie et rapprochement bancaire des cartes d'entreprise
           </p>
         </div>
       </div>
@@ -236,7 +236,7 @@ export const RemboursementsView: React.FC = () => {
                       </td>
                       <td className="px-4 py-3 text-xs text-gray-600 dark:text-gray-300">
                         {remb.modeRemboursement === "INTEGRE_BULLETIN_PAIE"
-                          ? "Intégration Bulletin Paie M4"
+                          ? "Intégration au bulletin de paie"
                           : "Virement Bancaire Séparé"}
                       </td>
                       <td className="px-4 py-3 text-right font-bold text-gray-900 dark:text-white">
@@ -282,7 +282,7 @@ export const RemboursementsView: React.FC = () => {
                               }}
                               className="rounded border border-gray-300 bg-white px-2 py-1 text-xs font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
                             >
-                              Bascule Paie M4
+                              Bascule en paie
                             </button>
                           </div>
                         )}
@@ -407,7 +407,7 @@ export const RemboursementsView: React.FC = () => {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm">
           <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl dark:bg-gray-900">
             <h3 className="text-lg font-bold text-gray-900 dark:text-white">
-              Basculer sur le Bulletin de Paie M4
+              Basculer sur le bulletin de paie
             </h3>
             <p className="mt-1 text-xs text-gray-500">
               Le montant de <strong>{formatCurrency(selectedRemboursement.montant)}</strong> sera ajouté comme indemnité non imposable sur le bulletin.

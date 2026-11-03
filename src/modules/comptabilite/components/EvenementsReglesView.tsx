@@ -109,7 +109,7 @@ export const EvenementsReglesView: React.FC = () => {
             Moteur de Comptabilisation & Flux Amont
           </h1>
           <p className="mt-1 text-sm text-gray-500">
-            Intégration d'événements opérationnels (M1 Facturation, M2 Stocks, M4 RH, M5 Frais, M7 Fiscalité) et règles SYSCOHADA (UC-06).
+            Intégration automatique des flux opérationnels (Facturation, Stocks, RH & Paie, Notes de frais, Fiscalité) selon le SYSCOHADA.
           </p>
         </div>
         {activeTab === "REGLES" && (
@@ -179,7 +179,7 @@ export const EvenementsReglesView: React.FC = () => {
                     </td>
                     <td className="py-3 px-4">
                       <span className="rounded bg-indigo-50 px-2 py-0.5 text-[10px] font-bold text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300">
-                        {ev.moduleSource}
+                        {ev.moduleSource === 'M1' ? 'Facturation' : ev.moduleSource === 'M2' ? 'Stocks' : ev.moduleSource === 'M4' ? 'RH & Paie' : ev.moduleSource === 'M5' ? 'Notes de frais' : ev.moduleSource === 'M7' ? 'Fiscalité' : ev.moduleSource}
                       </span>
                     </td>
                     <td className="py-3 px-4 font-mono font-medium text-gray-900 dark:text-white">
@@ -295,7 +295,7 @@ export const EvenementsReglesView: React.FC = () => {
               Créer une Règle de Comptabilisation Automatique
             </h2>
             <p className="mt-1 text-xs text-gray-500">
-              Règle EF-027 : La règle la plus spécifique sera automatiquement appliquée lors de la réception d'un événement.
+              Priorité d'application : La règle la plus spécifique sera automatiquement appliquée lors de la réception d'un événement.
             </p>
 
             <form onSubmit={handleCreateRegle} className="mt-4 space-y-4">
@@ -308,11 +308,32 @@ export const EvenementsReglesView: React.FC = () => {
                   onChange={(e) => setTypeEvenement(e.target.value)}
                   className="mt-1 w-full rounded border border-gray-300 p-2 text-xs dark:border-gray-700 dark:bg-gray-800 dark:text-white"
                 >
-                  <option value="invoice.issued">M1 — Facture Émise (invoice.issued)</option>
-                  <option value="payment.received">M1 — Paiement Reçu (payment.received)</option>
-                  <option value="stock.inventory_closed">M2 — Variation de Stock (stock.inventory_closed)</option>
-                  <option value="rh.payroll.cycle_validated">M4 — Cycle Paie Validé (rh.payroll.cycle_validated)</option>
-                  <option value="ndf.expense_approved">M5 — Note de Frais Approuvée (ndf.expense_approved)</option>
+                  <optgroup label="Facturation & Ventes (M1)">
+                    <option value="invoice.issued">Facture émise (invoice.issued)</option>
+                    <option value="credit_note.issued">Avoir émis (credit_note.issued)</option>
+                    <option value="invoice.cancelled">Facture annulée (invoice.cancelled)</option>
+                  </optgroup>
+                  <optgroup label="Règlements & Trésorerie">
+                    <option value="payment.received">Paiement reçu / enregistré (payment.received)</option>
+                    <option value="payment.cancelled">Paiement annulé (payment.cancelled)</option>
+                  </optgroup>
+                  <optgroup label="Stocks & Valorisation (M2)">
+                    <option value="stock.inventory_closed">Clôture d'inventaire (stock.inventory_closed)</option>
+                    <option value="stock.valuation_updated">Mise à jour valorisation (stock.valuation_updated)</option>
+                  </optgroup>
+                  <optgroup label="Ressources Humaines & Paie (M4)">
+                    <option value="rh.payroll.cycle_validated">Cycle de paie validé (rh.payroll.cycle_validated)</option>
+                  </optgroup>
+                  <optgroup label="Notes de Frais (M5)">
+                    <option value="ndf.expense_approved">Note de frais approuvée (ndf.expense_approved)</option>
+                    <option value="ndf.report_approved">Rapport de frais validé (ndf.report_approved)</option>
+                  </optgroup>
+                  <optgroup label="Fiscalité & Déclarations (M7)">
+                    <option value="fiscalite.tva.liquidee">Liquidation TVA (fiscalite.tva.liquidee)</option>
+                    <option value="fiscalite.tva.payee">Règlement TVA (fiscalite.tva.payee)</option>
+                    <option value="fiscalite.is.valide">Liquidation IS annuel (fiscalite.is.valide)</option>
+                    <option value="fiscalite.is.acompte_paye">Acompte IS payé (fiscalite.is.acompte_paye)</option>
+                  </optgroup>
                 </Select2>
               </div>
 

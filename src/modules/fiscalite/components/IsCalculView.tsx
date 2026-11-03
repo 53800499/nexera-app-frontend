@@ -297,7 +297,7 @@ export const IsCalculView: React.FC = () => {
       {/* Bannière Règle Fiscale Bénin */}
       <div className="rounded-xl border border-amber-200/80 bg-amber-50/60 p-4 dark:border-amber-900/40 dark:bg-amber-950/20 text-sm text-amber-900 dark:text-amber-200 flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <span className="font-bold">EF-016 &amp; EF-045 :</span>
+          <span className="font-bold">Règle légale :</span>
           <span>
             L&apos;IS dû est obligatoirement le maximum entre le taux proportionnel au résultat fiscal et le minimum de perception. La validation génère automatiquement l&apos;écriture d&apos;impôt (comptes 695 / 444) en comptabilité.
           </span>
@@ -524,7 +524,7 @@ export const IsCalculView: React.FC = () => {
                           {showComptaDetails ? "Masquer le détail des comptes Classes 6 & 7 ▲" : "Afficher le détail des comptes Classes 6 & 7 ▼"}
                         </button>
                         <span className="text-[11px] text-gray-500 dark:text-gray-400">
-                          Dernière lecture enregistrée (EF-044) : {new Date(comptaSyncData.derniereLecture).toLocaleTimeString("fr-FR")}
+                          Dernière synchronisation comptable : {new Date(comptaSyncData.derniereLecture).toLocaleTimeString("fr-FR")}
                         </span>
                       </div>
 

@@ -138,4 +138,26 @@ export const settingsApi = {
       method: "PATCH",
       body: JSON.stringify(payload),
     }),
+
+  getMailStatus: () =>
+    authorizedFetch<{
+      configured: boolean;
+      driver: string;
+      verified: boolean;
+      error?: string;
+    }>("/settings/mail/status"),
+
+  sendTestMail: (to?: string) =>
+    authorizedFetch<{
+      sent: boolean;
+      messageId?: string;
+      previewUrl?: string | false;
+      error?: string;
+      to: string;
+      driver: string;
+    }>("/settings/mail/test", {
+      method: "POST",
+      body: JSON.stringify({ to }),
+    }),
 };
+

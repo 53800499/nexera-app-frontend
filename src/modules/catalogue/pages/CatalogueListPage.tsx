@@ -32,7 +32,7 @@ export default function CatalogueListPage() {
               Catalogue
             </h1>
             <p className="text-sm text-gray-500">
-              Articles, services, catégories et tarifs (UC-02).
+              Articles, services, catégories et tarifs.
             </p>
           </div>
           {canManageCatalogue && tab === "items" ? (

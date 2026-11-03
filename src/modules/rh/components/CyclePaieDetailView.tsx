@@ -183,7 +183,7 @@ export const CyclePaieDetailView: React.FC<Props> = ({ cycleId }) => {
     try {
       await runAction({
         confirm: {
-          title: "Générer les déclarations officielles M7 ?",
+          title: "Générer les déclarations fiscales et sociales officielles ?",
           message: "Compile les bordereaux déclaratifs mensuels ITS, VPS (DGI) et cotisations CNSS pour ce cycle.",
           confirmLabel: "Générer les déclarations",
           variant: "default",
@@ -367,7 +367,7 @@ export const CyclePaieDetailView: React.FC<Props> = ({ cycleId }) => {
             className="inline-flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-750 transition-colors shadow-xs"
           >
             <DocsIcon className="h-6 w-6 shrink-0" />
-            <span>Déclarations M7</span>
+            <span>Déclarations fiscales & sociales</span>
           </button>
         </div>
       </div>

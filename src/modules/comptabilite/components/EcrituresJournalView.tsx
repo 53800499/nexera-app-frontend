@@ -149,7 +149,7 @@ export const EcrituresJournalView: React.FC = () => {
     if (lignes.length <= 2) {
       showResult({
         variant: "error",
-        title: "Intégrité comptable (EF-012)",
+        title: "Intégrité comptable",
         message: "Une écriture comptable doit comporter au moins 2 lignes.",
       });
       return;
@@ -180,7 +180,7 @@ export const EcrituresJournalView: React.FC = () => {
     if (lignesNonVides.length < 2) {
       showResult({
         variant: "error",
-        title: "Intégrité comptable (EF-012)",
+        title: "Intégrité comptable",
         message: "Une écriture comptable doit comporter au moins 2 lignes renseignées avec un compte valide.",
       });
       return;
@@ -193,7 +193,7 @@ export const EcrituresJournalView: React.FC = () => {
     if (ecart > 0.01 || totalDeb <= 0) {
       showResult({
         variant: "error",
-        title: "Écriture non équilibrée (EF-011)",
+        title: "Écriture non équilibrée",
         message: `L'écriture doit être strictement équilibrée (Total Débit: ${totalDeb.toFixed(2)} = Total Crédit: ${totalCred.toFixed(2)}).`,
       });
       return;
@@ -241,7 +241,7 @@ export const EcrituresJournalView: React.FC = () => {
         variant: "success",
         title: soumettreDirectement ? "Écriture soumise" : "Brouillon enregistré",
         message: soumettreDirectement
-          ? "L'écriture a été enregistrée et transmise au workflow de validation (EF-008)."
+          ? "L'écriture a été enregistrée et transmise au circuit de validation."
           : "L'écriture comptable a été enregistrée avec succès en brouillon.",
       });
       chargerEcritures();
@@ -312,7 +312,7 @@ export const EcrituresJournalView: React.FC = () => {
     if (editLignes.length <= 2) {
       showResult({
         variant: "error",
-        title: "Intégrité comptable (EF-012)",
+        title: "Intégrité comptable",
         message: "Une écriture comptable doit comporter au moins 2 lignes.",
       });
       return;
@@ -345,7 +345,7 @@ export const EcrituresJournalView: React.FC = () => {
     if (lignesNonVides.length < 2) {
       showResult({
         variant: "error",
-        title: "Intégrité comptable (EF-012)",
+        title: "Intégrité comptable",
         message: "Une écriture comptable doit comporter au moins 2 lignes renseignées avec un compte valide.",
       });
       return;
@@ -358,7 +358,7 @@ export const EcrituresJournalView: React.FC = () => {
     if (ecart > 0.01 || totDeb <= 0) {
       showResult({
         variant: "error",
-        title: "Écriture non équilibrée (EF-011)",
+        title: "Écriture non équilibrée",
         message: `L'écriture doit être équilibrée (Total Débit: ${totDeb.toFixed(2)} = Total Crédit: ${totCred.toFixed(2)}).`,
       });
       return;
@@ -631,7 +631,7 @@ export const EcrituresJournalView: React.FC = () => {
                                     showResult({
                                       variant: "success",
                                       title: "Écriture soumise",
-                                      message: "L'écriture a été soumise au circuit de validation (EF-008).",
+                                      message: "L'écriture a été soumise au circuit de validation.",
                                     });
                                     chargerEcritures();
                                   } catch (err: any) {
@@ -642,7 +642,7 @@ export const EcrituresJournalView: React.FC = () => {
                                     });
                                   }
                                 }}
-                                title="Soumettre au circuit de validation (EF-008)"
+                                title="Soumettre au circuit de validation"
                                 aria-label="Soumettre"
                                 className="inline-flex items-center justify-center rounded-lg border border-emerald-200 p-1.5 text-emerald-600 hover:bg-emerald-50 hover:border-emerald-300 dark:border-emerald-900/60 dark:text-emerald-400 dark:hover:bg-emerald-950/40 transition shadow-xs"
                               >
@@ -680,7 +680,7 @@ export const EcrituresJournalView: React.FC = () => {
                   Nouvelle Saisie d'Écriture Comptable
                 </h2>
                 <p className="text-xs text-gray-500">
-                  Règle EF-011 : L'écriture doit être strictement équilibrée. Règle EF-012 : Au moins 2 lignes.
+                  L'écriture doit être strictement équilibrée et comporter au moins 2 lignes.
                 </p>
               </div>
               <button
@@ -875,7 +875,7 @@ export const EcrituresJournalView: React.FC = () => {
             {/* Total et Équilibre */}
             <div className="mt-4 flex flex-col justify-between gap-3 rounded-xl border border-gray-200 bg-gray-100/70 p-4 dark:border-gray-800 dark:bg-gray-800/60 sm:flex-row sm:items-center">
               <div>
-                <span className="text-xs text-gray-500">Contrôle d'Équilibre (EF-011) :</span>
+                <span className="text-xs text-gray-500">Contrôle d'Équilibre :</span>
                 <div className="mt-1 flex items-center gap-2">
                   {estEquilibree ? (
                     <span className="rounded bg-emerald-100 px-2 py-0.5 text-xs font-bold text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
@@ -1002,7 +1002,7 @@ export const EcrituresJournalView: React.FC = () => {
             {/* Motif de rejet si existant */}
             {detailEcriture.statut === "REJETEE" && detailEcriture.motifRejet && (
               <div className="mt-3 rounded-lg border border-rose-200 bg-rose-50 p-3 text-xs text-rose-800 dark:border-rose-900/60 dark:bg-rose-950/30 dark:text-rose-300">
-                <span className="font-bold">Motif du rejet (EF-029) : </span>
+                <span className="font-bold">Motif du rejet : </span>
                 <span>{detailEcriture.motifRejet}</span>
               </div>
             )}
@@ -1120,7 +1120,7 @@ export const EcrituresJournalView: React.FC = () => {
               Modifier l'Écriture : {editEcriture.pieceRef || editEcriture.numEcriture || "BROUILLON"}
             </h2>
             <p className="mt-1 text-xs text-gray-500">
-              Ajustement des imputations comptables et contrôle du principe de la partie double (AUDCIF / EF-011).
+              Ajustement des imputations comptables et contrôle du principe de la partie double.
             </p>
 
             <form

@@ -334,7 +334,7 @@ export const VeilleReferentielView: React.FC = () => {
     const confirmed = await confirm({
       title: "Approuver et activer ce barème fiscal ?",
       message:
-        "Conformément à la règle de double validation EF-008, l'approbation de ce barème activera immédiatement les taux pour tous les calculs fiscaux du système.",
+        "Conformément au principe de double contrôle interne, l'approbation de ce barème activera immédiatement les taux pour tous les calculs fiscaux du système.",
       confirmLabel: "Approuver & Activer",
       cancelLabel: "Annuler",
       variant: "warning",
@@ -348,7 +348,7 @@ export const VeilleReferentielView: React.FC = () => {
         variant: "success",
         title: "Barème Fiscal Activé ✓",
         message:
-          "Le barème a été approuvé conformément à la règle EF-008. Les nouveaux taux sont immédiatement effectifs.",
+          "Le barème a été approuvé avec succès. Les nouveaux taux sont immédiatement effectifs.",
         closeLabel: "Parfait",
       });
       await loadData();
@@ -662,7 +662,7 @@ export const VeilleReferentielView: React.FC = () => {
                 Veille Réglementaire &amp; Référentiel Fiscal
               </h1>
               <p className="text-xs text-gray-500 dark:text-gray-400">
-                CGI Bénin 2026 • Gestion du changement légal (EF-002) • Double contrôle (EF-008) • Actions &amp; Gestion centralisée.
+                CGI Bénin 2026 • Gestion du changement légal • Double contrôle interne • Paramétrage centralisé.
               </p>
             </div>
           </div>
@@ -1038,7 +1038,7 @@ export const VeilleReferentielView: React.FC = () => {
                             </button>
                             {b.statut === "BROUILLON" && (
                               <button
-                                title="Approuver & Activer (EF-008)"
+                                title="Approuver & Activer le barème"
                                 onClick={() => handleValiderBareme(b.id)}
                                 disabled={actionLoading}
                                 className="rounded-lg p-1.5 text-emerald-600 hover:bg-emerald-50 hover:text-emerald-700 dark:hover:bg-emerald-950/40 dark:hover:text-emerald-400 transition"

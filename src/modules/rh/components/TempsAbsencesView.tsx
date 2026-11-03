@@ -1,5 +1,6 @@
 "use client";
 
+import { RefreshCw } from "lucide-react";
 import React, { useEffect, useState, useMemo } from "react";
 import { rhApi } from "../services/rhApi.service";
 import type { RhAbsence, RhEmploye, RhReleveTemps, RhSoldeConge } from "../types/rh.types";
@@ -539,9 +540,7 @@ export const TempsAbsencesView: React.FC = () => {
                 {isRecalculating ? (
                   <div className="h-4 w-4 animate-spin rounded-full border-2 border-brand-600 border-t-transparent" />
                 ) : (
-                  <svg className="h-4 w-4 shrink-0 text-brand-600 dark:text-brand-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-                  </svg>
+                  <RefreshCw className="h-4 w-4 shrink-0 text-brand-600 dark:text-brand-400" strokeWidth={2} aria-hidden="true" />
                 )}
                 <span>Recalculer les droits légaux</span>
               </button>

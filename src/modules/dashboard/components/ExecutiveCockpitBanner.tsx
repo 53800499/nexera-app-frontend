@@ -1,5 +1,6 @@
 "use client";
 
+import { Banknote, Clock, FileBarChart, FileText, Package, Plus, RefreshCw } from "lucide-react";
 import Link from "next/link";
 import React, { useState } from "react";
 import { useAuthUser } from "@/modules/auth/hooks/useAuthUser";
@@ -76,19 +77,7 @@ export function ExecutiveCockpitBanner({
           </div>
 
           <div className="flex items-center gap-2 text-xs text-slate-400">
-            <svg
-              className="h-3.5 w-3.5 text-slate-400"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
-              />
-            </svg>
+            <Clock className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
             <span>Dernière synchronisation des indicateurs à {timeStr}</span>
             <button
               type="button"
@@ -97,19 +86,7 @@ export function ExecutiveCockpitBanner({
               className="inline-flex items-center gap-1 rounded px-2 py-0.5 text-xs font-medium text-brand-300 transition-colors hover:bg-white/10 hover:text-white disabled:opacity-50"
               title="Rafraîchir les données"
             >
-              <svg
-                className={`h-3 w-3 ${isRefreshing ? "animate-spin" : ""}`}
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
-                />
-              </svg>
+              <RefreshCw className={`h-3 w-3 ${isRefreshing ? "animate-spin" : ""}`} aria-hidden="true" />
               <span>{isRefreshing ? "Actualisation..." : "Actualiser"}</span>
             </button>
           </div>
@@ -121,19 +98,7 @@ export function ExecutiveCockpitBanner({
             href="/factures/nouvelle"
             className="inline-flex items-center gap-2 rounded-xl bg-brand-500 px-4 py-2.5 text-sm font-semibold text-white shadow-md shadow-brand-500/20 transition-all hover:bg-brand-400 hover:shadow-brand-500/40 active:scale-95"
           >
-            <svg
-              className="h-4 w-4"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M12 4v16m8-8H4"
-              />
-            </svg>
+            <Plus className="h-4 w-4" aria-hidden="true" />
             <span>Nouvelle Facture</span>
           </Link>
 
@@ -141,19 +106,7 @@ export function ExecutiveCockpitBanner({
             href="/encaissements/nouveau"
             className="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-3.5 py-2.5 text-sm font-medium text-white backdrop-blur-sm transition-all hover:bg-white/20 active:scale-95"
           >
-            <svg
-              className="h-4 w-4 text-emerald-400"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"
-              />
-            </svg>
+            <Banknote className="h-4 w-4 text-emerald-400" aria-hidden="true" />
             <span>Encaisser</span>
           </Link>
 
@@ -161,19 +114,7 @@ export function ExecutiveCockpitBanner({
             href="/comptabilite/ecritures"
             className="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-3.5 py-2.5 text-sm font-medium text-white backdrop-blur-sm transition-all hover:bg-white/20 active:scale-95"
           >
-            <svg
-              className="h-4 w-4 text-indigo-400"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-              />
-            </svg>
+            <FileText className="h-4 w-4 text-indigo-400" aria-hidden="true" />
             <span>Journal Compta</span>
           </Link>
 
@@ -181,19 +122,7 @@ export function ExecutiveCockpitBanner({
             href="/stock/mouvements/nouvelle-entree"
             className="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-3.5 py-2.5 text-sm font-medium text-white backdrop-blur-sm transition-all hover:bg-white/20 active:scale-95"
           >
-            <svg
-              className="h-4 w-4 text-amber-400"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"
-              />
-            </svg>
+            <Package className="h-4 w-4 text-amber-400" aria-hidden="true" />
             <span>Entrée Stock</span>
           </Link>
 
@@ -202,19 +131,7 @@ export function ExecutiveCockpitBanner({
             className="inline-flex items-center gap-2 rounded-xl border border-slate-600 bg-slate-800/80 px-3.5 py-2.5 text-sm font-medium text-slate-200 transition-all hover:bg-slate-700 hover:text-white active:scale-95"
             title="Consulter les rapports détaillés"
           >
-            <svg
-              className="h-4 w-4"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-              />
-            </svg>
+            <FileBarChart className="h-4 w-4" aria-hidden="true" />
             <span>Rapports</span>
           </Link>
         </div>

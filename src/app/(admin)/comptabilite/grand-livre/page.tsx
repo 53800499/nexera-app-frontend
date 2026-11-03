@@ -3,7 +3,7 @@ import { GrandLivreView } from "@/modules/comptabilite";
 
 export const metadata: Metadata = {
   title: "Grand Livre Général | NEXERA ERP",
-  description: "Consultation du grand livre chronologique avec solde progressif et à-nouveaux (EF-034, EF-035).",
+  description: "Consultation du grand livre chronologique avec solde progressif et à-nouveaux.",
 };
 
 export default function GrandLivrePage() {

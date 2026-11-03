@@ -488,7 +488,7 @@ export const RapportsFraisView: React.FC = () => {
               <div className="mt-6">
                 <h4 className="font-semibold text-gray-900 dark:text-white inline-flex items-center gap-2">
                   <IconChartBar className="size-4 text-brand-600 dark:text-brand-400" />
-                  <span>Écritures Comptables Générées (Intégration M3 SYSCOHADA)</span>
+                  <span>Écritures Comptables Générées (SYSCOHADA)</span>
                 </h4>
                 <div className="mt-2 rounded-lg border border-blue-100 bg-blue-50/40 p-3 dark:border-blue-900/40 dark:bg-blue-950/20">
                   {selectedRapport.ecrituresComptables.map((ecr: any) => (

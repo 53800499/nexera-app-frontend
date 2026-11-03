@@ -1,5 +1,6 @@
 "use client";
 
+import { AlertCircle, Lightbulb, X, XCircle } from "lucide-react";
 import React, { useCallback, useState } from "react";
 import { ApiValidationError } from "@/shared/core/ApiValidationError";
 
@@ -258,13 +259,7 @@ export function FormErrorAlert({ error, onClose, className = "" }: FormErrorAler
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-start gap-2.5">
           <span className={`mt-0.5 shrink-0 ${styles.icon}`}>
-            <svg viewBox="0 0 20 20" fill="currentColor" className="h-5 w-5">
-              <path
-                fillRule="evenodd"
-                d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.28 7.22a.75.75 0 00-1.06 1.06L8.94 10l-1.72 1.72a.75.75 0 101.06 1.06L10 11.06l1.72 1.72a.75.75 0 101.06-1.06L11.06 10l1.72-1.72a.75.75 0 00-1.06-1.06L10 8.94 8.28 7.22z"
-                clipRule="evenodd"
-              />
-            </svg>
+            <XCircle className="h-5 w-5" aria-hidden="true" />
           </span>
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
@@ -296,9 +291,7 @@ export function FormErrorAlert({ error, onClose, className = "" }: FormErrorAler
               onClick={onClose}
               className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 transition"
             >
-              <svg viewBox="0 0 20 20" fill="currentColor" className="h-4 w-4">
-                <path d="M6.28 5.22a.75.75 0 00-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 101.06 1.06L10 11.06l3.72 3.72a.75.75 0 101.06-1.06L11.06 10l3.72-3.72a.75.75 0 00-1.06-1.06L10 8.94 6.28 5.22z" />
-              </svg>
+              <X className="h-4 w-4" aria-hidden="true" />
             </button>
           )}
         </div>
@@ -317,13 +310,7 @@ export function FormErrorAlert({ error, onClose, className = "" }: FormErrorAler
                 className={`flex items-start gap-2.5 rounded-lg px-3 py-2.5 text-xs ${styles.fieldBg}`}
               >
                 <span className="mt-0.5 shrink-0 text-rose-500">
-                  <svg viewBox="0 0 16 16" fill="currentColor" className="h-3.5 w-3.5">
-                    <path
-                      fillRule="evenodd"
-                      d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm-.5-4.5v1.5h1v-1.5h-1zm0-6v4.5h1V4.5h-1z"
-                      clipRule="evenodd"
-                    />
-                  </svg>
+                  <AlertCircle className="h-3.5 w-3.5" aria-hidden="true" />
                 </span>
                 <div className="min-w-0">
                   <span className="font-semibold text-gray-700 dark:text-gray-200">
@@ -342,13 +329,7 @@ export function FormErrorAlert({ error, onClose, className = "" }: FormErrorAler
       {error.suggestions.length > 0 && (
         <div className={`rounded-lg px-3 py-2.5 ${styles.suggestion}`}>
           <div className="flex items-start gap-2">
-            <svg viewBox="0 0 20 20" fill="currentColor" className={`mt-0.5 h-4 w-4 shrink-0 ${styles.icon}`}>
-              <path
-                fillRule="evenodd"
-                d="M11 3a1 1 0 10-2 0v1a1 1 0 102 0V3zM15.657 5.757a1 1 0 00-1.414-1.414l-.707.707a1 1 0 001.414 1.414l.707-.707zM18 10a1 1 0 01-1 1h-1a1 1 0 110-2h1a1 1 0 011 1zM5.05 6.464A1 1 0 106.464 5.05l-.707-.707a1 1 0 00-1.414 1.414l.707.707zM5 10a1 1 0 01-1 1H3a1 1 0 110-2h1a1 1 0 011 1zM8 16v-1h4v1a2 2 0 11-4 0zM12 14c.015-.17.023-.342.023-.516a3.75 3.75 0 10-7.5 0c0 .174.008.346.023.516H12z"
-                clipRule="evenodd"
-              />
-            </svg>
+            <Lightbulb className={`mt-0.5 h-4 w-4 shrink-0 ${styles.icon}`} aria-hidden="true" />
             <div className="space-y-0.5">
               <p className="text-[11px] font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">
                 Comment corriger

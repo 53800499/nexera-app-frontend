@@ -68,7 +68,7 @@ export function CalendrierView() {
               Calendrier Consolidé du Cabinet
             </h1>
             <p className="text-sm text-gray-500 dark:text-gray-400">
-              Vue transversale multi-dossiers des échéances fiscales (M7), sociales et clôtures
+              Vue transversale multi-dossiers des échéances fiscales, sociales et clôtures
             </p>
           </div>
           <button
@@ -172,7 +172,7 @@ export function CalendrierView() {
                       <td className="py-4 px-4">
                         {ech.referenceEcheanceM7 ? (
                           <span className="inline-flex rounded-md bg-purple-50 px-2 py-0.5 text-xs font-mono font-medium text-purple-700 dark:bg-purple-950 dark:text-purple-300">
-                            M7: {ech.referenceEcheanceM7}
+                            Réf. fiscale : {ech.referenceEcheanceM7}
                           </span>
                         ) : (
                           <span className="text-xs text-gray-400">Interne</span>
@@ -269,7 +269,7 @@ export function CalendrierView() {
 
                 <div>
                   <label className="block text-xs font-medium text-gray-700 dark:text-gray-300">
-                    Référence Module Fiscalité M7 (Optionnel)
+                    Référence Fiscalité (Optionnel)
                   </label>
                   <input
                     type="text"

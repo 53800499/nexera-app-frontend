@@ -63,7 +63,7 @@ export const GrandLivreView: React.FC = () => {
             Grand Livre Général
           </h1>
           <p className="mt-1 text-sm text-gray-500">
-            Détail chronologique des mouvements validés par compte, avec solde progressif (EF-034, EF-035).
+            Détail chronologique des mouvements validés par compte, avec solde progressif.
           </p>
         </div>
         <button

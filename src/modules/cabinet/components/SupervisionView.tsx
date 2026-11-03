@@ -90,7 +90,7 @@ export function SupervisionView() {
               Supervision & Points de Revue Transverses
             </h1>
             <p className="text-sm text-gray-500 dark:text-gray-400">
-              Contrôle qualité sans production sur M1 (Stock), M2 (Ventes), M3 (Compta), M4 (Paie), M5 (Frais) et M7 (Fiscalité)
+              Contrôle qualité sans production sur les Stocks, les Ventes, la Comptabilité, la Paie, les Notes de frais et la Fiscalité
             </p>
           </div>
           <button

@@ -1,5 +1,6 @@
 "use client";
 
+import { Calculator, Paperclip } from "lucide-react";
 import React, { useEffect, useState } from "react";
 import { Modal } from "@/components/ui/modal";
 import { rhApi } from "../services/rhApi.service";
@@ -428,9 +429,7 @@ export const ContratDetailModal: React.FC<Props> = ({
                         rel="noreferrer"
                         className="inline-flex items-center gap-2 text-xs font-semibold text-brand-600 hover:text-brand-700 underline"
                       >
-                        <svg className="h-3.5 w-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                          <path strokeLinecap="round" strokeLinejoin="round" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13" />
-                        </svg>
+                        <Paperclip className="h-3.5 w-3.5 shrink-0" strokeWidth={2} aria-hidden="true" />
                         <span>Consulter le contrat signé numérisé (PDF)</span>
                       </a>
                     </div>
@@ -452,12 +451,7 @@ export const ContratDetailModal: React.FC<Props> = ({
                       onClick={() => onSimulate(contrat)}
                       className="inline-flex items-center gap-1.5 rounded-xl bg-brand-600 px-3.5 py-2 text-xs font-semibold text-white shadow-xs hover:bg-brand-700 transition-colors"
                     >
-                      <svg className="h-3.5 w-3.5 shrink-0 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                        <rect x="4" y="2" width="16" height="20" rx="2" />
-                        <line x1="8" y1="6" x2="16" y2="6" />
-                        <line x1="16" y1="14" x2="16" y2="18" />
-                        <path d="M16 10h.01M12 10h.01M8 10h.01M12 14h.01M8 14h.01M12 18h.01M8 18h.01" strokeWidth={3} strokeLinecap="round" />
-                      </svg>
+                      <Calculator className="h-3.5 w-3.5 shrink-0 text-white" strokeWidth={2} aria-hidden="true" />
                       <span>Simuler CCGT</span>
                     </button>
                   </div>

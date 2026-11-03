@@ -48,7 +48,7 @@ export default function QuotationsListPage() {
               Devis
             </h1>
             <p className="text-sm text-gray-500">
-              Création, envoi et suivi des devis commerciaux (UC-03).
+              Création, envoi et suivi des devis commerciaux.
               {isOffline ? " — données locales (mode hors-ligne)." : ""}
             </p>
           </div>

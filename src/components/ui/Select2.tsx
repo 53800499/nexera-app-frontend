@@ -282,13 +282,25 @@ export const Select2 = forwardRef<HTMLInputElement, Select2Props>(function Selec
     }
   };
 
+  // Uniformité ergonomique : seules les classes de MISE EN PAGE passées via className
+  // (marges, largeur, flex, grille, visibilité responsive) sont conservées et appliquées
+  // au conteneur. Les classes VISUELLES (hauteur, padding, taille de texte, bordure,
+  // fond, arrondi...) sont ignorées afin que tous les Select2 aient exactement le même
+  // rendu que les champs InputField dans tous les formulaires.
+  const LAYOUT_CLASS_RE =
+    /^(?:(?:sm|md|lg|xl|2xl):)?(?:-?m[trblxy]?-\S+|w-\S+|min-w-\S+|max-w-\S+|flex-1|flex-auto|flex-none|grow|grow-0|shrink|shrink-0|basis-\S+|col-span-\S+|col-start-\S+|row-span-\S+|self-\S+|justify-self-\S+|order-\S+|hidden|block|inline-block)$/;
+  const layoutClasses = className
+    .split(/\s+/)
+    .filter((c) => c && LAYOUT_CLASS_RE.test(c))
+    .join(" ");
+
   // Check if explicit custom width (other than w-full) is requested in className or containerClassName
-  const customWidth = (className + " " + containerClassName).match(
+  const customWidth = (layoutClasses + " " + containerClassName).match(
     /(^|\s)(w-(?!full)\S+|max-w-\S+|min-w-\S+|flex-1)/
   )?.[0]?.trim();
 
   const baseContainerClass = customWidth
-    ? `relative text-left ${customWidth}`
+    ? `relative text-left`
     : "relative w-full max-w-full text-left";
 
   const isError = Boolean(error);
@@ -296,7 +308,7 @@ export const Select2 = forwardRef<HTMLInputElement, Select2Props>(function Selec
   return (
     <div
       ref={containerRef}
-      className={`${baseContainerClass} ${containerClassName} ${
+      className={`${baseContainerClass} ${layoutClasses} ${containerClassName} ${
         disabled ? "opacity-60 cursor-not-allowed pointer-events-none" : ""
       }`}
       onKeyDown={handleKeyDown}
@@ -331,7 +343,7 @@ export const Select2 = forwardRef<HTMLInputElement, Select2Props>(function Selec
           isOpen
             ? "ring-3 ring-brand-500/10 border-brand-300 dark:border-brand-800 bg-white dark:bg-gray-900"
             : ""
-        } ${className}`}
+        }`}
       >
         <span className="truncate text-left flex-1 min-w-0 block">
           {renderTrigger ? (

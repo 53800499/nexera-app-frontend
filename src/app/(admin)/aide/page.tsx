@@ -87,7 +87,7 @@ export default function AidePage() {
           { key: "paie", label: "👥 RH & Paie" },
           { key: "frais", label: "💳 Notes de Frais" },
           { key: "crm", label: "🤝 CRM & Clients" },
-          { key: "cabinet", label: "⚖️ Cabinet M6" },
+          { key: "cabinet", label: "⚖️ Cabinet d'expertise" },
           { key: "rapports", label: "📊 Rapports & BI" },
           { key: "demarrage", label: "🚀 Prise en Main" },
         ].map((cat) => (

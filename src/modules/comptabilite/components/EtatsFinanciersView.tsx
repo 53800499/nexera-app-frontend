@@ -67,7 +67,7 @@ export const EtatsFinanciersView: React.FC = () => {
             États Financiers Annuels SYSCOHADA
           </h1>
           <p className="mt-1 text-sm text-gray-500">
-            Bilan, Compte de Résultat et Tableau des Flux de Trésorerie (AUDCIF / Bénin) (UC-17).
+            Bilan, Compte de Résultat et Tableau des Flux de Trésorerie (AUDCIF / Bénin).
           </p>
         </div>
         <div className="flex items-center gap-3">
@@ -168,7 +168,7 @@ export const EtatsFinanciersView: React.FC = () => {
               >
                 <span>
                   {etat.bilan.equilibre
-                    ? "✓ Règle EF-062 respectée : Équilibre parfait du bilan (Total Actif = Total Passif)."
+                    ? "✓ Équilibre parfait du bilan (Total Actif = Total Passif)."
                     : `⚠ Alerte déséquilibre du bilan : Écart de ${formatCurrency(etat.bilan.ecart)}`}
                 </span>
                 <span className="font-mono">
@@ -321,7 +321,7 @@ export const EtatsFinanciersView: React.FC = () => {
                     <span>{formatCurrency(etat.compteResultat.resultatHao)}</span>
                   </div>
                   <div className="flex justify-between text-rose-600 dark:text-rose-400">
-                    <span className="font-sans">Impôts sur le Résultat (Compte 695 / M7)</span>
+                    <span className="font-sans">Impôts sur le Résultat (Compte 695)</span>
                     <span>- {formatCurrency(etat.compteResultat.impotSurResultat)}</span>
                   </div>
                 </div>

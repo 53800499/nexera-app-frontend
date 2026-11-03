@@ -411,7 +411,7 @@ export const HELP_ARTICLES: HelpArticle[] = [
         content: "Consultez le montant total de retenue ITS et de taxe VPS à télédéclarer et reverser à la DGI avant le 10 du mois suivant.",
       },
       {
-        title: "3. Transmettre l'écriture au journal des OD (M3)",
+        title: "3. Transmettre l'écriture au journal des Opérations Diverses",
         content: "Dans Écritures OD (/rh/comptabilite), cliquez sur 'Transmettre au Journal OD'. L'écriture équilibrée (Débit 66/64, Crédit 42/43/44) est enregistrée en comptabilité.",
       },
     ],
@@ -502,10 +502,10 @@ export const HELP_ARTICLES: HelpArticle[] = [
       },
       {
         title: "2. Mémoriser les 5 Grands Rendez-vous Fiscaux Béninois (CGI 2026)",
-        content: "• Le 10 du mois : Déclaration et télépaiement de la TVA mensuelle (Art. 259).\n• Le 10 du mois : Reversement de l'AIB opérée (Art. 130).\n• Le 10 du mois : Déclaration et reversement ITS, VPS et cotisations CNSS (M4 Paie).\n• Les 10 mars, 10 juin, 10 septembre, 10 décembre : Les 4 acomptes trimestriels de l'IS (Art. 50-51).\n• Le 30 avril : Paiement de la Contribution des Patentes & Dépôt légal de la Liasse Fiscale SYSCOHADA (Art. 50 & 202).",
+        content: "• Le 10 du mois : Déclaration et télépaiement de la TVA mensuelle (Art. 259).\n• Le 10 du mois : Reversement de l'AIB opérée (Art. 130).\n• Le 10 du mois : Déclaration et reversement ITS, VPS et cotisations CNSS (Paie).\n• Les 10 mars, 10 juin, 10 septembre, 10 décembre : Les 4 acomptes trimestriels de l'IS (Art. 50-51).\n• Le 30 avril : Paiement de la Contribution des Patentes & Dépôt légal de la Liasse Fiscale SYSCOHADA (Art. 50 & 202).",
       },
       {
-        title: "3. Calcul Automatique des Pénalités Légales en Cas de Retard (EF-033)",
+        title: "3. Calcul Automatique des Pénalités Légales en Cas de Retard",
         content: "En cas d'échéance dépassée, Nexera calcule automatiquement : 10% forfaitaire pour retard de paiement (Art. 487) + 0,25% par mois d'intérêt de retard moratoire (Art. 488).",
       },
       {
@@ -522,7 +522,7 @@ export const HELP_ARTICLES: HelpArticle[] = [
     categoryLabel: "Fiscalité & Déclarations",
     route: "/fiscalite/tva",
     legalRef: "CGI Bénin 2026 Art. 241 à 259 • Taux standard 18%",
-    summary: "Liquider la TVA mensuelle au plus tard le 10, agréger automatiquement les ventes M2 et frais M5, reporter le crédit antérieur, valider, prévisualiser et exporter le formulaire officiel e-TVA.",
+    summary: "Liquider la TVA mensuelle au plus tard le 10, agréger automatiquement les ventes et les notes de frais, reporter le crédit antérieur, valider, prévisualiser et exporter le formulaire officiel e-TVA.",
     readTime: "5 min",
     tags: ["tva", "tva collectée", "tva déductible", "crédit de tva", "formulaire dgi", "pdf e-tva"],
     steps: [
@@ -531,11 +531,11 @@ export const HELP_ARTICLES: HelpArticle[] = [
         content: "Rendez-vous dans Fiscalité -> Déclarations TVA (/fiscalite/tva). Sélectionnez la période souhaitée (ex: 2026-03) exigible au plus tard le 10 du mois suivant.",
       },
       {
-        title: "2. Contrôler l'Agrégation Automatique Continue (EF-020)",
-        content: "• TVA Collectée (18%) : Alimentée en continu depuis les factures validées en Gestion Commerciale (M2).\n• TVA Déductible : Collectée depuis les achats fournisseurs et les notes de frais approuvées (M5).",
+        title: "2. Contrôler l'Agrégation Automatique Continue",
+        content: "• TVA Collectée (18%) : Alimentée en continu depuis les factures validées en Gestion Commerciale.\n• TVA Déductible : Collectée depuis les achats fournisseurs et les notes de frais approuvées.",
       },
       {
-        title: "3. Vérifier la Liquidation et le Crédit de TVA (EF-021)",
+        title: "3. Vérifier la Liquidation et le Crédit de TVA",
         content: "Nexera applique la formule : TVA Nette Due = TVA Collectée - TVA Déductible - Crédit Antérieur Reporté. Si le solde est négatif, il est automatiquement préservé comme Crédit de TVA reporté sur le mois suivant.",
       },
       {
@@ -558,23 +558,23 @@ export const HELP_ARTICLES: HelpArticle[] = [
     steps: [
       {
         title: "1. Sélectionner l'Exercice Fiscal",
-        content: "Accédez à Fiscalité -> Impôt sur les Sociétés (/fiscalite/is). Le Résultat Net Comptable avant impôt est extrait du compte de résultat (M3 clôturé).",
+        content: "Accédez à Fiscalité -> Impôt sur les Sociétés (/fiscalite/is). Le Résultat Net Comptable avant impôt est extrait du compte de résultat (exercice clôturé).",
       },
       {
         title: "2. Saisir les Retraitements Fiscaux (Art. 47 CGI)",
         content: "Cliquez sur 'Ajouter un Retraitement' pour renseigner les réintégrations (charges non déductibles, amendes) et déductions (produits exonérés) avec leur base légale.",
       },
       {
-        title: "3. Lancer le Calcul Officiel de l'IS (Règle EF-016)",
+        title: "3. Lancer le Calcul Officiel de l'IS",
         content: "Nexera applique la règle d'ordre public : IS Dû = MAX(Résultat Fiscal x Taux 25%/30%, Minimum de Perception assis sur les produits encaissables avec plancher absolu de 250 000 FCFA).",
       },
       {
-        title: "4. Suivre les 4 Acomptes Trimestriels (EF-018)",
+        title: "4. Suivre les 4 Acomptes Trimestriels",
         content: "Le système planifie les 4 acomptes de 25% dus les 10 mars, 10 juin, 10 septembre et 10 décembre. Consignez chaque paiement directement dans le tableau.",
       },
       {
-        title: "5. Aperçu In-App, Bordereau PDF & Transmission Comptable (EF-045)",
-        content: "Visualisez le Bordereau d'IS via 'Aperçu', téléchargez le document PDF officiel, puis cliquez sur 'Valider & Transmettre à M3' pour injecter automatiquement l'écriture d'impôt (Débit 695 / Crédit 444).",
+        title: "5. Aperçu In-App, Bordereau PDF & Transmission Comptable",
+        content: "Visualisez le Bordereau d'IS via 'Aperçu', téléchargez le document PDF officiel, puis cliquez sur 'Valider & Transmettre en comptabilité' pour injecter automatiquement l'écriture d'impôt (Débit 695 / Crédit 444).",
       },
     ],
   },
@@ -641,12 +641,12 @@ export const HELP_ARTICLES: HelpArticle[] = [
   {
     id: "fiscalite-07-liasse",
     chapterNumber: "Chapitre 07",
-    title: "Liasse Fiscale SYSCOHADA, Visa Cabinet M6 & Dépôt Officiel DGI",
+    title: "Liasse Fiscale SYSCOHADA, Visa Cabinet & Dépôt Officiel DGI",
     category: "fiscalite",
     categoryLabel: "Fiscalité & Déclarations",
     route: "/fiscalite/liasse-fiscale",
     legalRef: "SYSCOHADA Révisé • CGI Bénin Art. 50 • Échéance 30 Avril",
-    summary: "Compiler automatiquement la liasse financière (Système Normal ou SMT), faire certifier les comptes par le Cabinet d'expertise comptable (M6), prévisualiser dans la visionneuse in-app et exporter le PDF officiel.",
+    summary: "Compiler automatiquement la liasse financière (Système Normal ou SMT), faire certifier les comptes par le Cabinet d'expertise comptable, prévisualiser dans la visionneuse in-app et exporter le PDF officiel.",
     readTime: "5 min",
     tags: ["liasse fiscale", "syscohada", "bilan", "compte de résultat", "visa cabinet", "m6", "pdf liasse"],
     steps: [
@@ -655,11 +655,11 @@ export const HELP_ARTICLES: HelpArticle[] = [
         content: "Choisissez votre référentiel obligatoire selon votre taille : Système Normal (grandes entreprises et PME) ou Système Minimal de Trésorerie (SMT - TPE).",
       },
       {
-        title: "2. Générer / Actualiser la Liasse Fiscale (EF-024)",
+        title: "2. Générer / Actualiser la Liasse Fiscale",
         content: "Cliquez sur 'Générer la Liasse'. Nexera compile automatiquement le Bilan Actif/Passif, le Compte de Résultat, le résultat d'exploitation et le résultat comptable avant IS.",
       },
       {
-        title: "3. Soumettre au Visa de l'Expert-Comptable (EF-026)",
+        title: "3. Soumettre au Visa de l'Expert-Comptable",
         content: "Avant tout dépôt officiel, la liasse est examinée et validée par le Cabinet comptable partenaire (Module 6) qui appose son visa de conformité et de certification.",
       },
       {
@@ -685,7 +685,7 @@ export const HELP_ARTICLES: HelpArticle[] = [
         content: "Dans Export FEC (/fiscalite/fec), sélectionnez le séparateur officiel (Point-virgule ou Tabulation) et l'extension de fichier (.CSV ou .TXT).",
       },
       {
-        title: "2. Lancer la Génération & l'Audit de Conformité (EF-005)",
+        title: "2. Lancer la Génération & l'Audit de Conformité",
         content: "Cliquez sur 'Générer & Auditer le FEC'. Nexera contrôle l'égalité stricte Débit = Crédit, la chronologie des écritures et la présence des 18 champs obligatoires légaux.",
       },
       {
@@ -711,11 +711,11 @@ export const HELP_ARTICLES: HelpArticle[] = [
         content: "Nexera applique la grille exacte des sanctions fiscales béninoises :\n• Défaut de déclaration dans les délais (Art. 485) : 20% des droits (porté à 40% après mise en demeure 30 jours).\n• Insuffisance ou omission (Art. 486) : 20% standard, 40% pour mauvaise foi ou résultat réel, 80% pour manœuvres frauduleuses.\n• Retard de paiement d'impôt ou d'acompte (Art. 487) : 10% forfaitaire.\n• Intérêt moratoire légal (Art. 488) : 0,25% par mois ou fraction de mois de retard.",
       },
       {
-        title: "2. Enregistrer un Contrôle Fiscal (EF-034)",
+        title: "2. Enregistrer un Contrôle Fiscal",
         content: "Dès réception d'un avis de vérification (sur pièces, sur place, ponctuel), enregistrez la procédure avec les dates de début/fin et le service instructeur en charge.",
       },
       {
-        title: "3. Consigner les Redressements et Introduire un Recours (EF-035)",
+        title: "3. Consigner les Redressements et Introduire un Recours",
         content: "Enregistrez les chefs de redressement notifiés avec leurs montants de droits et pénalités. Suivez l'introduction des réclamations préalables, recours hiérarchiques ou juridictionnels jusqu'à leur décision finale.",
       },
     ],
@@ -723,11 +723,11 @@ export const HELP_ARTICLES: HelpArticle[] = [
   {
     id: "fiscalite-10-veille",
     chapterNumber: "Chapitre 10",
-    title: "Veille Juridique, Barèmes Versionnés, Paramètres & Règle EF-008",
+    title: "Veille Juridique, Barèmes Versionnés, Paramètres & Double Validation",
     category: "fiscalite",
     categoryLabel: "Fiscalité & Déclarations",
     route: "/fiscalite/veille",
-    legalRef: "CGI Bénin 2026 • Règle EF-008 (Double Validation Obligatoire des Barèmes)",
+    legalRef: "CGI Bénin 2026 • Double Validation Obligatoire des Barèmes",
     summary: "Gérer les sources réglementaires (lois de finances, circulaires, arrêtés), versionner les barèmes d'impôt et tranches progressives, administrer les paramètres pays et appliquer la règle de validation croisée à 4 yeux.",
     readTime: "5 min",
     tags: ["veille", "référentiel", "barèmes", "circulaires", "lois", "ef-008", "double validation", "audit"],
@@ -737,11 +737,11 @@ export const HELP_ARTICLES: HelpArticle[] = [
         content: "Dans 'Veille Réglementaire', enregistrez toute nouvelle circulaire ou loi et pilotez son cycle de vie : A_QUALIFIER -> QUALIFIÉE -> PARAMÉTRAGE_EN_COURS -> APPLIQUÉE.",
       },
       {
-        title: "2. Versionner les Barèmes et Tranches d'Imposition (EF-002)",
+        title: "2. Versionner les Barèmes et Tranches d'Imposition",
         content: "Consultez ou dupliquez les grilles de TVA, IS, AIB et Patente en vigueur. Toute modification crée une nouvelle version datée sans écraser l'historique.",
       },
       {
-        title: "3. Appliquer la Règle de Double Validation EF-008 (Règle des Quatre Yeux)",
+        title: "3. Appliquer la Double Validation (Règle des Quatre Yeux)",
         content: "Un barème créé par un utilisateur reste au statut 'BROUILLON' : le système interdit formellement que le créateur valide son propre barème. Seul un second utilisateur habilité distinct peut valider et activer le barème en production, avec journalisation dans tax_journal_modification_bareme.",
       },
     ],

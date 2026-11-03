@@ -51,7 +51,7 @@ export const DeclarationsSocialesFiscalesView: React.FC = () => {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
-            Déclarations Fiscales & Sociales (M7)
+            Déclarations Fiscales & Sociales
           </h1>
           <p className="text-sm text-gray-500 dark:text-gray-400">
             Déclarations mensuelles ITS, VPS (4 %) et Cotisations CNSS (Bénin / DGI / CNSS)
@@ -132,7 +132,7 @@ export const DeclarationsSocialesFiscalesView: React.FC = () => {
                       <DocsIcon className="h-6 w-6 shrink-0 text-gray-400" />
                     </div>
                     <p className="font-semibold text-gray-700 dark:text-gray-300">Aucune déclaration générée pour {annee}</p>
-                    <p className="mt-1 text-xs text-gray-400">Ouvrez un cycle de paie et cliquez sur "Déclarations M7".</p>
+                    <p className="mt-1 text-xs text-gray-400">Ouvrez un cycle de paie et cliquez sur "Déclarations fiscales & sociales".</p>
                   </td>
                 </tr>
               ) : (

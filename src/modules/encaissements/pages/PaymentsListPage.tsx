@@ -32,7 +32,7 @@ export default function PaymentsListPage() {
               Encaissements
             </h1>
             <p className="text-sm text-gray-500">
-              Suivi des paiements clients et imputations sur factures (UC-06).
+              Suivi des paiements clients et imputations sur factures.
             </p>
           </div>
           <div className="flex flex-wrap gap-2">

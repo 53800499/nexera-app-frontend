@@ -67,7 +67,7 @@ export const ValidationWorkflowView: React.FC = () => {
     if (ecriture.saisiPar === user?.id && !isAdmin) {
       showResult({
         variant: "error",
-        title: "Séparation des tâches (EF-008)",
+        title: "Séparation des tâches",
         message: "Vous ne pouvez pas valider votre propre saisie comptable. Un second regard par un superviseur est requis.",
       });
       return;
@@ -114,7 +114,7 @@ export const ValidationWorkflowView: React.FC = () => {
       if (propreSaisie.length > 0) {
         showResult({
           variant: "error",
-          title: "Séparation des tâches (EF-008)",
+          title: "Séparation des tâches",
           message: `Le lot sélectionné contient ${propreSaisie.length} écriture(s) dont vous êtes l'auteur. Veuillez les désélectionner.`,
         });
         return;
@@ -158,7 +158,7 @@ export const ValidationWorkflowView: React.FC = () => {
     if (!rejectingId || !motifRejet.trim()) {
       showResult({
         variant: "error",
-        title: "Motif obligatoire (EF-029)",
+        title: "Motif obligatoire",
         message: "Le motif de rejet est obligatoire pour expliciter les corrections requises.",
       });
       return;
@@ -206,7 +206,7 @@ export const ValidationWorkflowView: React.FC = () => {
             Circuit de Validation des Écritures
           </h1>
           <p className="mt-1 text-sm text-gray-500">
-            Contrôle d'imputations, règle EF-008 de séparation des tâches et attribution du N° séquentiel définitif.
+            Contrôle d'imputations, principe de séparation des tâches et attribution du N° séquentiel définitif.
           </p>
         </div>
         {selectedIds.length > 0 && (
@@ -297,7 +297,7 @@ export const ValidationWorkflowView: React.FC = () => {
                           </span>
                           {estAuteur && (
                             <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-800 dark:bg-amber-950 dark:text-amber-300">
-                              Votre saisie (EF-008)
+                              Votre propre saisie
                             </span>
                           )}
                         </div>
@@ -319,7 +319,7 @@ export const ValidationWorkflowView: React.FC = () => {
                             handleValiderUnique(e);
                           }}
                           disabled={(estAuteur && !isAdmin) || isProcessing}
-                          title={estAuteur && !isAdmin ? "EF-008 : Séparation des tâches (superviseur requis)" : "Valider et sceller l'écriture"}
+                          title={estAuteur && !isAdmin ? "Séparation des tâches : validation par un superviseur requise" : "Valider et sceller l'écriture"}
                           aria-label="Valider l'écriture"
                           className="inline-flex items-center justify-center rounded-lg border border-emerald-200 bg-emerald-50 p-1.5 text-emerald-700 hover:bg-emerald-100 disabled:opacity-40 dark:border-emerald-900/60 dark:bg-emerald-950/60 dark:text-emerald-300 transition shadow-xs"
                         >
@@ -464,7 +464,7 @@ export const ValidationWorkflowView: React.FC = () => {
               Rejeter l'écriture comptable
             </h2>
             <p className="mt-1 text-xs text-gray-500">
-              Règle EF-029 : Un motif précis de rejet est obligatoire pour traçabilité et correction.
+              Un motif précis de rejet est obligatoire pour assurer la traçabilité et la correction.
             </p>
 
             <div className="mt-4">

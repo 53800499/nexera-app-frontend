@@ -46,7 +46,7 @@ export default function CreateCatalogItemPage() {
             Nouvel article / service
           </h1>
           <p className="text-sm text-gray-500">
-            Création d&apos;un élément du catalogue (UC-02). La référence
+            Création d&apos;un élément du catalogue. La référence
             ART-XXXXXX sera générée automatiquement.
           </p>
         </div>

@@ -85,7 +85,7 @@ export const RapprochementBancaireView: React.FC = () => {
       showResult({
         variant: "success",
         title: "Relevé importé",
-        message: `Relevé intégré : ${res.importedCount} ligne(s) importée(s), ${res.duplicateCount} doublon(s) ignoré(s) (EF-042).`,
+        message: `Relevé intégré : ${res.importedCount} ligne(s) importée(s), ${res.duplicateCount} doublon(s) ignoré(s).`,
       });
 
       // Rapprochement automatique immédiat
@@ -121,7 +121,7 @@ export const RapprochementBancaireView: React.FC = () => {
             Rapprochement Bancaire Assisté
           </h1>
           <p className="mt-1 text-sm text-gray-500">
-            Confrontation du relevé bancaire officiel et des écritures de trésorerie (Compte 521) (UC-11).
+            Confrontation du relevé bancaire officiel et des écritures de trésorerie (Compte 521).
           </p>
         </div>
         <div className="flex items-center gap-3">
@@ -275,7 +275,7 @@ export const RapprochementBancaireView: React.FC = () => {
               Importer un Relevé Bancaire (CSV / OFX)
             </h2>
             <p className="mt-1 text-xs text-gray-500">
-              Règle EF-042 : Les lignes déjà importées sont automatiquement dédupliquées par empreinte SHA-256.
+              Les lignes déjà importées sont automatiquement dédupliquées par empreinte d'intégrité numérique.
             </p>
 
             <form onSubmit={handleImporterReleve} className="mt-4 space-y-4">

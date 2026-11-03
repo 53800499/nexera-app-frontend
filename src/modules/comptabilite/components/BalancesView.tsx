@@ -116,7 +116,7 @@ export const BalancesView: React.FC = () => {
             Balances Comptables SYSCOHADA
           </h1>
           <p className="mt-1 text-sm text-gray-500">
-            Contrôle d'équilibre à 6 colonnes et balance auxiliaire des comptes de tiers (EF-036, EF-037).
+            Contrôle d'équilibre à 6 colonnes et balance auxiliaire des comptes de tiers.
           </p>
         </div>
         <div className="flex items-center gap-3">
@@ -192,7 +192,7 @@ export const BalancesView: React.FC = () => {
                 <span className="text-base">{balanceGenerale.estEquilibree ? "✓" : "⚠"}</span>
                 <span>
                   {balanceGenerale.estEquilibree
-                    ? "Règle EF-037 respectée : La balance est strictement équilibrée (Total Débits = Total Crédits)."
+                    ? "La balance est strictement équilibrée (Total Débits = Total Crédits)."
                     : "Alerte bloquante : La balance présente un déséquilibre entre Débits et Crédits."}
                 </span>
               </div>

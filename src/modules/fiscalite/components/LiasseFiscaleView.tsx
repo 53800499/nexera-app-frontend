@@ -104,7 +104,7 @@ export const LiasseFiscaleView: React.FC = () => {
     const confirmed = await confirm({
       title: "Apposer le visa de l'expert-comptable ?",
       message:
-        "Cette signature électronique engage la responsabilité du cabinet (M6) et certifie la régularité et sincérité des comptes annuels présentés dans la liasse.",
+        "Cette signature électronique engage la responsabilité du cabinet d'expertise comptable et certifie la régularité et sincérité des comptes annuels présentés dans la liasse.",
       confirmLabel: "Signer & Apposer le Visa",
       cancelLabel: "Annuler",
       variant: "warning",
@@ -119,7 +119,7 @@ export const LiasseFiscaleView: React.FC = () => {
       await showResult({
         variant: "success",
         title: "Visa Cabinet Apposé ✓",
-        message: "La liasse fiscale a été officiellement visée et certifiée par le Cabinet d'expertise comptable (M6). Vous pouvez maintenant procéder au dépôt officiel auprès de la DGI.",
+        message: "La liasse fiscale a été officiellement visée et certifiée par le Cabinet d'expertise comptable. Vous pouvez maintenant procéder au dépôt officiel auprès de la DGI.",
         closeLabel: "Continuer",
       });
     } catch (err: any) {
@@ -182,7 +182,7 @@ export const LiasseFiscaleView: React.FC = () => {
             </h1>
           </div>
           <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-            États financiers obligatoires • Système Normal ou SMT • Validation obligatoire par le Cabinet (M6) avant le 30 avril (CGI Bénin Art. 50).
+            États financiers obligatoires • Système Normal ou SMT • Validation obligatoire par le Cabinet d'expertise comptable avant le 30 avril (CGI Bénin Art. 50).
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2.5">
@@ -284,7 +284,7 @@ export const LiasseFiscaleView: React.FC = () => {
                         : "bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300"
                     }`}
                 >
-                  {liasseData.statut === "VALIDEE_CABINET" ? "VISÉE PAR CABINET (M6)" : liasseData.statut}
+                  {liasseData.statut === "VALIDEE_CABINET" ? "VISÉE PAR LE CABINET" : liasseData.statut}
                 </span>
               </div>
               <p className="text-xs text-gray-500">
@@ -300,7 +300,7 @@ export const LiasseFiscaleView: React.FC = () => {
                   className="inline-flex items-center gap-1.5 rounded-lg bg-purple-700 px-4 py-2 text-xs font-medium text-white hover:bg-purple-800 transition shadow-sm"
                 >
                   <SignatureIcon className="h-4 w-4 shrink-0" />
-                  <span>Visa &amp; Validation Cabinet (M6)</span>
+                  <span>Visa &amp; Validation Cabinet</span>
                 </button>
               )}
 

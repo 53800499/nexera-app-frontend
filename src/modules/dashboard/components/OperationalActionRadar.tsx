@@ -1,5 +1,6 @@
 "use client";
 
+import { CalendarDays, Check, Clock, FileText, Package, ShieldCheck, Users } from "lucide-react";
 import Link from "next/link";
 import React from "react";
 import type { UpcomingDueInvoice } from "../types/dashboard.types";
@@ -23,14 +24,7 @@ export function OperationalActionRadar({
           <div className="flex items-center justify-between border-b border-gray-100 pb-4 dark:border-gray-800">
             <div className="flex items-center gap-2.5">
               <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-amber-50 text-amber-600 dark:bg-amber-500/10 dark:text-amber-400">
-                <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
-                  />
-                </svg>
+                <Clock className="h-5 w-5" aria-hidden="true" />
               </div>
               <div>
                 <h3 className="text-base font-bold text-gray-900 dark:text-white">
@@ -54,9 +48,7 @@ export function OperationalActionRadar({
             {upcomingInvoices.length === 0 ? (
               <div className="py-8 text-center">
                 <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-emerald-50 text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-400">
-                  <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                  </svg>
+                  <Check className="h-5 w-5" aria-hidden="true" />
                 </div>
                 <p className="mt-2 text-sm font-medium text-gray-700 dark:text-gray-300">
                   Aucune facture en risque d&apos;échéance immédiate
@@ -151,14 +143,7 @@ export function OperationalActionRadar({
           <div className="flex items-center justify-between border-b border-gray-100 pb-4 dark:border-gray-800">
             <div className="flex items-center gap-2.5">
               <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600 dark:bg-indigo-500/10 dark:text-indigo-400">
-                <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"
-                  />
-                </svg>
+                <ShieldCheck className="h-5 w-5" aria-hidden="true" />
               </div>
               <div>
                 <h3 className="text-base font-bold text-gray-900 dark:text-white">
@@ -186,14 +171,7 @@ export function OperationalActionRadar({
                       : "bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-400"
                   }`}
                 >
-                  <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"
-                    />
-                  </svg>
+                  <Package className="h-4 w-4" aria-hidden="true" />
                 </div>
                 <div>
                   <h4 className="text-xs font-bold text-gray-900 dark:text-white">
@@ -225,18 +203,11 @@ export function OperationalActionRadar({
                       : "bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-400"
                   }`}
                 >
-                  <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-                    />
-                  </svg>
+                  <FileText className="h-4 w-4" aria-hidden="true" />
                 </div>
                 <div>
                   <h4 className="text-xs font-bold text-gray-900 dark:text-white">
-                    Contrôle Interne SYSCOHADA (Visa EF-008)
+                    Contrôle Interne SYSCOHADA (Double Visa)
                   </h4>
                   <p className="text-[11px] text-gray-500 dark:text-gray-400">
                     {metrics.comptabilite.ecrituresEnAttenteCount > 0
@@ -258,14 +229,7 @@ export function OperationalActionRadar({
             <div className="flex items-center justify-between rounded-xl border border-gray-100 bg-gray-50/50 p-3 transition-colors hover:bg-gray-50 dark:border-gray-800 dark:bg-gray-850/40">
               <div className="flex items-center gap-3">
                 <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-100 text-brand-700 dark:bg-brand-500/20 dark:text-brand-300">
-                  <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
-                    />
-                  </svg>
+                  <CalendarDays className="h-4 w-4" aria-hidden="true" />
                 </div>
                 <div>
                   <h4 className="text-xs font-bold text-gray-900 dark:text-white">
@@ -291,14 +255,7 @@ export function OperationalActionRadar({
             <div className="flex items-center justify-between rounded-xl border border-gray-100 bg-gray-50/50 p-3 transition-colors hover:bg-gray-50 dark:border-gray-800 dark:bg-gray-850/40">
               <div className="flex items-center gap-3">
                 <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-purple-100 text-purple-700 dark:bg-purple-500/20 dark:text-purple-300">
-                  <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"
-                    />
-                  </svg>
+                  <Users className="h-4 w-4" aria-hidden="true" />
                 </div>
                 <div>
                   <h4 className="text-xs font-bold text-gray-900 dark:text-white">

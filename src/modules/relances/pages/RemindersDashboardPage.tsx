@@ -101,7 +101,7 @@ export default function RemindersDashboardPage() {
               Relances
             </h1>
             <p className="text-sm text-gray-500">
-              Configuration des relances automatiques et suivi des envois (UC-07).
+              Configuration des relances automatiques et suivi des envois.
             </p>
           </div>
           <Link

@@ -83,7 +83,7 @@ export const FecExportView: React.FC = () => {
             Export FEC (Arrêté N°1085/MEF/CAB/SGM/DGI/DLC)
           </h1>
           <p className="mt-1 text-sm text-gray-500">
-            Fichier des Écritures Comptables dématérialisé pour la Direction Générale des Impôts (Bénin / UEMOA) (UC-18).
+            Fichier des Écritures Comptables dématérialisé pour la Direction Générale des Impôts (Bénin / UEMOA).
           </p>
         </div>
       </div>
@@ -151,9 +151,9 @@ export const FecExportView: React.FC = () => {
           <p className="font-bold">Normes de conformité Arrêté N°1085 :</p>
           <ul className="mt-1 list-disc list-inside space-y-1 text-[11px] text-gray-600 dark:text-gray-400">
             <li>18 champs obligatoires ordonnés (JournalCode à Idevise)</li>
-            <li>Seules les écritures au statut VALIDEE sont intégrées (EF-034)</li>
-            <li>Continuité séquentielle stricte du numéro d'écriture NumEcriture (EF-014)</li>
-            <li>Calcul automatique de l'empreinte d'intégrité cryptographique SHA-256 (EF-056)</li>
+            <li>Seules les écritures au statut validé sont intégrées</li>
+            <li>Continuité séquentielle stricte de la numérotation des écritures</li>
+            <li>Calcul automatique de l'empreinte d'intégrité cryptographique SHA-256</li>
             <li>Nommage légal : FEC_IFU_AAAAMMJJ.txt</li>
           </ul>
         </div>
