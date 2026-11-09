@@ -121,8 +121,19 @@ export default function SignUpForm() {
           </div>
 
           {error && (
-            <div className="mb-4">
-              <Alert variant="error" title="Erreur d'inscription" message={error} />
+            <div className="mb-5 space-y-2">
+              <Alert variant="error" title="Erreur lors de l'inscription" message={error} />
+              {/déjà.*(compte|adresse|utilisée)|compte.*existe/i.test(error) && (
+                <div className="rounded-lg bg-brand-500/10 border border-brand-500/20 px-3.5 py-2 text-xs text-brand-700 dark:text-brand-300 flex items-center justify-between">
+                  <span>Vous possédez déjà un compte avec cette adresse ?</span>
+                  <Link
+                    href={AUTH_ROUTES.signIn}
+                    className="font-bold underline hover:text-brand-800 dark:hover:text-brand-200 shrink-0 ml-2"
+                  >
+                    Se connecter &rarr;
+                  </Link>
+                </div>
+              )}
             </div>
           )}
 
@@ -262,8 +273,14 @@ export default function SignUpForm() {
               )}
 
               <div>
-                <Button className="w-full" size="sm" disabled={isLoading}>
-                  {isLoading ? "Création..." : "Créer mon compte"}
+                <Button
+                  type="submit"
+                  className="w-full"
+                  size="sm"
+                  disabled={isLoading}
+                  loading={isLoading}
+                >
+                  {isLoading ? "Création du compte..." : "Créer mon compte"}
                 </Button>
               </div>
             </div>

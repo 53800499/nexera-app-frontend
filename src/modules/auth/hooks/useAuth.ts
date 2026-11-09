@@ -121,13 +121,20 @@ export function useAuth() {
         });
         window.location.assign(redirectPath);
         return redirectPath;
-      } catch (err) {
-        const message =
-          err instanceof OfflineError
-            ? "Connexion impossible : vérifiez votre connexion réseau ou l'état du serveur."
-            : err instanceof AppError
-              ? err.message
-              : "Impossible de se connecter. Vérifiez vos identifiants et réessayez.";
+      } catch (err: any) {
+        let message = "Impossible de se connecter. Vérifiez vos identifiants et réessayez.";
+        if (err instanceof OfflineError) {
+          message = "Serveur ou réseau indisponible : vérifiez votre connexion Internet ou réessayez dans quelques instants.";
+        } else if (err instanceof AppError) {
+          message = err.message;
+        } else if (err?.message && typeof err.message === "string") {
+          const lower = err.message.toLowerCase();
+          if (lower.includes("fetch") || lower.includes("network") || lower.includes("connexion")) {
+            message = "Le serveur Nexera est momentanément inaccessible. Vérifiez votre connexion ou réessayez dans quelques instants.";
+          } else {
+            message = err.message;
+          }
+        }
         setError(message);
         await logAuthAudit({
           action: "login",
@@ -166,13 +173,20 @@ export function useAuth() {
         });
         window.location.assign(redirectPath);
         return redirectPath;
-      } catch (err) {
-        const message =
-          err instanceof OfflineError
-            ? "Inscription impossible : vérifiez votre connexion réseau ou l'état du serveur."
-            : err instanceof AppError
-              ? err.message
-              : "Impossible de créer le compte. Vérifiez les informations saisies.";
+      } catch (err: any) {
+        let message = "Impossible de créer le compte. Vérifiez les informations saisies.";
+        if (err instanceof OfflineError) {
+          message = "Serveur ou réseau indisponible : vérifiez votre connexion Internet ou réessayez dans quelques instants.";
+        } else if (err instanceof AppError) {
+          message = err.message;
+        } else if (err?.message && typeof err.message === "string") {
+          const lower = err.message.toLowerCase();
+          if (lower.includes("fetch") || lower.includes("network") || lower.includes("connexion")) {
+            message = "Le serveur Nexera est momentanément inaccessible. Vérifiez votre connexion ou réessayez dans quelques instants.";
+          } else {
+            message = err.message;
+          }
+        }
         setError(message);
         await logAuthAudit({
           action: "register",

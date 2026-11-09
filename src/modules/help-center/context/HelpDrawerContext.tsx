@@ -84,10 +84,16 @@ export const HelpDrawerProvider: React.FC<{ children: React.ReactNode }> = ({ ch
   );
 };
 
+const defaultHelpDrawerContext: HelpDrawerContextType = {
+  isOpen: false,
+  activeArticle: null,
+  openHelp: () => {},
+  closeHelp: () => {},
+  toggleHelp: () => {},
+  selectArticle: () => {},
+};
+
 export const useHelpDrawer = (): HelpDrawerContextType => {
   const context = useContext(HelpDrawerContext);
-  if (!context) {
-    throw new Error("useHelpDrawer must be used within a HelpDrawerProvider");
-  }
-  return context;
+  return context ?? defaultHelpDrawerContext;
 };

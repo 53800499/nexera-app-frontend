@@ -13,6 +13,7 @@ import { useAuthStore } from "@/modules/auth/store/authStore";
 import { WORKSPACE_TYPES } from "@/modules/auth/types/user.types";
 import { NexeraLogo } from "@/components/brand/NexeraLogo";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import React, { useEffect, useRef, useState } from "react";
 import { WorkspaceContextBanners } from "./WorkspaceContextBanners";
 import { GlobalSearchModal } from "@/modules/search";
@@ -22,9 +23,15 @@ const AppHeader: React.FC = () => {
   const [isApplicationMenuOpen, setApplicationMenuOpen] = useState(false);
   const [isSearchModalOpen, setSearchModalOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const pathname = usePathname();
   const user = useAuthStore((s) => s.user);
+  const isPlatformWorkspace = pathname ? pathname.startsWith("/platform") : false;
   const isCabinetWorkspace = user?.workspace === WORKSPACE_TYPES.CABINET;
-  const homeHref = isCabinetWorkspace ? "/cabinet" : "/";
+  const homeHref = isPlatformWorkspace
+    ? "/platform/dashboard"
+    : isCabinetWorkspace
+      ? "/cabinet"
+      : "/";
   const { toggleHelp, isOpen: isHelpOpen } = useHelpDrawer();
 
   const { isMobileOpen, toggleSidebar, toggleMobileSidebar } = useSidebar();
@@ -77,7 +84,10 @@ const AppHeader: React.FC = () => {
             </button>
 
             <Link href={homeHref} className="shrink-0 lg:hidden">
-              <NexeraLogo showContext />
+              <NexeraLogo
+                workspace={isPlatformWorkspace ? "platform" : undefined}
+                showContext
+              />
             </Link>
 
           </div>
@@ -126,7 +136,7 @@ const AppHeader: React.FC = () => {
         >
 
           <div className="flex items-center gap-2 2xsm:gap-3">
-            {!isCabinetWorkspace ? (
+            {!isCabinetWorkspace && !isPlatformWorkspace ? (
               <>
                 <CrmSyncStatusBadge />
                 <QuotationsSyncStatusBadge />

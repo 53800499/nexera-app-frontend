@@ -119,11 +119,19 @@ function normalizeEcriture(e: any): ComptaEcriture {
     ...e,
     pieceRef: e.pieceRef ?? e.refPiece ?? null,
     refPiece: e.refPiece ?? e.pieceRef ?? null,
-    lignes: (e.lignes || []).map((l: any) => ({
-      ...l,
-      compteNumero: l.compte?.numero ?? l.compteNumero ?? "",
-      compteIntitule: l.compte?.intitule ?? l.compteIntitule ?? "",
-    })),
+    lignes: (e.lignes || []).map((l: any) => {
+      const compte = l.compte ? normalizeCompte(l.compte) : undefined;
+      const compteAux = l.compteAuxiliaire ? normalizeAuxiliaire(l.compteAuxiliaire) : undefined;
+      const compteNumero = compte?.numero || compte?.numeroCompte || l.compteNumero || "";
+      const compteIntitule = compte?.intitule || compte?.libelle || l.compteIntitule || "";
+      return {
+        ...l,
+        compte,
+        compteAuxiliaire: compteAux,
+        compteNumero,
+        compteIntitule,
+      };
+    }),
   };
 }
 
@@ -156,6 +164,28 @@ export const comptabiliteApi = {
       }),
     }).then(normalizeCompte);
   },
+
+  importPlanComptable: (payload: {
+    comptes: Array<{
+      numeroCompte: string;
+      libelle: string;
+      classe?: number;
+      actif?: boolean;
+    }>;
+    ecraserExistant?: boolean;
+  }) =>
+    authorizedFetch<{
+      success: boolean;
+      totalTraite: number;
+      crees: number;
+      misAJour: number;
+      ignores: number;
+      erreurs: Array<{ ligne: number; numero: string; message: string }>;
+      message: string;
+    }>('/compta/plan-comptable/import', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
 
   updateCompte: (id: string, data: Partial<ComptaCompte> & Record<string, any>) => {
     const lib = data.libelle ?? data.intitule;

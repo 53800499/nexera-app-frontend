@@ -16,6 +16,7 @@ import {
   PowerIcon,
 } from "./ComptaIcons";
 import { Select2 } from "@/components/ui/Select2";
+import { ImportPlanComptableModal } from "./ImportPlanComptableModal";
 
 const CLASSES_SYSCOHADA = [
   { classe: 1, libelle: "Classe 1 — Ressources Stables & Capitaux" },
@@ -38,6 +39,7 @@ export const PlanComptableView: React.FC = () => {
 
   // Modal Nouveau Compte
   const [showAddModal, setShowAddModal] = useState(false);
+  const [showImportModal, setShowImportModal] = useState(false);
   const [newNumero, setNewNumero] = useState("");
   const [newIntitule, setNewIntitule] = useState("");
   const [newSens, setNewSens] = useState<"DEBITEUR" | "CREDITEUR" | "INDETERMINE">("DEBITEUR");
@@ -258,6 +260,15 @@ export const PlanComptableView: React.FC = () => {
           </p>
         </div>
         <div className="flex items-center gap-3">
+          <button
+            onClick={() => setShowImportModal(true)}
+            className="inline-flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-semibold text-gray-700 shadow-sm hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700 transition"
+          >
+            <svg className="w-4 h-4 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+            </svg>
+            Importer Excel / CSV
+          </button>
           <button
             onClick={() => setShowAddModal(true)}
             className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow hover:bg-blue-500 transition"
@@ -887,6 +898,12 @@ export const PlanComptableView: React.FC = () => {
           </div>
         </div>
       )}
+      {/* Modal Import Excel / CSV */}
+      <ImportPlanComptableModal
+        isOpen={showImportModal}
+        onClose={() => setShowImportModal(false)}
+        onSuccess={chargerComptes}
+              />
     </div>
   );
 };

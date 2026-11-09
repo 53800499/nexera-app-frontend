@@ -1,7 +1,8 @@
 "use client";
 
-import { ChevronDown, CircleUser, Info, LogOut, Settings } from "lucide-react";
+import { ChevronDown, CircleUser, Info, LogOut, Settings, ShieldAlert } from "lucide-react";
 import Image from "next/image";
+import { usePathname } from "next/navigation";
 import React, { useState } from "react";
 import { getUserDisplayName, useAuth } from "@/modules/auth";
 import { Dropdown } from "../ui/dropdown/Dropdown";
@@ -10,6 +11,8 @@ import { DropdownItem } from "../ui/dropdown/DropdownItem";
 export default function UserDropdown() {
   const [isOpen, setIsOpen] = useState(false);
   const { user, logout } = useAuth();
+  const pathname = usePathname();
+  const isPlatform = pathname ? pathname.startsWith("/platform") : false;
 
   function toggleDropdown(e: React.MouseEvent<HTMLButtonElement, MouseEvent>) {
     e.stopPropagation();
@@ -21,6 +24,10 @@ export default function UserDropdown() {
   }
 
   const displayName = user ? getUserDisplayName(user) : "Utilisateur";
+  const isSuperAdminUser = Boolean(
+    user?.isSuperAdmin || (user?.role && ["SUPER_ADMIN", "SUPERADMIN", "PLATFORM_ADMIN"].includes(user.role))
+  );
+
   return (
     <div className="relative">
       <button
@@ -38,9 +45,13 @@ export default function UserDropdown() {
 
         <span className="block mr-1 font-medium text-theme-sm">{displayName}</span>
 
-        <ChevronDown className={`stroke-gray-500 dark:stroke-gray-400 transition-transform duration-200 ${
+        <ChevronDown
+          className={`stroke-gray-500 dark:stroke-gray-400 transition-transform duration-200 ${
             isOpen ? "rotate-180" : ""
-          }`} size={18} aria-hidden="true" />
+          }`}
+          size={18}
+          aria-hidden="true"
+        />
       </button>
 
       <Dropdown
@@ -58,6 +69,19 @@ export default function UserDropdown() {
         </div>
 
         <ul className="flex flex-col gap-1 pt-4 pb-3 border-b border-gray-200 dark:border-gray-800">
+          {isSuperAdminUser && (
+            <li>
+              <DropdownItem
+                onItemClick={closeDropdown}
+                tag="a"
+                href={isPlatform ? "/" : "/platform/dashboard"}
+                className="flex items-center gap-3 px-3 py-2 font-medium text-emerald-700 bg-emerald-50/70 rounded-lg group text-theme-sm hover:bg-emerald-100 dark:text-emerald-400 dark:bg-emerald-950/30 dark:hover:bg-emerald-950/50"
+              >
+                <ShieldAlert className="text-emerald-600 dark:text-emerald-400" size={20} aria-hidden="true" />
+                {isPlatform ? "Retour à l'Espace ERP" : "Console Super Admin"}
+              </DropdownItem>
+            </li>
+          )}
           <li>
             <DropdownItem
               onItemClick={closeDropdown}
@@ -80,7 +104,7 @@ export default function UserDropdown() {
               Paramètres du compte
             </DropdownItem>
           </li>
-          <li>
+          <li>Cockpit de Pilotage Général NEXERA
             <DropdownItem
               onItemClick={closeDropdown}
               tag="a"

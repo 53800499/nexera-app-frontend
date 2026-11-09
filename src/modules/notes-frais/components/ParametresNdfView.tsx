@@ -882,7 +882,7 @@ export const ParametresNdfView: React.FC = () => {
             </h4>
             <p className="leading-relaxed">
               Les indemnités forfaitaires de mission (Per Diem) allouées aux salariés pour couvrir les frais de nourriture et de
-              logement sont affranchies de toute retenue à la source au titre de l'IPTS et des cotisations CNSS, à condition
+              logement sont affranchies de toute retenue à la source au titre de l'ITS et des cotisations CNSS, à condition
               d'être justifiées par un ordre de mission préalable visé par la direction et de ne pas excéder les barèmes d'entreprise
               ou conventionnels approuvés (CGI Bénin 2026 Art. 22).
             </p>

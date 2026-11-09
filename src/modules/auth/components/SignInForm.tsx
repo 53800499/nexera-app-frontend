@@ -41,12 +41,17 @@ export default function SignInForm() {
     clearError();
     try {
       await login(values);
-    } catch (err) {
+    } catch (err: any) {
       if (err instanceof ApiValidationError) {
         Object.entries(err.fieldErrors).forEach(([field, msg]) => {
           if (field === "email" || field === "password") {
             setFieldError(field, { type: "server", message: msg });
           }
+        });
+      } else if (err?.statusCode === 401) {
+        setFieldError("password", {
+          type: "server",
+          message: "Vérifiez votre adresse email et votre mot de passe",
         });
       }
     }
@@ -78,8 +83,19 @@ export default function SignInForm() {
           </div>
 
           {error && (
-            <div className="mb-4">
+            <div className="mb-5 space-y-2">
               <Alert variant="error" title="Erreur de connexion" message={error} />
+              {/mot de passe|identifiants/i.test(error) && (
+                <div className="rounded-lg bg-brand-500/10 border border-brand-500/20 px-3.5 py-2 text-xs text-brand-700 dark:text-brand-300 flex items-center justify-between">
+                  <span>Vous ne vous souvenez plus de votre mot de passe ?</span>
+                  <Link
+                    href={AUTH_ROUTES.forgotPassword}
+                    className="font-bold underline hover:text-brand-800 dark:hover:text-brand-200 shrink-0 ml-2"
+                  >
+                    Réinitialiser &rarr;
+                  </Link>
+                </div>
+              )}
             </div>
           )}
 
@@ -149,7 +165,13 @@ export default function SignInForm() {
               </div>
 
               <div>
-                <Button className="w-full" size="sm" disabled={isLoading}>
+                <Button
+                  type="submit"
+                  className="w-full"
+                  size="sm"
+                  disabled={isLoading}
+                  loading={isLoading}
+                >
                   {isLoading ? "Connexion..." : "Se connecter"}
                 </Button>
               </div>

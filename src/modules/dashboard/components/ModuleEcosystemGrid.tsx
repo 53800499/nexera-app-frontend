@@ -87,7 +87,7 @@ export function ModuleEcosystemGrid() {
       id: "rh",
       name: "Ressources Humaines & Paie",
       category: "Social & Collaborateurs",
-      description: "Employés, contrats, cycles de paie, bulletins et charges CNSS/IPTS.",
+      description: "Employés, contrats, cycles de paie, bulletins et charges CNSS/ITS.",
       href: "/rh",
       iconBg: "bg-purple-50 dark:bg-purple-500/10",
       iconColor: "text-purple-600 dark:text-purple-400",

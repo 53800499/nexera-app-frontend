@@ -188,7 +188,7 @@ export const SYSTEM_PAGES: SystemPageItem[] = [
   },
   {
     id: "page-rh-declarations",
-    title: "RH - Déclarations Sociales & Fiscales (CNSS, IPTS/VRS)",
+    title: "RH - Déclarations Sociales & Fiscales (CNSS, ITS/VRS)",
     path: "/rh/declarations",
     category: "RH & Paie",
     keywords: ["déclarations sociales", "cnss", "ipts", "vrs", "charges patronales", "cotisations"],
@@ -208,7 +208,7 @@ export const SYSTEM_PAGES: SystemPageItem[] = [
     path: "/rh/parametres",
     category: "RH & Paie",
     keywords: ["paramètres rh", "barèmes fiscaux", "tranches irpp", "taux cnss", "abattements", "cotisations"],
-    description: "Barèmes IPTS, taux de cotisations sociales, primes et indemnités.",
+    description: "Barèmes ITS, taux de cotisations sociales, primes et indemnités.",
   },
 
   // Notes de Frais
@@ -352,7 +352,7 @@ export const QUICK_ACTIONS: QuickActionItem[] = [
     title: "Consulter les Barèmes Fiscaux RH",
     path: "/rh/parametres",
     category: "Actions Rapides",
-    description: "Ajuster les barèmes IPTS, CNSS et tranches fiscales.",
+    description: "Ajuster les barèmes IPS, CNSS et tranches fiscales.",
     shortcut: "T",
   },
   {

@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 import { CONTEXT_TAGLINE } from "./brandIdentity";
 import { NexeraMark } from "./NexeraMark";
 
-export type NexeraLogoWorkspace = "cabinet" | "entreprise" | "neutral";
+export type NexeraLogoWorkspace = "cabinet" | "entreprise" | "platform" | "neutral";
 
 type NexeraLogoProps = {
   variant?: "full" | "compact" | "auth";
@@ -41,6 +41,9 @@ function contextLabel(workspace: NexeraLogoWorkspace): string | null {
   if (workspace === "entreprise") {
     return WORKSPACE_LABELS.entreprise;
   }
+  if (workspace === "platform") {
+    return "Control Plane";
+  }
   return null;
 }
 
@@ -51,6 +54,9 @@ function markTintClass(workspace: NexeraLogoWorkspace, onBrand: boolean) {
   if (workspace === "cabinet") {
     return "text-cabinet-500";
   }
+  if (workspace === "platform") {
+    return "text-indigo-600 dark:text-indigo-400";
+  }
   return "text-[var(--color-nexera-primary)]";
 }
 
@@ -58,12 +64,18 @@ function markBgClass(workspace: NexeraLogoWorkspace) {
   if (workspace === "cabinet") {
     return "bg-cabinet-500";
   }
+  if (workspace === "platform") {
+    return "bg-indigo-600";
+  }
   return "bg-[var(--color-nexera-primary)]";
 }
 
 function markSoftBgClass(workspace: NexeraLogoWorkspace) {
   if (workspace === "cabinet") {
     return "bg-cabinet-50 dark:bg-cabinet-500/10";
+  }
+  if (workspace === "platform") {
+    return "bg-indigo-50 dark:bg-indigo-500/10";
   }
   return "bg-brand-50 dark:bg-brand-500/10";
 }
@@ -85,18 +97,24 @@ export function NexeraLogo({
       ? "text-cabinet-300"
       : workspace === "entreprise"
         ? "text-blue-light-300"
-        : "text-white/55"
+        : workspace === "platform"
+          ? "text-indigo-300"
+          : "text-white/55"
     : workspace === "cabinet"
       ? "text-cabinet-600 dark:text-cabinet-300"
       : workspace === "entreprise"
         ? "text-brand-600 dark:text-brand-300"
-        : "text-brand-600/90 dark:text-brand-300/90";
+        : workspace === "platform"
+          ? "text-indigo-600 dark:text-indigo-400 font-semibold"
+          : "text-brand-600/90 dark:text-brand-300/90";
 
   const titleColorClass = isAuth
     ? "text-white"
     : workspace === "cabinet"
       ? "text-cabinet-500 dark:text-cabinet-400"
-      : "text-[var(--color-nexera-primary)] dark:text-brand-400";
+      : workspace === "platform"
+        ? "text-indigo-600 dark:text-indigo-400"
+        : "text-[var(--color-nexera-primary)] dark:text-brand-400";
 
   const ariaLabel = label ? `NEXERA — ${label}` : "NEXERA";
 

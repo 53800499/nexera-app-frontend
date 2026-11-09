@@ -58,6 +58,7 @@ function mapApiResponse(response: AuthApiResponse): AuthSession {
     roles: response.user.roles,
     permissions: response.user.permissions,
     workspace,
+    isSuperAdmin: Boolean((response.user as any).isSuperAdmin || response.user.roles?.includes("SUPER_ADMIN")),
   };
 
   return {

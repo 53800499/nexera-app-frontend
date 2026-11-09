@@ -304,6 +304,26 @@ export const ValidationWorkflowView: React.FC = () => {
                         <p className="mt-1 text-[11px] text-gray-500">
                           {new Date(e.dateEcriture).toLocaleDateString("fr-FR")} • Réf: {e.pieceRef || "—"} • Origine: {e.origine}
                         </p>
+                        {/* Aperçu des comptes */}
+                        {e.lignes && e.lignes.length > 0 && (
+                          <div className="mt-1.5 flex flex-wrap items-center gap-1">
+                            <span className="text-[10px] text-gray-400">Comptes :</span>
+                            {Array.from(
+                              new Set(
+                                e.lignes
+                                  .map((l) => l.compte?.numero || l.compte?.numeroCompte || l.compteNumero)
+                                  .filter(Boolean)
+                              )
+                            ).map((num) => (
+                              <span
+                                key={String(num)}
+                                className="font-mono text-[10px] font-semibold rounded bg-gray-100 px-1.5 py-0.5 text-gray-700 border border-gray-200 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-700"
+                              >
+                                {num}
+                              </span>
+                            ))}
+                          </div>
+                        )}
                       </div>
                     </div>
 
@@ -392,37 +412,96 @@ export const ValidationWorkflowView: React.FC = () => {
 
               {/* Lignes débit / crédit */}
               <div>
-                <h4 className="text-xs font-bold text-gray-800 dark:text-gray-200 pb-2">
-                  Imputations Comptables SYSCOHADA :
-                </h4>
-                <div className="space-y-2">
-                  {activeEcriture.lignes.map((l, i) => (
-                    <div
-                      key={i}
-                      className="rounded-lg border border-gray-100 bg-gray-50/70 p-2 text-xs dark:border-gray-800 dark:bg-gray-800/40"
-                    >
-                      <div className="flex justify-between items-center">
-                        <span className="font-mono font-bold text-gray-900 dark:text-white">
-                          {l.compte?.numero || "Compte"} — {l.compte?.intitule}
-                        </span>
-                        <span
-                          className={`font-mono font-bold ${
-                            Number(l.montantDebit) > 0
-                              ? "text-blue-600 dark:text-blue-400"
-                              : "text-purple-600 dark:text-purple-400"
-                          }`}
-                        >
-                          {Number(l.montantDebit) > 0
-                            ? `D: ${formatCurrency(Number(l.montantDebit))}`
-                            : `C: ${formatCurrency(Number(l.montantCredit))}`}
-                        </span>
-                      </div>
-                      {l.libelleLigne && (
-                        <p className="mt-1 text-[11px] text-gray-500">{l.libelleLigne}</p>
-                      )}
-                    </div>
-                  ))}
+                <div className="flex items-center justify-between pb-2">
+                  <h4 className="text-xs font-bold text-gray-800 dark:text-gray-200">
+                    Imputations Comptables SYSCOHADA :
+                  </h4>
+                  <span className="text-[11px] text-gray-400">
+                    {activeEcriture.lignes.length} ligne{activeEcriture.lignes.length > 1 ? "s" : ""}
+                  </span>
                 </div>
+                <div className="space-y-2">
+                  {activeEcriture.lignes.map((l, i) => {
+                    const numCompte = l.compte?.numero || l.compte?.numeroCompte || l.compteNumero || "Compte";
+                    const intituleCompte = l.compte?.intitule || l.compte?.libelle || l.compteIntitule || "";
+                    const codeAux = l.compteAuxiliaire?.codeAuxiliaire || (l.compteAuxiliaire as any)?.code || "";
+                    const intituleAux = l.compteAuxiliaire?.intitule || "";
+                    const debit = Number(l.montantDebit || 0);
+                    const credit = Number(l.montantCredit || 0);
+
+                    return (
+                      <div
+                        key={i}
+                        className="rounded-lg border border-gray-200 bg-gray-50/70 p-2.5 text-xs dark:border-gray-800 dark:bg-gray-800/40 space-y-1.5"
+                      >
+                        <div className="flex justify-between items-start gap-2">
+                          <div className="flex items-center gap-2 min-w-0">
+                            <span className="inline-flex items-center px-2 py-0.5 rounded font-mono font-bold text-xs bg-indigo-50 text-indigo-700 border border-indigo-200 dark:bg-indigo-950/60 dark:text-indigo-300 dark:border-indigo-800 shrink-0">
+                              {numCompte}
+                            </span>
+                            <span className="font-semibold text-gray-900 dark:text-white truncate" title={intituleCompte}>
+                              {intituleCompte || "—"}
+                            </span>
+                          </div>
+                          <div className="shrink-0 font-mono font-bold">
+                            {debit > 0 ? (
+                              <span className="inline-flex items-center px-2 py-0.5 rounded text-xs bg-blue-50 text-blue-700 border border-blue-200 dark:bg-blue-950/50 dark:text-blue-300 dark:border-blue-800">
+                                Débit: {formatCurrency(debit)}
+                              </span>
+                            ) : (
+                              <span className="inline-flex items-center px-2 py-0.5 rounded text-xs bg-purple-50 text-purple-700 border border-purple-200 dark:bg-purple-950/50 dark:text-purple-300 dark:border-purple-800">
+                                Crédit: {formatCurrency(credit)}
+                              </span>
+                            )}
+                          </div>
+                        </div>
+
+                        {codeAux && (
+                          <div className="flex items-center gap-1.5 text-[11px] text-gray-600 dark:text-gray-400 pl-1">
+                            <span className="text-gray-400">Tiers / Aux :</span>
+                            <span className="font-mono font-bold text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/50 px-1 rounded border border-amber-200 dark:border-amber-800">
+                              {codeAux}
+                            </span>
+                            {intituleAux && <span className="truncate">{intituleAux}</span>}
+                          </div>
+                        )}
+
+                        {l.libelleLigne && (
+                          <p className="text-[11px] text-gray-500 dark:text-gray-400 pl-1">
+                            {l.libelleLigne}
+                          </p>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {/* Récapitulatif Totaux & Équilibre */}
+                {(() => {
+                  const totDeb = activeEcriture.lignes.reduce((s, l) => s + Number(l.montantDebit || 0), 0);
+                  const totCred = activeEcriture.lignes.reduce((s, l) => s + Number(l.montantCredit || 0), 0);
+                  const diff = Math.abs(totDeb - totCred);
+                  return (
+                    <div className="mt-3 rounded-lg border border-gray-200 bg-gray-50 p-2.5 dark:border-gray-800 dark:bg-gray-850 text-xs space-y-1.5">
+                      <div className="flex justify-between items-center text-gray-600 dark:text-gray-300">
+                        <span>Total Débit : <strong className="font-mono text-blue-600 dark:text-blue-400">{formatCurrency(totDeb)}</strong></span>
+                        <span>Total Crédit : <strong className="font-mono text-purple-600 dark:text-purple-400">{formatCurrency(totCred)}</strong></span>
+                      </div>
+                      <div className="pt-1.5 border-t border-gray-200 dark:border-gray-700 flex justify-between items-center">
+                        <span className="text-[11px] text-gray-500">Contrôle d'équilibre :</span>
+                        {diff < 0.01 ? (
+                          <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-600 dark:text-emerald-400">
+                            ✓ Écriture équilibrée
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center gap-1 text-[11px] font-bold text-rose-600 dark:text-rose-400">
+                            ⚠ Déséquilibre : {formatCurrency(diff)}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })()}
               </div>
 
               <div className="pt-4 border-t border-gray-200 dark:border-gray-800 flex justify-end gap-2">

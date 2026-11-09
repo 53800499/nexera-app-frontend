@@ -86,6 +86,20 @@
   --color-entreprise-900: #0a1621;
   --color-entreprise-950: #050b10;
 
+  /* Super Admin Platform — Indigo Control Plane #4F46E5 */
+  --color-platform-25: #f5f7ff;
+  --color-platform-50: #eef2ff;
+  --color-platform-100: #e0e7ff;
+  --color-platform-200: #c7d2fe;
+  --color-platform-300: #a5b4fc;
+  --color-platform-400: #818cf8;
+  --color-platform-500: #6366f1;
+  --color-platform-600: #4f46e5;
+  --color-platform-700: #4338ca;
+  --color-platform-800: #3730a3;
+  --color-platform-900: #312e81;
+  --color-platform-950: #1e1b4b;
+
   --color-blue-light-25: #f5fbff;
   --color-blue-light-50: #f0f9ff;
   --color-blue-light-100: #e0f2fe;
@@ -241,6 +255,21 @@
     --color-brand-800: var(--color-cabinet-800);
     --color-brand-900: var(--color-cabinet-900);
     --color-brand-950: var(--color-cabinet-950);
+  }
+
+  [data-workspace="platform"] {
+    --color-brand-25: var(--color-platform-25);
+    --color-brand-50: var(--color-platform-50);
+    --color-brand-100: var(--color-platform-100);
+    --color-brand-200: var(--color-platform-200);
+    --color-brand-300: var(--color-platform-300);
+    --color-brand-400: var(--color-platform-400);
+    --color-brand-500: var(--color-platform-600);
+    --color-brand-600: var(--color-platform-700);
+    --color-brand-700: var(--color-platform-800);
+    --color-brand-800: var(--color-platform-900);
+    --color-brand-900: var(--color-platform-950);
+    --color-brand-950: #0f0d26;
   }
 }
 

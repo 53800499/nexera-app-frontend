@@ -3,6 +3,7 @@
 import React, { useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { ArrowLeft } from "lucide-react";
 import { NexeraLogo } from "@/components/brand/NexeraLogo";
 import { useSidebar } from "../context/SidebarContext";
 import { useAuthStore } from "@/modules/auth/store/authStore";
@@ -23,11 +24,16 @@ const AppSidebar: React.FC = () => {
   } = useSidebar();
   const pathname = usePathname();
   const isSessionReady = useAuthStore((state) => state.isSessionReady);
-  const { mainItems, isCabinetWorkspace } = useAppNavigation();
+  const { mainItems, isCabinetWorkspace, isPlatformWorkspace } = useAppNavigation();
   const navItems = isSessionReady ? mainItems : [];
-  const homeHref = isCabinetWorkspace ? "/cabinet" : "/";
+  const homeHref = isPlatformWorkspace
+    ? "/platform/dashboard"
+    : isCabinetWorkspace
+      ? "/cabinet"
+      : "/";
 
   const isPathActive = (path: string) => {
+    if (path === "/platform/dashboard") return pathname === "/platform/dashboard";
     if (path === "/cabinet") return pathname === "/cabinet";
     if (path === "/") return pathname === "/";
     return pathname === path || pathname.startsWith(`${path}/`);
@@ -71,9 +77,16 @@ const AppSidebar: React.FC = () => {
       >
         <Link href={homeHref} className="block">
           {showLabels ? (
-            <NexeraLogo showContext={isSessionReady} />
+            <NexeraLogo
+              workspace={isPlatformWorkspace ? "platform" : undefined}
+              showContext={isSessionReady}
+            />
           ) : (
-            <NexeraLogo variant="compact" showContext={false} />
+            <NexeraLogo
+              workspace={isPlatformWorkspace ? "platform" : undefined}
+              variant="compact"
+              showContext={false}
+            />
           )}
         </Link>
       </div>
@@ -87,7 +100,7 @@ const AppSidebar: React.FC = () => {
                     : "justify-start"
                   }`}
               >
-                {showLabels ? "Menu" : <HorizontaLDots />}
+                {showLabels ? (isPlatformWorkspace ? "Supervision Globale" : "Menu") : <HorizontaLDots />}
               </h2>
               <ul className="flex flex-col gap-1">
                 {navItems.map((nav) => {
@@ -173,7 +186,14 @@ const AppSidebar: React.FC = () => {
                           {nav.icon}
                         </span>
                         {showLabels ? (
-                          <span className="menu-item-text">{nav.name}</span>
+                          <div className="flex flex-1 items-center justify-between">
+                            <span className="menu-item-text">{nav.name}</span>
+                            {nav.badge ? (
+                              <span className="ml-2 rounded bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200 dark:border-indigo-800/80 px-1.5 py-0.5 text-[9px] font-mono font-medium text-indigo-600 dark:text-indigo-300">
+                                {nav.badge}
+                              </span>
+                            ) : null}
+                          </div>
                         ) : null}
                       </Link>
                     </li>
@@ -181,6 +201,21 @@ const AppSidebar: React.FC = () => {
                 })}
               </ul>
             </div>
+            {isPlatformWorkspace && (
+              <div className="pt-4 border-t border-gray-200 dark:border-gray-800">
+                <Link
+                  href="/"
+                  className="menu-item group text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white"
+                >
+                  <span className="menu-item-icon-inactive">
+                    <ArrowLeft className="size-5" />
+                  </span>
+                  {showLabels ? (
+                    <span className="menu-item-text">Retour à l'Espace ERP</span>
+                  ) : null}
+                </Link>
+              </div>
+            )}
           </div>
         </nav>
       </div>

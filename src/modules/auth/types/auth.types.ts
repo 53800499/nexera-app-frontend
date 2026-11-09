@@ -19,6 +19,7 @@ export type AuthUser = {
   roles: string[];
   permissions: string[];
   workspace: WorkspaceType;
+  isSuperAdmin?: boolean;
 };
 
 export type AuthSession = {

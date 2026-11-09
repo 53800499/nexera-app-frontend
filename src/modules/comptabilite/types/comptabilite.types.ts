@@ -104,6 +104,8 @@ export interface ComptaEcritureLigne {
   ordre: number;
   compteId: string;
   compteAuxiliaireId?: string | null;
+  compteNumero?: string;
+  compteIntitule?: string;
   libelleLigne?: string;
   montantDebit: number;
   montantCredit: number;

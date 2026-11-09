@@ -133,8 +133,19 @@ export default function ResetPasswordForm() {
         </div>
 
         {error && (
-          <div className="mb-4">
-            <Alert variant="error" title="Erreur" message={error} />
+          <div className="mb-5 space-y-2">
+            <Alert variant="error" title="Erreur de réinitialisation" message={error} />
+            {/invalide|expiré|demand.*nouveau/i.test(error) && (
+              <div className="rounded-lg bg-brand-500/10 border border-brand-500/20 px-3.5 py-2 text-xs text-brand-700 dark:text-brand-300 flex items-center justify-between">
+                <span>Le lien a expiré ?</span>
+                <Link
+                  href={AUTH_ROUTES.forgotPassword}
+                  className="font-bold underline hover:text-brand-800 dark:hover:text-brand-200 shrink-0 ml-2"
+                >
+                  Demander un nouveau lien &rarr;
+                </Link>
+              </div>
+            )}
           </div>
         )}
 
@@ -193,7 +204,13 @@ export default function ResetPasswordForm() {
             </div>
           </div>
 
-          <Button className="w-full" size="sm" disabled={isSubmitting}>
+          <Button
+            type="submit"
+            className="w-full"
+            size="sm"
+            disabled={isSubmitting}
+            loading={isSubmitting}
+          >
             {isSubmitting ? "Mise à jour..." : "Réinitialiser le mot de passe"}
           </Button>
         </form>

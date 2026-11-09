@@ -123,12 +123,23 @@ export default function ForgotPasswordForm() {
         ) : (
           <>
             {error && (
-              <div className="mb-4">
+              <div className="mb-5 space-y-2">
                 <Alert
                   variant="error"
-                  title="Échec de l'envoi du mail de réinitialisation"
+                  title="Demande de réinitialisation"
                   message={error}
                 />
+                {/aucun compte|introuvable/i.test(error) && (
+                  <div className="rounded-lg bg-brand-500/10 border border-brand-500/20 px-3.5 py-2 text-xs text-brand-700 dark:text-brand-300 flex items-center justify-between">
+                    <span>Vous n&apos;avez pas encore de compte Nexera ?</span>
+                    <Link
+                      href={AUTH_ROUTES.signUp}
+                      className="font-bold underline hover:text-brand-800 dark:hover:text-brand-200 shrink-0 ml-2"
+                    >
+                      Créer un compte &rarr;
+                    </Link>
+                  </div>
+                )}
               </div>
             )}
 
@@ -147,7 +158,13 @@ export default function ForgotPasswordForm() {
                 />
               </div>
 
-              <Button className="w-full" size="sm" disabled={isSubmitting}>
+              <Button
+                type="submit"
+                className="w-full"
+                size="sm"
+                disabled={isSubmitting}
+                loading={isSubmitting}
+              >
                 {isSubmitting ? "Vérification et envoi en cours..." : "Envoyer le lien"}
               </Button>
             </form>
