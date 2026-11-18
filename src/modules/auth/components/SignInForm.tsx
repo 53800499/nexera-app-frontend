@@ -40,7 +40,7 @@ export default function SignInForm() {
   const onSubmit = handleSubmit(async (values) => {
     clearError();
     try {
-      await login(values);
+      await login(values, "entreprise");
     } catch (err: any) {
       if (err instanceof ApiValidationError) {
         Object.entries(err.fieldErrors).forEach(([field, msg]) => {
@@ -178,12 +178,12 @@ export default function SignInForm() {
             </div>
           </form>
 
-          <div className="mt-5">
+          <div className="mt-5 space-y-3">
             <p className="text-sm font-normal text-center text-gray-700 dark:text-gray-400 sm:text-start">
               Pas encore de compte ?{" "}
               <Link
                 href={AUTH_ROUTES.signUp}
-                className="text-brand-500 hover:text-brand-600 dark:text-brand-400"
+                className="text-brand-500 hover:text-brand-600 dark:text-brand-400 font-medium"
               >
                 Créer un compte
               </Link>

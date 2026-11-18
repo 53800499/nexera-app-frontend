@@ -73,7 +73,10 @@ export function useAuth() {
   ]);
 
   const loginMutation = useMutation({
-    mutationFn: (credentials: LoginCredentials) => authApi.login(credentials),
+    mutationFn: (variables: {
+      credentials: LoginCredentials;
+      targetSpace?: "platform" | "cabinet" | "entreprise";
+    }) => authApi.login(variables.credentials, variables.targetSpace),
   });
 
   const registerMutation = useMutation({
@@ -98,10 +101,16 @@ export function useAuth() {
   }, [queryClient, setError, setSessionReady, setUser]);
 
   const login = useCallback(
-    async (credentials: LoginCredentials) => {
+    async (
+      credentials: LoginCredentials,
+      targetSpace?: "platform" | "cabinet" | "entreprise",
+    ) => {
       clearError();
       try {
-        const session = await loginMutation.mutateAsync(credentials);
+        const session = await loginMutation.mutateAsync({
+          credentials,
+          targetSpace,
+        });
         setUser(session.user);
         setSessionReady(true);
         await logAuthAudit({
@@ -110,14 +119,18 @@ export function useAuth() {
           status: "success",
           createdAt: Date.now(),
         });
-        const redirectPath = authApi.getRedirectPath(session);
+        const redirectPath = authApi.getRedirectPath(session, targetSpace);
         const userName = session.user.firstName ? ` ${session.user.firstName}` : "";
+        const isPlatformRedirect = redirectPath.startsWith("/platform");
+
         await showResult({
-          variant: "brand",
+          variant: isPlatformRedirect ? "brand" : "brand",
           title: "Connexion réussie !",
-          message: `Ravi de vous revoir${userName} ! Redirection vers votre espace de travail...`,
-          closeLabel: "Accéder au tableau de bord",
-          autoCloseMs: 2500,
+          message: isPlatformRedirect
+            ? `Bienvenue${userName} ! Redirection vers la Console Super Administrateur...`
+            : `Ravi de vous revoir${userName} ! Redirection vers votre espace de travail...`,
+          closeLabel: isPlatformRedirect ? "Accéder au Control Plane" : "Accéder au tableau de bord",
+          autoCloseMs: 2000,
         });
         window.location.assign(redirectPath);
         return redirectPath;

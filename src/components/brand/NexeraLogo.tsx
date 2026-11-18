@@ -25,6 +25,9 @@ function resolveWorkspace(
   if (override) {
     return override;
   }
+  if (userWorkspace === WORKSPACE_TYPES.PLATFORM) {
+    return "platform";
+  }
   if (userWorkspace === WORKSPACE_TYPES.CABINET) {
     return "cabinet";
   }

@@ -25,7 +25,11 @@ export function WorkspaceTheme({ children }: Props) {
     }
 
     const workspace =
-      user.workspace === WORKSPACE_TYPES.CABINET ? "cabinet" : "entreprise";
+      user.workspace === WORKSPACE_TYPES.PLATFORM
+        ? "platform"
+        : user.workspace === WORKSPACE_TYPES.CABINET
+          ? "cabinet"
+          : "entreprise";
     document.documentElement.setAttribute("data-workspace", workspace);
   }, [user, pathname]);
 

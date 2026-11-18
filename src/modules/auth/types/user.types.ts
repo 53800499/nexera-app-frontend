@@ -12,6 +12,7 @@ export type UserRole = (typeof USER_ROLES)[keyof typeof USER_ROLES];
 export const WORKSPACE_TYPES = {
   CABINET: "cabinet",
   ENTREPRISE: "entreprise",
+  PLATFORM: "platform",
 } as const;
 
 export type WorkspaceType =

@@ -252,19 +252,21 @@ export default function PlatformMonitoringPage() {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <PageBreadcrumb pageTitle="Supervision Technique & Opérations" />
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 w-full sm:w-auto">
           {maintenance?.enabled && (
-            <Badge color="error" variant="solid" size="sm">
-              <Power className="w-3.5 h-3.5 mr-1" />
-              MODE MAINTENANCE ACTIF
-            </Badge>
+            <div className="w-full sm:w-auto flex justify-center">
+              <Badge color="error" variant="solid" size="sm">
+                <Power className="w-3.5 h-3.5 mr-1" />
+                MODE MAINTENANCE ACTIF
+              </Badge>
+            </div>
           )}
 
           <Button
             size="sm"
             variant="outline"
             onClick={() => setShowIncidentModal(true)}
-            className="text-error-600 border-error-300 hover:bg-error-50 dark:text-error-400"
+            className="text-error-600 border-error-300 hover:bg-error-50 dark:text-error-400 w-full sm:w-auto justify-center"
           >
             <AlertTriangle className="w-4 h-4 mr-1.5" />
             Déclarer un Incident
@@ -275,6 +277,7 @@ export default function PlatformMonitoringPage() {
             variant="primary"
             onClick={loadAll}
             disabled={loading}
+            className="w-full sm:w-auto justify-center"
           >
             <RefreshCw className={`w-4 h-4 mr-1.5 ${loading ? 'animate-spin' : ''}`} />
             {loading ? 'Chargement...' : 'Actualiser'}
@@ -289,11 +292,11 @@ export default function PlatformMonitoringPage() {
       )}
 
       {/* Tabs Styled as TailAdmin / Nexera Pill Tabs */}
-      <div className="flex border-b border-gray-200 dark:border-gray-800 gap-6 text-sm font-medium">
+      <div className="flex overflow-x-auto no-scrollbar border-b border-gray-200 dark:border-gray-800 gap-4 sm:gap-6 text-xs sm:text-sm font-medium whitespace-nowrap">
         <button
           type="button"
           onClick={() => setActiveTab('health')}
-          className={`pb-3 transition border-b-2 flex items-center gap-2 ${
+          className={`pb-3 transition border-b-2 flex items-center gap-2 shrink-0 ${
             activeTab === 'health'
               ? 'border-brand-500 text-brand-500 dark:text-brand-400 font-semibold'
               : 'border-transparent text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200'
@@ -305,7 +308,7 @@ export default function PlatformMonitoringPage() {
         <button
           type="button"
           onClick={() => setActiveTab('crons_backups')}
-          className={`pb-3 transition border-b-2 flex items-center gap-2 ${
+          className={`pb-3 transition border-b-2 flex items-center gap-2 shrink-0 ${
             activeTab === 'crons_backups'
               ? 'border-brand-500 text-brand-500 dark:text-brand-400 font-semibold'
               : 'border-transparent text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200'
@@ -317,7 +320,7 @@ export default function PlatformMonitoringPage() {
         <button
           type="button"
           onClick={() => setActiveTab('maintenance_broadcast')}
-          className={`pb-3 transition border-b-2 flex items-center gap-2 ${
+          className={`pb-3 transition border-b-2 flex items-center gap-2 shrink-0 ${
             activeTab === 'maintenance_broadcast'
               ? 'border-brand-500 text-brand-500 dark:text-brand-400 font-semibold'
               : 'border-transparent text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200'
@@ -471,9 +474,9 @@ export default function PlatformMonitoringPage() {
                       </p>
                     </div>
 
-                    <div className="flex items-center gap-2 shrink-0">
+                    <div className="flex flex-wrap sm:flex-nowrap items-center justify-between sm:justify-end gap-2 w-full sm:w-auto shrink-0">
                       <span className="text-gray-500 text-xs shrink-0">Statut :</span>
-                      <div className="w-36">
+                      <div className="w-full sm:w-36">
                         <Select2
                           value={inc.status}
                           onValueChange={(val) => handleUpdateStatus(inc.id, val)}
@@ -563,6 +566,7 @@ export default function PlatformMonitoringPage() {
                 variant="primary"
                 onClick={handleTriggerBackup}
                 disabled={triggeringBackup}
+                className="w-full sm:w-auto justify-center"
               >
                 <Database className="w-4 h-4 mr-1.5" />
                 {triggeringBackup ? 'Création de l’instantané...' : 'Déclencher un instantané maintenant'}
@@ -667,7 +671,7 @@ export default function PlatformMonitoringPage() {
               <label className="block text-xs font-medium text-gray-700 dark:text-gray-300">
                 Message explicatif diffusé aux utilisateurs déconnectés :
               </label>
-              <div className="flex gap-2">
+              <div className="flex flex-col sm:flex-row gap-2">
                 <input
                   type="text"
                   value={maintenanceMsg}
@@ -680,7 +684,7 @@ export default function PlatformMonitoringPage() {
                   variant="outline"
                   onClick={handleSaveMaintenanceMsg}
                   disabled={savingMaintenance}
-                  className="shrink-0"
+                  className="w-full sm:w-auto shrink-0 justify-center"
                 >
                   Enregistrer
                 </Button>
@@ -696,7 +700,7 @@ export default function PlatformMonitoringPage() {
             {/* Create Broadcast Form */}
             <form onSubmit={handleCreateBroadcast} className="p-4 rounded-xl border border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-white/[0.02] space-y-4 text-xs">
               <h4 className="font-semibold text-gray-800 dark:text-white">Diffuser une nouvelle annonce :</h4>
-              <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 <div className="sm:col-span-2 space-y-1">
                   <label className="block font-medium text-gray-700 dark:text-gray-300">Titre de l'annonce *</label>
                   <input
@@ -719,18 +723,18 @@ export default function PlatformMonitoringPage() {
                     <option value="ALERT">Alerte Critique (Rouge)</option>
                   </Select2>
                 </div>
-                <div className="flex items-end">
+                <div className="flex items-end sm:col-span-1">
                   <Button
                     size="sm"
                     variant="primary"
                     disabled={creatingBroadcast || !newBroadcastTitle.trim() || !newBroadcastMessage.trim()}
-                    className="w-full"
+                    className="w-full justify-center"
                   >
                     <Megaphone className="w-4 h-4 mr-1.5" />
                     {creatingBroadcast ? 'Publication...' : 'Diffuser'}
                   </Button>
                 </div>
-                <div className="sm:col-span-4 space-y-1">
+                <div className="col-span-1 sm:col-span-2 lg:col-span-4 space-y-1">
                   <label className="block font-medium text-gray-700 dark:text-gray-300">Message détaillé *</label>
                   <textarea
                     required
@@ -754,7 +758,7 @@ export default function PlatformMonitoringPage() {
                   broadcasts.map((b) => (
                     <div key={b.id} className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                       <div>
-                        <div className="flex items-center gap-2">
+                        <div className="flex flex-wrap items-center gap-2">
                           <Badge
                             color={b.type === 'ALERT' ? 'error' : b.type === 'WARNING' ? 'warning' : 'primary'}
                             variant="solid"
@@ -777,11 +781,12 @@ export default function PlatformMonitoringPage() {
                         </span>
                       </div>
 
-                      <div className="flex items-center gap-2 shrink-0">
+                      <div className="flex flex-wrap sm:flex-nowrap items-center justify-between sm:justify-end gap-2 w-full sm:w-auto shrink-0">
                         <Button
                           size="sm"
                           variant="outline"
                           onClick={() => handleToggleBroadcast(b.id, b.isActive)}
+                          className="w-full sm:w-auto justify-center"
                         >
                           {b.isActive ? 'Suspendre' : 'Activer'}
                         </Button>
@@ -809,7 +814,7 @@ export default function PlatformMonitoringPage() {
 
       {/* Shared Modal for New Incident */}
       <Modal isOpen={showIncidentModal} onClose={() => setShowIncidentModal(false)}>
-        <form onSubmit={handleCreateIncident} className="p-6 space-y-4 text-xs">
+        <form onSubmit={handleCreateIncident} className="p-4 sm:p-6 space-y-4 max-h-[85vh] overflow-y-auto text-xs">
           <div className="flex items-center justify-between pb-3 border-b border-gray-100 dark:border-gray-800">
             <h3 className="text-base font-semibold text-gray-900 dark:text-white">Déclarer un Incident Technique</h3>
           </div>
@@ -827,7 +832,7 @@ export default function PlatformMonitoringPage() {
               />
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="space-y-1">
                 <label className="text-gray-700 dark:text-gray-300 font-medium block">Gravité :</label>
                 <Select2
@@ -867,11 +872,11 @@ export default function PlatformMonitoringPage() {
             </div>
           </div>
 
-          <div className="pt-3 border-t border-gray-100 dark:border-gray-800 flex justify-end gap-2">
-            <Button size="sm" variant="outline" onClick={() => setShowIncidentModal(false)}>
+          <div className="pt-3 border-t border-gray-100 dark:border-gray-800 flex flex-wrap sm:flex-nowrap justify-end gap-2">
+            <Button size="sm" variant="outline" onClick={() => setShowIncidentModal(false)} className="w-full sm:w-auto justify-center">
               Annuler
             </Button>
-            <Button size="sm" variant="primary" disabled={submittingIncident || !incidentTitle.trim()}>
+            <Button size="sm" variant="primary" disabled={submittingIncident || !incidentTitle.trim()} className="w-full sm:w-auto justify-center">
               {submittingIncident ? 'Enregistrement...' : 'Publier l’incident'}
             </Button>
           </div>

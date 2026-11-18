@@ -329,8 +329,8 @@ export default function PlatformAssistancePage() {
                       </p>
                     </div>
 
-                    <div className="flex items-center gap-3 shrink-0">
-                      <div className="text-right mr-1">
+                    <div className="flex flex-wrap items-center justify-between md:justify-end gap-2.5 w-full md:w-auto shrink-0">
+                      <div className="text-left md:text-right mr-1">
                         <span className="text-sm font-mono font-bold text-amber-600 dark:text-amber-400 block">
                           ~{s.remainingMinutes} min
                         </span>
@@ -342,7 +342,7 @@ export default function PlatformAssistancePage() {
                         variant="primary"
                         onClick={() => handleJoinSession(s)}
                         startIcon={<LogIn className="w-3.5 h-3.5" />}
-                        className="bg-emerald-600 hover:bg-emerald-500 text-white"
+                        className="bg-emerald-600 hover:bg-emerald-500 text-white w-full sm:w-auto justify-center"
                       >
                         Se connecter à l&apos;espace
                       </Button>
@@ -352,7 +352,7 @@ export default function PlatformAssistancePage() {
                         variant="outline"
                         onClick={() => handleRevoke(s)}
                         startIcon={<XCircle className="w-3.5 h-3.5" />}
-                        className="border-rose-500/40 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30"
+                        className="border-rose-500/40 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 w-full sm:w-auto justify-center"
                       >
                         Révoquer
                       </Button>
@@ -368,7 +368,7 @@ export default function PlatformAssistancePage() {
             title="Historique des Interventions Récentes"
             desc="Journal chronologique des sessions révoquées et expirées."
           >
-            <div className="mt-2 overflow-hidden rounded-xl border border-gray-200 dark:border-gray-800">
+            <div className="mt-2 overflow-x-auto rounded-xl border border-gray-200 dark:border-gray-800">
               <Table>
                 <TableHeader className="bg-gray-50 dark:bg-gray-900/60 border-b border-gray-200 dark:border-gray-800">
                   <TableRow>

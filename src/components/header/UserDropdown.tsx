@@ -2,13 +2,17 @@
 
 import { ChevronDown, CircleUser, Info, LogOut, Settings, ShieldAlert } from "lucide-react";
 import Image from "next/image";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import React, { useState } from "react";
 import { getUserDisplayName, useAuth } from "@/modules/auth";
+import { WORKSPACE_TYPES } from "@/modules/auth/types/user.types";
+import { useAuthStore } from "@/modules/auth/store/authStore";
+import { tokenStorage } from "@/modules/auth/services/tokenStorage.service";
 import { Dropdown } from "../ui/dropdown/Dropdown";
 import { DropdownItem } from "../ui/dropdown/DropdownItem";
 
 export default function UserDropdown() {
+  const router = useRouter();
   const [isOpen, setIsOpen] = useState(false);
   const { user, logout } = useAuth();
   const pathname = usePathname();
@@ -27,6 +31,31 @@ export default function UserDropdown() {
   const isSuperAdminUser = Boolean(
     user?.isSuperAdmin || (user?.role && ["SUPER_ADMIN", "SUPERADMIN", "PLATFORM_ADMIN"].includes(user.role))
   );
+  const hasRealTenant = Boolean(user?.tenantId && user.tenantId !== "platform");
+
+  const handleSwitchWorkspace = (target: "platform" | "entreprise") => {
+    closeDropdown();
+    if (!user) return;
+
+    if (target === "entreprise") {
+      if (!hasRealTenant) {
+        router.push("/platform/assistance");
+        return;
+      }
+      const updatedUser = { ...user, workspace: WORKSPACE_TYPES.ENTREPRISE };
+      useAuthStore.getState().setUser(updatedUser);
+      tokenStorage.setStoredUser(updatedUser);
+      router.push("/");
+      return;
+    }
+
+    if (target === "platform") {
+      const updatedUser = { ...user, workspace: WORKSPACE_TYPES.PLATFORM };
+      useAuthStore.getState().setUser(updatedUser);
+      tokenStorage.setStoredUser(updatedUser);
+      router.push("/platform/dashboard");
+    }
+  };
 
   return (
     <div className="relative">
@@ -72,13 +101,18 @@ export default function UserDropdown() {
           {isSuperAdminUser && (
             <li>
               <DropdownItem
-                onItemClick={closeDropdown}
-                tag="a"
-                href={isPlatform ? "/" : "/platform/dashboard"}
-                className="flex items-center gap-3 px-3 py-2 font-medium text-emerald-700 bg-emerald-50/70 rounded-lg group text-theme-sm hover:bg-emerald-100 dark:text-emerald-400 dark:bg-emerald-950/30 dark:hover:bg-emerald-950/50"
+                tag="button"
+                onClick={() => handleSwitchWorkspace(isPlatform ? "entreprise" : "platform")}
+                className={`flex items-center gap-3 px-3 py-2 font-medium rounded-lg group text-theme-sm transition-colors ${
+                  isPlatform
+                    ? "text-brand-700 bg-brand-50/70 hover:bg-brand-100 dark:text-brand-300 dark:bg-brand-950/30 dark:hover:bg-brand-950/50"
+                    : "text-indigo-700 bg-indigo-50/70 hover:bg-indigo-100 dark:text-indigo-300 dark:bg-indigo-950/30 dark:hover:bg-indigo-950/50"
+                }`}
               >
-                <ShieldAlert className="text-emerald-600 dark:text-emerald-400" size={20} aria-hidden="true" />
-                {isPlatform ? "Retour à l'Espace ERP" : "Console Super Admin"}
+                <ShieldAlert className={isPlatform ? "text-brand-600 dark:text-brand-400" : "text-indigo-600 dark:text-indigo-400"} size={20} aria-hidden="true" />
+                {isPlatform
+                  ? (hasRealTenant ? "Basculer vers l'Espace Entreprise" : "Accéder à une Entreprise (Support JIT)")
+                  : "Console Super Administrateur"}
               </DropdownItem>
             </li>
           )}
@@ -104,7 +138,7 @@ export default function UserDropdown() {
               Paramètres du compte
             </DropdownItem>
           </li>
-          <li>Cockpit de Pilotage Général NEXERA
+          <li>
             <DropdownItem
               onItemClick={closeDropdown}
               tag="a"

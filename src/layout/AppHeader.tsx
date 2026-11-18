@@ -25,7 +25,9 @@ const AppHeader: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const pathname = usePathname();
   const user = useAuthStore((s) => s.user);
-  const isPlatformWorkspace = pathname ? pathname.startsWith("/platform") : false;
+  const isPlatformWorkspace =
+    (pathname ? pathname.startsWith("/platform") : false) ||
+    user?.workspace === WORKSPACE_TYPES.PLATFORM;
   const isCabinetWorkspace = user?.workspace === WORKSPACE_TYPES.CABINET;
   const homeHref = isPlatformWorkspace
     ? "/platform/dashboard"

@@ -22,6 +22,7 @@ export const USER_ROLE_LABELS = {
 export const WORKSPACE_LABELS = {
   cabinet: "Espace Cabinet",
   entreprise: "Espace Entreprise",
+  platform: "Console Super Administrateur",
 } as const;
 
 import type { UserRole } from "../types/user.types";

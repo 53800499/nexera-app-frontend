@@ -233,12 +233,12 @@ export default function PlatformTenantsPage() {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <PageBreadcrumb pageTitle="Gestion des Entreprises (Tenants)" />
 
-        <div className="flex items-center gap-2">
-          <Button size="sm" variant="outline" onClick={handleExportCsv}>
+        <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 w-full sm:w-auto">
+          <Button size="sm" variant="outline" onClick={handleExportCsv} className="w-full sm:w-auto justify-center">
             <Download className="w-4 h-4 mr-1.5" />
             Export CSV
           </Button>
-          <Button size="sm" variant="primary" onClick={() => setShowCreateModal(true)}>
+          <Button size="sm" variant="primary" onClick={() => setShowCreateModal(true)} className="w-full sm:w-auto justify-center">
             <Plus className="w-4 h-4 mr-1.5" />
             Créer une entreprise
           </Button>
@@ -253,8 +253,8 @@ export default function PlatformTenantsPage() {
 
       {/* Filter and Search Bar using ComponentCard */}
       <ComponentCard title="Recherche & Filtres" desc="Supervision de l'ensemble des comptes clients et statuts multi-tenant">
-        <div className="flex flex-col sm:flex-row gap-4 items-center justify-between">
-          <form onSubmit={handleSearchSubmit} className="flex items-center gap-2 w-full sm:w-96">
+        <div className="flex flex-col lg:flex-row gap-4 items-center justify-between">
+          <form onSubmit={handleSearchSubmit} className="flex items-center gap-2 w-full lg:w-96">
             <div className="relative w-full">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
               <input
@@ -270,9 +270,9 @@ export default function PlatformTenantsPage() {
             </Button>
           </form>
 
-          <div className="flex items-center gap-3 w-full sm:w-auto">
+          <div className="flex flex-wrap sm:flex-nowrap items-center gap-3 w-full lg:w-auto justify-between sm:justify-end">
             <span className="text-xs text-gray-500 dark:text-gray-400 shrink-0">Statut :</span>
-            <div className="w-52">
+            <div className="w-full sm:w-52 min-w-[140px]">
               <Select2
                 value={statusFilter}
                 onValueChange={(val) => setStatusFilter(val)}
@@ -282,9 +282,11 @@ export default function PlatformTenantsPage() {
                 <option value="SUSPENDED">Suspendues uniquement</option>
               </Select2>
             </div>
-            <Badge color="primary" variant="light" size="sm">
-              {total} entreprise{total > 1 ? 's' : ''}
-            </Badge>
+            <div className="shrink-0">
+              <Badge color="primary" variant="light" size="sm">
+                {total} entreprise{total > 1 ? 's' : ''}
+              </Badge>
+            </div>
           </div>
         </div>
       </ComponentCard>
@@ -360,7 +362,7 @@ export default function PlatformTenantsPage() {
                       {new Date(t.createdAt).toLocaleDateString('fr-FR')}
                     </TableCell>
                     <TableCell className="py-3.5 px-4 text-right">
-                      <div className="inline-flex items-center gap-1.5">
+                      <div className="flex flex-wrap sm:flex-nowrap items-center justify-end gap-1.5">
                         <Button
                           size="sm"
                           variant="outline"
@@ -429,13 +431,13 @@ export default function PlatformTenantsPage() {
 
       {/* Modal Créer une Entreprise using Nexera Modal */}
       <Modal isOpen={showCreateModal} onClose={() => setShowCreateModal(false)}>
-        <form onSubmit={handleCreateSubmit} className="p-6 space-y-4 max-h-[85vh] overflow-y-auto text-xs">
+        <form onSubmit={handleCreateSubmit} className="p-4 sm:p-6 space-y-4 max-h-[85vh] overflow-y-auto text-xs">
           <div className="flex items-center justify-between pb-3 border-b border-gray-100 dark:border-gray-800">
             <h3 className="text-base font-semibold text-gray-900 dark:text-white">Créer une entreprise (Tenant)</h3>
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
-            <div className="col-span-2 space-y-1">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+            <div className="sm:col-span-2 space-y-1">
               <label className="block text-gray-700 dark:text-gray-300 font-medium">Raison sociale / Nom *</label>
               <input
                 type="text"
@@ -484,7 +486,7 @@ export default function PlatformTenantsPage() {
           {/* Modules autorisés */}
           <div className="space-y-2">
             <label className="block font-medium text-gray-700 dark:text-gray-300">Modules ERP activés :</label>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               {AVAILABLE_MODULES.map((m) => {
                 const checked = (createForm.activeModules || []).includes(m.id);
                 return (
@@ -514,7 +516,7 @@ export default function PlatformTenantsPage() {
             <h4 className="font-semibold text-gray-800 dark:text-white uppercase tracking-wider text-[11px]">
               Compte Administrateur Initial
             </h4>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="space-y-1">
                 <label className="block text-gray-700 dark:text-gray-300 font-medium">Prénom *</label>
                 <input
@@ -535,7 +537,7 @@ export default function PlatformTenantsPage() {
                   className="w-full rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 px-3 py-2 text-gray-800 dark:text-gray-200 focus:outline-none focus:ring-1 focus:ring-brand-500"
                 />
               </div>
-              <div className="col-span-2 space-y-1">
+              <div className="sm:col-span-2 space-y-1">
                 <label className="block text-gray-700 dark:text-gray-300 font-medium">E-mail de connexion *</label>
                 <input
                   type="email"
@@ -546,7 +548,7 @@ export default function PlatformTenantsPage() {
                   className="w-full rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 px-3 py-2 text-gray-800 dark:text-gray-200 focus:outline-none focus:ring-1 focus:ring-brand-500"
                 />
               </div>
-              <div className="col-span-2 space-y-1">
+              <div className="sm:col-span-2 space-y-1">
                 <label className="block text-gray-700 dark:text-gray-300 font-medium">
                   Mot de passe initial (optionnel, min 8 car.) :
                 </label>
@@ -561,11 +563,11 @@ export default function PlatformTenantsPage() {
             </div>
           </div>
 
-          <div className="pt-3 border-t border-gray-100 dark:border-gray-800 flex justify-end gap-2">
-            <Button size="sm" variant="outline" onClick={() => setShowCreateModal(false)}>
+          <div className="pt-3 border-t border-gray-100 dark:border-gray-800 flex flex-wrap sm:flex-nowrap justify-end gap-2">
+            <Button size="sm" variant="outline" onClick={() => setShowCreateModal(false)} className="w-full sm:w-auto justify-center">
               Annuler
             </Button>
-            <Button size="sm" variant="primary" disabled={creating}>
+            <Button size="sm" variant="primary" disabled={creating} className="w-full sm:w-auto justify-center">
               {creating ? 'Création en cours...' : 'Créer l’entreprise'}
             </Button>
           </div>
@@ -575,15 +577,15 @@ export default function PlatformTenantsPage() {
       {/* Modal Détail & Quotas Entreprise using Nexera Modal */}
       {selectedTenant && (
         <Modal isOpen={!!selectedTenant} onClose={() => setSelectedTenant(null)}>
-          <div className="p-6 space-y-4 max-h-[85vh] overflow-y-auto text-xs">
+          <div className="p-4 sm:p-6 space-y-4 max-h-[85vh] overflow-y-auto text-xs">
             <div className="flex items-center justify-between pb-3 border-b border-gray-100 dark:border-gray-800">
               <div>
                 <h3 className="text-base font-semibold text-gray-900 dark:text-white">{selectedTenant.name}</h3>
-                <span className="text-[11px] font-mono text-gray-400">UUID: {selectedTenant.id}</span>
+                <span className="text-[11px] font-mono text-gray-400 break-all">UUID: {selectedTenant.id}</span>
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="p-3.5 rounded-xl border border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-white/[0.02]">
                 <span className="text-gray-500 dark:text-gray-400">Statut actuel :</span>
                 <div className="mt-1">
@@ -606,7 +608,7 @@ export default function PlatformTenantsPage() {
 
             {/* Quotas Section */}
             <div className="p-4 rounded-xl border border-gray-200 dark:border-gray-800 bg-gray-50/70 dark:bg-white/[0.02] space-y-3">
-              <div className="flex items-center justify-between">
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                 <div>
                   <h4 className="font-semibold text-gray-800 dark:text-white">Quotas & Limites Alloués</h4>
                   <p className="text-[11px] text-gray-500 dark:text-gray-400">Plafonds d'utilisateurs et modules actifs.</p>
@@ -616,7 +618,7 @@ export default function PlatformTenantsPage() {
                     Modifier les quotas
                   </Button>
                 ) : (
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <Button size="sm" variant="outline" onClick={() => setEditingQuotas(false)}>
                       Annuler
                     </Button>
@@ -628,7 +630,7 @@ export default function PlatformTenantsPage() {
               </div>
 
               {!editingQuotas ? (
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div className="p-3 rounded-lg border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-800">
                     <span className="text-gray-500 dark:text-gray-400">Utilisateurs autorisés :</span>
                     <p className="font-mono font-semibold text-gray-800 dark:text-white mt-1">
@@ -641,7 +643,7 @@ export default function PlatformTenantsPage() {
                       {selectedTenant.storageLimitGb ?? 5} Go
                     </p>
                   </div>
-                  <div className="col-span-2 p-3 rounded-lg border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-800">
+                  <div className="sm:col-span-2 p-3 rounded-lg border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-800">
                     <span className="text-gray-500 dark:text-gray-400 block mb-1.5">Modules activés :</span>
                     <div className="flex flex-wrap gap-1.5">
                       {(selectedTenant.activeModules && selectedTenant.activeModules.length > 0
@@ -657,7 +659,7 @@ export default function PlatformTenantsPage() {
                 </div>
               ) : (
                 <div className="space-y-3 pt-1">
-                  <div className="grid grid-cols-2 gap-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div className="space-y-1">
                       <label className="block text-gray-700 dark:text-gray-300 font-medium">Quota utilisateurs max</label>
                       <input
@@ -682,7 +684,7 @@ export default function PlatformTenantsPage() {
 
                   <div className="space-y-1.5">
                     <label className="block text-gray-700 dark:text-gray-300 font-medium">Sélection des modules :</label>
-                    <div className="grid grid-cols-2 gap-2">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                       {AVAILABLE_MODULES.map((m) => {
                         const checked = quotaModules.includes(m.id);
                         return (
@@ -753,7 +755,7 @@ export default function PlatformTenantsPage() {
       {/* Modal Suspension Tenant using Nexera Modal */}
       {suspendingId && (
         <Modal isOpen={!!suspendingId} onClose={() => setSuspendingId(null)}>
-          <form onSubmit={handleSuspendSubmit} className="p-6 space-y-4 text-xs">
+          <form onSubmit={handleSuspendSubmit} className="p-4 sm:p-6 space-y-4 text-xs">
             <div className="flex items-center justify-between pb-3 border-b border-gray-100 dark:border-gray-800">
               <h3 className="text-base font-semibold text-error-600 dark:text-error-400">Suspendre l'entreprise cliente</h3>
             </div>

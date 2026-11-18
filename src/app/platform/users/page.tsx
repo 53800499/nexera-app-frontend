@@ -301,7 +301,7 @@ export default function PlatformUsersPage() {
         title="Gestion & Sécurité des Utilisateurs"
         desc="Recherche transversale multi-tenant, gestion des accès, réinitialisation de mots de passe, 2FA et promotion Super Admin."
         action={
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap sm:flex-nowrap items-center gap-2">
             <Badge variant="light" color="primary">
               {total} utilisateur{total > 1 ? 's' : ''} au total
             </Badge>
@@ -318,8 +318,8 @@ export default function PlatformUsersPage() {
         }
       >
         {/* Filtres & Recherche */}
-        <div className="flex flex-col sm:flex-row gap-3 items-center justify-between pb-4 border-b border-gray-200 dark:border-gray-800">
-          <form onSubmit={handleSearch} className="flex items-center gap-2 w-full sm:w-96">
+        <div className="flex flex-col lg:flex-row gap-3 items-center justify-between pb-4 border-b border-gray-200 dark:border-gray-800">
+          <form onSubmit={handleSearch} className="flex items-center gap-2 w-full lg:w-96">
             <div className="relative w-full">
               <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
               <input
@@ -335,9 +335,9 @@ export default function PlatformUsersPage() {
             </Button>
           </form>
 
-          <div className="flex items-center gap-2 w-full sm:w-auto">
+          <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 w-full lg:w-auto justify-between sm:justify-end">
             <span className="text-xs text-gray-500 dark:text-gray-400 shrink-0">Statut :</span>
-            <div className="w-52">
+            <div className="w-full sm:w-52 min-w-[140px]">
               <Select2
                 value={statusFilter}
                 onValueChange={(val) => setStatusFilter(val)}
@@ -560,7 +560,7 @@ export default function PlatformUsersPage() {
       <Modal
         isOpen={!!resetModalUser}
         onClose={() => setResetModalUser(null)}
-        className="max-w-lg p-6"
+        className="max-w-lg p-4 sm:p-6 max-h-[85vh] overflow-y-auto"
       >
         {resetModalUser && (
           <div className="space-y-4">
@@ -592,7 +592,7 @@ export default function PlatformUsersPage() {
 
                 {resetResult.resetUrl && (
                   <div className="space-y-2 p-3.5 rounded-xl bg-gray-50 dark:bg-gray-950 border border-gray-200 dark:border-gray-800">
-                    <div className="flex items-center justify-between">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="text-xs font-bold text-gray-700 dark:text-gray-300">
                         Lien direct de réinitialisation sécurisé :
                       </span>
@@ -619,7 +619,7 @@ export default function PlatformUsersPage() {
               <form onSubmit={handleConfirmResetPassword} className="space-y-4">
                 <p className="text-xs text-gray-600 dark:text-gray-300">
                   Choisissez la méthode de réinitialisation pour{' '}
-                  <strong className="text-gray-900 dark:text-white font-mono">{resetModalUser.email}</strong> :
+                  <strong className="text-gray-900 dark:text-white font-mono break-all">{resetModalUser.email}</strong> :
                 </p>
 
                 <div className="space-y-2.5">
@@ -721,8 +721,8 @@ export default function PlatformUsersPage() {
                   </label>
                 </div>
 
-                <div className="pt-3 border-t border-gray-200 dark:border-gray-800 flex justify-end gap-2">
-                  <Button size="sm" variant="outline" type="button" onClick={() => setResetModalUser(null)}>
+                <div className="pt-3 border-t border-gray-200 dark:border-gray-800 flex flex-wrap sm:flex-nowrap justify-end gap-2">
+                  <Button size="sm" variant="outline" type="button" onClick={() => setResetModalUser(null)} className="w-full sm:w-auto justify-center">
                     Annuler
                   </Button>
                   <Button
@@ -730,6 +730,7 @@ export default function PlatformUsersPage() {
                     variant="primary"
                     type="submit"
                     disabled={resettingPassword || (resetMethod === 'MANUAL' && resetManualPassword.length < 8)}
+                    className="w-full sm:w-auto justify-center"
                   >
                     {resettingPassword ? 'Traitement en cours...' : 'Confirmer la réinitialisation'}
                   </Button>
@@ -744,7 +745,7 @@ export default function PlatformUsersPage() {
       <Modal
         isOpen={!!selectedUserActivity}
         onClose={() => setSelectedUserActivity(null)}
-        className="max-w-2xl p-6"
+        className="max-w-2xl p-4 sm:p-6 max-h-[85vh] overflow-y-auto"
       >
         {selectedUserActivity && (
           <div className="space-y-4">
@@ -756,14 +757,14 @@ export default function PlatformUsersPage() {
                 <h3 className="text-base font-bold text-gray-900 dark:text-white">
                   {selectedUserActivity.user.fullName}
                 </h3>
-                <span className="text-xs font-mono text-gray-500 dark:text-gray-400">
+                <span className="text-xs font-mono text-gray-500 dark:text-gray-400 break-all">
                   {selectedUserActivity.user.email}
                 </span>
               </div>
             </div>
 
             {/* Fiche Sécurité */}
-            <div className="grid grid-cols-2 gap-3 text-xs">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
               <div className="p-3.5 rounded-xl bg-gray-50 dark:bg-gray-800/50 border border-gray-200 dark:border-gray-800 space-y-1">
                 <span className="text-gray-500 dark:text-gray-400">Dernière connexion :</span>
                 <p className="font-bold text-gray-900 dark:text-white">
@@ -795,12 +796,13 @@ export default function PlatformUsersPage() {
             </div>
 
             {/* Actions Rapides */}
-            <div className="flex gap-2">
+            <div className="flex flex-wrap sm:flex-nowrap gap-2">
               <Button
                 size="sm"
                 variant="outline"
                 onClick={() => handleRevokeSessions(selectedUserActivity.user)}
                 startIcon={<LogOut className="w-3.5 h-3.5" />}
+                className="w-full sm:w-auto justify-center"
               >
                 Invalider toutes les sessions actives
               </Button>
@@ -809,6 +811,7 @@ export default function PlatformUsersPage() {
                 variant="primary"
                 onClick={() => openResetPasswordModal(selectedUserActivity.user)}
                 startIcon={<KeyRound className="w-3.5 h-3.5" />}
+                className="w-full sm:w-auto justify-center"
               >
                 Réinitialiser le mot de passe
               </Button>

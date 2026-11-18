@@ -101,8 +101,8 @@ export default function PlatformAuditPage() {
         }
       >
         {/* Filtres & Recherche */}
-        <div className="flex flex-col sm:flex-row gap-3 items-center justify-between pb-4 border-b border-gray-200 dark:border-gray-800">
-          <form onSubmit={handleSearch} className="flex items-center gap-2 w-full sm:w-96">
+        <div className="flex flex-col lg:flex-row gap-3 items-center justify-between pb-4 border-b border-gray-200 dark:border-gray-800">
+          <form onSubmit={handleSearch} className="flex items-center gap-2 w-full lg:w-96">
             <div className="relative w-full">
               <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
               <input
@@ -118,9 +118,9 @@ export default function PlatformAuditPage() {
             </Button>
           </form>
 
-          <div className="flex items-center gap-2 w-full sm:w-auto">
+          <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 w-full lg:w-auto justify-between sm:justify-end">
             <span className="text-xs text-gray-500 dark:text-gray-400 shrink-0">Action :</span>
-            <div className="w-72">
+            <div className="w-full sm:w-72 min-w-[160px]">
               <Select2
                 searchable
                 placeholder="Toutes les actions consignées..."
@@ -139,7 +139,7 @@ export default function PlatformAuditPage() {
         </div>
 
         {/* Table des logs */}
-        <div className="mt-4 overflow-hidden rounded-xl border border-gray-200 dark:border-gray-800">
+        <div className="mt-4 overflow-x-auto rounded-xl border border-gray-200 dark:border-gray-800">
           <Table>
             <TableHeader className="bg-gray-50 dark:bg-gray-900/60 border-b border-gray-200 dark:border-gray-800">
               <TableRow>
@@ -271,7 +271,7 @@ export default function PlatformAuditPage() {
       <Modal
         isOpen={!!selectedLog}
         onClose={() => setSelectedLog(null)}
-        className="max-w-xl p-6"
+        className="max-w-xl p-4 sm:p-6 max-h-[85vh] overflow-y-auto"
       >
         {selectedLog && (() => {
           const actionDef = getActionDefinition(selectedLog.action);

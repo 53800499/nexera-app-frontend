@@ -7,6 +7,7 @@ import ComponentCard from '@/components/common/ComponentCard';
 import Button from '@/components/ui/button/Button';
 import Badge from '@/components/ui/badge/Badge';
 import { platformApi } from '@/modules/platform/services/platformApi.service';
+import { getActionDefinition } from '@/modules/platform/constants/audit-actions';
 import type { PlatformAuditLogItem, PlatformHealthStatus, PlatformKpis } from '@/modules/platform/types/platform.types';
 import {
   Building2,
@@ -62,19 +63,41 @@ export default function PlatformDashboardPage() {
       )}
 
       {/* Action Bar */}
-      <div className="flex items-center justify-between">
-        <p className="text-xs text-gray-500 dark:text-gray-400">
-          Supervision de l'infrastructure multi-tenant, gouvernance des entreprises et contrôle de sécurité.
-        </p>
-        <Button
-          size="sm"
-          variant="outline"
-          onClick={loadData}
-          disabled={loading}
-          startIcon={<RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />}
-        >
-          Actualiser
-        </Button>
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 p-4 rounded-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900/60 shadow-xs">
+        <div>
+          <h2 className="text-sm font-semibold text-gray-900 dark:text-white">
+            Pilotage Central de la Plateforme (Control Plane)
+          </h2>
+          <p className="text-xs text-gray-500 dark:text-gray-400">
+            Supervision temps réel de l&apos;infrastructure multi-tenant, gestion des entreprises et sécurité globale.
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <Link href="/platform/tenants">
+            <Button size="sm" variant="outline" startIcon={<Building2 className="w-3.5 h-3.5 text-brand-600 dark:text-brand-400" />}>
+              Entreprises
+            </Button>
+          </Link>
+          <Link href="/platform/users">
+            <Button size="sm" variant="outline" startIcon={<Users className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" />}>
+              Utilisateurs
+            </Button>
+          </Link>
+          <Link href="/platform/monitoring">
+            <Button size="sm" variant="outline" startIcon={<Activity className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />}>
+              Santé &amp; Incidents
+            </Button>
+          </Link>
+          <Button
+            size="sm"
+            variant="primary"
+            onClick={loadData}
+            disabled={loading}
+            startIcon={<RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />}
+          >
+            Actualiser
+          </Button>
+        </div>
       </div>
 
       {/* KPI Cards */}
@@ -226,22 +249,28 @@ export default function PlatformDashboardPage() {
         >
           <div className="mt-2 divide-y divide-gray-100 dark:divide-gray-800">
             {recentLogs && recentLogs.length > 0 ? (
-              recentLogs.map((log) => (
-                <div key={log.id} className="py-3 text-xs">
-                  <div className="flex items-center justify-between">
-                    <Badge variant="light" color="primary" size="sm">
-                      {log.action}
-                    </Badge>
-                    <span className="text-[11px] text-gray-400 font-mono">
-                      {new Date(log.createdAt).toLocaleTimeString('fr-FR')}
-                    </span>
+              recentLogs.map((log) => {
+                const actionDef = getActionDefinition(log.action);
+                return (
+                  <div key={log.id} className="py-3 text-xs">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-1.5 flex-wrap">
+                        <Badge variant="light" color={actionDef.badgeColor} size="sm">
+                          {actionDef.label}
+                        </Badge>
+                        <span className="text-[10px] text-gray-400 font-mono">[{log.action}]</span>
+                      </div>
+                      <span className="text-[11px] text-gray-400 font-mono">
+                        {new Date(log.createdAt).toLocaleTimeString('fr-FR')}
+                      </span>
+                    </div>
+                    <p className="mt-1 text-xs text-gray-700 dark:text-gray-300">
+                      Cible : <span className="font-medium text-gray-900 dark:text-white">{log.targetLabel || log.targetId || 'Système'}</span>
+                      {log.adminEmail && <span className="text-gray-400"> • Par {log.adminEmail}</span>}
+                    </p>
                   </div>
-                  <p className="mt-1 text-xs text-gray-700 dark:text-gray-300">
-                    Cible : <span className="font-medium text-gray-900 dark:text-white">{log.targetLabel || log.targetId || 'Système'}</span>
-                    {log.adminEmail && <span className="text-gray-400"> • Par {log.adminEmail}</span>}
-                  </p>
-                </div>
-              ))
+                );
+              })
             ) : (
               <p className="py-6 text-center text-xs text-gray-500">Aucun événement d&apos;audit récent.</p>
             )}

@@ -30,7 +30,9 @@ function ReadOnlyBadge() {
 export function WorkspaceContextBanners() {
   const pathname = usePathname();
   const user = useAuthStore((state) => state.user);
-  const isPlatformWorkspace = pathname ? pathname.startsWith("/platform") : false;
+  const isPlatformWorkspace =
+    (pathname ? pathname.startsWith("/platform") : false) ||
+    user?.workspace === WORKSPACE_TYPES.PLATFORM;
   const isCabinetWorkspace = user?.workspace === WORKSPACE_TYPES.CABINET;
   const isReadOnly = user?.role === USER_ROLES.COLLABORATEUR_CABINET;
   const displayName = user ? getUserDisplayName(user) : "";

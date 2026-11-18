@@ -22,7 +22,9 @@ export function useAppNavigation() {
   const user = useAuthUser();
   const permissions = useNavPermissions();
   const isCabinetWorkspace = user?.workspace === WORKSPACE_TYPES.CABINET;
-  const isPlatformWorkspace = pathname ? pathname.startsWith("/platform") : false;
+  const isPlatformWorkspace =
+    (pathname ? pathname.startsWith("/platform") : false) ||
+    user?.workspace === WORKSPACE_TYPES.PLATFORM;
 
   const cabinetPermissions = useMemo(
     () => getCabinetNavPermissions(user),
