@@ -24,7 +24,7 @@ import {
 import { Select2 } from "@/components/ui/Select2";
 
 export const MesDepensesView: React.FC = () => {
-  const { runAction } = useActionFeedback();
+  const { runAction, showResult } = useActionFeedback();
   const isBusy = useActionFeedbackStore(
     (state) => state.loadingCount > 0 || state.isRedirecting,
   );
@@ -77,8 +77,10 @@ export const MesDepensesView: React.FC = () => {
         (c) => c.code.toUpperCase() === res.categorieSuggeree.toUpperCase(),
       );
       if (cat) setSelectedCategorie(cat.id);
-    } catch (err) {
-      console.error(err);
+    } catch (err: any) {
+      const msg = err?.message || "Impossible d'analyser le justificatif pour le moment.";
+      console.warn("Erreur handleOcrScan:", msg);
+      showResult({ variant: "error", title: "Erreur", message: msg });
     }
   };
 
@@ -96,8 +98,10 @@ export const MesDepensesView: React.FC = () => {
         `${res.tauxParKm} FCFA/km selon barème officiel Bénin 2026 (${res.texteReference || "CGI Bénin 2026"})`,
       );
       setFournisseur(`Trajet ${depart} → ${arrivee} (${distanceKm} km, ${puissanceFiscale} CV)`);
-    } catch (err) {
-      console.error(err);
+    } catch (err: any) {
+      const msg = err?.message || "Impossible de calculer l'indemnité kilométrique.";
+      console.warn("Erreur handleCalculerKm:", msg);
+      showResult({ variant: "error", title: "Erreur", message: msg });
     }
   };
 
@@ -114,8 +118,10 @@ export const MesDepensesView: React.FC = () => {
         `${formatCurrency(res.montantJour)}/j • Restauration: ${res.couvreRestauration ? "Oui" : "Non"} • Hébergement: ${res.couvreHebergement ? "Oui" : "Non"}`,
       );
       setFournisseur(`Mission ${res.zoneGeographique} (${nombreJours} ${nombreJours > 1 ? "jours" : "jour"})`);
-    } catch (err) {
-      console.error(err);
+    } catch (err: any) {
+      const msg = err?.message || "Impossible de calculer l'indemnité Per Diem.";
+      console.warn("Erreur handleCalculerPerDiem:", msg);
+      showResult({ variant: "error", title: "Erreur", message: msg });
     }
   };
 
@@ -232,7 +238,7 @@ export const MesDepensesView: React.FC = () => {
             }
             setIsModalOpen(true);
           }}
-          className="inline-flex items-center gap-2 rounded-lg bg-brand-500 px-4 py-2 text-sm font-medium text-white shadow hover:bg-brand-600 transition"
+          className="inline-flex items-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white shadow-theme-xs hover:bg-brand-600 transition justify-center"
         >
           <span>+ Nouvelle Dépense</span>
         </button>
@@ -258,7 +264,7 @@ export const MesDepensesView: React.FC = () => {
                 <th className="px-4 py-3 font-semibold text-center">Paiement</th>
                 <th className="px-4 py-3 font-semibold text-center">Justificatif</th>
                 <th className="px-4 py-3 font-semibold text-center">Statut</th>
-                <th className="px-4 py-3 font-semibold text-right">Actions</th>
+                <th className="px-4 py-3 font-semibold text-right whitespace-nowrap">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
@@ -360,13 +366,13 @@ export const MesDepensesView: React.FC = () => {
                         {dep.statut}
                       </span>
                     </td>
-                    <td className="px-4 py-3 text-right">
+                    <td className="px-4 py-3 text-right whitespace-nowrap">
                       {dep.statut === "SAISIE" && (
                         <button
                           type="button"
                           disabled={isBusy}
                           onClick={() => handleDeleteDepense(dep)}
-                          className="text-xs font-medium text-rose-600 hover:text-rose-700 disabled:opacity-50"
+                          className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50/70 px-3 py-1.5 text-xs font-medium text-rose-700 hover:bg-rose-100 disabled:opacity-50 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300 dark:hover:bg-rose-500/20 transition shadow-theme-xs whitespace-nowrap"
                         >
                           Supprimer
                         </button>
@@ -460,7 +466,7 @@ export const MesDepensesView: React.FC = () => {
                       type="button"
                       onClick={() => handleOcrScan("facture_restaurant_cotonou.jpg")}
                       disabled={isScanning}
-                      className="rounded bg-brand-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-brand-700"
+                      className="inline-flex items-center justify-center gap-2 rounded-lg bg-brand-500 px-3 py-1.5 text-xs font-medium text-white hover:bg-brand-600 transition shadow-theme-xs"
                     >
                       {isScanning ? "Analyse..." : "Simuler Restaurant"}
                     </button>
@@ -468,7 +474,7 @@ export const MesDepensesView: React.FC = () => {
                       type="button"
                       onClick={() => handleOcrScan("facture_hotel_diplomate.pdf")}
                       disabled={isScanning}
-                      className="rounded border border-brand-300 bg-white px-2.5 py-1 text-xs font-semibold text-brand-700 hover:bg-brand-50 dark:bg-gray-800 dark:text-brand-300"
+                      className="inline-flex items-center justify-center gap-2 rounded-lg border border-brand-300 bg-white px-3 py-1.5 text-xs font-medium text-brand-700 hover:bg-brand-50 dark:bg-gray-800 dark:text-brand-300 transition"
                     >
                       Simuler Hôtel
                     </button>
@@ -546,7 +552,7 @@ export const MesDepensesView: React.FC = () => {
                         min={1}
                         value={puissanceFiscale}
                         onChange={(e) => setPuissanceFiscale(Number(e.target.value))}
-                        className="mt-1 w-full rounded border border-gray-300 p-1.5 text-xs dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                        className="mt-1 w-full h-9 rounded-lg border border-gray-300 bg-white px-2.5 py-1.5 text-xs text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
                       />
                     </div>
                     <div>
@@ -558,7 +564,7 @@ export const MesDepensesView: React.FC = () => {
                         value={depart}
                         onChange={(e) => setDepart(e.target.value)}
                         placeholder="Ex: Cotonou"
-                        className="mt-1 w-full rounded border border-gray-300 p-1.5 text-xs dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                        className="mt-1 w-full h-9 rounded-lg border border-gray-300 bg-white px-2.5 py-1.5 text-xs text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
                       />
                     </div>
                     <div>
@@ -570,7 +576,7 @@ export const MesDepensesView: React.FC = () => {
                         value={arrivee}
                         onChange={(e) => setArrivee(e.target.value)}
                         placeholder="Ex: Porto-Novo"
-                        className="mt-1 w-full rounded border border-gray-300 p-1.5 text-xs dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                        className="mt-1 w-full h-9 rounded-lg border border-gray-300 bg-white px-2.5 py-1.5 text-xs text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
                       />
                     </div>
                     <div className="col-span-2">
@@ -583,7 +589,7 @@ export const MesDepensesView: React.FC = () => {
                         step={0.1}
                         value={distanceKm}
                         onChange={(e) => setDistanceKm(Number(e.target.value))}
-                        className="mt-1 w-full rounded border border-gray-300 p-1.5 text-xs dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                        className="mt-1 w-full h-9 rounded-lg border border-gray-300 bg-white px-2.5 py-1.5 text-xs text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
                       />
                     </div>
                   </div>
@@ -597,7 +603,7 @@ export const MesDepensesView: React.FC = () => {
                   <button
                     type="button"
                     onClick={handleCalculerKm}
-                    className="w-full rounded bg-brand-500 py-1.5 text-xs font-semibold text-white hover:bg-brand-600 shadow transition"
+                    className="inline-flex items-center justify-center gap-2 w-full rounded-lg bg-brand-500 py-1.5 text-xs font-medium text-white hover:bg-brand-600 shadow-theme-xs transition"
                   >
                     Calculer indemnité kilométrique (Barème Bénin 2026)
                   </button>
@@ -615,7 +621,7 @@ export const MesDepensesView: React.FC = () => {
                         step={0.5}
                         value={nombreJours}
                         onChange={(e) => setNombreJours(Number(e.target.value))}
-                        className="mt-1 w-full rounded border border-gray-300 p-1.5 text-xs dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                        className="mt-1 w-full h-9 rounded-lg border border-gray-300 bg-white px-2.5 py-1.5 text-xs text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
                       />
                     </div>
                     <div>
@@ -651,7 +657,7 @@ export const MesDepensesView: React.FC = () => {
                   <button
                     type="button"
                     onClick={handleCalculerPerDiem}
-                    className="w-full rounded bg-emerald-600 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 shadow transition"
+                    className="inline-flex items-center justify-center gap-2 w-full rounded-lg bg-emerald-600 py-1.5 text-xs font-medium text-white hover:bg-emerald-700 shadow-theme-xs transition"
                   >
                     Calculer forfait journalier Per Diem
                   </button>
@@ -685,7 +691,7 @@ export const MesDepensesView: React.FC = () => {
                     required
                     value={dateDepense}
                     onChange={(e) => setDateDepense(e.target.value)}
-                    className="mt-1 w-full rounded-lg border border-gray-300 bg-white p-2 text-sm text-gray-900 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                    className="mt-1 w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
                   />
                 </div>
 
@@ -698,7 +704,7 @@ export const MesDepensesView: React.FC = () => {
                     value={fournisseur}
                     onChange={(e) => setFournisseur(e.target.value)}
                     placeholder="Ex: Total, Golden Tulip..."
-                    className="mt-1 w-full rounded-lg border border-gray-300 bg-white p-2 text-sm text-gray-900 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                    className="mt-1 w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
                   />
                 </div>
 
@@ -726,7 +732,7 @@ export const MesDepensesView: React.FC = () => {
                     required
                     value={montantTtc}
                     onChange={(e) => setMontantTtc(Number(e.target.value))}
-                    className="mt-1 w-full rounded-lg border border-gray-300 bg-white p-2 text-sm font-bold text-gray-900 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                    className="mt-1 w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 font-bold"
                   />
                 </div>
 
@@ -738,7 +744,7 @@ export const MesDepensesView: React.FC = () => {
                     type="number"
                     value={montantTva}
                     onChange={(e) => setMontantTva(Number(e.target.value))}
-                    className="mt-1 w-full rounded-lg border border-gray-300 bg-white p-2 text-sm text-emerald-600 dark:border-gray-700 dark:bg-gray-800 dark:text-emerald-400"
+                    className="mt-1 w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 dark:text-emerald-400 text-emerald-600"
                   />
                 </div>
               </div>
@@ -757,14 +763,14 @@ export const MesDepensesView: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
-                  className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
+                  className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800 transition shadow-theme-xs"
                 >
                   Annuler
                 </button>
                 <button
                   type="submit"
                   disabled={isCreating}
-                  className="rounded-lg bg-brand-500 px-4 py-2 text-sm font-medium text-white shadow hover:bg-brand-600 disabled:opacity-50"
+                  className="inline-flex items-center justify-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white shadow-theme-xs hover:bg-brand-600 disabled:opacity-50 transition"
                 >
                   {isCreating ? "Enregistrement..." : "Enregistrer la dépense"}
                 </button>

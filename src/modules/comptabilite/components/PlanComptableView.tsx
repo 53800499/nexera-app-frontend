@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { useActionFeedback } from "@/shared/components/feedback";
+import * as XLSX from "xlsx";
+import { useActionFeedback, useActionFeedbackStore } from "@/shared/components/feedback";
 import { comptabiliteApi } from "../services/comptabiliteApi.service";
 import type {
   ComptaClasse,
@@ -40,6 +41,10 @@ export const PlanComptableView: React.FC = () => {
   // Modal Nouveau Compte
   const [showAddModal, setShowAddModal] = useState(false);
   const [showImportModal, setShowImportModal] = useState(false);
+  const [showModelesModal, setShowModelesModal] = useState(false);
+  const [modeles, setModeles] = useState<any[]>([]);
+  const [modeleSearch, setModeleSearch] = useState("");
+  const [isLoadingModeles, setIsLoadingModeles] = useState(false);
   const [newNumero, setNewNumero] = useState("");
   const [newIntitule, setNewIntitule] = useState("");
   const [newSens, setNewSens] = useState<"DEBITEUR" | "CREDITEUR" | "INDETERMINE">("DEBITEUR");
@@ -53,6 +58,9 @@ export const PlanComptableView: React.FC = () => {
   const [editIntitule, setEditIntitule] = useState("");
   const [editSens, setEditSens] = useState<"DEBITEUR" | "CREDITEUR" | "INDETERMINE">("DEBITEUR");
   const [isEditing, setIsEditing] = useState(false);
+  const [togglingId, setTogglingId] = useState<string | null>(null);
+  const [isSubmittingAux, setIsSubmittingAux] = useState(false);
+  const [activatingModeleNum, setActivatingModeleNum] = useState<string | null>(null);
 
   // Drawer Auxiliaires
   const [selectedCompte, setSelectedCompte] = useState<ComptaCompte | null>(null);
@@ -73,8 +81,14 @@ export const PlanComptableView: React.FC = () => {
         classe: classeActive > 0 ? classeActive : undefined,
       });
       setComptes(data);
-    } catch (err) {
-      console.error("Erreur chargement plan comptable:", err);
+    } catch (err: any) {
+      const msg = err?.message || "Impossible de charger le plan comptable.";
+      console.warn("Erreur chargement plan comptable:", msg);
+      showResult({
+        variant: "error",
+        title: "Chargement impossible",
+        message: msg,
+      });
     } finally {
       setIsLoading(false);
     }
@@ -100,22 +114,33 @@ export const PlanComptableView: React.FC = () => {
     });
     if (!confirmed) return;
 
+    setTogglingId(c.id);
+    useActionFeedbackStore
+      .getState()
+      .startLoading(`${c.actif ? "Désactivation" : "Activation"} du compte ${c.numero}...`);
     try {
       await comptabiliteApi.toggleActifCompte(c.id);
       setComptes((prev) =>
         prev.map((item) => (item.id === c.id ? { ...item, actif: !item.actif } : item)),
       );
+      setDetailCompte((prev) =>
+        prev && prev.id === c.id ? { ...prev, actif: !c.actif } : prev,
+      );
+      useActionFeedbackStore.getState().stopLoading();
       showResult({
         variant: "success",
         title: "Statut mis à jour",
         message: `Le compte ${c.numero} est désormais ${!c.actif ? "actif" : "inactif"}.`,
       });
     } catch (err: any) {
+      useActionFeedbackStore.getState().stopLoading();
       showResult({
         variant: "error",
         title: "Erreur modification statut",
         message: err.message || "Erreur lors du basculement d'activation.",
       });
+    } finally {
+      setTogglingId(null);
     }
   };
 
@@ -138,6 +163,9 @@ export const PlanComptableView: React.FC = () => {
     }
 
     setIsSubmitting(true);
+    useActionFeedbackStore
+      .getState()
+      .startLoading(`Création du compte ${cleanNum} en cours...`);
     try {
       await comptabiliteApi.createCompte({
         numero: cleanNum,
@@ -151,18 +179,20 @@ export const PlanComptableView: React.FC = () => {
       const intCree = cleanInt;
       setNewNumero("");
       setNewIntitule("");
+      setSearch("");
+      if (classeActive !== 0 && classeActive !== classe) {
+        setClasseActive(classe);
+      } else {
+        await chargerComptes();
+      }
+      useActionFeedbackStore.getState().stopLoading();
       showResult({
         variant: "success",
         title: "Compte créé",
         message: `Le compte ${numCree} - ${intCree} a été créé avec succès.`,
       });
-      if (classeActive !== 0 && classeActive !== classe) {
-        setClasseActive(classe);
-      } else {
-        chargerComptes();
-      }
-      setSearch("");
     } catch (err: any) {
+      useActionFeedbackStore.getState().stopLoading();
       showResult({
         variant: "error",
         title: "Erreur création compte",
@@ -183,19 +213,24 @@ export const PlanComptableView: React.FC = () => {
     e.preventDefault();
     if (!editCompte || !editIntitule.trim()) return;
     setIsEditing(true);
+    useActionFeedbackStore
+      .getState()
+      .startLoading(`Enregistrement des modifications du compte ${editCompte.numero}...`);
     try {
       await comptabiliteApi.updateCompte(editCompte.id, {
         intitule: editIntitule.trim(),
         sensAttendu: editSens,
       });
       setEditCompte(null);
+      await chargerComptes();
+      useActionFeedbackStore.getState().stopLoading();
       showResult({
         variant: "success",
         title: "Compte modifié",
         message: "Les modifications du compte comptable ont été enregistrées.",
       });
-      chargerComptes();
     } catch (err: any) {
+      useActionFeedbackStore.getState().stopLoading();
       showResult({
         variant: "error",
         title: "Erreur modification compte",
@@ -211,14 +246,24 @@ export const PlanComptableView: React.FC = () => {
     try {
       const auxs = await comptabiliteApi.getComptesAuxiliaires(compte.id);
       setAuxiliaires(auxs);
-    } catch (err) {
-      console.error(err);
+    } catch (err: any) {
+      const msg = err?.message || "Impossible de charger les comptes auxiliaires.";
+      console.warn("Erreur chargement auxiliaires:", msg);
+      showResult({
+        variant: "error",
+        title: "Chargement impossible",
+        message: msg,
+      });
     }
   };
 
   const handleCreateAuxiliaire = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedCompte || !newAuxCode || !newAuxIntitule) return;
+    setIsSubmittingAux(true);
+    useActionFeedbackStore
+      .getState()
+      .startLoading("Création du compte tiers auxiliaire...");
     try {
       await comptabiliteApi.createCompteAuxiliaire({
         compteCollectifId: selectedCompte.id,
@@ -230,19 +275,94 @@ export const PlanComptableView: React.FC = () => {
       const code = newAuxCode.toUpperCase();
       setNewAuxCode("");
       setNewAuxIntitule("");
-      openAuxiliaires(selectedCompte);
+      await openAuxiliaires(selectedCompte);
+      useActionFeedbackStore.getState().stopLoading();
       showResult({
         variant: "success",
         title: "Tiers auxiliaire créé",
         message: `Le compte auxiliaire ${code} a été rattaché avec succès.`,
       });
     } catch (err: any) {
+      useActionFeedbackStore.getState().stopLoading();
       showResult({
         variant: "error",
         title: "Erreur création tiers",
         message: err.message || "Erreur lors de la création du compte auxiliaire.",
       });
+    } finally {
+      setIsSubmittingAux(false);
     }
+  };
+
+  const openModelesModal = async () => {
+    setShowModelesModal(true);
+    if (modeles.length === 0) {
+      setIsLoadingModeles(true);
+      try {
+        const res = await comptabiliteApi.getPlanComptableModeles({ paysCode: "BJ" });
+        setModeles(res);
+      } catch (err: any) {
+        const msg = err?.message || "Impossible de charger les modèles SYSCOHADA.";
+        console.warn("Erreur chargement modèles SYSCOHADA:", msg);
+        showResult({
+          variant: "error",
+          title: "Chargement impossible",
+          message: msg,
+        });
+      } finally {
+        setIsLoadingModeles(false);
+      }
+    }
+  };
+
+  const handleActivateModele = async (m: any) => {
+    setActivatingModeleNum(m.numeroCompte);
+    useActionFeedbackStore
+      .getState()
+      .startLoading(`Activation du compte SYSCOHADA ${m.numeroCompte}...`);
+    try {
+      await comptabiliteApi.createCompte({
+        numero: m.numeroCompte,
+        intitule: m.libelle,
+        classe: m.classe,
+        sensAttendu: m.natureSens === "CREDIT" ? "CREDITEUR" : "DEBITEUR",
+        actif: true,
+      });
+      await chargerComptes();
+      useActionFeedbackStore.getState().stopLoading();
+      showResult({
+        variant: "success",
+        title: "Compte SYSCOHADA activé",
+        message: `Le compte ${m.numeroCompte} — ${m.libelle} a été ajouté/activé dans votre plan.`,
+      });
+    } catch (err: any) {
+      useActionFeedbackStore.getState().stopLoading();
+      showResult({
+        variant: "error",
+        title: "Erreur activation",
+        message: err.message || "Impossible d'activer ce compte modèle.",
+      });
+    } finally {
+      setActivatingModeleNum(null);
+    }
+  };
+
+  const handleExportPlan = (format: "xlsx" | "csv") => {
+    const dataToExport = comptesFiltres.map((c) => ({
+      "Numéro de Compte": c.numero,
+      "Intitulé du Compte": c.intitule,
+      "Classe": c.classe,
+      "Sens Attendu": c.sensAttendu,
+      "Statut": c.actif ? "ACTIF" : "DESACTIVE",
+      "Mouvementé": c.mouvemente ? "OUI" : "NON",
+    }));
+
+    const ws = XLSX.utils.json_to_sheet(dataToExport);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "Plan_Comptable");
+    XLSX.writeFile(wb, `plan_comptable_syscohada.${format}`, {
+      bookType: format === "csv" ? "csv" : "xlsx",
+    });
   };
 
   const comptesFiltres = filtrerComptes();
@@ -259,10 +379,36 @@ export const PlanComptableView: React.FC = () => {
             Nomenclature officielle OHADA révisée — 9 classes de comptes et comptes auxiliaires tiers (classe 4).
           </p>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+          <button
+            type="button"
+            onClick={openModelesModal}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50 px-4 py-2.5 text-sm font-medium text-indigo-700 hover:bg-indigo-100 dark:border-indigo-900/60 dark:bg-indigo-950/40 dark:text-indigo-300 transition justify-center"
+          >
+            Référentiel SYSCOHADA
+          </button>
+          <button
+            type="button"
+            onClick={() => handleExportPlan("xlsx")}
+            disabled={comptesFiltres.length === 0}
+            className="inline-flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 shadow-theme-xs hover:bg-gray-50 disabled:opacity-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700 transition justify-center"
+          >
+            <svg className="w-4 h-4 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            Exporter Excel
+          </button>
+          <button
+            type="button"
+            onClick={() => handleExportPlan("csv")}
+            disabled={comptesFiltres.length === 0}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 shadow-theme-xs hover:bg-gray-50 disabled:opacity-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700 transition justify-center"
+          >
+            CSV
+          </button>
           <button
             onClick={() => setShowImportModal(true)}
-            className="inline-flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-semibold text-gray-700 shadow-sm hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700 transition"
+            className="inline-flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 shadow-theme-xs hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700 transition justify-center"
           >
             <svg className="w-4 h-4 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
@@ -271,7 +417,7 @@ export const PlanComptableView: React.FC = () => {
           </button>
           <button
             onClick={() => setShowAddModal(true)}
-            className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow hover:bg-blue-500 transition"
+            className="inline-flex items-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white shadow-theme-xs hover:bg-brand-600 transition justify-center"
           >
             <PlusIcon className="w-4 h-4" />
             Créer un Compte
@@ -314,7 +460,7 @@ export const PlanComptableView: React.FC = () => {
             placeholder="Rechercher par numéro de compte ou intitulé (ex: 411, Fournisseurs, Banque, 701)..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full rounded-lg border border-gray-300 bg-gray-50 px-4 py-2.5 text-sm text-gray-900 focus:border-blue-500 focus:bg-white focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+            className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
           />
         </div>
       </div>
@@ -331,7 +477,7 @@ export const PlanComptableView: React.FC = () => {
               <th className="py-3 px-4">Auxiliaires</th>
               <th className="py-3 px-4 text-center">Mouvementé</th>
               <th className="py-3 px-4 text-center">Statut</th>
-              <th className="py-3 px-4 text-right">Actions</th>
+              <th className="py-3 px-4 text-right whitespace-nowrap">Actions</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-200 dark:divide-gray-800">
@@ -377,11 +523,11 @@ export const PlanComptableView: React.FC = () => {
                       {c.sensAttendu}
                     </span>
                   </td>
-                  <td className="py-3 px-4">
+                  <td className="py-3 px-4 whitespace-nowrap text-right">
                     {c.classe === 4 ? (
                       <button
                         onClick={() => openAuxiliaires(c)}
-                        className="inline-flex items-center gap-1 rounded bg-indigo-50 px-2 py-1 text-xs font-medium text-indigo-700 hover:bg-indigo-100 dark:bg-indigo-950/60 dark:text-indigo-300"
+                        className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-brand-200 bg-brand-50/70 px-3 py-1.5 text-xs font-medium text-brand-700 hover:bg-brand-100 disabled:opacity-50 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-300 dark:hover:bg-brand-500/20 transition shadow-theme-xs whitespace-nowrap"
                       >
                         Gérer tiers
                       </button>
@@ -407,14 +553,14 @@ export const PlanComptableView: React.FC = () => {
                       {c.actif ? "Actif" : "Inactif"}
                     </span>
                   </td>
-                  <td className="py-3 px-4 text-right">
-                    <div className="flex items-center justify-end gap-1.5">
+                  <td className="py-3 px-4 text-right whitespace-nowrap">
+                    <div className="inline-flex items-center justify-end gap-1.5">
                       <button
                         type="button"
                         onClick={() => setDetailCompte(c)}
                         title="Consulter le détail du compte"
                         aria-label="Détail"
-                        className="inline-flex items-center justify-center rounded-lg border border-gray-300 p-1.5 text-gray-700 hover:bg-gray-100 hover:text-gray-900 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800 transition shadow-xs"
+                        className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-600 hover:bg-gray-50 hover:text-gray-900 disabled:opacity-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700 transition shadow-theme-xs"
                       >
                         <EyeIcon className="w-3.5 h-3.5" />
                       </button>
@@ -423,7 +569,7 @@ export const PlanComptableView: React.FC = () => {
                         onClick={() => openEditModal(c)}
                         title="Modifier l'intitulé du compte"
                         aria-label="Modifier"
-                        className="inline-flex items-center justify-center rounded-lg border border-blue-200 p-1.5 text-blue-600 hover:bg-blue-50 hover:border-blue-300 dark:border-blue-900/60 dark:text-blue-400 dark:hover:bg-blue-950/40 transition shadow-xs"
+                        className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-brand-200 bg-brand-50/70 text-brand-600 hover:bg-brand-100 disabled:opacity-50 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-400 dark:hover:bg-brand-500/20 transition shadow-theme-xs"
                       >
                         <PencilSquareIcon className="w-3.5 h-3.5" />
                       </button>
@@ -433,13 +579,14 @@ export const PlanComptableView: React.FC = () => {
                           onClick={() => openAuxiliaires(c)}
                           title="Gérer les comptes tiers auxiliaires"
                           aria-label="Tiers"
-                          className="inline-flex items-center justify-center rounded-lg border border-indigo-200 p-1.5 text-indigo-600 hover:bg-indigo-50 hover:border-indigo-300 dark:border-indigo-900/60 dark:text-indigo-400 dark:hover:bg-indigo-950/40 transition shadow-xs"
+                          className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-brand-200 bg-brand-50/70 text-brand-600 hover:bg-brand-100 disabled:opacity-50 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-400 dark:hover:bg-brand-500/20 transition shadow-theme-xs"
                         >
                           <UserGroupIcon className="w-3.5 h-3.5" />
                         </button>
                       )}
                       <button
                         type="button"
+                        disabled={togglingId === c.id}
                         onClick={() => handleToggleActif(c)}
                         title={c.actif ? "Désactiver ce compte" : "Activer ce compte"}
                         aria-label={c.actif ? "Désactiver" : "Activer"}
@@ -534,7 +681,7 @@ export const PlanComptableView: React.FC = () => {
                     value={newIntitule}
                     onChange={(e) => setNewIntitule(e.target.value)}
                     placeholder="Ex: Clients zone UEMOA"
-                    className="mt-1 w-full rounded-lg border border-gray-300 p-2.5 text-sm dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                    className="mt-1 w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
                   />
                 </div>
 
@@ -565,14 +712,14 @@ export const PlanComptableView: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setShowAddModal(false)}
-                    className="rounded-lg border border-gray-300 px-4 py-2 text-xs font-semibold text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300"
+                    className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 transition shadow-theme-xs"
                   >
                     Annuler
                   </button>
                   <button
                     type="submit"
                     disabled={isSubmitting || hasEF002Violation}
-                    className="rounded-lg bg-blue-600 px-4 py-2 text-xs font-semibold text-white shadow hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-50"
+                    className="inline-flex items-center justify-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white shadow-theme-xs hover:bg-brand-600 disabled:cursor-not-allowed disabled:opacity-50 transition"
                   >
                     {isSubmitting ? "Création..." : "Enregistrer"}
                   </button>
@@ -656,7 +803,7 @@ export const PlanComptableView: React.FC = () => {
                     setDetailCompte(null);
                     openEditModal(c);
                   }}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-blue-300 px-3 py-1.5 text-xs font-semibold text-blue-600 hover:bg-blue-50 dark:border-blue-500/40 dark:text-blue-400"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-blue-300 px-3 py-1.5 text-xs font-medium text-blue-600 hover:bg-blue-50 dark:border-blue-500/40 dark:text-blue-400 justify-center transition"
                 >
                   <PencilSquareIcon className="w-3.5 h-3.5" />
                   Modifier
@@ -669,7 +816,7 @@ export const PlanComptableView: React.FC = () => {
                       setDetailCompte(null);
                       openAuxiliaires(c);
                     }}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-200 px-3 py-1.5 text-xs font-semibold text-indigo-600 hover:bg-indigo-50 dark:border-indigo-800 dark:text-indigo-400"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-200 px-3 py-1.5 text-xs font-medium text-indigo-600 hover:bg-indigo-50 dark:border-indigo-800 dark:text-indigo-400 justify-center transition"
                   >
                     <UserGroupIcon className="w-3.5 h-3.5" />
                     Gérer Tiers
@@ -677,11 +824,9 @@ export const PlanComptableView: React.FC = () => {
                 )}
                 <button
                   type="button"
-                  onClick={async () => {
-                    await handleToggleActif(detailCompte);
-                    setDetailCompte((prev) => prev ? { ...prev, actif: !prev.actif } : null);
-                  }}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-gray-300 px-3 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300"
+                  disabled={togglingId === detailCompte.id}
+                  onClick={() => handleToggleActif(detailCompte)}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-gray-300 px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 justify-center transition shadow-theme-xs"
                 >
                   <PowerIcon className="w-3.5 h-3.5" />
                   {detailCompte.actif ? "Désactiver" : "Activer"}
@@ -689,7 +834,7 @@ export const PlanComptableView: React.FC = () => {
               </div>
               <button
                 onClick={() => setDetailCompte(null)}
-                className="rounded-lg bg-gray-100 px-4 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-300"
+                className="inline-flex items-center justify-center gap-2 rounded-lg bg-gray-100 px-4 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-300 transition"
               >
                 Fermer
               </button>
@@ -718,20 +863,21 @@ export const PlanComptableView: React.FC = () => {
                   type="text"
                   disabled
                   value={editCompte.numero}
-                  className="mt-1 w-full rounded-lg border border-gray-200 bg-gray-100 p-2.5 font-mono text-sm text-gray-600 dark:border-gray-800 dark:bg-gray-800 dark:text-gray-400"
+                  className="mt-1 w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 bg-gray-100 font-mono text-gray-600 dark:text-gray-400"
                 />
               </div>
 
               <div>
                 <label className="block text-xs font-medium text-gray-700 dark:text-gray-300">
-                  Intitulé du compte
+                  Intitulé du compte {Boolean(editCompte.estRacineSyscohada || (editCompte as any).modeleId) && "(Figé SYSCOHADA EF-001)"}
                 </label>
                 <input
                   type="text"
                   required
+                  disabled={Boolean(editCompte.estRacineSyscohada || (editCompte as any).modeleId)}
                   value={editIntitule}
                   onChange={(e) => setEditIntitule(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-gray-300 p-2.5 text-sm dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                  className="mt-1 w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
                 />
               </div>
 
@@ -754,14 +900,14 @@ export const PlanComptableView: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setEditCompte(null)}
-                  className="rounded-lg border border-gray-300 px-4 py-2 text-xs font-semibold text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300"
+                  className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 transition shadow-theme-xs"
                 >
                   Annuler
                 </button>
                 <button
                   type="submit"
                   disabled={isEditing}
-                  className="rounded-lg bg-blue-600 px-4 py-2 text-xs font-semibold text-white shadow hover:bg-blue-500"
+                  className="inline-flex items-center justify-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white shadow-theme-xs hover:bg-brand-600 transition"
                 >
                   {isEditing ? "Enregistrement..." : "Enregistrer les modifications"}
                 </button>
@@ -796,7 +942,7 @@ export const PlanComptableView: React.FC = () => {
               </span>
               <button
                 onClick={() => setShowAuxModal(true)}
-                className="inline-flex items-center gap-1 rounded bg-blue-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-blue-500"
+                className="inline-flex items-center gap-1 rounded-lg bg-brand-500 px-3 py-1.5 text-xs font-medium text-white hover:bg-brand-600 justify-center transition shadow-theme-xs"
               >
                 <PlusIcon className="w-3.5 h-3.5" />
                 Nouveau Tiers
@@ -819,7 +965,7 @@ export const PlanComptableView: React.FC = () => {
                       required
                       value={newAuxCode}
                       onChange={(e) => setNewAuxCode(e.target.value)}
-                      className="mt-1 w-full rounded border border-gray-300 p-2 text-xs uppercase dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                      className="mt-1 w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 uppercase"
                     />
                   </div>
                   <div>
@@ -831,7 +977,7 @@ export const PlanComptableView: React.FC = () => {
                       required
                       value={newAuxIntitule}
                       onChange={(e) => setNewAuxIntitule(e.target.value)}
-                      className="mt-1 w-full rounded border border-gray-300 p-2 text-xs dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                      className="mt-1 w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
                     />
                   </div>
                   <div>
@@ -853,15 +999,16 @@ export const PlanComptableView: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => setShowAuxModal(false)}
-                      className="rounded border px-3 py-1 text-xs text-gray-600 hover:bg-gray-100 dark:text-gray-300"
+                      className="inline-flex items-center justify-center gap-2 rounded-lg border px-3 py-1.5 text-xs text-gray-600 hover:bg-gray-100 dark:text-gray-300 font-medium transition"
                     >
                       Annuler
                     </button>
                     <button
                       type="submit"
-                      className="rounded bg-blue-600 px-3 py-1 text-xs font-semibold text-white hover:bg-blue-500"
+                      disabled={isSubmittingAux}
+                      className="inline-flex items-center justify-center gap-2 rounded-lg bg-brand-500 px-3 py-1.5 text-xs font-medium text-white hover:bg-brand-600 disabled:opacity-50 transition shadow-theme-xs"
                     >
-                      Ajouter
+                      {isSubmittingAux ? "Ajout..." : "Ajouter"}
                     </button>
                   </div>
                 </div>
@@ -898,6 +1045,90 @@ export const PlanComptableView: React.FC = () => {
           </div>
         </div>
       )}
+      {/* Modal Référentiel Modèle SYSCOHADA (UC-01) */}
+      {showModelesModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm">
+          <div className="flex max-h-[85vh] w-full max-w-3xl flex-col rounded-2xl bg-white p-6 shadow-2xl dark:bg-gray-900">
+            <div className="flex items-center justify-between border-b border-gray-200 pb-3 dark:border-gray-800">
+              <div>
+                <h2 className="text-base font-bold text-gray-900 dark:text-white">
+                  Référentiel Modèle SYSCOHADA (UC-01)
+                </h2>
+                <p className="text-xs text-gray-500">
+                  Consultez la nomenclature officielle et activez directement les comptes manquants.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowModelesModal(false)}
+                className="rounded-lg p-1.5 text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800"
+              >
+                ✕
+              </button>
+            </div>
+            <input
+              type="text"
+              placeholder="Filtrer par numéro ou libellé (ex: 601, Clients, TVA)..."
+              value={modeleSearch}
+              onChange={(e) => setModeleSearch(e.target.value)}
+              className="mt-3 w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
+            />
+            <div className="mt-3 flex-1 overflow-y-auto rounded-lg border border-gray-200 dark:border-gray-800">
+              {isLoadingModeles ? (
+                <div className="py-10 text-center text-xs text-gray-400">Chargement du référentiel...</div>
+              ) : (
+                <table className="w-full text-left text-xs">
+                  <thead className="sticky top-0 bg-gray-50 text-gray-600 dark:bg-gray-800 dark:text-gray-300">
+                    <tr>
+                      <th className="px-3 py-2">Numéro</th>
+                      <th className="px-3 py-2">Libellé officiel</th>
+                      <th className="px-3 py-2">Classe</th>
+                      <th className="px-3 py-2 text-right whitespace-nowrap">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
+                    {modeles
+                      .filter(
+                        (m) =>
+                          !modeleSearch.trim() ||
+                          String(m.numeroCompte).toLowerCase().includes(modeleSearch.toLowerCase()) ||
+                          String(m.libelle).toLowerCase().includes(modeleSearch.toLowerCase()),
+                      )
+                      .slice(0, 120)
+                      .map((m) => {
+                        const dejaPresent = comptes.some((c) => c.numero === m.numeroCompte);
+                        return (
+                          <tr key={m.id}>
+                            <td className="px-3 py-2 font-mono font-bold text-gray-900 dark:text-white">{m.numeroCompte}</td>
+                            <td className="px-3 py-2 text-gray-700 dark:text-gray-300">{m.libelle}</td>
+                            <td className="px-3 py-2">Cl. {m.classe}</td>
+                            <td className="px-3 py-2 text-right whitespace-nowrap">
+                              {dejaPresent ? (
+                                <span className="rounded bg-emerald-100 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">
+                                  Déjà activé
+                                </span>
+                              ) : (
+                                <button
+                                  type="button"
+                                  disabled={activatingModeleNum === m.numeroCompte}
+                                  onClick={() => handleActivateModele(m)}
+                                  className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50/70 px-3 py-1.5 text-xs font-medium text-emerald-700 hover:bg-emerald-100 disabled:opacity-50 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300 dark:hover:bg-emerald-500/20 transition shadow-theme-xs whitespace-nowrap"
+                                >
+                                  {activatingModeleNum === m.numeroCompte ? "Activation..." : "Activer"}
+                                </button>
+                              )}
+                            </td>
+                          </tr>
+                        );
+                      })}
+                  </tbody>
+                </table>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Modal Import Excel / CSV */}
       <ImportPlanComptableModal
         isOpen={showImportModal}

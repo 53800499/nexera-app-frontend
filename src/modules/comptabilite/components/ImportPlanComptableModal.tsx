@@ -2,13 +2,13 @@
 
 import React, { useRef, useState } from "react";
 import * as XLSX from "xlsx";
-import { useActionFeedback } from "@/shared/components/feedback";
+import { useActionFeedback, useActionFeedbackStore } from "@/shared/components/feedback";
 import { comptabiliteApi } from "../services/comptabiliteApi.service";
 
 interface ImportPlanComptableModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onSuccess: () => void;
+  onSuccess: () => void | Promise<void>;
 }
 
 interface ParsedCompteRow {
@@ -33,8 +33,17 @@ export const ImportPlanComptableModal: React.FC<ImportPlanComptableModalProps> =
   const [ecraserExistant, setEcraserExistant] = useState<boolean>(true);
   const [isProcessing, setIsProcessing] = useState<boolean>(false);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
+  const [isDragging, setIsDragging] = useState<boolean>(false);
+  const [showGuide, setShowGuide] = useState<boolean>(true);
 
   if (!isOpen) return null;
+
+  const handleClose = () => {
+    setFileName("");
+    setParsedRows([]);
+    setIsDragging(false);
+    onClose();
+  };
 
   // ---------------- TÉLÉCHARGEMENT DU MODÈLE TYPE ----------------
 
@@ -100,102 +109,180 @@ export const ImportPlanComptableModal: React.FC<ImportPlanComptableModalProps> =
 
   // ---------------- LECTURE DU FICHIER EXCEL / CSV ----------------
 
-  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+  const normalizeHeaderText = (value: unknown): string =>
+    String(value ?? "")
+      .replace(/^\uFEFF/, "")
+      .trim()
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "");
 
+  const classifyHeader = (
+    value: unknown,
+  ): "numero" | "libelle" | "classe" | "actif" | null => {
+    const clean = normalizeHeaderText(value);
+    if (!clean) return null;
+
+    // Priorité aux intitulés pour éviter que "Intitulé du Compte" ou "Nom du compte" ne soit pris pour le numéro
+    if (
+      clean.includes("libelle") ||
+      clean.includes("intitule") ||
+      clean.includes("designation") ||
+      clean.includes("description") ||
+      clean.includes("label") ||
+      /\bnom\b/.test(clean)
+    ) {
+      return "libelle";
+    }
+
+    if (
+      clean.includes("numero") ||
+      clean.includes("n°") ||
+      clean.includes("num") ||
+      clean.includes("compte") ||
+      clean.includes("racine") ||
+      clean.includes("account") ||
+      clean === "code"
+    ) {
+      return "numero";
+    }
+
+    if (clean.includes("classe") || clean === "cl") {
+      return "classe";
+    }
+
+    if (clean.includes("actif") || clean.includes("statut") || clean.includes("etat")) {
+      return "actif";
+    }
+
+    return null;
+  };
+
+  const processFile = (file: File) => {
     setFileName(file.name);
     setIsProcessing(true);
 
+    const isCsv = file.name.toLowerCase().endsWith(".csv");
     const reader = new FileReader();
+
     reader.onload = (event) => {
       try {
-        const data = event.target?.result;
-        const workbook = XLSX.read(data, { type: "binary" });
+        const result = event.target?.result;
+        const workbook = isCsv
+          ? XLSX.read(String(result ?? "").replace(/^\uFEFF/, ""), { type: "string" })
+          : XLSX.read(result, { type: "array" });
+
         const sheetName = workbook.SheetNames[0];
         const sheet = workbook.Sheets[sheetName];
-        const rawJson: any[] = XLSX.utils.sheet_to_json(sheet, { defval: "" });
+        const matrix = XLSX.utils.sheet_to_json<any[]>(sheet, {
+          header: 1,
+          defval: "",
+        });
 
-        if (!rawJson || rawJson.length === 0) {
+        if (!matrix || matrix.length === 0) {
           showResult({
             variant: "error",
             title: "Fichier vide",
             message: "Le fichier importé ne contient aucune ligne de données.",
           });
           setParsedRows([]);
-          setIsProcessing(false);
           return;
+        }
+
+        // Détecter automatiquement la ligne d'en-tête dans les 15 premières lignes
+        let headerRowIdx = -1;
+        let colNumero = -1;
+        let colLibelle = -1;
+        let colClasse = -1;
+        let colActif = -1;
+
+        const maxScan = Math.min(matrix.length, 15);
+        for (let r = 0; r < maxScan; r++) {
+          const row = matrix[r] || [];
+          let foundNum = -1;
+          let foundLib = -1;
+          let foundCls = -1;
+          let foundAct = -1;
+
+          row.forEach((cell, cIdx) => {
+            const kind = classifyHeader(cell);
+            if (kind === "numero" && foundNum === -1) foundNum = cIdx;
+            else if (kind === "libelle" && foundLib === -1) foundLib = cIdx;
+            else if (kind === "classe" && foundCls === -1) foundCls = cIdx;
+            else if (kind === "actif" && foundAct === -1) foundAct = cIdx;
+          });
+
+          if (foundNum !== -1 && foundLib !== -1) {
+            headerRowIdx = r;
+            colNumero = foundNum;
+            colLibelle = foundLib;
+            colClasse = foundCls;
+            colActif = foundAct;
+            break;
+          }
+          if (headerRowIdx === -1 && (foundNum !== -1 || foundLib !== -1)) {
+            headerRowIdx = r;
+            colNumero = foundNum !== -1 ? foundNum : 0;
+            colLibelle = foundLib !== -1 ? foundLib : colNumero === 0 ? 1 : 0;
+            colClasse = foundCls;
+            colActif = foundAct;
+          }
+        }
+
+        const dataStartRow = headerRowIdx !== -1 ? headerRowIdx + 1 : 0;
+        if (headerRowIdx === -1) {
+          colNumero = 0;
+          colLibelle = 1;
+          colClasse = 2;
+          colActif = 3;
         }
 
         const rows: ParsedCompteRow[] = [];
 
-        rawJson.forEach((raw, idx) => {
-          const ligneNum = idx + 2; // +2 car ligne 1 = en-têtes
+        for (let r = dataStartRow; r < matrix.length; r++) {
+          const row = matrix[r] || [];
+          const hasContent = row.some((c) => String(c ?? "").trim() !== "");
+          if (!hasContent) continue;
 
-          // Détection intelligente des colonnes selon les en-têtes usuels
-          let rawCompte = "";
-          let rawLibelle = "";
-          let rawClasse: any = "";
-          let rawActif: any = "";
+          const ligneNum = r + 1;
+          const rawCompte = String(row[colNumero] ?? "").trim();
+          const rawLibelle = String(row[colLibelle] ?? "").trim();
+          const rawClasse = colClasse >= 0 ? row[colClasse] : "";
+          const rawActif = colActif >= 0 ? row[colActif] : "";
 
-          for (const key of Object.keys(raw)) {
-            const cleanKey = key.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+          // Nettoyage intelligent du numéro de compte (gestion des zéros décimaux Excel .0 / .00)
+          const rawCompteClean = rawCompte.replace(/\.0+$/, "");
+          const numeroNettoye = rawCompteClean.replace(/[\s.-]/g, "").toUpperCase();
+          const libelleNettoye =
+            rawLibelle.length > 255 ? rawLibelle.substring(0, 255) : rawLibelle;
 
-            if (
-              cleanKey.includes("compte") ||
-              cleanKey.includes("numero") ||
-              cleanKey === "code" ||
-              cleanKey === "n_compte" ||
-              cleanKey === "num"
-            ) {
-              if (!rawCompte || cleanKey.includes("numero") || cleanKey.includes("compte")) {
-                rawCompte = String(raw[key] ?? "").trim();
-              }
-            }
-
-            if (
-              cleanKey.includes("libelle") ||
-              cleanKey.includes("intitule") ||
-              cleanKey.includes("nom") ||
-              cleanKey.includes("description") ||
-              cleanKey.includes("designation")
-            ) {
-              rawLibelle = String(raw[key] ?? "").trim();
-            }
-
-            if (cleanKey.includes("classe")) {
-              rawClasse = raw[key];
-            }
-
-            if (cleanKey.includes("actif") || cleanKey.includes("statut")) {
-              rawActif = raw[key];
-            }
-          }
-
-          // Si pas trouvé par nom de clé, fallback sur les 2 premières colonnes
-          if (!rawCompte && !rawLibelle) {
-            const vals = Object.values(raw).map((v) => String(v ?? "").trim());
-            if (vals[0]) rawCompte = vals[0];
-            if (vals[1]) rawLibelle = vals[1];
-          }
-
-          const numeroNettoye = rawCompte.replace(/[\s.-]/g, "");
           const premierCaractere = parseInt(numeroNettoye.charAt(0), 10);
+          const classeExtraite = parseInt(
+            String(rawClasse ?? "").replace(/\D+/g, ""),
+            10,
+          );
           const classeCalculee =
-            parseInt(String(rawClasse), 10) ||
-            (!isNaN(premierCaractere) && premierCaractere >= 1 && premierCaractere <= 9
-              ? premierCaractere
-              : 1);
+            !isNaN(classeExtraite) && classeExtraite >= 1 && classeExtraite <= 9
+              ? classeExtraite
+              : !isNaN(premierCaractere) && premierCaractere >= 1 && premierCaractere <= 9
+                ? premierCaractere
+                : 1;
 
           let actifBool = true;
-          if (rawActif !== "") {
-            const strActif = String(rawActif).trim().toLowerCase();
-            if (strActif === "non" || strActif === "false" || strActif === "0" || strActif === "desactive" || strActif === "inactif") {
+          if (rawActif !== "" && rawActif !== null && rawActif !== undefined) {
+            const strActif = normalizeHeaderText(rawActif);
+            if (
+              strActif === "non" ||
+              strActif === "false" ||
+              strActif === "0" ||
+              strActif === "desactive" ||
+              strActif === "inactif" ||
+              strActif === "no"
+            ) {
               actifBool = false;
             }
           }
 
-          // Validation
           let erreur: string | undefined;
           let valide = true;
 
@@ -205,6 +292,9 @@ export const ImportPlanComptableModal: React.FC<ImportPlanComptableModalProps> =
           } else if (numeroNettoye.length < 2) {
             valide = false;
             erreur = "Numéro trop court (min. 2 caractères)";
+          } else if (numeroNettoye.length > 13) {
+            valide = false;
+            erreur = `Numéro trop long (${numeroNettoye.length} car., max. 13 autorisés)`;
           } else if (classeCalculee !== 4 && !/^\d+$/.test(numeroNettoye)) {
             valide = false;
             erreur = "Seuls les comptes de classe 4 peuvent comporter des lettres (Règle EF-002 AUDCIF)";
@@ -216,28 +306,69 @@ export const ImportPlanComptableModal: React.FC<ImportPlanComptableModalProps> =
           rows.push({
             ligne: ligneNum,
             numeroCompte: numeroNettoye,
-            libelle: rawLibelle,
+            libelle: libelleNettoye,
             classe: classeCalculee,
             actif: actifBool,
             valide,
             erreur,
           });
-        });
+        }
+
+        if (rows.length === 0) {
+          showResult({
+            variant: "error",
+            title: "Aucune donnée détectée",
+            message:
+              "Aucune ligne exploitable n'a été trouvée sous l'en-tête. Vérifiez la disposition des colonnes.",
+          });
+        }
 
         setParsedRows(rows);
       } catch (err: any) {
-        console.error("Erreur parsing fichier Excel:", err);
+        console.warn("Erreur parsing fichier Excel:", err instanceof Error ? err.message : String(err));
         showResult({
           variant: "error",
           title: "Lecture impossible",
-          message: err.message || "Impossible d'analyser le fichier. Vérifiez le format (Excel .xlsx, .xls ou .csv).",
+          message:
+            err?.message ||
+            "Impossible d'analyser le fichier. Vérifiez le format (Excel .xlsx, .xls ou .csv).",
         });
       } finally {
         setIsProcessing(false);
       }
     };
 
-    reader.readAsBinaryString(file);
+    reader.onerror = () => {
+      setIsProcessing(false);
+      showResult({
+        variant: "error",
+        title: "Lecture impossible",
+        message: "Impossible de lire le fichier sélectionné.",
+      });
+    };
+
+    if (isCsv) {
+      reader.readAsText(file, "UTF-8");
+    } else {
+      reader.readAsArrayBuffer(file);
+    }
+  };
+
+  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    processFile(file);
+  };
+
+  const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsDragging(false);
+    const file = e.dataTransfer.files?.[0];
+    if (file) {
+      processFile(file);
+    }
   };
 
   // ---------------- ENVOI AU BACKEND ----------------
@@ -254,33 +385,64 @@ export const ImportPlanComptableModal: React.FC<ImportPlanComptableModalProps> =
     }
 
     setIsSubmitting(true);
+    useActionFeedbackStore
+      .getState()
+      .startLoading(`Importation de ${lignesValides.length} compte(s) en cours...`);
     try {
-      const payload = {
-        ecraserExistant,
-        comptes: lignesValides.map((r) => ({
-          numeroCompte: r.numeroCompte,
-          libelle: r.libelle,
-          classe: r.classe,
-          actif: r.actif,
-        })),
-      };
+      const CHUNK_SIZE = 1500;
+      let totalCrees = 0;
+      let totalMisAJour = 0;
+      let totalIgnores = 0;
+      const allErreurs: Array<{ ligne: number; numero: string; message: string }> = [];
 
-      const result = await comptabiliteApi.importPlanComptable(payload);
+      for (let i = 0; i < lignesValides.length; i += CHUNK_SIZE) {
+        const chunk = lignesValides.slice(i, i + CHUNK_SIZE);
+        const result = await comptabiliteApi.importPlanComptable({
+          ecraserExistant,
+          comptes: chunk.map((r) => ({
+            numeroCompte: r.numeroCompte,
+            libelle: r.libelle,
+            classe: r.classe,
+            actif: r.actif,
+          })),
+        });
+        totalCrees += result.crees ?? 0;
+        totalMisAJour += result.misAJour ?? 0;
+        totalIgnores += result.ignores ?? 0;
+        if (Array.isArray(result.erreurs) && result.erreurs.length > 0) {
+          allErreurs.push(...result.erreurs);
+        }
+      }
 
-      showResult({
-        variant: "success",
-        title: "Importation réussie !",
-        message: result.message || `${result.crees} compte(s) créé(s), ${result.misAJour} mis à jour.`,
-      });
-
-      onSuccess();
-      onClose();
+      if (allErreurs.length > 0) {
+        const hasAnyImported = totalCrees > 0 || totalMisAJour > 0 || totalIgnores > 0;
+        if (hasAnyImported) {
+          await onSuccess();
+          handleClose();
+        }
+        useActionFeedbackStore.getState().stopLoading();
+        showResult({
+          variant: hasAnyImported ? "brand" : "error",
+          title: hasAnyImported ? "Importation partielle" : "Échec de l'importation",
+          message: `${totalCrees} compte(s) créé(s), ${totalMisAJour} mis à jour, ${totalIgnores} ignoré(s). ${allErreurs.length} ligne(s) non importée(s) : première anomalie sur le compte « ${allErreurs[0]?.numero || "inconnu"} » (${allErreurs[0]?.message || ""}).`,
+        });
+      } else {
+        await onSuccess();
+        handleClose();
+        useActionFeedbackStore.getState().stopLoading();
+        showResult({
+          variant: "success",
+          title: "Importation réussie !",
+          message: `${totalCrees} compte(s) créé(s), ${totalMisAJour} mis à jour, ${totalIgnores} ignoré(s).`,
+        });
+      }
     } catch (err: any) {
-      console.error("Erreur import plan comptable:", err);
+      console.warn("Erreur import plan comptable:", err instanceof Error ? err.message : String(err));
+      useActionFeedbackStore.getState().stopLoading();
       showResult({
         variant: "error",
         title: "Échec de l'importation",
-        message: err.message || "Une erreur est survenue lors de l'enregistrement des comptes.",
+        message: err?.message || "Une erreur est survenue lors de l'enregistrement des comptes.",
       });
     } finally {
       setIsSubmitting(false);
@@ -316,8 +478,8 @@ export const ImportPlanComptableModal: React.FC<ImportPlanComptableModalProps> =
             </div>
           </div>
           <button
-            onClick={onClose}
-            className="rounded-lg p-2 text-gray-400 hover:bg-gray-100 hover:text-gray-600 dark:hover:bg-gray-800"
+            onClick={handleClose}
+            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-600 hover:bg-gray-50 hover:text-gray-900 disabled:opacity-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700 transition shadow-theme-xs"
           >
             <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -342,7 +504,7 @@ export const ImportPlanComptableModal: React.FC<ImportPlanComptableModalProps> =
                 <button
                   type="button"
                   onClick={() => downloadSampleTemplate("xlsx")}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-blue-200 bg-white px-3 py-1.5 text-xs font-medium text-blue-700 shadow-sm transition hover:bg-blue-50 dark:border-blue-800 dark:bg-gray-800 dark:text-blue-300"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-blue-200 bg-white px-3 py-1.5 text-xs font-medium text-blue-700 shadow-theme-xs transition hover:bg-blue-50 dark:border-blue-800 dark:bg-gray-800 dark:text-blue-300 justify-center"
                 >
                   <svg className="h-3.5 w-3.5 text-emerald-600" fill="currentColor" viewBox="0 0 24 24">
                     <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
@@ -353,7 +515,7 @@ export const ImportPlanComptableModal: React.FC<ImportPlanComptableModalProps> =
                 <button
                   type="button"
                   onClick={() => downloadSampleTemplate("csv")}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-blue-200 bg-white px-3 py-1.5 text-xs font-medium text-blue-700 shadow-sm transition hover:bg-blue-50 dark:border-blue-800 dark:bg-gray-800 dark:text-blue-300"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-blue-200 bg-white px-3 py-1.5 text-xs font-medium text-blue-700 shadow-theme-xs transition hover:bg-blue-50 dark:border-blue-800 dark:bg-gray-800 dark:text-blue-300 justify-center"
                 >
                   Modèle CSV (.csv)
                 </button>
@@ -361,10 +523,151 @@ export const ImportPlanComptableModal: React.FC<ImportPlanComptableModalProps> =
             </div>
           </div>
 
+          {/* Guide et Consignes de disposition du fichier */}
+          <div className="rounded-xl border border-gray-200 bg-gray-50/70 p-4 transition-all dark:border-gray-800 dark:bg-gray-850">
+            <button
+              type="button"
+              onClick={() => setShowGuide((prev) => !prev)}
+              className="flex w-full items-center justify-between text-left"
+            >
+              <div className="flex items-center gap-2.5">
+                <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300">
+                  <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                </div>
+                <div>
+                  <h4 className="text-sm font-semibold text-gray-900 dark:text-white">
+                    Consignes & Disposition requise des colonnes Excel / CSV
+                  </h4>
+                  <p className="text-xs text-gray-500 dark:text-gray-400">
+                    Cliquez pour {showGuide ? "masquer" : "afficher"} les règles de formatage et la structure attendue
+                  </p>
+                </div>
+              </div>
+              <svg
+                className={`h-5 w-5 text-gray-400 transition-transform duration-200 ${showGuide ? "rotate-180" : ""}`}
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+              </svg>
+            </button>
+
+            {showGuide && (
+              <div className="mt-4 space-y-4 border-t border-gray-200/80 pt-4 dark:border-gray-700/60">
+                {/* Tableau de disposition */}
+                <div className="overflow-x-auto rounded-lg border border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-900">
+                  <table className="w-full text-left text-xs">
+                    <thead className="bg-gray-100/80 text-gray-700 dark:bg-gray-800 dark:text-gray-200">
+                      <tr>
+                        <th className="px-3 py-2 font-semibold">Colonne (Ordre)</th>
+                        <th className="px-3 py-2 font-semibold">En-têtes acceptés</th>
+                        <th className="px-3 py-2 font-semibold">Obligatoire ?</th>
+                        <th className="px-3 py-2 font-semibold">Format & Règles (SYSCOHADA)</th>
+                        <th className="px-3 py-2 font-semibold">Exemple</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-gray-100 text-gray-600 dark:divide-gray-800 dark:text-gray-300">
+                      <tr>
+                        <td className="px-3 py-2 font-medium font-mono text-blue-600 dark:text-blue-400">Colonne A (1)</td>
+                        <td className="px-3 py-2 font-mono">Numéro de Compte, Numero, Code, Compte</td>
+                        <td className="px-3 py-2">
+                          <span className="inline-flex items-center rounded bg-rose-100 px-1.5 py-0.5 text-[10px] font-bold text-rose-700 dark:bg-rose-900/30 dark:text-rose-300">
+                            Oui
+                          </span>
+                        </td>
+                        <td className="px-3 py-2">
+                          <strong>2 à 13 caractères.</strong> Strictement numérique pour les classes 1, 2, 3, 5, 6, 7, 8. Seule la <strong>classe 4</strong> autorise les lettres (Règle EF-002 AUDCIF).
+                        </td>
+                        <td className="px-3 py-2 font-mono font-semibold text-gray-800 dark:text-gray-200">601100 ou 411CLI01</td>
+                      </tr>
+                      <tr>
+                        <td className="px-3 py-2 font-medium font-mono text-blue-600 dark:text-blue-400">Colonne B (2)</td>
+                        <td className="px-3 py-2 font-mono">Intitulé du Compte, Libellé, Intitulé, Nom</td>
+                        <td className="px-3 py-2">
+                          <span className="inline-flex items-center rounded bg-rose-100 px-1.5 py-0.5 text-[10px] font-bold text-rose-700 dark:bg-rose-900/30 dark:text-rose-300">
+                            Oui
+                          </span>
+                        </td>
+                        <td className="px-3 py-2">
+                          Libellé clair du compte (max. <strong>255 caractères</strong>).
+                        </td>
+                        <td className="px-3 py-2 text-gray-800 dark:text-gray-200">Achats de marchandises</td>
+                      </tr>
+                      <tr>
+                        <td className="px-3 py-2 font-medium font-mono text-blue-600 dark:text-blue-400">Colonne C (3)</td>
+                        <td className="px-3 py-2 font-mono">Classe</td>
+                        <td className="px-3 py-2">
+                          <span className="inline-flex items-center rounded bg-gray-100 px-1.5 py-0.5 text-[10px] font-medium text-gray-600 dark:bg-gray-800 dark:text-gray-400">
+                            Optionnel
+                          </span>
+                        </td>
+                        <td className="px-3 py-2">
+                          Chiffre de <strong>1 à 9</strong>. Si omis, la classe est déduite du 1er chiffre du compte.
+                        </td>
+                        <td className="px-3 py-2 font-mono text-gray-800 dark:text-gray-200">6</td>
+                      </tr>
+                      <tr>
+                        <td className="px-3 py-2 font-medium font-mono text-blue-600 dark:text-blue-400">Colonne D (4)</td>
+                        <td className="px-3 py-2 font-mono">Actif, Statut</td>
+                        <td className="px-3 py-2">
+                          <span className="inline-flex items-center rounded bg-gray-100 px-1.5 py-0.5 text-[10px] font-medium text-gray-600 dark:bg-gray-800 dark:text-gray-400">
+                            Optionnel
+                          </span>
+                        </td>
+                        <td className="px-3 py-2">
+                          <code>OUI</code>, <code>NON</code>, <code>1</code>, <code>0</code>, <code>ACTIF</code>, <code>DESACTIVE</code>. Par défaut : <strong>OUI (Actif)</strong>.
+                        </td>
+                        <td className="px-3 py-2 font-mono text-gray-800 dark:text-gray-200">OUI</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+
+                {/* Bonnes pratiques et pièges à éviter */}
+                <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 text-xs">
+                  <div className="rounded-lg border border-amber-200 bg-amber-50/70 p-3 dark:border-amber-900/30 dark:bg-amber-950/20">
+                    <p className="font-semibold text-amber-900 dark:text-amber-200 flex items-center gap-1.5">
+                      <span>⚠️</span> Format de cellule Excel recommandé
+                    </p>
+                    <p className="mt-1 text-amber-800 dark:text-amber-300 text-[11px] leading-relaxed">
+                      Définissez le format de la colonne <strong>Numéro de compte en "Texte"</strong> dans Excel pour conserver les zéros initiaux et éviter les décimales parasites (ex: <code>411.00</code>).
+                    </p>
+                  </div>
+                  <div className="rounded-lg border border-emerald-200 bg-emerald-50/70 p-3 dark:border-emerald-900/30 dark:bg-emerald-950/20">
+                    <p className="font-semibold text-emerald-900 dark:text-emerald-200 flex items-center gap-1.5">
+                      <span>💡</span> Ligne d'en-tête et disposition
+                    </p>
+                    <p className="mt-1 text-emerald-800 dark:text-emerald-300 text-[11px] leading-relaxed">
+                      La <strong>ligne 1</strong> doit comporter les noms de colonnes. Ne fusionnez aucune cellule. Vos comptes doivent démarrer dès la <strong>ligne 2</strong>.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+
           {/* Étape 2 : Zone de dépôt de fichier */}
           <div
             onClick={() => fileInputRef.current?.click()}
-            className="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-gray-300 bg-gray-50/50 p-8 text-center transition hover:border-blue-500 hover:bg-blue-50/30 dark:border-gray-700 dark:bg-gray-800/40"
+            onDragOver={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              setIsDragging(true);
+            }}
+            onDragLeave={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              setIsDragging(false);
+            }}
+            onDrop={handleDrop}
+            className={`flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed p-8 text-center transition ${
+              isDragging
+                ? "border-blue-500 bg-blue-50/60 dark:border-blue-400 dark:bg-blue-950/30"
+                : "border-gray-300 bg-gray-50/50 hover:border-blue-500 hover:bg-blue-50/30 dark:border-gray-700 dark:bg-gray-800/40"
+            }`}
           >
             <input
               ref={fileInputRef}
@@ -473,8 +776,8 @@ export const ImportPlanComptableModal: React.FC<ImportPlanComptableModalProps> =
         <div className="flex items-center justify-between border-t border-gray-100 px-6 py-4 dark:border-gray-800">
           <button
             type="button"
-            onClick={onClose}
-            className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
+            onClick={handleClose}
+            className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800 transition shadow-theme-xs"
           >
             Annuler
           </button>
@@ -482,7 +785,7 @@ export const ImportPlanComptableModal: React.FC<ImportPlanComptableModalProps> =
             type="button"
             disabled={parsedRows.length === 0 || nbValides === 0 || isSubmitting || isProcessing}
             onClick={handleImporter}
-            className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white shadow hover:bg-blue-500 transition disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white shadow-theme-xs hover:bg-brand-600 transition disabled:opacity-50 justify-center"
           >
             {isSubmitting ? (
               <>

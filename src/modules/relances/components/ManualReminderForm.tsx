@@ -142,7 +142,7 @@ export function ManualReminderForm({
           Message <span className="text-red-600">*</span>
         </Label>
         <textarea
-          className="min-h-28 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm dark:border-gray-700 dark:bg-gray-900"
+          className="w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 min-h-28"
           placeholder="Bonjour, nous vous rappelons que la facture reste impayée..."
           {...register("message")}
         />
@@ -154,7 +154,7 @@ export function ManualReminderForm({
         <button
           type="submit"
           disabled={isSubmitting}
-          className="rounded-lg bg-brand-500 px-4 py-2 text-sm font-medium text-white hover:bg-brand-600 disabled:opacity-60"
+          className="inline-flex items-center justify-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-600 disabled:opacity-60 transition shadow-theme-xs"
         >
           {isSubmitting ? "Envoi..." : "Envoyer la relance"}
         </button>
@@ -162,7 +162,7 @@ export function ManualReminderForm({
           <button
             type="button"
             onClick={onCancel}
-            className="rounded-lg border border-gray-300 px-4 py-2 text-sm"
+            className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium transition shadow-theme-xs text-gray-700 dark:text-gray-300"
           >
             Annuler
           </button>

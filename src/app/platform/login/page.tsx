@@ -29,11 +29,14 @@ import { useAuth } from '@/modules/auth/hooks/useAuth';
 import { signInSchema, type SignInFormValues } from '@/modules/auth/schemas/signIn.schema';
 import { ApiValidationError } from '@/shared/core/ApiValidationError';
 import { AUTH_ROUTES } from '@/modules/auth/constants/routes';
+import { LoadingBlock, useActionFeedbackStore } from '@/shared/components/feedback';
 
 export default function PlatformLoginPage() {
   const router = useRouter();
   const [showPassword, setShowPassword] = useState(false);
   const { login, isLoading, error, clearError } = useAuth();
+  const isRedirecting = useActionFeedbackStore((state) => state.isRedirecting);
+  const redirectMessage = useActionFeedbackStore((state) => state.redirectMessage);
 
   React.useEffect(() => {
     document.title = "Connexion Super Administrateur | Nexera SaaS Control Plane";
@@ -73,6 +76,15 @@ export default function PlatformLoginPage() {
       }
     }
   });
+
+  if (isRedirecting) {
+    return (
+      <LoadingBlock
+        fullScreen
+        label={redirectMessage ?? "Redirection vers la Console Super Administrateur..."}
+      />
+    );
+  }
 
   return (
     <div className="min-h-screen w-full flex flex-col lg:flex-row bg-slate-950 text-slate-100 selection:bg-indigo-600 selection:text-white">

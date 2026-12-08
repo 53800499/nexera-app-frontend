@@ -200,7 +200,7 @@ export const EmployeFormModal: React.FC<Props> = ({
               required
               value={formData.nom}
               onChange={(e) => setFormData({ ...formData, nom: e.target.value })}
-              className="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm dark:border-gray-700 dark:bg-gray-800 dark:text-white focus:ring-2 focus:ring-brand-500 outline-hidden uppercase font-semibold"
+              className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 uppercase font-semibold"
               placeholder="Ex: MENSAH"
             />
           </div>
@@ -214,7 +214,7 @@ export const EmployeFormModal: React.FC<Props> = ({
               required
               value={formData.prenoms}
               onChange={(e) => setFormData({ ...formData, prenoms: e.target.value })}
-              className="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm dark:border-gray-700 dark:bg-gray-800 dark:text-white focus:ring-2 focus:ring-brand-500 outline-hidden font-medium"
+              className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 font-medium"
               placeholder="Ex: Koffi Emmanuel"
             />
           </div>
@@ -258,7 +258,7 @@ export const EmployeFormModal: React.FC<Props> = ({
               type="date"
               value={formData.dateNaissance}
               onChange={(e) => setFormData({ ...formData, dateNaissance: e.target.value })}
-              className="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm dark:border-gray-700 dark:bg-gray-800 dark:text-white focus:ring-2 focus:ring-brand-500 outline-hidden"
+              className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
             />
           </div>
 
@@ -271,7 +271,7 @@ export const EmployeFormModal: React.FC<Props> = ({
               min={0}
               value={formData.nombreEnfantsCharge}
               onChange={(e) => setFormData({ ...formData, nombreEnfantsCharge: parseInt(e.target.value, 10) || 0 })}
-              className="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm dark:border-gray-700 dark:bg-gray-800 dark:text-white focus:ring-2 focus:ring-brand-500 outline-hidden font-mono"
+              className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 font-mono"
             />
           </div>
 
@@ -284,7 +284,7 @@ export const EmployeFormModal: React.FC<Props> = ({
               required
               value={formData.dateEntreeEntreprise}
               onChange={(e) => setFormData({ ...formData, dateEntreeEntreprise: e.target.value })}
-              className="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm dark:border-gray-700 dark:bg-gray-800 dark:text-white focus:ring-2 focus:ring-brand-500 outline-hidden font-medium"
+              className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 font-medium"
             />
           </div>
 
@@ -314,7 +314,7 @@ export const EmployeFormModal: React.FC<Props> = ({
               type="email"
               value={formData.emailProfessionnel}
               onChange={(e) => setFormData({ ...formData, emailProfessionnel: e.target.value })}
-              className="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm dark:border-gray-700 dark:bg-gray-800 dark:text-white focus:ring-2 focus:ring-brand-500 outline-hidden"
+              className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
               placeholder="k.mensah@entreprise.com"
             />
           </div>
@@ -327,7 +327,7 @@ export const EmployeFormModal: React.FC<Props> = ({
               type="tel"
               value={formData.telephone1}
               onChange={(e) => setFormData({ ...formData, telephone1: e.target.value })}
-              className="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm dark:border-gray-700 dark:bg-gray-800 dark:text-white focus:ring-2 focus:ring-brand-500 outline-hidden"
+              className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
               placeholder="+229 97 00 00 00"
             />
           </div>
@@ -340,7 +340,7 @@ export const EmployeFormModal: React.FC<Props> = ({
               type="text"
               value={formData.npi}
               onChange={(e) => setFormData({ ...formData, npi: e.target.value })}
-              className="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm font-mono dark:border-gray-700 dark:bg-gray-800 dark:text-white focus:ring-2 focus:ring-brand-500 outline-hidden"
+              className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 font-mono"
               placeholder="1234567890"
             />
           </div>
@@ -353,7 +353,7 @@ export const EmployeFormModal: React.FC<Props> = ({
               type="text"
               value={formData.numeroCnss}
               onChange={(e) => setFormData({ ...formData, numeroCnss: e.target.value })}
-              className="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm font-mono dark:border-gray-700 dark:bg-gray-800 dark:text-white focus:ring-2 focus:ring-brand-500 outline-hidden"
+              className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 font-mono"
               placeholder="CNSS-123456"
             />
           </div>
@@ -366,7 +366,7 @@ export const EmployeFormModal: React.FC<Props> = ({
               type="text"
               value={formData.numeroIfu}
               onChange={(e) => setFormData({ ...formData, numeroIfu: e.target.value })}
-              className="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm font-mono dark:border-gray-700 dark:bg-gray-800 dark:text-white focus:ring-2 focus:ring-brand-500 outline-hidden"
+              className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 font-mono"
               placeholder="0202612345678"
             />
           </div>
@@ -449,14 +449,14 @@ export const EmployeFormModal: React.FC<Props> = ({
             type="button"
             disabled={loading}
             onClick={onClose}
-            className="rounded-xl border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800 transition-colors"
+            className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800 transition-colors shadow-theme-xs"
           >
             Annuler
           </button>
           <button
             type="submit"
             disabled={loading}
-            className="inline-flex items-center gap-2 rounded-xl bg-brand-500 px-5 py-2 text-sm font-semibold text-white shadow-xs hover:bg-brand-600 disabled:opacity-50 transition-all active:scale-[0.98]"
+            className="inline-flex items-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white shadow-theme-xs hover:bg-brand-600 disabled:opacity-50 transition-all active:scale-[0.98] justify-center"
           >
             {loading && (
               <div className="h-4 w-4 shrink-0 animate-spin rounded-full border-2 border-white border-t-transparent" />

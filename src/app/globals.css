@@ -237,6 +237,22 @@
   [role="button"]:not(:disabled) {
     cursor: pointer;
   }
+  button:disabled,
+  [role="button"]:disabled {
+    cursor: not-allowed;
+  }
+  button,
+  input,
+  textarea,
+  select {
+    font-family: inherit;
+  }
+  input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="file"]):not([type="range"]),
+  textarea,
+  select {
+    border-radius: 0.5rem;
+    transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+  }
   body {
     @apply relative font-normal font-outfit z-1 bg-gray-50;
     background-color: var(--color-nexera-surface);

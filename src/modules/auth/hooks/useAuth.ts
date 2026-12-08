@@ -6,7 +6,10 @@ import { useRouter } from "next/navigation";
 import { useIsClient } from "@/shared/hooks/useIsClient";
 import { AppError } from "@/shared/core/AppError";
 import { OfflineError } from "@/shared/core/OfflineError";
-import { useActionFeedback } from "@/shared/components/feedback";
+import {
+  useActionFeedback,
+  useActionFeedbackStore,
+} from "@/shared/components/feedback";
 import { AUTH_QUERY_KEYS, AUTH_ROUTES } from "../constants/routes";
 import { authApi } from "../services/authApi.service";
 import { logAuthAudit } from "../services/authAudit.service";
@@ -58,7 +61,11 @@ export function useAuth() {
 
     if (sessionQuery.data?.user) {
       setUser(sessionQuery.data.user);
-    } else if (sessionQuery.isSuccess && !sessionQuery.data) {
+    } else if (
+      sessionQuery.isSuccess &&
+      !sessionQuery.data &&
+      !tokenStorage.getAccessToken()
+    ) {
       setUser(null);
     }
 
@@ -97,7 +104,7 @@ export function useAuth() {
       createdAt: Date.now(),
     });
 
-    window.location.assign(AUTH_ROUTES.signIn);
+    window.location.replace(AUTH_ROUTES.signIn);
   }, [queryClient, setError, setSessionReady, setUser]);
 
   const login = useCallback(
@@ -111,6 +118,7 @@ export function useAuth() {
           credentials,
           targetSpace,
         });
+        queryClient.setQueryData(AUTH_QUERY_KEYS.currentUser, session);
         setUser(session.user);
         setSessionReady(true);
         await logAuthAudit({
@@ -123,8 +131,16 @@ export function useAuth() {
         const userName = session.user.firstName ? ` ${session.user.firstName}` : "";
         const isPlatformRedirect = redirectPath.startsWith("/platform");
 
+        useActionFeedbackStore
+          .getState()
+          .startRedirect(
+            isPlatformRedirect
+              ? "Redirection vers la Console Super Administrateur..."
+              : "Redirection vers votre espace de travail...",
+          );
+
         await showResult({
-          variant: isPlatformRedirect ? "brand" : "brand",
+          variant: "brand",
           title: "Connexion réussie !",
           message: isPlatformRedirect
             ? `Bienvenue${userName} ! Redirection vers la Console Super Administrateur...`
@@ -132,9 +148,10 @@ export function useAuth() {
           closeLabel: isPlatformRedirect ? "Accéder au Control Plane" : "Accéder au tableau de bord",
           autoCloseMs: 2000,
         });
-        window.location.assign(redirectPath);
+        window.location.replace(redirectPath);
         return redirectPath;
       } catch (err: any) {
+        useActionFeedbackStore.getState().stopRedirect();
         let message = "Impossible de se connecter. Vérifiez vos identifiants et réessayez.";
         if (err instanceof OfflineError) {
           message = "Serveur ou réseau indisponible : vérifiez votre connexion Internet ou réessayez dans quelques instants.";
@@ -159,7 +176,7 @@ export function useAuth() {
         throw err;
       }
     },
-    [clearError, loginMutation, setError, setSessionReady, setUser, showResult],
+    [clearError, loginMutation, queryClient, setError, setSessionReady, setUser, showResult],
   );
 
   const register = useCallback(
@@ -167,6 +184,7 @@ export function useAuth() {
       clearError();
       try {
         const session = await registerMutation.mutateAsync(data);
+        queryClient.setQueryData(AUTH_QUERY_KEYS.currentUser, session);
         setUser(session.user);
         setSessionReady(true);
         await logAuthAudit({
@@ -177,6 +195,11 @@ export function useAuth() {
         });
         const redirectPath = authApi.getRedirectPath(session);
         const userName = session.user.firstName ? ` ${session.user.firstName}` : "";
+
+        useActionFeedbackStore
+          .getState()
+          .startRedirect("Redirection vers votre espace de travail...");
+
         await showResult({
           variant: "brand",
           title: "Compte créé avec succès !",
@@ -184,9 +207,10 @@ export function useAuth() {
           closeLabel: "Accéder à mon espace",
           autoCloseMs: 2500,
         });
-        window.location.assign(redirectPath);
+        window.location.replace(redirectPath);
         return redirectPath;
       } catch (err: any) {
+        useActionFeedbackStore.getState().stopRedirect();
         let message = "Impossible de créer le compte. Vérifiez les informations saisies.";
         if (err instanceof OfflineError) {
           message = "Serveur ou réseau indisponible : vérifiez votre connexion Internet ou réessayez dans quelques instants.";
@@ -211,7 +235,7 @@ export function useAuth() {
         throw err;
       }
     },
-    [clearError, registerMutation, setError, setSessionReady, setUser, showResult],
+    [clearError, queryClient, registerMutation, setError, setSessionReady, setUser, showResult],
   );
 
   return {

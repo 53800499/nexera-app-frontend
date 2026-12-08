@@ -30,7 +30,9 @@ export type ComptaOrigineEcriture =
   | 'M4'
   | 'M5'
   | 'M7'
+  | 'MOTEUR_REGLES'
   | 'IMPORT'
+  | 'IMPORT_HISTORIQUE'
   | 'MODELE'
   | 'A_NOUVEAU';
 
@@ -68,9 +70,11 @@ export interface ComptaJournal {
   codeJournal: string;
   libelle: string;
   typeJournal: ComptaTypeJournal;
+  compteTresorerieId?: string | null;
+  compteTresorerie?: ComptaCompte | null;
   compteContrepartieId?: string | null;
-  bloqueSiCloture: boolean;
-  actif: boolean;
+  bloqueSiCloture?: boolean;
+  actif?: boolean;
   compteContrepartie?: ComptaCompte | null;
 }
 
@@ -137,6 +141,12 @@ export interface ComptaEcriture {
   exercice?: ComptaExercice;
   periode?: ComptaPeriode;
   lignes: ComptaEcritureLigne[];
+  estExtourne?: boolean;
+  estContrePassee?: boolean;
+  contrepassationEnCours?: boolean;
+  extourneParNum?: string | null;
+  extourneDeNum?: string | null;
+  statutMetier?: string;
 }
 
 export interface GrandLivreLigne {
@@ -233,8 +243,17 @@ export interface EtatFinancierResponse {
   exerciceId: string;
   annee: number;
   systemeComptable: ComptaSystemeComptable;
-  typeEdition: 'PROVISOIRE' | 'DEFINITIF';
+  systemeSuggere?: ComptaSystemeComptable;
+  caExercice?: number;
+  seuilSmt?: number;
+  typeEdition: 'PROVISOIRE' | 'DEFINITIF' | 'DEFINITIVE';
   genereLe: string;
+  entite?: {
+    nom: string;
+    ifu: string;
+    rccm?: string;
+  };
+  modeleOfficielConfigure?: boolean;
   bilan: {
     actif: {
       actifImmobilise: number;
@@ -252,6 +271,14 @@ export interface EtatFinancierResponse {
     equilibre: boolean;
     ecart: number;
   };
+  postesBilan?: Array<{
+    ref: string;
+    section: string;
+    libelle: string;
+    brut: number;
+    amort: number;
+    net: number;
+  }>;
   compteResultat: {
     produitsExploitation: number;
     chargesExploitation: number;
@@ -266,11 +293,66 @@ export interface EtatFinancierResponse {
     impotSurResultat: number;
     resultatNet: number;
   };
+  postesResultat?: Array<{
+    ref: string;
+    refOfficielle: string;
+    libelle: string;
+    signe: string;
+    montant: number;
+    total?: boolean;
+  }>;
   fluxTresorerie: {
+    cafg?: number;
+    variationBfr?: number;
+    fluxOperationnels?: number;
+    fluxInvestissement?: number;
+    fluxFinancement?: number;
     tresorerieNetteDebut: number;
     variationTresorerie: number;
     tresorerieNetteFin: number;
   };
+  notesAnnexes?: Array<{
+    id?: string;
+    numeroNote: string;
+    libelleNote: string;
+    contenuJson: any;
+  }>;
+}
+
+export interface ComptaModeleSaisieLigne {
+  id?: string;
+  ordre: number;
+  compteId: string;
+  libelleType?: string;
+  sens: 'D' | 'C';
+  montantFixe?: number | null;
+  montantVariable: boolean;
+  compte?: ComptaCompte;
+}
+
+export interface ComptaModeleSaisie {
+  id: string;
+  tenantId: string;
+  libelle: string;
+  journalDefautId?: string | null;
+  periodicite: 'AUCUNE' | 'MENSUELLE' | 'TRIMESTRIELLE';
+  actif: boolean;
+  journalDefaut?: ComptaJournal | null;
+  lignes: ComptaModeleSaisieLigne[];
+}
+
+export interface ComptaAuditEntry {
+  id: string;
+  tenantId: string;
+  categorie: string;
+  action: string;
+  entiteType?: string | null;
+  entiteId?: string | null;
+  detailsJson?: any;
+  acteurId: string;
+  acteurNom?: string | null;
+  acteurEmail?: string | null;
+  horodatage: string;
 }
 
 export interface ComptaFecExport {

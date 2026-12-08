@@ -597,7 +597,7 @@ export function InvoiceForm({
                   type="button"
                   onClick={() => remove(index)}
                   disabled={fields.length <= 1}
-                  className="h-11 w-full rounded-lg border border-red-200 text-sm text-red-600 disabled:opacity-40"
+                  className="inline-flex items-center justify-center gap-2 h-11 w-full rounded-lg border border-red-200 text-sm text-red-600 disabled:opacity-40 font-medium transition"
                 >
                   Suppr.
                 </button>
@@ -609,7 +609,7 @@ export function InvoiceForm({
         <button
           type="button"
           onClick={() => append(defaultInvoiceLine(defaultTaxId))}
-          className="rounded-lg border border-gray-300 px-3 py-2 text-sm hover:bg-gray-50 dark:border-gray-700 dark:hover:bg-gray-800"
+          className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-4 py-2.5 text-sm hover:bg-gray-50 dark:border-gray-700 dark:hover:bg-gray-800 font-medium transition shadow-theme-xs text-gray-700 dark:text-gray-300"
         >
           Ajouter une ligne
         </button>
@@ -621,7 +621,7 @@ export function InvoiceForm({
           <div className="md:col-span-2" data-form-field="notes">
             <Label>Mentions légales / conditions</Label>
             <textarea
-              className="min-h-24 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm dark:border-gray-700 dark:bg-gray-900"
+              className="w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 min-h-24"
               {...register("notes")}
             />
             {errors.notes ? (
@@ -631,7 +631,7 @@ export function InvoiceForm({
           <div className="md:col-span-2" data-form-field="internalNotes">
             <Label>Notes internes</Label>
             <textarea
-              className="min-h-20 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm dark:border-gray-700 dark:bg-gray-900"
+              className="w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 min-h-20"
               {...register("internalNotes")}
             />
             {errors.internalNotes ? (
@@ -648,7 +648,7 @@ export function InvoiceForm({
       <button
         type="submit"
         disabled={isSubmitting}
-        className="rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-600 disabled:opacity-60"
+        className="inline-flex items-center justify-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-600 disabled:opacity-60 transition shadow-theme-xs"
       >
         {isSubmitting ? "Enregistrement..." : submitLabel}
       </button>

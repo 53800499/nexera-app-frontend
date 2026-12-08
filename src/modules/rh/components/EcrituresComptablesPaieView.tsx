@@ -200,7 +200,7 @@ export const EcrituresComptablesPaieView: React.FC = () => {
             (activeTab === "CYCLES" && !selectedCycleId) ||
             (activeTab === "STC" && !selectedStcId)
           }
-          className="inline-flex items-center gap-2 rounded-xl bg-brand-500 px-4 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-brand-600 focus:outline-hidden focus:ring-2 focus:ring-brand-500 transition-all active:scale-[0.98] disabled:opacity-50"
+          className="inline-flex items-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white shadow-theme-xs hover:bg-brand-600 focus:outline-hidden transition-all active:scale-[0.98] disabled:opacity-50 justify-center"
         >
           {loading ? (
             <div className="h-4 w-4 shrink-0 animate-spin rounded-full border-2 border-white border-t-transparent" />
@@ -414,7 +414,7 @@ export const EcrituresComptablesPaieView: React.FC = () => {
               (activeTab === "CYCLES" && !selectedCycleId) ||
               (activeTab === "STC" && !selectedStcId)
             }
-            className="mt-4 inline-flex items-center gap-2 rounded-xl bg-brand-500 px-4 py-2 text-xs font-semibold text-white hover:bg-brand-600 disabled:opacity-50 transition-all shadow-xs"
+            className="mt-4 inline-flex items-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-600 disabled:opacity-50 transition-all shadow-theme-xs justify-center"
           >
             <BoltIcon className="h-4 w-4 shrink-0" />
             <span>

@@ -201,7 +201,7 @@ function CatalogPriceCreateForm({
             <button
               type="button"
               onClick={searchClients}
-              className="shrink-0 rounded-lg border border-gray-300 px-3 py-2 text-sm hover:bg-gray-50 dark:border-gray-700"
+              className="inline-flex items-center justify-center gap-2 shrink-0 rounded-lg border border-gray-300 px-4 py-2.5 text-sm hover:bg-gray-50 dark:border-gray-700 font-medium transition shadow-theme-xs text-gray-700 dark:text-gray-300"
             >
               Chercher
             </button>
@@ -308,7 +308,7 @@ function FormActions({
         <button
           type="button"
           onClick={onCancel}
-          className="rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium hover:bg-gray-50 dark:border-gray-700"
+          className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium hover:bg-gray-50 dark:border-gray-700 transition shadow-theme-xs text-gray-700 dark:text-gray-300"
         >
           Annuler
         </button>

@@ -62,8 +62,10 @@ export const TvaDeclarationsView: React.FC = () => {
           setSelectedDec(detailed);
         }
       }
-    } catch (err) {
-      console.error("Erreur chargement TVA:", err);
+    } catch (err: any) {
+      const msg = err?.message || "Impossible de charger les données fiscales. Réessayez dans quelques instants.";
+      console.warn("Erreur chargement TVA:", msg);
+      toast.error("Chargement impossible", msg);
     } finally {
       setIsLoading(false);
     }
@@ -83,8 +85,10 @@ export const TvaDeclarationsView: React.FC = () => {
       } catch {
         setCadrageData(null);
       }
-    } catch (e) {
-      console.error(e);
+    } catch (e: any) {
+      const msg = e?.message || "Impossible de charger cet élément.";
+      console.warn("Erreur chargement fiscalité:", msg);
+      toast.error("Chargement impossible", msg);
     }
   };
 
@@ -265,7 +269,7 @@ export const TvaDeclarationsView: React.FC = () => {
         <div className="flex items-center gap-3">
           <button
             onClick={() => setIsCreating(true)}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-amber-600 px-4 py-2 text-sm font-medium text-white hover:bg-amber-700 shadow-sm transition"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-600 shadow-theme-xs transition justify-center"
           >
             <PlusIcon className="h-4 w-4 shrink-0" />
             <span>Nouvelle Déclaration Périodique</span>
@@ -377,7 +381,7 @@ export const TvaDeclarationsView: React.FC = () => {
                       <>
                         <button
                           onClick={() => setShowAddLigne(true)}
-                          className="inline-flex items-center gap-1 rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 transition"
+                          className="inline-flex items-center gap-1 rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 transition justify-center shadow-theme-xs"
                         >
                           <PlusIcon className="h-3.5 w-3.5 shrink-0" />
                           <span>Ajouter Ligne</span>
@@ -385,7 +389,7 @@ export const TvaDeclarationsView: React.FC = () => {
                         <button
                           onClick={() => handleValider(selectedDec.id)}
                           disabled={actionLoading}
-                          className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3.5 py-1.5 text-xs font-medium text-white hover:bg-blue-700 transition shadow-sm"
+                          className="inline-flex items-center gap-1.5 rounded-lg bg-brand-500 px-3.5 py-1.5 text-xs font-medium text-white hover:bg-brand-600 transition shadow-theme-xs justify-center"
                         >
                           <CheckCircleIcon className="h-3.5 w-3.5 shrink-0" />
                           <span>Valider la déclaration</span>
@@ -397,7 +401,7 @@ export const TvaDeclarationsView: React.FC = () => {
                       <button
                         onClick={() => handlePayer(selectedDec.id)}
                         disabled={actionLoading}
-                        className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-3.5 py-1.5 text-xs font-medium text-white hover:bg-emerald-700 transition shadow-sm"
+                        className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-3.5 py-1.5 text-xs font-medium text-white hover:bg-emerald-700 transition shadow-theme-xs justify-center"
                       >
                         <CreditCardIcon className="h-4 w-4 shrink-0" />
                         <span>Marquer comme payée à la DGI</span>
@@ -408,7 +412,7 @@ export const TvaDeclarationsView: React.FC = () => {
                       type="button"
                       onClick={() => handleRefreshCadrage(selectedDec.id)}
                       disabled={loadingCadrage}
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50 px-2.5 py-1.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-100 dark:border-indigo-800 dark:bg-indigo-950/40 dark:text-indigo-300 transition shadow-sm"
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-medium text-indigo-700 hover:bg-indigo-100 dark:border-indigo-800 dark:bg-indigo-950/40 dark:text-indigo-300 transition shadow-theme-xs justify-center"
                       title="Vérifier la concordance avec les comptes du Grand Livre (TVA et Chiffre d'affaires)"
                     >
                       <span className={`h-2 w-2 rounded-full ${cadrageData?.concordanceGlobale === 'CONFORME' ? 'bg-emerald-500' : cadrageData?.concordanceGlobale === 'AUCUNE_ECRITURE' ? 'bg-gray-400' : 'bg-amber-500'}`} />
@@ -419,7 +423,7 @@ export const TvaDeclarationsView: React.FC = () => {
                       type="button"
                       onClick={() => previewTva(selectedDec, contribuable)}
                       disabled={isExporting}
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-gray-300 bg-white px-2.5 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 transition shadow-sm"
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 transition shadow-theme-xs justify-center"
                       title="Aperçu avant impression de la déclaration e-TVA"
                     >
                       <DocsIcon className="h-3.5 w-3.5 text-teal-600" />
@@ -429,7 +433,7 @@ export const TvaDeclarationsView: React.FC = () => {
                       type="button"
                       onClick={() => downloadTva(selectedDec, contribuable)}
                       disabled={isExporting}
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 transition shadow-sm"
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 transition shadow-theme-xs justify-center"
                       title="Télécharger la déclaration officielle e-TVA en PDF"
                     >
                       <span>{isExporting ? "Export..." : "Déclaration (PDF)"}</span>
@@ -536,7 +540,7 @@ export const TvaDeclarationsView: React.FC = () => {
                             type="button"
                             onClick={() => handleGenererOd(selectedDec.id)}
                             disabled={isGeneratingOd}
-                            className="px-2.5 py-1 rounded bg-indigo-600 text-white font-medium hover:bg-indigo-700 shadow-sm transition shrink-0"
+                            className="inline-flex items-center justify-center gap-2 px-3 py-1.5 rounded-lg bg-indigo-600 text-white font-medium hover:bg-indigo-700 shadow-theme-xs transition shrink-0"
                           >
                             {isGeneratingOd ? "Génération..." : cadrageData.ecritureLiquidationM3 ? "Régénérer l'écriture comptable" : "Générer l'écriture comptable"}
                           </button>
@@ -550,7 +554,7 @@ export const TvaDeclarationsView: React.FC = () => {
                         type="button"
                         onClick={() => handleRefreshCadrage(selectedDec.id)}
                         disabled={loadingCadrage}
-                        className="px-3 py-1 rounded bg-indigo-600 text-white font-medium hover:bg-indigo-700 shadow-sm transition"
+                        className="inline-flex items-center justify-center gap-2 px-3 py-1.5 rounded-lg bg-indigo-600 text-white font-medium hover:bg-indigo-700 shadow-theme-xs transition"
                       >
                         {loadingCadrage ? "Chargement..." : "Lancer le rapprochement comptable"}
                       </button>
@@ -681,7 +685,7 @@ export const TvaDeclarationsView: React.FC = () => {
                     setNewDateLimite(`${nextY}-${String(nextM).padStart(2, "0")}-10`);
                   }}
                   required
-                  className="w-full rounded-lg border border-gray-300 p-2 text-sm dark:border-gray-700 dark:bg-gray-900 dark:text-white"
+                  className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
                 />
               </div>
 
@@ -694,7 +698,7 @@ export const TvaDeclarationsView: React.FC = () => {
                   value={newDateLimite}
                   onChange={(e) => setNewDateLimite(e.target.value)}
                   required
-                  className="w-full rounded-lg border border-gray-300 p-2 text-sm dark:border-gray-700 dark:bg-gray-900 dark:text-white"
+                  className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
                 />
               </div>
 
@@ -707,7 +711,7 @@ export const TvaDeclarationsView: React.FC = () => {
                   value={newCreditAnterieur}
                   onChange={(e) => setNewCreditAnterieur(Number(e.target.value))}
                   min={0}
-                  className="w-full rounded-lg border border-gray-300 p-2 text-sm dark:border-gray-700 dark:bg-gray-900 dark:text-white"
+                  className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
                 />
                 <span className="text-[11px] text-gray-500">
                   Laissé à 0, le système ira chercher automatiquement le crédit de la période précédente si elle existe.
@@ -721,14 +725,14 @@ export const TvaDeclarationsView: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => { setIsCreating(false); clearDeclarationError(); }}
-                  className="rounded-lg border border-gray-300 px-4 py-2 text-xs font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300"
+                  className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 transition shadow-theme-xs"
                 >
                   Annuler
                 </button>
                 <button
                   type="submit"
                   disabled={actionLoading}
-                  className="rounded-lg bg-amber-600 px-4 py-2 text-xs font-medium text-white hover:bg-amber-700 shadow-sm disabled:opacity-60"
+                  className="inline-flex items-center justify-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-600 shadow-theme-xs disabled:opacity-60 transition"
                 >
                   {actionLoading ? "Création..." : "Créer la Déclaration"}
                 </button>
@@ -770,7 +774,7 @@ export const TvaDeclarationsView: React.FC = () => {
                   type="number"
                   value={ligneTaux}
                   onChange={(e) => setLigneTaux(Number(e.target.value))}
-                  className="w-full rounded-lg border border-gray-300 p-2 text-sm dark:border-gray-700 dark:bg-gray-900 dark:text-white"
+                  className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
                 />
               </div>
 
@@ -783,7 +787,7 @@ export const TvaDeclarationsView: React.FC = () => {
                   value={ligneBaseHt}
                   onChange={(e) => setLigneBaseHt(Number(e.target.value))}
                   min={0}
-                  className="w-full rounded-lg border border-gray-300 p-2 text-sm dark:border-gray-700 dark:bg-gray-900 dark:text-white"
+                  className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
                 />
                 <p className="mt-1 text-xs text-amber-700 dark:text-amber-400 font-medium">
                   Montant TVA calculé : {formatCurrency(Math.round(ligneBaseHt * (ligneTaux / 100)))}
@@ -797,14 +801,14 @@ export const TvaDeclarationsView: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => { setShowAddLigne(false); clearLigneError(); }}
-                  className="rounded-lg border border-gray-300 px-4 py-2 text-xs font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300"
+                  className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 transition shadow-theme-xs"
                 >
                   Annuler
                 </button>
                 <button
                   type="submit"
                   disabled={actionLoading}
-                  className="rounded-lg bg-amber-600 px-4 py-2 text-xs font-medium text-white hover:bg-amber-700 shadow-sm disabled:opacity-60"
+                  className="inline-flex items-center justify-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-600 shadow-theme-xs disabled:opacity-60 transition"
                 >
                   {actionLoading ? "Ajout..." : "Ajouter à la Déclaration"}
                 </button>

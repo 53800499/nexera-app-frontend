@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { useActionFeedback } from "@/shared/components/feedback";
+import { useActionFeedback, useActionFeedbackStore } from "@/shared/components/feedback";
 import { comptabiliteApi } from "../services/comptabiliteApi.service";
 import type {
   BalanceGeneraleResponse,
@@ -34,26 +34,54 @@ export const BalancesView: React.FC = () => {
   const [detailLigneAux, setDetailLigneAux] = useState<LigneBalanceAuxiliaire | null>(null);
 
   useEffect(() => {
-    comptabiliteApi.getExercices().then((exs) => {
-      setExercices(exs);
-      const courant = exs.find((e) => e.statut === "OUVERT") || exs[0];
-      if (courant) {
-        setSelectedExercice(courant.id);
-        chargerDonnees(courant.id);
-      }
-    });
+    comptabiliteApi
+      .getExercices()
+      .then((exs) => {
+        setExercices(exs);
+        const courant = exs.find((e) => e.statut === "OUVERT") || exs[0];
+        if (courant) {
+          setSelectedExercice(courant.id);
+          chargerDonnees(courant.id);
+        } else {
+          setIsLoading(false);
+        }
+      })
+      .catch((err) => {
+        console.warn("Erreur chargement exercices comptables:", err instanceof Error ? err.message : String(err));
+        setIsLoading(false);
+        showResult({
+          variant: "error",
+          title: "Chargement impossible",
+          message:
+            err?.message ||
+            "Impossible de charger les exercices comptables.",
+        });
+      });
 
-    comptabiliteApi.getPlanComptable({ classe: 4, actif: true }).then((data) => {
-      const cls = data.filter((c) => c.numero.startsWith("411") || c.numero.startsWith("401") || c.numero.startsWith("421"));
-      setComptesCollectifs(cls);
-      if (cls.length > 0) setSelectedCollectifId(cls[0].id);
-    });
+    comptabiliteApi
+      .getPlanComptable({ classe: 4, actif: true })
+      .then((data) => {
+        const cls = data.filter(
+          (c) =>
+            c.numero.startsWith("411") ||
+            c.numero.startsWith("401") ||
+            c.numero.startsWith("421"),
+        );
+        setComptesCollectifs(cls);
+        if (cls.length > 0) setSelectedCollectifId(cls[0].id);
+      })
+      .catch((err) => {
+        console.warn("Erreur chargement comptes collectifs:", err instanceof Error ? err.message : String(err));
+      });
   }, []);
 
   const handleCreateAuxiliaire = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedCollectifId || !newAuxCode.trim() || !newAuxIntitule.trim()) return;
     setIsSubmittingAux(true);
+    useActionFeedbackStore
+      .getState()
+      .startLoading("Création du compte tiers en cours...");
     try {
       await comptabiliteApi.createCompteAuxiliaire({
         compteCollectifId: selectedCollectifId,
@@ -65,13 +93,15 @@ export const BalancesView: React.FC = () => {
       const code = newAuxCode.trim().toUpperCase();
       setNewAuxCode("");
       setNewAuxIntitule("");
+      await chargerDonnees();
+      useActionFeedbackStore.getState().stopLoading();
       showResult({
         variant: "success",
         title: "Compte tiers créé",
         message: `Le compte tiers ${code} a été créé avec succès.`,
       });
-      chargerDonnees();
     } catch (err: any) {
+      useActionFeedbackStore.getState().stopLoading();
       showResult({
         variant: "error",
         title: "Erreur création compte tiers",
@@ -93,8 +123,14 @@ export const BalancesView: React.FC = () => {
       ]);
       setBalanceGenerale(gen);
       setBalanceAuxiliaire(aux);
-    } catch (err) {
-      console.error(err);
+    } catch (err: any) {
+      const msg = err?.message || "Impossible de charger les balances comptables.";
+      console.warn("Erreur chargement balances:", msg);
+      showResult({
+        variant: "error",
+        title: "Chargement impossible",
+        message: msg,
+      });
     } finally {
       setIsLoading(false);
     }
@@ -136,14 +172,14 @@ export const BalancesView: React.FC = () => {
           </Select2>
           <button
             onClick={() => setShowAddAuxModal(true)}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3 py-2 text-xs font-semibold text-white shadow hover:bg-blue-500 transition"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white shadow-theme-xs hover:bg-brand-600 transition justify-center"
           >
             <PlusIcon className="w-3.5 h-3.5" />
             Nouveau Tiers Auxiliaire
           </button>
           <button
             onClick={() => window.print()}
-            className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-xs font-semibold text-gray-700 shadow-sm hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300"
+            className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 shadow-theme-xs hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 transition"
           >
             Imprimer
           </button>
@@ -219,7 +255,7 @@ export const BalancesView: React.FC = () => {
                   <th colSpan={2} className="py-2.5 px-4 border-r border-gray-200 dark:border-gray-800">
                     Soldes Clôture
                   </th>
-                  <th className="py-2.5 px-4 text-right">Actions</th>
+                  <th className="py-2.5 px-4 text-right whitespace-nowrap">Actions</th>
                 </tr>
                 <tr className="border-b border-gray-200 bg-gray-50/50 font-semibold text-gray-500 dark:border-gray-800 dark:bg-gray-800/40">
                   <th className="py-2 px-4">Numéro</th>
@@ -230,7 +266,7 @@ export const BalancesView: React.FC = () => {
                   <th className="py-2 px-4 text-right border-r border-gray-200 dark:border-gray-800">Crédit</th>
                   <th className="py-2 px-4 text-right">Débit</th>
                   <th className="py-2 px-4 text-right border-r border-gray-200 dark:border-gray-800">Crédit</th>
-                  <th className="py-2 px-4 text-right">Actions</th>
+                  <th className="py-2 px-4 text-right whitespace-nowrap">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
@@ -273,13 +309,13 @@ export const BalancesView: React.FC = () => {
                       <td className="py-2 px-4 text-right font-mono border-r border-gray-200 text-gray-900 dark:border-gray-800 dark:text-white font-bold">
                         {l.soldeFinalCredit > 0 ? formatCurrency(l.soldeFinalCredit) : "—"}
                       </td>
-                      <td className="py-2 px-4 text-right">
+                      <td className="py-2 px-4 text-right whitespace-nowrap">
                         <button
                           type="button"
                           onClick={() => setDetailLigneGen(l)}
                           title="Consulter les soldes du compte"
                           aria-label="Détail"
-                          className="inline-flex items-center justify-center rounded-lg border border-gray-300 p-1.5 text-gray-700 hover:bg-gray-100 hover:text-gray-900 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800 transition shadow-xs"
+                          className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-600 hover:bg-gray-50 hover:text-gray-900 disabled:opacity-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700 transition shadow-theme-xs"
                         >
                           <EyeIcon className="w-3.5 h-3.5" />
                         </button>
@@ -333,7 +369,7 @@ export const BalancesView: React.FC = () => {
                 <th className="py-3 px-4 text-right">Cumul Crédit</th>
                 <th className="py-3 px-4 text-right">Solde Débiteur</th>
                 <th className="py-3 px-4 text-right">Solde Créditeur</th>
-                <th className="py-3 px-4 text-right">Actions</th>
+                <th className="py-3 px-4 text-right whitespace-nowrap">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
@@ -373,14 +409,14 @@ export const BalancesView: React.FC = () => {
                     <td className="py-2.5 px-4 text-right font-mono font-bold text-purple-600 dark:text-purple-400">
                       {aux.soldeCredit > 0 ? formatCurrency(aux.soldeCredit) : "—"}
                     </td>
-                    <td className="py-2.5 px-4 text-right">
-                      <div className="flex items-center justify-end gap-1.5">
+                    <td className="py-2.5 px-4 text-right whitespace-nowrap">
+                      <div className="inline-flex items-center justify-end gap-1.5">
                         <button
                           type="button"
                           onClick={() => setDetailLigneAux(aux)}
                           title="Consulter le détail du compte tiers"
                           aria-label="Détail"
-                          className="inline-flex items-center justify-center rounded-lg border border-gray-300 p-1.5 text-gray-700 hover:bg-gray-100 hover:text-gray-900 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800 transition shadow-xs"
+                          className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-600 hover:bg-gray-50 hover:text-gray-900 disabled:opacity-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700 transition shadow-theme-xs"
                         >
                           <EyeIcon className="w-3.5 h-3.5" />
                         </button>
@@ -442,7 +478,7 @@ export const BalancesView: React.FC = () => {
                   value={newAuxCode}
                   onChange={(e) => setNewAuxCode(e.target.value)}
                   placeholder="Ex: CL-001"
-                  className="mt-1 w-full rounded-lg border border-gray-300 p-2 font-mono text-xs uppercase dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                  className="mt-1 w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 font-mono uppercase"
                 />
               </div>
 
@@ -456,7 +492,7 @@ export const BalancesView: React.FC = () => {
                   value={newAuxIntitule}
                   onChange={(e) => setNewAuxIntitule(e.target.value)}
                   placeholder="Ex: Entreprise Martin & Cie"
-                  className="mt-1 w-full rounded-lg border border-gray-300 p-2 text-xs dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                  className="mt-1 w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
                 />
               </div>
 
@@ -480,14 +516,14 @@ export const BalancesView: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setShowAddAuxModal(false)}
-                  className="rounded-lg border border-gray-300 px-4 py-2 text-xs font-semibold text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300"
+                  className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 transition shadow-theme-xs"
                 >
                   Annuler
                 </button>
                 <button
                   type="submit"
                   disabled={isSubmittingAux}
-                  className="rounded-lg bg-blue-600 px-4 py-2 text-xs font-semibold text-white shadow hover:bg-blue-500 disabled:opacity-50"
+                  className="inline-flex items-center justify-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white shadow-theme-xs hover:bg-brand-600 disabled:opacity-50 transition"
                 >
                   {isSubmittingAux ? "Création..." : "Créer le Tiers"}
                 </button>
@@ -558,7 +594,7 @@ export const BalancesView: React.FC = () => {
             <div className="mt-6 flex justify-end">
               <button
                 onClick={() => setDetailLigneGen(null)}
-                className="rounded-lg bg-gray-100 px-4 py-2 text-xs font-semibold text-gray-700 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-300"
+                className="inline-flex items-center justify-center gap-2 rounded-lg bg-gray-100 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-300 transition"
               >
                 Fermer
               </button>
@@ -632,7 +668,7 @@ export const BalancesView: React.FC = () => {
               </a>
               <button
                 onClick={() => setDetailLigneAux(null)}
-                className="rounded-lg bg-gray-100 px-4 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-300"
+                className="inline-flex items-center justify-center gap-2 rounded-lg bg-gray-100 px-4 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-300 transition"
               >
                 Fermer
               </button>

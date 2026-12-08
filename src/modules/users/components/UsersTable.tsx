@@ -71,10 +71,10 @@ export function UsersTable({
       key: "actions",
       header: "Actions",
       render: (user) => (
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="inline-flex flex-wrap items-center justify-end gap-1.5">
           <Link
             href={`/utilisateurs/${user.id}`}
-            className="rounded-lg border border-gray-300 px-2.5 py-1.5 text-xs font-medium hover:bg-gray-50 dark:border-gray-700 dark:hover:bg-gray-800"
+            className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700 transition shadow-theme-xs whitespace-nowrap"
           >
             Voir
           </Link>
@@ -82,7 +82,7 @@ export function UsersTable({
             <>
               <Link
                 href={`/utilisateurs/${user.id}/modifier`}
-                className="rounded-lg border border-gray-300 px-2.5 py-1.5 text-xs font-medium hover:bg-gray-50 dark:border-gray-700 dark:hover:bg-gray-800"
+                className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-brand-200 bg-brand-50/70 px-3 py-1.5 text-xs font-medium text-brand-700 hover:bg-brand-100 disabled:opacity-50 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-300 dark:hover:bg-brand-500/20 transition shadow-theme-xs whitespace-nowrap"
               >
                 Modifier
               </Link>
@@ -90,7 +90,7 @@ export function UsersTable({
                 type="button"
                 disabled={isBusy}
                 onClick={() => onToggleStatus(user)}
-                className="rounded-lg border border-gray-300 px-2.5 py-1.5 text-xs font-medium hover:bg-gray-50 disabled:opacity-60 dark:border-gray-700 dark:hover:bg-gray-800"
+                className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50/70 px-3 py-1.5 text-xs font-medium text-emerald-700 hover:bg-emerald-100 disabled:opacity-50 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300 dark:hover:bg-emerald-500/20 transition shadow-theme-xs whitespace-nowrap"
               >
                 {user.isActive ? "Désactiver" : "Activer"}
               </button>
@@ -98,7 +98,7 @@ export function UsersTable({
                 type="button"
                 disabled={isBusy}
                 onClick={() => onRemove(user)}
-                className="rounded-lg border border-red-200 px-2.5 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50 disabled:opacity-60 dark:border-red-500/30 dark:hover:bg-red-500/10"
+                className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50/70 px-3 py-1.5 text-xs font-medium text-rose-700 hover:bg-rose-100 disabled:opacity-50 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300 dark:hover:bg-rose-500/20 transition shadow-theme-xs whitespace-nowrap"
               >
                 Supprimer
               </button>
@@ -126,7 +126,7 @@ export function UsersTable({
                   canManage ? (
                     <Link
                       href="/utilisateurs/nouveau"
-                      className="rounded-lg bg-brand-500 px-4 py-2 text-sm font-medium text-white hover:bg-brand-600"
+                      className="inline-flex items-center justify-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-600 transition shadow-theme-xs"
                     >
                       Créer un utilisateur
                     </Link>

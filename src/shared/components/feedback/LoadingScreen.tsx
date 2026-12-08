@@ -9,12 +9,12 @@ type LoadingScreenProps = {
 export function LoadingScreen({ label = "Chargement..." }: LoadingScreenProps) {
   return (
     <div
-      className="flex min-h-screen w-full flex-col items-center justify-center gap-4 bg-[var(--color-nexera-surface)] dark:bg-gray-900"
+      className="fixed inset-0 z-[9990] flex min-h-screen w-screen flex-col items-center justify-center gap-4 bg-[var(--color-nexera-surface)] p-6 dark:bg-gray-900"
       aria-busy="true"
       aria-live="polite"
     >
       <Spinner size="lg" />
-      <p className="text-sm font-medium text-gray-600 dark:text-gray-400">
+      <p className="text-center text-sm font-medium text-gray-600 dark:text-gray-400">
         {label}
       </p>
     </div>

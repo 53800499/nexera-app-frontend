@@ -835,7 +835,7 @@ export const BaremesFiscauxParamView: React.FC<BaremesFiscauxParamViewProps> = (
 
           <button
             onClick={loadAllData}
-            className="rounded-xl border border-gray-200 px-3 py-1.5 text-xs font-medium text-gray-600 hover:bg-gray-100 dark:border-gray-800 dark:text-gray-300 dark:hover:bg-gray-800"
+            className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-3 py-1.5 text-xs font-medium text-gray-600 hover:bg-gray-100 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800 transition shadow-theme-xs"
             title="Rafraîchir les barèmes"
           >
             Actualiser
@@ -898,7 +898,7 @@ export const BaremesFiscauxParamView: React.FC<BaremesFiscauxParamViewProps> = (
             </div>
             <button
               onClick={openCreateBaremeModal}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-brand-500 px-4 py-2 text-xs font-semibold text-white shadow-xs hover:bg-brand-600 transition-all active:scale-[0.98]"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white shadow-theme-xs hover:bg-brand-600 transition-all active:scale-[0.98] justify-center"
             >
               <PlusIcon className="h-4 w-4 shrink-0 stroke-2" />
               <span>Nouveau Barème Fiscal</span>
@@ -918,7 +918,7 @@ export const BaremesFiscauxParamView: React.FC<BaremesFiscauxParamViewProps> = (
               </p>
               <button
                 onClick={openCreateBaremeModal}
-                className="mt-3 inline-flex items-center gap-1.5 rounded-xl bg-brand-500 px-3.5 py-1.5 text-xs font-medium text-white hover:bg-brand-600"
+                className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-brand-500 px-3.5 py-1.5 text-xs font-medium text-white hover:bg-brand-600 justify-center transition shadow-theme-xs"
               >
                 <PlusIcon className="h-4 w-4 shrink-0" />
                 <span>Créer le barème ITS 2026</span>
@@ -981,7 +981,7 @@ export const BaremesFiscauxParamView: React.FC<BaremesFiscauxParamViewProps> = (
                       <div className="flex items-center gap-2">
                         <button
                           onClick={() => openAddTrancheModal(b.id)}
-                          className="inline-flex items-center gap-1 rounded-lg border border-brand-200 bg-brand-50 px-2.5 py-1.5 text-xs font-semibold text-brand-700 hover:bg-brand-100 dark:border-brand-900/50 dark:bg-brand-950/40 dark:text-brand-300"
+                          className="inline-flex items-center gap-1 rounded-lg border border-brand-200 bg-brand-50 px-3 py-1.5 text-xs font-medium text-brand-700 hover:bg-brand-100 dark:border-brand-900/50 dark:bg-brand-950/40 dark:text-brand-300 justify-center transition"
                           title="Ajouter une tranche"
                         >
                           <PlusIcon className="h-3.5 w-3.5 shrink-0" />
@@ -989,7 +989,7 @@ export const BaremesFiscauxParamView: React.FC<BaremesFiscauxParamViewProps> = (
                         </button>
                         <button
                           onClick={() => openDuplicateModal(b)}
-                          className="inline-flex items-center gap-1 rounded-lg border border-gray-200 bg-white px-2.5 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700"
+                          className="inline-flex items-center gap-1 rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700 justify-center transition shadow-theme-xs"
                           title="Dupliquer pour une nouvelle année"
                         >
                           <CopyIcon className="h-3.5 w-3.5 shrink-0" />
@@ -1023,7 +1023,7 @@ export const BaremesFiscauxParamView: React.FC<BaremesFiscauxParamViewProps> = (
                           <th className="px-5 py-3 font-semibold">Amplitude</th>
                           <th className="px-5 py-3 text-right font-semibold">Taux Marginal ITS</th>
                           <th className="px-5 py-3 text-right font-semibold">Déduction Fixe (R*t - D)</th>
-                          <th className="px-5 py-3 text-right font-semibold">Actions</th>
+                          <th className="px-5 py-3 text-right font-semibold whitespace-nowrap">Actions</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-gray-100 font-medium dark:divide-gray-800">
@@ -1064,18 +1064,18 @@ export const BaremesFiscauxParamView: React.FC<BaremesFiscauxParamViewProps> = (
                                 <td className="px-5 py-3.5 text-right font-mono text-gray-600 dark:text-gray-400">
                                   {formatMoney(t.montantDeductionFixe)}
                                 </td>
-                                <td className="px-5 py-3.5 text-right">
-                                  <div className="flex items-center justify-end gap-1">
+                                <td className="px-5 py-3.5 text-right whitespace-nowrap">
+                                  <div className="inline-flex items-center justify-end gap-1.5">
                                     <button
                                       onClick={() => openEditTrancheModal(b.id, t)}
-                                      className="inline-flex h-7 w-7 items-center justify-center rounded-md text-gray-400 hover:bg-gray-100 hover:text-gray-700 dark:hover:bg-gray-800"
+                                      className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-brand-200 bg-brand-50/70 text-brand-600 hover:bg-brand-100 disabled:opacity-50 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-400 dark:hover:bg-brand-500/20 transition shadow-theme-xs"
                                       title="Modifier cette tranche"
                                     >
                                       <PencilIcon className="h-3.5 w-3.5 shrink-0" />
                                     </button>
                                     <button
                                       onClick={() => handleDeleteTranche(t)}
-                                      className="inline-flex h-7 w-7 items-center justify-center rounded-md text-red-400 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/40"
+                                      className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-rose-200 bg-rose-50/70 text-rose-600 hover:bg-rose-100 disabled:opacity-50 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-400 dark:hover:bg-rose-500/20 transition shadow-theme-xs"
                                       title="Supprimer cette tranche"
                                     >
                                       <TrashBinIcon className="h-3.5 w-3.5 shrink-0" />
@@ -1110,7 +1110,7 @@ export const BaremesFiscauxParamView: React.FC<BaremesFiscauxParamViewProps> = (
             </div>
             <button
               onClick={openCreateChargeModal}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-brand-500 px-4 py-2 text-xs font-semibold text-white shadow-xs hover:bg-brand-600 transition-all active:scale-[0.98]"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white shadow-theme-xs hover:bg-brand-600 transition-all active:scale-[0.98] justify-center"
             >
               <PlusIcon className="h-4 w-4 shrink-0 stroke-2" />
               <span>Nouvelle Cotisation</span>
@@ -1129,7 +1129,7 @@ export const BaremesFiscauxParamView: React.FC<BaremesFiscauxParamViewProps> = (
                     <th className="px-5 py-3 text-right font-semibold">Part Patronale</th>
                     <th className="px-5 py-3 font-semibold">Organisme Collecteur</th>
                     <th className="px-5 py-3 font-semibold">Statut</th>
-                    <th className="px-5 py-3 text-right font-semibold">Actions</th>
+                    <th className="px-5 py-3 text-right font-semibold whitespace-nowrap">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-100 dark:divide-gray-800 font-medium">
@@ -1171,18 +1171,18 @@ export const BaremesFiscauxParamView: React.FC<BaremesFiscauxParamViewProps> = (
                             {c.actif ? "Actif" : "Désactivé"}
                           </span>
                         </td>
-                        <td className="px-5 py-3.5 text-right">
-                          <div className="flex items-center justify-end gap-1">
+                        <td className="px-5 py-3.5 text-right whitespace-nowrap">
+                          <div className="inline-flex items-center justify-end gap-1.5">
                             <button
                               onClick={() => openEditChargeModal(c)}
-                              className="inline-flex h-7 w-7 items-center justify-center rounded-md text-gray-400 hover:bg-gray-100 hover:text-gray-700 dark:hover:bg-gray-800"
+                              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-brand-200 bg-brand-50/70 text-brand-600 hover:bg-brand-100 disabled:opacity-50 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-400 dark:hover:bg-brand-500/20 transition shadow-theme-xs"
                               title="Modifier"
                             >
                               <PencilIcon className="h-3.5 w-3.5 shrink-0" />
                             </button>
                             <button
                               onClick={() => handleDeleteCharge(c)}
-                              className="inline-flex h-7 w-7 items-center justify-center rounded-md text-red-400 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/40"
+                              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-rose-200 bg-rose-50/70 text-rose-600 hover:bg-rose-100 disabled:opacity-50 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-400 dark:hover:bg-rose-500/20 transition shadow-theme-xs"
                               title="Supprimer"
                             >
                               <TrashBinIcon className="h-3.5 w-3.5 shrink-0" />
@@ -1213,7 +1213,7 @@ export const BaremesFiscauxParamView: React.FC<BaremesFiscauxParamViewProps> = (
             </div>
             <button
               onClick={openCreateAvantageModal}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-brand-500 px-4 py-2 text-xs font-semibold text-white shadow-xs hover:bg-brand-600 transition-all active:scale-[0.98]"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white shadow-theme-xs hover:bg-brand-600 transition-all active:scale-[0.98] justify-center"
             >
               <PlusIcon className="h-4 w-4 shrink-0 stroke-2" />
               <span>Nouvel Avantage</span>
@@ -1239,14 +1239,14 @@ export const BaremesFiscauxParamView: React.FC<BaremesFiscauxParamViewProps> = (
                       <div className="flex items-center gap-1">
                         <button
                           onClick={() => openEditAvantageModal(av)}
-                          className="h-7 w-7 rounded-md p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-700 dark:hover:bg-gray-800"
+                          className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-600 hover:bg-gray-50 hover:text-gray-900 disabled:opacity-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700 transition shadow-theme-xs"
                           title="Modifier"
                         >
                           <PencilIcon className="h-4 w-4" />
                         </button>
                         <button
                           onClick={() => handleDeleteAvantage(av)}
-                          className="h-7 w-7 rounded-md p-1 text-red-400 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/40"
+                          className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-rose-200 bg-rose-50/70 text-rose-600 hover:bg-rose-100 disabled:opacity-50 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-400 dark:hover:bg-rose-500/20 transition shadow-theme-xs"
                           title="Supprimer"
                         >
                           <TrashBinIcon className="h-4 w-4" />
@@ -1297,7 +1297,7 @@ export const BaremesFiscauxParamView: React.FC<BaremesFiscauxParamViewProps> = (
             </div>
             <button
               onClick={openCreateParamModal}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-brand-500 px-4 py-2 text-xs font-semibold text-white shadow-xs hover:bg-brand-600 transition-all active:scale-[0.98]"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white shadow-theme-xs hover:bg-brand-600 transition-all active:scale-[0.98] justify-center"
             >
               <PlusIcon className="h-4 w-4 shrink-0 stroke-2" />
               <span>Nouveau Paramètre</span>
@@ -1314,7 +1314,7 @@ export const BaremesFiscauxParamView: React.FC<BaremesFiscauxParamViewProps> = (
                     <th className="px-5 py-3 font-semibold">Type de Donnée</th>
                     <th className="px-5 py-3 text-right font-semibold">Valeur Officielle</th>
                     <th className="px-5 py-3 font-semibold">Début de Validité</th>
-                    <th className="px-5 py-3 text-right font-semibold">Actions</th>
+                    <th className="px-5 py-3 text-right font-semibold whitespace-nowrap">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-100 dark:divide-gray-800 font-medium">
@@ -1341,18 +1341,18 @@ export const BaremesFiscauxParamView: React.FC<BaremesFiscauxParamViewProps> = (
                       <td className="px-5 py-3.5 text-gray-500">
                         {p.dateDebutValidite ? p.dateDebutValidite.substring(0, 10) : "2026-01-01"}
                       </td>
-                      <td className="px-5 py-3.5 text-right">
-                        <div className="flex items-center justify-end gap-1">
+                      <td className="px-5 py-3.5 text-right whitespace-nowrap">
+                        <div className="inline-flex items-center justify-end gap-1.5">
                           <button
                             onClick={() => openEditParamModal(p)}
-                            className="inline-flex h-7 w-7 items-center justify-center rounded-md text-gray-400 hover:bg-gray-100 hover:text-gray-700 dark:hover:bg-gray-800"
+                            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-brand-200 bg-brand-50/70 text-brand-600 hover:bg-brand-100 disabled:opacity-50 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-400 dark:hover:bg-brand-500/20 transition shadow-theme-xs"
                             title="Modifier"
                           >
                             <PencilIcon className="h-3.5 w-3.5 shrink-0" />
                           </button>
                           <button
                             onClick={() => handleDeleteParam(p)}
-                            className="inline-flex h-7 w-7 items-center justify-center rounded-md text-red-400 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/40"
+                            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-rose-200 bg-rose-50/70 text-rose-600 hover:bg-rose-100 disabled:opacity-50 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-400 dark:hover:bg-rose-500/20 transition shadow-theme-xs"
                             title="Supprimer"
                           >
                             <TrashBinIcon className="h-3.5 w-3.5 shrink-0" />
@@ -1402,7 +1402,7 @@ export const BaremesFiscauxParamView: React.FC<BaremesFiscauxParamViewProps> = (
                       key={item.label}
                       type="button"
                       onClick={() => setSimulBrut(item.val)}
-                      className="rounded-lg border border-gray-200 bg-gray-50 px-2 py-1 text-[11px] font-medium text-gray-700 hover:bg-brand-50 hover:text-brand-600 dark:border-gray-800 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-brand-950/50"
+                      className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 bg-gray-50 px-3 py-1.5 text-[11px] font-medium text-gray-700 hover:bg-brand-50 hover:text-brand-600 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-brand-950/50 transition shadow-theme-xs"
                     >
                       {item.label}
                     </button>
@@ -1422,7 +1422,7 @@ export const BaremesFiscauxParamView: React.FC<BaremesFiscauxParamViewProps> = (
                     step="5000"
                     value={simulBrut}
                     onChange={(e) => setSimulBrut(Number(e.target.value))}
-                    className="w-full rounded-xl border border-gray-200 bg-white py-2 pl-3 pr-16 font-mono text-base font-bold text-gray-900 focus:border-brand-500 focus:outline-hidden focus:ring-1 focus:ring-brand-500 dark:border-gray-800 dark:bg-gray-800 dark:text-white"
+                    className="w-full h-11 rounded-lg border border-gray-300 bg-white py-2.5 pl-4 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 pl-3 pr-16 font-mono font-bold"
                   />
                   <span className="absolute inset-y-0 right-3 flex items-center text-xs font-semibold text-gray-400">
                     FCFA
@@ -1697,7 +1697,7 @@ export const BaremesFiscauxParamView: React.FC<BaremesFiscauxParamViewProps> = (
               required
               value={baremeForm.codeImpot}
               onChange={(e) => setBaremeForm({ ...baremeForm, codeImpot: e.target.value })}
-              className="mt-1 w-full rounded-xl border border-gray-200 bg-white py-2 px-3 font-mono text-xs text-gray-900 uppercase focus:border-brand-500 focus:outline-hidden dark:border-gray-800 dark:bg-gray-800 dark:text-white"
+              className="mt-1 w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 font-mono uppercase"
             />
           </div>
 
@@ -1710,7 +1710,7 @@ export const BaremesFiscauxParamView: React.FC<BaremesFiscauxParamViewProps> = (
               required
               value={baremeForm.libelle}
               onChange={(e) => setBaremeForm({ ...baremeForm, libelle: e.target.value })}
-              className="mt-1 w-full rounded-xl border border-gray-200 bg-white py-2 px-3 text-xs text-gray-900 focus:border-brand-500 focus:outline-hidden dark:border-gray-800 dark:bg-gray-800 dark:text-white"
+              className="mt-1 w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
             />
           </div>
 
@@ -1755,7 +1755,7 @@ export const BaremesFiscauxParamView: React.FC<BaremesFiscauxParamViewProps> = (
                 required
                 value={baremeForm.dateDebutValidite}
                 onChange={(e) => setBaremeForm({ ...baremeForm, dateDebutValidite: e.target.value })}
-                className="mt-1 w-full rounded-xl border border-gray-200 bg-white py-2 px-3 text-xs text-gray-900 focus:border-brand-500 focus:outline-hidden dark:border-gray-800 dark:bg-gray-800 dark:text-white"
+                className="mt-1 w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
               />
             </div>
 
@@ -1767,7 +1767,7 @@ export const BaremesFiscauxParamView: React.FC<BaremesFiscauxParamViewProps> = (
                 type="date"
                 value={baremeForm.dateFinValidite}
                 onChange={(e) => setBaremeForm({ ...baremeForm, dateFinValidite: e.target.value })}
-                className="mt-1 w-full rounded-xl border border-gray-200 bg-white py-2 px-3 text-xs text-gray-900 focus:border-brand-500 focus:outline-hidden dark:border-gray-800 dark:bg-gray-800 dark:text-white"
+                className="mt-1 w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
               />
             </div>
           </div>
@@ -1776,13 +1776,13 @@ export const BaremesFiscauxParamView: React.FC<BaremesFiscauxParamViewProps> = (
             <button
               type="button"
               onClick={() => setIsBaremeModalOpen(false)}
-              className="rounded-xl border border-gray-200 px-4 py-2 text-xs font-medium text-gray-600 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
+              className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-600 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800 transition shadow-theme-xs"
             >
               Annuler
             </button>
             <button
               type="submit"
-              className="rounded-xl bg-brand-500 px-4 py-2 text-xs font-semibold text-white hover:bg-brand-600"
+              className="inline-flex items-center justify-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-600 transition shadow-theme-xs"
             >
               Enregistrer
             </button>
@@ -1817,7 +1817,7 @@ export const BaremesFiscauxParamView: React.FC<BaremesFiscauxParamViewProps> = (
               required
               value={duplicateForm.nouveauLibelle}
               onChange={(e) => setDuplicateForm({ ...duplicateForm, nouveauLibelle: e.target.value })}
-              className="mt-1 w-full rounded-xl border border-gray-200 bg-white py-2 px-3 text-xs text-gray-900 focus:border-brand-500 focus:outline-hidden dark:border-gray-800 dark:bg-gray-800 dark:text-white"
+              className="mt-1 w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
             />
           </div>
 
@@ -1831,7 +1831,7 @@ export const BaremesFiscauxParamView: React.FC<BaremesFiscauxParamViewProps> = (
                 required
                 value={duplicateForm.nouvelleDateDebut}
                 onChange={(e) => setDuplicateForm({ ...duplicateForm, nouvelleDateDebut: e.target.value })}
-                className="mt-1 w-full rounded-xl border border-gray-200 bg-white py-2 px-3 text-xs text-gray-900 focus:border-brand-500 focus:outline-hidden dark:border-gray-800 dark:bg-gray-800 dark:text-white"
+                className="mt-1 w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
               />
             </div>
 
@@ -1843,7 +1843,7 @@ export const BaremesFiscauxParamView: React.FC<BaremesFiscauxParamViewProps> = (
                 type="date"
                 value={duplicateForm.nouvelleDateFin}
                 onChange={(e) => setDuplicateForm({ ...duplicateForm, nouvelleDateFin: e.target.value })}
-                className="mt-1 w-full rounded-xl border border-gray-200 bg-white py-2 px-3 text-xs text-gray-900 focus:border-brand-500 focus:outline-hidden dark:border-gray-800 dark:bg-gray-800 dark:text-white"
+                className="mt-1 w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
               />
             </div>
           </div>
@@ -1852,13 +1852,13 @@ export const BaremesFiscauxParamView: React.FC<BaremesFiscauxParamViewProps> = (
             <button
               type="button"
               onClick={() => setIsDuplicateModalOpen(false)}
-              className="rounded-xl border border-gray-200 px-4 py-2 text-xs font-medium text-gray-600 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
+              className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-600 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800 transition shadow-theme-xs"
             >
               Annuler
             </button>
             <button
               type="submit"
-              className="rounded-xl bg-brand-500 px-4 py-2 text-xs font-semibold text-white hover:bg-brand-600"
+              className="inline-flex items-center justify-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-600 transition shadow-theme-xs"
             >
               Créer la version
             </button>
@@ -1893,7 +1893,7 @@ export const BaremesFiscauxParamView: React.FC<BaremesFiscauxParamViewProps> = (
                 required
                 value={trancheForm.numeroTranche}
                 onChange={(e) => setTrancheForm({ ...trancheForm, numeroTranche: Number(e.target.value) })}
-                className="mt-1 w-full rounded-xl border border-gray-200 bg-white py-2 px-3 text-xs text-gray-900 font-bold focus:border-brand-500 focus:outline-hidden dark:border-gray-800 dark:bg-gray-800 dark:text-white"
+                className="mt-1 w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 font-bold"
               />
             </div>
 
@@ -1909,7 +1909,7 @@ export const BaremesFiscauxParamView: React.FC<BaremesFiscauxParamViewProps> = (
                 required
                 value={trancheForm.taux}
                 onChange={(e) => setTrancheForm({ ...trancheForm, taux: Number(e.target.value) })}
-                className="mt-1 w-full rounded-xl border border-gray-200 bg-white py-2 px-3 text-xs text-gray-900 font-bold text-brand-600 focus:border-brand-500 focus:outline-hidden dark:border-gray-800 dark:bg-gray-800 dark:text-brand-400"
+                className="mt-1 w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 font-bold dark:text-brand-400 text-brand-600"
               />
             </div>
           </div>
@@ -1924,7 +1924,7 @@ export const BaremesFiscauxParamView: React.FC<BaremesFiscauxParamViewProps> = (
               required
               value={trancheForm.limiteInferieure}
               onChange={(e) => setTrancheForm({ ...trancheForm, limiteInferieure: Number(e.target.value) })}
-              className="mt-1 w-full rounded-xl border border-gray-200 bg-white py-2 px-3 font-mono text-xs text-gray-900 focus:border-brand-500 focus:outline-hidden dark:border-gray-800 dark:bg-gray-800 dark:text-white"
+              className="mt-1 w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 font-mono"
             />
           </div>
 
@@ -1956,7 +1956,7 @@ export const BaremesFiscauxParamView: React.FC<BaremesFiscauxParamViewProps> = (
                 required
                 value={trancheForm.limiteSuperieure || 0}
                 onChange={(e) => setTrancheForm({ ...trancheForm, limiteSuperieure: Number(e.target.value) })}
-                className="mt-1 w-full rounded-xl border border-gray-200 bg-white py-2 px-3 font-mono text-xs text-gray-900 focus:border-brand-500 focus:outline-hidden dark:border-gray-800 dark:bg-gray-800 dark:text-white"
+                className="mt-1 w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 font-mono"
               />
             ) : (
               <div className="mt-1 rounded-xl border border-dashed border-gray-300 p-2 text-center text-xs font-semibold text-gray-500 dark:border-gray-700">
@@ -1974,7 +1974,7 @@ export const BaremesFiscauxParamView: React.FC<BaremesFiscauxParamViewProps> = (
               min="0"
               value={trancheForm.montantDeductionFixe}
               onChange={(e) => setTrancheForm({ ...trancheForm, montantDeductionFixe: Number(e.target.value) })}
-              className="mt-1 w-full rounded-xl border border-gray-200 bg-white py-2 px-3 font-mono text-xs text-gray-900 focus:border-brand-500 focus:outline-hidden dark:border-gray-800 dark:bg-gray-800 dark:text-white"
+              className="mt-1 w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 font-mono"
             />
             <span className="text-[10px] text-gray-400">
               Formule rapide : Impôt = (Revenu × Taux) - Déduction Fixe.
@@ -1985,13 +1985,13 @@ export const BaremesFiscauxParamView: React.FC<BaremesFiscauxParamViewProps> = (
             <button
               type="button"
               onClick={() => setIsTrancheModalOpen(false)}
-              className="rounded-xl border border-gray-200 px-4 py-2 text-xs font-medium text-gray-600 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
+              className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-600 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800 transition shadow-theme-xs"
             >
               Annuler
             </button>
             <button
               type="submit"
-              className="rounded-xl bg-brand-500 px-4 py-2 text-xs font-semibold text-white hover:bg-brand-600"
+              className="inline-flex items-center justify-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-600 transition shadow-theme-xs"
             >
               Enregistrer Tranche
             </button>
@@ -2025,7 +2025,7 @@ export const BaremesFiscauxParamView: React.FC<BaremesFiscauxParamViewProps> = (
                 required
                 value={chargeForm.code}
                 onChange={(e) => setChargeForm({ ...chargeForm, code: e.target.value })}
-                className="mt-1 w-full rounded-xl border border-gray-200 bg-white py-2 px-3 font-mono text-xs font-bold uppercase text-gray-900 focus:border-brand-500 focus:outline-hidden dark:border-gray-800 dark:bg-gray-800 dark:text-white"
+                className="mt-1 w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 font-mono font-bold uppercase"
               />
             </div>
 
@@ -2038,7 +2038,7 @@ export const BaremesFiscauxParamView: React.FC<BaremesFiscauxParamViewProps> = (
                 value={chargeForm.organismeCollecteur}
                 onChange={(e) => setChargeForm({ ...chargeForm, organismeCollecteur: e.target.value })}
                 placeholder="ex: CNSS, DGI"
-                className="mt-1 w-full rounded-xl border border-gray-200 bg-white py-2 px-3 text-xs text-gray-900 focus:border-brand-500 focus:outline-hidden dark:border-gray-800 dark:bg-gray-800 dark:text-white"
+                className="mt-1 w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
               />
             </div>
           </div>
@@ -2052,7 +2052,7 @@ export const BaremesFiscauxParamView: React.FC<BaremesFiscauxParamViewProps> = (
               required
               value={chargeForm.libelle}
               onChange={(e) => setChargeForm({ ...chargeForm, libelle: e.target.value })}
-              className="mt-1 w-full rounded-xl border border-gray-200 bg-white py-2 px-3 text-xs text-gray-900 focus:border-brand-500 focus:outline-hidden dark:border-gray-800 dark:bg-gray-800 dark:text-white"
+              className="mt-1 w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
             />
           </div>
 
@@ -2068,7 +2068,7 @@ export const BaremesFiscauxParamView: React.FC<BaremesFiscauxParamViewProps> = (
                 step="0.1"
                 value={chargeForm.tauxSalarial}
                 onChange={(e) => setChargeForm({ ...chargeForm, tauxSalarial: Number(e.target.value) })}
-                className="mt-1 w-full rounded-xl border border-gray-200 bg-white py-2 px-3 font-mono text-xs font-bold text-blue-600 focus:border-brand-500 focus:outline-hidden dark:border-gray-800 dark:bg-gray-800 dark:text-blue-400"
+                className="mt-1 w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 font-mono font-bold dark:text-blue-400 text-blue-600"
               />
             </div>
 
@@ -2083,7 +2083,7 @@ export const BaremesFiscauxParamView: React.FC<BaremesFiscauxParamViewProps> = (
                 step="0.1"
                 value={chargeForm.tauxPatronal}
                 onChange={(e) => setChargeForm({ ...chargeForm, tauxPatronal: Number(e.target.value) })}
-                className="mt-1 w-full rounded-xl border border-gray-200 bg-white py-2 px-3 font-mono text-xs font-bold text-purple-600 focus:border-brand-500 focus:outline-hidden dark:border-gray-800 dark:bg-gray-800 dark:text-purple-400"
+                className="mt-1 w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 font-mono font-bold text-purple-600 dark:text-purple-400"
               />
             </div>
           </div>
@@ -2123,13 +2123,13 @@ export const BaremesFiscauxParamView: React.FC<BaremesFiscauxParamViewProps> = (
             <button
               type="button"
               onClick={() => setIsChargeModalOpen(false)}
-              className="rounded-xl border border-gray-200 px-4 py-2 text-xs font-medium text-gray-600 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
+              className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-600 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800 transition shadow-theme-xs"
             >
               Annuler
             </button>
             <button
               type="submit"
-              className="rounded-xl bg-brand-500 px-4 py-2 text-xs font-semibold text-white hover:bg-brand-600"
+              className="inline-flex items-center justify-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-600 transition shadow-theme-xs"
             >
               Enregistrer
             </button>
@@ -2204,7 +2204,7 @@ export const BaremesFiscauxParamView: React.FC<BaremesFiscauxParamViewProps> = (
                       : { montantFixe: Number(e.target.value) }),
                   })
                 }
-                className="mt-1 w-full rounded-xl border border-gray-200 bg-white py-2 px-3 font-mono text-xs font-bold text-gray-900 focus:border-brand-500 focus:outline-hidden dark:border-gray-800 dark:bg-gray-800 dark:text-white"
+                className="mt-1 w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 font-mono font-bold"
               />
             </div>
           </div>
@@ -2218,7 +2218,7 @@ export const BaremesFiscauxParamView: React.FC<BaremesFiscauxParamViewProps> = (
               value={avantageForm.description}
               onChange={(e) => setAvantageForm({ ...avantageForm, description: e.target.value })}
               placeholder="ex: 15 % du salaire de base pour cadres et employés"
-              className="mt-1 w-full rounded-xl border border-gray-200 bg-white py-2 px-3 text-xs text-gray-900 focus:border-brand-500 focus:outline-hidden dark:border-gray-800 dark:bg-gray-800 dark:text-white"
+              className="mt-1 w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
             />
           </div>
 
@@ -2226,13 +2226,13 @@ export const BaremesFiscauxParamView: React.FC<BaremesFiscauxParamViewProps> = (
             <button
               type="button"
               onClick={() => setIsAvantageModalOpen(false)}
-              className="rounded-xl border border-gray-200 px-4 py-2 text-xs font-medium text-gray-600 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
+              className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-600 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800 transition shadow-theme-xs"
             >
               Annuler
             </button>
             <button
               type="submit"
-              className="rounded-xl bg-brand-500 px-4 py-2 text-xs font-semibold text-white hover:bg-brand-600"
+              className="inline-flex items-center justify-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-600 transition shadow-theme-xs"
             >
               Enregistrer
             </button>
@@ -2265,7 +2265,7 @@ export const BaremesFiscauxParamView: React.FC<BaremesFiscauxParamViewProps> = (
               required
               value={paramForm.codeParametre}
               onChange={(e) => setParamForm({ ...paramForm, codeParametre: e.target.value })}
-              className="mt-1 w-full rounded-xl border border-gray-200 bg-white py-2 px-3 font-mono text-xs font-bold uppercase text-gray-900 focus:border-brand-500 focus:outline-hidden dark:border-gray-800 dark:bg-gray-800 dark:text-white"
+              className="mt-1 w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 font-mono font-bold uppercase"
             />
           </div>
 
@@ -2278,7 +2278,7 @@ export const BaremesFiscauxParamView: React.FC<BaremesFiscauxParamViewProps> = (
               required
               value={paramForm.libelle}
               onChange={(e) => setParamForm({ ...paramForm, libelle: e.target.value })}
-              className="mt-1 w-full rounded-xl border border-gray-200 bg-white py-2 px-3 text-xs text-gray-900 focus:border-brand-500 focus:outline-hidden dark:border-gray-800 dark:bg-gray-800 dark:text-white"
+              className="mt-1 w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
             />
           </div>
 
@@ -2307,7 +2307,7 @@ export const BaremesFiscauxParamView: React.FC<BaremesFiscauxParamViewProps> = (
                   required
                   value={paramForm.valeurNumerique}
                   onChange={(e) => setParamForm({ ...paramForm, valeurNumerique: Number(e.target.value) })}
-                  className="mt-1 w-full rounded-xl border border-gray-200 bg-white py-2 px-3 font-mono text-xs font-bold text-brand-600 focus:border-brand-500 focus:outline-hidden dark:border-gray-800 dark:bg-gray-800 dark:text-brand-400"
+                  className="mt-1 w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 font-mono font-bold dark:text-brand-400 text-brand-600"
                 />
               ) : (
                 <input
@@ -2315,7 +2315,7 @@ export const BaremesFiscauxParamView: React.FC<BaremesFiscauxParamViewProps> = (
                   required
                   value={paramForm.valeurTexte}
                   onChange={(e) => setParamForm({ ...paramForm, valeurTexte: e.target.value })}
-                  className="mt-1 w-full rounded-xl border border-gray-200 bg-white py-2 px-3 text-xs text-gray-900 focus:border-brand-500 focus:outline-hidden dark:border-gray-800 dark:bg-gray-800 dark:text-white"
+                  className="mt-1 w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
                 />
               )}
             </div>
@@ -2325,13 +2325,13 @@ export const BaremesFiscauxParamView: React.FC<BaremesFiscauxParamViewProps> = (
             <button
               type="button"
               onClick={() => setIsParamModalOpen(false)}
-              className="rounded-xl border border-gray-200 px-4 py-2 text-xs font-medium text-gray-600 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
+              className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-600 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800 transition shadow-theme-xs"
             >
               Annuler
             </button>
             <button
               type="submit"
-              className="rounded-xl bg-brand-500 px-4 py-2 text-xs font-semibold text-white hover:bg-brand-600"
+              className="inline-flex items-center justify-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-600 transition shadow-theme-xs"
             >
               Enregistrer
             </button>

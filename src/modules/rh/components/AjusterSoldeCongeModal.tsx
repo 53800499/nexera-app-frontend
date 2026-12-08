@@ -165,7 +165,7 @@ export const AjusterSoldeCongeModal: React.FC<AjusterSoldeCongeModalProps> = ({
               required
               value={form.droitsAcquis}
               onChange={(e) => setForm({ ...form, droitsAcquis: parseFloat(e.target.value) || 0 })}
-              className="w-full rounded-xl border border-gray-300 p-2.5 text-sm dark:bg-gray-800 dark:border-gray-700 dark:text-white font-mono font-semibold focus:ring-2 focus:ring-brand-500 outline-hidden"
+              className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 font-mono font-semibold"
             />
             <p className="mt-1 text-[11px] text-gray-400">24 j pour 12 mois complets au Bénin (Art. 68)</p>
           </div>
@@ -180,7 +180,7 @@ export const AjusterSoldeCongeModal: React.FC<AjusterSoldeCongeModalProps> = ({
               min="0"
               value={form.soldeReporte}
               onChange={(e) => setForm({ ...form, soldeReporte: parseFloat(e.target.value) || 0 })}
-              className="w-full rounded-xl border border-gray-300 p-2.5 text-sm dark:bg-gray-800 dark:border-gray-700 dark:text-white font-mono font-semibold focus:ring-2 focus:ring-brand-500 outline-hidden"
+              className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 font-mono font-semibold"
             />
             <p className="mt-1 text-[11px] text-gray-400">Jours non pris de l'exercice précédent</p>
           </div>
@@ -195,7 +195,7 @@ export const AjusterSoldeCongeModal: React.FC<AjusterSoldeCongeModalProps> = ({
               min="0"
               value={form.droitsSupplementairesAnciennete}
               onChange={(e) => setForm({ ...form, droitsSupplementairesAnciennete: parseFloat(e.target.value) || 0 })}
-              className="w-full rounded-xl border border-gray-300 p-2.5 text-sm dark:bg-gray-800 dark:border-gray-700 dark:text-white font-mono font-semibold focus:ring-2 focus:ring-brand-500 outline-hidden"
+              className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 font-mono font-semibold"
             />
             <p className="mt-1 text-[11px] text-gray-400">+2j après 20 ans, +4j après 25 ans, +6j après 30 ans</p>
           </div>
@@ -210,7 +210,7 @@ export const AjusterSoldeCongeModal: React.FC<AjusterSoldeCongeModalProps> = ({
               min="0"
               value={form.droitsSupplementairesEnfants}
               onChange={(e) => setForm({ ...form, droitsSupplementairesEnfants: parseFloat(e.target.value) || 0 })}
-              className="w-full rounded-xl border border-gray-300 p-2.5 text-sm dark:bg-gray-800 dark:border-gray-700 dark:text-white font-mono font-semibold focus:ring-2 focus:ring-brand-500 outline-hidden"
+              className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 font-mono font-semibold"
             />
             <p className="mt-1 text-[11px] text-gray-400">+2 jours par enfant à charge de moins de 14 ans</p>
           </div>
@@ -226,7 +226,7 @@ export const AjusterSoldeCongeModal: React.FC<AjusterSoldeCongeModalProps> = ({
               required
               value={form.joursConsommes}
               onChange={(e) => setForm({ ...form, joursConsommes: parseFloat(e.target.value) || 0 })}
-              className="w-full rounded-xl border border-gray-300 p-2.5 text-sm dark:bg-gray-800 dark:border-gray-700 dark:text-white font-mono font-semibold focus:ring-2 focus:ring-brand-500 outline-hidden"
+              className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 font-mono font-semibold"
             />
             <p className="mt-1 text-[11px] text-gray-400">Total des absences décomptées en {form.anneeReference}</p>
           </div>
@@ -240,7 +240,7 @@ export const AjusterSoldeCongeModal: React.FC<AjusterSoldeCongeModalProps> = ({
               step="0.5"
               value={form.soldeDebutAnnee}
               onChange={(e) => setForm({ ...form, soldeDebutAnnee: parseFloat(e.target.value) || 0 })}
-              className="w-full rounded-xl border border-gray-300 p-2.5 text-sm dark:bg-gray-800 dark:border-gray-700 dark:text-white font-mono font-semibold focus:ring-2 focus:ring-brand-500 outline-hidden"
+              className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 font-mono font-semibold"
             />
             <p className="mt-1 text-[11px] text-gray-400">Base initiale au 1er janvier</p>
           </div>
@@ -257,7 +257,7 @@ export const AjusterSoldeCongeModal: React.FC<AjusterSoldeCongeModalProps> = ({
             value={form.motif}
             onChange={(e) => setForm({ ...form, motif: e.target.value })}
             placeholder="Ex : Régularisation du reliquat 2025 non consommé, ajustement entrée en cours d'année..."
-            className="w-full rounded-xl border border-gray-300 p-2.5 text-sm dark:bg-gray-800 dark:border-gray-700 dark:text-white focus:ring-2 focus:ring-brand-500 outline-hidden"
+            className="w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
           />
         </div>
 
@@ -266,14 +266,14 @@ export const AjusterSoldeCongeModal: React.FC<AjusterSoldeCongeModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-xl border border-gray-300 px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
+            className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800 transition shadow-theme-xs"
           >
             Annuler
           </button>
           <button
             type="submit"
             disabled={submitting}
-            className="flex items-center gap-2 rounded-xl bg-brand-600 px-5 py-2 text-sm font-semibold text-white shadow-xs hover:bg-brand-700 disabled:opacity-50"
+            className="flex items-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white shadow-theme-xs hover:bg-brand-600 disabled:opacity-50 justify-center transition"
           >
             {submitting ? (
               <>

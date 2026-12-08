@@ -13,7 +13,7 @@ import { IconClose, IconChartBar } from "./NdfIcons";
 import { Select2 } from "@/components/ui/Select2";
 
 export const RapportsFraisView: React.FC = () => {
-  const { runAction } = useActionFeedback();
+  const { runAction, showResult } = useActionFeedback();
   const isBusy = useActionFeedbackStore(
     (state) => state.loadingCount > 0 || state.isRedirecting,
   );
@@ -40,8 +40,10 @@ export const RapportsFraisView: React.FC = () => {
       const full = await ndfApi.getRapportById(id);
       setSelectedRapport(full);
       setIsDetailsOpen(true);
-    } catch (err) {
-      console.error(err);
+    } catch (err: any) {
+      const msg = err?.message || "Impossible de charger le détail du rapport de frais.";
+      console.warn("Erreur handleOpenDetails:", msg);
+      showResult({ variant: "error", title: "Erreur", message: msg });
     }
   };
 
@@ -126,7 +128,7 @@ export const RapportsFraisView: React.FC = () => {
             if (employes.length > 0 && !employeRefId) setEmployeRefId(employes[0].id);
             setIsModalCreateOpen(true);
           }}
-          className="inline-flex items-center gap-2 rounded-lg bg-brand-500 px-4 py-2 text-sm font-medium text-white shadow hover:bg-brand-600 transition"
+          className="inline-flex items-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white shadow-theme-xs hover:bg-brand-600 transition justify-center"
         >
           <span>+ Créer un Rapport</span>
         </button>
@@ -146,7 +148,7 @@ export const RapportsFraisView: React.FC = () => {
                 <th className="px-4 py-3 font-semibold text-right">TVA Déductible</th>
                 <th className="px-4 py-3 font-semibold text-center">Score Risque IA</th>
                 <th className="px-4 py-3 font-semibold text-center">Statut</th>
-                <th className="px-4 py-3 font-semibold text-right">Actions</th>
+                <th className="px-4 py-3 font-semibold text-right whitespace-nowrap">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
@@ -215,11 +217,11 @@ export const RapportsFraisView: React.FC = () => {
                         {rap.statut}
                       </span>
                     </td>
-                    <td className="px-4 py-3 text-right">
-                      <div className="flex items-center justify-end gap-2">
+                    <td className="px-4 py-3 text-right whitespace-nowrap">
+                      <div className="inline-flex items-center justify-end gap-1.5">
                         <button
                           onClick={() => handleOpenDetails(rap.id)}
-                          className="text-xs font-medium text-brand-600 hover:text-brand-700"
+                          className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-brand-200 bg-brand-50/70 px-3 py-1.5 text-xs font-medium text-brand-700 hover:bg-brand-100 disabled:opacity-50 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-300 dark:hover:bg-brand-500/20 transition shadow-theme-xs whitespace-nowrap"
                         >
                           Détails 360°
                         </button>
@@ -228,7 +230,7 @@ export const RapportsFraisView: React.FC = () => {
                             type="button"
                             onClick={() => handleSoumettre(rap.id, rap.numeroRapport)}
                             disabled={isBusy}
-                            className="rounded bg-brand-500 px-2.5 py-1 text-xs font-semibold text-white hover:bg-brand-600 disabled:opacity-50"
+                            className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-brand-200 bg-brand-50/70 px-3 py-1.5 text-xs font-medium text-brand-700 hover:bg-brand-100 disabled:opacity-50 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-300 dark:hover:bg-brand-500/20 transition shadow-theme-xs whitespace-nowrap"
                           >
                             Soumettre
                           </button>
@@ -289,7 +291,7 @@ export const RapportsFraisView: React.FC = () => {
                   value={objet}
                   onChange={(e) => setObjet(e.target.value)}
                   placeholder="Ex: Frais de déplacement Cotonou - Parakou Février 2026"
-                  className="mt-1 w-full rounded-lg border border-gray-300 bg-white p-2 text-sm text-gray-900 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                  className="mt-1 w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
                 />
               </div>
 
@@ -303,7 +305,7 @@ export const RapportsFraisView: React.FC = () => {
                     required
                     value={periodeDebut}
                     onChange={(e) => setPeriodeDebut(e.target.value)}
-                    className="mt-1 w-full rounded-lg border border-gray-300 bg-white p-2 text-sm text-gray-900 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                    className="mt-1 w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
                   />
                 </div>
                 <div>
@@ -315,7 +317,7 @@ export const RapportsFraisView: React.FC = () => {
                     required
                     value={periodeFin}
                     onChange={(e) => setPeriodeFin(e.target.value)}
-                    className="mt-1 w-full rounded-lg border border-gray-300 bg-white p-2 text-sm text-gray-900 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                    className="mt-1 w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
                   />
                 </div>
               </div>
@@ -360,14 +362,14 @@ export const RapportsFraisView: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setIsModalCreateOpen(false)}
-                  className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
+                  className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800 transition shadow-theme-xs"
                 >
                   Annuler
                 </button>
                 <button
                   type="submit"
                   disabled={isCreating}
-                  className="rounded-lg bg-brand-500 px-4 py-2 text-sm font-medium text-white shadow hover:bg-brand-600 disabled:opacity-50"
+                  className="inline-flex items-center justify-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white shadow-theme-xs hover:bg-brand-600 disabled:opacity-50 transition"
                 >
                   {isCreating ? "Création..." : "Créer le rapport"}
                 </button>
@@ -535,14 +537,14 @@ export const RapportsFraisView: React.FC = () => {
                 <button
                   onClick={() => handleSoumettre(selectedRapport.id)}
                   disabled={isSubmitting}
-                  className="rounded-lg bg-brand-500 px-4 py-2 text-sm font-semibold text-white shadow hover:bg-brand-600 disabled:opacity-50"
+                  className="inline-flex items-center justify-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white shadow-theme-xs hover:bg-brand-600 disabled:opacity-50 transition"
                 >
                   {isSubmitting ? "Audit IA en cours..." : "Soumettre pour validation manager"}
                 </button>
               ) : <div />}
               <button
                 onClick={() => setIsDetailsOpen(false)}
-                className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
+                className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800 transition shadow-theme-xs"
               >
                 Fermer
               </button>

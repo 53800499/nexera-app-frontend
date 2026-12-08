@@ -96,7 +96,7 @@ export function ExecutiveCockpitBanner({
         <div className="flex flex-wrap items-center gap-2.5">
           <Link
             href="/factures/nouvelle"
-            className="inline-flex items-center gap-2 rounded-xl bg-brand-500 px-4 py-2.5 text-sm font-semibold text-white shadow-md shadow-brand-500/20 transition-all hover:bg-brand-400 hover:shadow-brand-500/40 active:scale-95"
+            className="inline-flex items-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white shadow-md shadow-brand-500/20 transition-all hover:bg-brand-400 hover:shadow-brand-500/40 active:scale-95 justify-center transition shadow-theme-xs"
           >
             <Plus className="h-4 w-4" aria-hidden="true" />
             <span>Nouvelle Facture</span>

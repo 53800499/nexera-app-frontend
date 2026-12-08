@@ -43,7 +43,7 @@ export default function CatalogItemDetailsPage({ id }: { id: string }) {
             action={
               <Link
                 href="/catalogue"
-                className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300"
+                className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 transition shadow-theme-xs"
               >
                 Retour à la liste
               </Link>
@@ -58,7 +58,7 @@ export default function CatalogItemDetailsPage({ id }: { id: string }) {
             action={
               <Link
                 href="/catalogue"
-                className="rounded-lg bg-brand-500 px-4 py-2 text-sm font-medium text-white hover:bg-brand-600"
+                className="inline-flex items-center justify-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-600 transition shadow-theme-xs"
               >
                 Retour à la liste
               </Link>
@@ -83,13 +83,13 @@ export default function CatalogItemDetailsPage({ id }: { id: string }) {
                     <>
                       <Link
                         href={`/catalogue/${itemQuery.data.id}/modifier`}
-                        className="rounded-lg bg-brand-500 px-4 py-2 text-sm font-medium text-white hover:bg-brand-600"
+                        className="inline-flex items-center justify-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-600 transition shadow-theme-xs"
                       >
                         Modifier
                       </Link>
                       <button
                         type="button"
-                        className="rounded-lg border border-error-300 px-4 py-2 text-sm font-medium text-error-600 hover:bg-error-50 dark:border-error-500/40"
+                        className="inline-flex items-center justify-center gap-2 rounded-lg border border-error-300 px-4 py-2.5 text-sm font-medium text-error-600 hover:bg-error-50 dark:border-error-500/40 transition"
                         onClick={() =>
                           void runAction({
                             confirm: {
@@ -124,7 +124,7 @@ export default function CatalogItemDetailsPage({ id }: { id: string }) {
                   ) : (
                     <button
                       type="button"
-                      className="rounded-lg border border-success-300 px-4 py-2 text-sm font-medium text-success-600 hover:bg-success-50 dark:border-success-500/40"
+                      className="inline-flex items-center justify-center gap-2 rounded-lg border border-success-300 px-4 py-2.5 text-sm font-medium text-success-600 hover:bg-success-50 dark:border-success-500/40 transition"
                       onClick={() =>
                         void runAction({
                           confirm: {

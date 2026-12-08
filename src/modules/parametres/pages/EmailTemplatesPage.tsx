@@ -128,7 +128,7 @@ export default function EmailTemplatesPage() {
                 setShowTestForm(!showTestForm);
                 setTestResult(null);
               }}
-              className="rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-xs font-semibold text-gray-700 shadow-xs hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700 transition"
+              className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 shadow-theme-xs hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700 transition"
             >
               {showTestForm ? "Fermer le test" : "Tester l'envoi d'e-mail"}
             </button>
@@ -136,7 +136,7 @@ export default function EmailTemplatesPage() {
               type="button"
               onClick={checkMailStatus}
               disabled={isCheckingMail}
-              className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-xs font-medium text-gray-600 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 transition"
+              className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-600 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 transition shadow-theme-xs"
             >
               Rafraîchir
             </button>
@@ -155,12 +155,12 @@ export default function EmailTemplatesPage() {
                 placeholder="Entrez une adresse e-mail destinataire (ex: contact@societe.com)"
                 value={testEmail}
                 onChange={(e) => setTestEmail(e.target.value)}
-                className="w-full max-w-md rounded-lg border border-gray-300 px-3 py-2 text-xs text-gray-900 placeholder-gray-400 focus:border-blue-500 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                className="w-full max-w-md h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
               />
               <button
                 type="submit"
                 disabled={isSendingTest}
-                className="inline-flex items-center justify-center rounded-lg bg-blue-600 px-4 py-2 text-xs font-semibold text-white shadow-xs hover:bg-blue-500 disabled:opacity-60 transition"
+                className="inline-flex items-center justify-center rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white shadow-theme-xs hover:bg-brand-600 disabled:opacity-60 transition"
               >
                 {isSendingTest ? "Envoi en cours..." : "Envoyer le test"}
               </button>

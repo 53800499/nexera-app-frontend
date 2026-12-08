@@ -92,7 +92,7 @@ export function DeontologieView() {
           <button
             type="button"
             onClick={() => setIsConflitModalOpen(true)}
-            className="inline-flex items-center justify-center rounded-lg bg-rose-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-rose-700 focus:outline-none"
+            className="inline-flex items-center justify-center rounded-lg bg-rose-600 px-4 py-2.5 text-sm font-medium text-white shadow-theme-xs hover:bg-rose-700 focus:outline-hidden transition"
           >
             ⚠️ Déclarer un Conflit d'Intérêt
           </button>
@@ -289,7 +289,7 @@ export function DeontologieView() {
                     rows={3}
                     placeholder="Décrivez précisément la situation de conflit d'intérêt..."
                     required
-                    className="mt-1 block w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-brand-500 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                    className="mt-1 w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 block"
                   />
                 </div>
 
@@ -297,14 +297,14 @@ export function DeontologieView() {
                   <button
                     type="button"
                     onClick={() => setIsConflitModalOpen(false)}
-                    className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300"
+                    className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 transition shadow-theme-xs"
                   >
                     Annuler
                   </button>
                   <button
                     type="submit"
                     disabled={declareConflitMutation.isPending}
-                    className="rounded-lg bg-rose-600 px-4 py-2 text-sm font-medium text-white hover:bg-rose-700 disabled:opacity-50"
+                    className="inline-flex items-center justify-center gap-2 rounded-lg bg-rose-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-rose-700 disabled:opacity-50 transition"
                   >
                     {declareConflitMutation.isPending ? "Enregistrement..." : "Déclarer"}
                   </button>
@@ -355,7 +355,7 @@ export function DeontologieView() {
                     onChange={(e) => setCommentaireDecision(e.target.value)}
                     rows={2}
                     placeholder="Justifiez la décision arbitrale..."
-                    className="mt-1 block w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-brand-500 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                    className="mt-1 w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 block"
                   />
                 </div>
 
@@ -363,14 +363,14 @@ export function DeontologieView() {
                   <button
                     type="button"
                     onClick={() => setIsArbitrageModalOpen(false)}
-                    className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300"
+                    className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 transition shadow-theme-xs"
                   >
                     Annuler
                   </button>
                   <button
                     type="submit"
                     disabled={arbitrerConflitMutation.isPending}
-                    className="rounded-lg bg-brand-500 px-4 py-2 text-sm font-medium text-white hover:bg-brand-600 disabled:opacity-50"
+                    className="inline-flex items-center justify-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-600 disabled:opacity-50 transition shadow-theme-xs"
                   >
                     {arbitrerConflitMutation.isPending ? "Arbitrage..." : "Appliquer la Décision"}
                   </button>

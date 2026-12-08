@@ -189,7 +189,7 @@ export function DashboardPeriodPresets({
 
           <button
             type="submit"
-            className="rounded-lg bg-brand-500 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-brand-600"
+            className="inline-flex items-center justify-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-brand-600 shadow-theme-xs"
           >
             Appliquer l&apos;intervalle
           </button>
@@ -197,7 +197,7 @@ export function DashboardPeriodPresets({
           <button
             type="button"
             onClick={() => setShowCustomPicker(false)}
-            className="rounded-lg border border-gray-300 px-3 py-2 text-xs font-medium text-gray-600 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
+            className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-600 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800 transition shadow-theme-xs"
           >
             Fermer
           </button>

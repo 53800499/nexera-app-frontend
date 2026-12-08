@@ -109,7 +109,7 @@ export const ContextualHelpDrawer: React.FC = () => {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Rechercher une autre procédure (TVA, AIB, Patente, Paie...)"
-                className="w-full rounded-lg border border-gray-200 bg-white px-3 py-2 pl-9 text-xs text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                className="w-full h-11 rounded-lg border border-gray-300 bg-white py-2.5 pr-4 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 pl-9"
               />
               <span className="absolute left-3 top-2.5 text-xs text-gray-400">🔍</span>
               {searchQuery && (
@@ -280,7 +280,7 @@ export const ContextualHelpDrawer: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => setFeedbackGiven("positive")}
-                        className="inline-flex items-center gap-1.5 rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-300 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 transition shadow-xs"
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-300 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 transition shadow-theme-xs justify-center"
                       >
                         <span>👍</span>
                         <span>Oui, parfaitement</span>
@@ -288,7 +288,7 @@ export const ContextualHelpDrawer: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => setFeedbackGiven("negative")}
-                        className="inline-flex items-center gap-1.5 rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-rose-50 hover:text-rose-700 hover:border-rose-300 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 transition shadow-xs"
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-rose-50 hover:text-rose-700 hover:border-rose-300 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 transition shadow-theme-xs justify-center"
                       >
                         <span>👎</span>
                         <span>Non, pas assez clair</span>

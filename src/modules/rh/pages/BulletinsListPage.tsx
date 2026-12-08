@@ -102,7 +102,7 @@ export default function BulletinsListPage() {
                 <th className="px-6 py-4 text-right">Net Imposable</th>
                 <th className="px-6 py-4 text-right">Net à Payer</th>
                 <th className="px-6 py-4">Statut</th>
-                <th className="px-6 py-4 text-right">Actions</th>
+                <th className="px-6 py-4 text-right whitespace-nowrap">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
@@ -167,15 +167,15 @@ export default function BulletinsListPage() {
                         );
                       })()}
                     </td>
-                    <td className="px-6 py-4 text-right">
-                      <div className="flex items-center justify-end gap-1.5">
+                    <td className="px-6 py-4 text-right whitespace-nowrap">
+                      <div className="inline-flex items-center justify-end gap-1.5">
                         <button
                           type="button"
                           onClick={() => {
                             setSelectedBulletinId(b.id);
                             setIsModalOpen(true);
                           }}
-                          className="inline-flex items-center gap-1 rounded-lg bg-brand-50 px-2.5 py-1.5 text-xs font-semibold text-brand-600 hover:bg-brand-100 dark:bg-brand-950/60 dark:text-brand-400 transition-colors shadow-2xs"
+                          className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-brand-200 bg-brand-50/70 px-3 py-1.5 text-xs font-medium text-brand-700 hover:bg-brand-100 disabled:opacity-50 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-300 dark:hover:bg-brand-500/20 transition shadow-theme-xs whitespace-nowrap"
                         >
                           <EyeIcon className="h-5 w-5 shrink-0" />
                           <span>Détails</span>
@@ -185,7 +185,7 @@ export default function BulletinsListPage() {
                           onClick={() => downloadPdf(b)}
                           disabled={isExporting}
                           title="Télécharger le fichier PDF"
-                          className="inline-flex items-center gap-1 rounded-lg border border-gray-200 bg-white px-2 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-750 transition-colors shadow-2xs"
+                          className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700 transition shadow-theme-xs whitespace-nowrap"
                         >
                           <DownloadIcon className="h-5 w-5 shrink-0 text-brand-600" />
                           <span>PDF</span>

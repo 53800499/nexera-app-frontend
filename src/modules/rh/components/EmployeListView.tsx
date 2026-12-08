@@ -104,7 +104,7 @@ export const EmployeListView: React.FC = () => {
         </div>
         <button
           onClick={() => setIsCreateOpen(true)}
-          className="inline-flex items-center gap-2 rounded-xl bg-brand-500 px-4 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-brand-600 focus:outline-hidden focus:ring-2 focus:ring-brand-500 transition-all active:scale-[0.98]"
+          className="inline-flex items-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white shadow-theme-xs hover:bg-brand-600 focus:outline-hidden transition-all active:scale-[0.98] justify-center"
         >
           <PlusIcon className="h-4 w-4 shrink-0 stroke-2" />
           <span>Nouveau Salarié</span>
@@ -119,7 +119,7 @@ export const EmployeListView: React.FC = () => {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Rechercher par nom, matricule, email, IFU..."
-            className="w-full rounded-xl border border-gray-300 py-2 pl-9 pr-4 text-sm dark:border-gray-700 dark:bg-gray-800 dark:text-white focus:border-brand-500 focus:ring-2 focus:ring-brand-500 outline-hidden"
+            className="w-full h-11 rounded-lg border border-gray-300 bg-white py-2.5 pr-4 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 pl-9 pr-4"
           />
           <span className="absolute left-3 top-2.5 text-gray-400">
             <Search className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -173,7 +173,7 @@ export const EmployeListView: React.FC = () => {
                 <th className="px-6 py-4">Poste & Département</th>
                 <th className="px-6 py-4">Contact</th>
                 <th className="px-6 py-4">Statut</th>
-                <th className="px-6 py-4 text-right">Actions</th>
+                <th className="px-6 py-4 text-right whitespace-nowrap">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
@@ -204,7 +204,7 @@ export const EmployeListView: React.FC = () => {
                     <p className="mt-1 text-xs text-gray-400">Commencez par ajouter votre premier collaborateur.</p>
                     <button
                       onClick={() => setIsCreateOpen(true)}
-                      className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-brand-500 px-3.5 py-1.5 text-xs font-medium text-white hover:bg-brand-600 shadow-2xs"
+                      className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-brand-500 px-3.5 py-1.5 text-xs font-medium text-white hover:bg-brand-600 shadow-theme-xs justify-center transition"
                     >
                       <PlusIcon className="h-3.5 w-3.5 shrink-0" />
                       <span>Nouveau Salarié</span>
@@ -274,15 +274,15 @@ export const EmployeListView: React.FC = () => {
                           );
                         })()}
                       </td>
-                      <td className="px-6 py-4 text-right">
-                        <div className="flex items-center justify-end">
+                      <td className="px-6 py-4 text-right whitespace-nowrap">
+                        <div className="inline-flex items-center justify-end">
                           {/* Fiche 360° */}
                           <button
                             onClick={() => {
                               setSelectedEmploye(emp);
                               setIs360Open(true);
                             }}
-                            className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-gray-500 hover:bg-gray-200 hover:text-brand-800 dark:text-gray-400 dark:hover:bg-gray-800 transition-colors"
+                            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-brand-200 bg-brand-50/70 text-brand-600 hover:bg-brand-100 disabled:opacity-50 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-400 dark:hover:bg-brand-500/20 transition shadow-theme-xs"
                             title="Voir la fiche 360° et le dossier complet"
                           >
                             <EyeIcon className="h-5 w-5 shrink-0" />
@@ -291,7 +291,7 @@ export const EmployeListView: React.FC = () => {
                           {/* Nouveau Contrat */}
                           <button
                             onClick={() => handleOpenNewContract(emp)}
-                            className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-purple-500 hover:bg-gray-200 hover:text-purple-800 dark:text-gray-400 dark:hover:bg-gray-800 transition-colors"
+                            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-brand-200 bg-brand-50/70 text-brand-600 hover:bg-brand-100 disabled:opacity-50 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-400 dark:hover:bg-brand-500/20 transition shadow-theme-xs"
                             title="Créer un contrat de travail"
                           >
                             <DocsIcon className="h-6 w-6 shrink-0" />
@@ -300,7 +300,7 @@ export const EmployeListView: React.FC = () => {
                           {/* Modifier Salarié */}
                           <button
                             onClick={() => handleOpenEdit(emp)}
-                            className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-brand-500 hover:bg-gray-200 hover:text-brand-800 dark:text-gray-400 dark:hover:bg-gray-800 transition-colors"
+                            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-brand-200 bg-brand-50/70 text-brand-600 hover:bg-brand-100 disabled:opacity-50 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-400 dark:hover:bg-brand-500/20 transition shadow-theme-xs"
                             title="Modifier les coordonnées et informations"
                           >
                             <PencilIcon className="h-5 w-5 shrink-0" />
@@ -309,7 +309,7 @@ export const EmployeListView: React.FC = () => {
                           {/* Archiver / Supprimer */}
                           <button
                             onClick={() => handleDeleteEmploye(emp)}
-                            className="flex h-8 w-8 items-center justify-center rounded-lg text-red-500 hover:bg-red-100 hover:text-red-800 dark:text-gray-400 dark:hover:bg-red-950/30 transition-colors"
+                            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-rose-200 bg-rose-50/70 text-rose-600 hover:bg-rose-100 disabled:opacity-50 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-400 dark:hover:bg-rose-500/20 transition shadow-theme-xs"
                             title="Archiver le collaborateur"
                           >
                             <TrashBinIcon className="h-5 w-5 shrink-0" />

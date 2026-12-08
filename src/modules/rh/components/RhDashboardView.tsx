@@ -81,13 +81,13 @@ export const RhDashboardView: React.FC = () => {
         <div className="flex flex-wrap gap-3">
           <Link
             href="/rh/employes"
-            className="inline-flex items-center rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-brand-600 transition-colors"
+            className="inline-flex items-center rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white shadow-theme-xs hover:bg-brand-600 transition-colors justify-center transition"
           >
             + Nouveau Salarié
           </Link>
           <Link
             href="/rh/paie"
-            className="inline-flex items-center rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700 transition-colors"
+            className="inline-flex items-center rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700 transition-colors justify-center transition shadow-theme-xs"
           >
             Cycles de Paie
           </Link>
@@ -323,7 +323,7 @@ export const RhDashboardView: React.FC = () => {
               </div>
               <Link
                 href={`/rh/paie/${dernierCycle.id}`}
-                className="mt-2 block w-full rounded-xl bg-brand-500/10 py-2.5 text-center text-sm font-medium text-brand-600 hover:bg-brand-500/20 dark:bg-brand-400/10 dark:text-brand-400"
+                className="inline-flex items-center justify-center gap-2 mt-2 block w-full rounded-lg bg-brand-500/10 py-2.5 text-center text-sm font-medium text-brand-600 hover:bg-brand-500/20 dark:bg-brand-400/10 dark:text-brand-400 transition shadow-theme-xs"
               >
                 Ouvrir le cycle de paie →
               </Link>

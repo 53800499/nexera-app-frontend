@@ -262,7 +262,7 @@ export default function PlatformTenantsPage() {
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Rechercher par nom ou UUID..."
-                className="w-full rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 pl-9 pr-3 py-2 text-xs text-gray-800 dark:text-gray-200 focus:outline-none focus:ring-1 focus:ring-brand-500"
+                className="w-full h-11 rounded-lg border border-gray-300 bg-white py-2.5 pr-4 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 pl-9 pr-3"
               />
             </div>
             <Button size="sm" variant="primary">
@@ -361,15 +361,15 @@ export default function PlatformTenantsPage() {
                     <TableCell className="py-3.5 px-4 text-gray-500 dark:text-gray-400">
                       {new Date(t.createdAt).toLocaleDateString('fr-FR')}
                     </TableCell>
-                    <TableCell className="py-3.5 px-4 text-right">
-                      <div className="flex flex-wrap sm:flex-nowrap items-center justify-end gap-1.5">
-                        <Button
-                          size="sm"
-                          variant="outline"
+                    <TableCell className="py-3.5 px-4 text-right whitespace-nowrap">
+                      <div className="inline-flex flex-wrap sm:flex-nowrap items-center justify-end gap-1.5">
+                        <button
+                          type="button"
                           onClick={() => handleOpenDetail(t.id)}
+                          className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700 transition shadow-theme-xs whitespace-nowrap"
                         >
-                          Détails & Quotas
-                        </Button>
+                          Détails &amp; Quotas
+                        </button>
 
                         {t.status === 'ACTIVE' ? (
                           <button
@@ -378,7 +378,7 @@ export default function PlatformTenantsPage() {
                               setSuspendingId(t.id);
                               setSuspendReason('');
                             }}
-                            className="rounded-lg px-2.5 py-1.5 text-xs font-medium text-error-600 hover:bg-error-50 dark:text-error-400 dark:hover:bg-error-500/10 transition"
+                            className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50/70 px-3 py-1.5 text-xs font-medium text-rose-700 hover:bg-rose-100 disabled:opacity-50 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300 dark:hover:bg-rose-500/20 transition shadow-theme-xs whitespace-nowrap"
                           >
                             Suspendre
                           </button>
@@ -387,7 +387,7 @@ export default function PlatformTenantsPage() {
                             type="button"
                             onClick={() => handleActivate(t)}
                             disabled={processing}
-                            className="rounded-lg px-2.5 py-1.5 text-xs font-medium text-success-600 hover:bg-success-50 dark:text-success-400 dark:hover:bg-success-500/10 transition"
+                            className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50/70 px-3 py-1.5 text-xs font-medium text-emerald-700 hover:bg-emerald-100 disabled:opacity-50 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300 dark:hover:bg-emerald-500/20 transition shadow-theme-xs whitespace-nowrap"
                           >
                             Réactiver
                           </button>
@@ -445,7 +445,7 @@ export default function PlatformTenantsPage() {
                 placeholder="Ex: ACME SARL, Cabinet Alpha..."
                 value={createForm.name}
                 onChange={(e) => setCreateForm({ ...createForm, name: e.target.value })}
-                className="w-full rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 px-3 py-2 text-gray-800 dark:text-gray-200 focus:outline-none focus:ring-1 focus:ring-brand-500"
+                className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
               />
             </div>
 
@@ -467,7 +467,7 @@ export default function PlatformTenantsPage() {
                 min={1}
                 value={createForm.maxUsers || 10}
                 onChange={(e) => setCreateForm({ ...createForm, maxUsers: Number(e.target.value) })}
-                className="w-full rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 px-3 py-2 text-gray-800 dark:text-gray-200 focus:outline-none"
+                className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
               />
             </div>
 
@@ -478,7 +478,7 @@ export default function PlatformTenantsPage() {
                 min={1}
                 value={createForm.storageLimitGb || 5}
                 onChange={(e) => setCreateForm({ ...createForm, storageLimitGb: Number(e.target.value) })}
-                className="w-full rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 px-3 py-2 text-gray-800 dark:text-gray-200 focus:outline-none"
+                className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
               />
             </div>
           </div>
@@ -524,7 +524,7 @@ export default function PlatformTenantsPage() {
                   required
                   value={createForm.adminFirstName}
                   onChange={(e) => setCreateForm({ ...createForm, adminFirstName: e.target.value })}
-                  className="w-full rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 px-3 py-2 text-gray-800 dark:text-gray-200 focus:outline-none focus:ring-1 focus:ring-brand-500"
+                  className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
                 />
               </div>
               <div className="space-y-1">
@@ -534,7 +534,7 @@ export default function PlatformTenantsPage() {
                   required
                   value={createForm.adminLastName}
                   onChange={(e) => setCreateForm({ ...createForm, adminLastName: e.target.value })}
-                  className="w-full rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 px-3 py-2 text-gray-800 dark:text-gray-200 focus:outline-none focus:ring-1 focus:ring-brand-500"
+                  className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
                 />
               </div>
               <div className="sm:col-span-2 space-y-1">
@@ -545,7 +545,7 @@ export default function PlatformTenantsPage() {
                   placeholder="admin@entreprise.com"
                   value={createForm.adminEmail}
                   onChange={(e) => setCreateForm({ ...createForm, adminEmail: e.target.value })}
-                  className="w-full rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 px-3 py-2 text-gray-800 dark:text-gray-200 focus:outline-none focus:ring-1 focus:ring-brand-500"
+                  className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
                 />
               </div>
               <div className="sm:col-span-2 space-y-1">
@@ -557,7 +557,7 @@ export default function PlatformTenantsPage() {
                   placeholder="Généré par défaut si vide..."
                   value={createForm.adminPassword || ''}
                   onChange={(e) => setCreateForm({ ...createForm, adminPassword: e.target.value })}
-                  className="w-full rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 px-3 py-2 text-gray-800 dark:text-gray-200 focus:outline-none focus:ring-1 focus:ring-brand-500"
+                  className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
                 />
               </div>
             </div>
@@ -667,7 +667,7 @@ export default function PlatformTenantsPage() {
                         min={1}
                         value={quotaMaxUsers}
                         onChange={(e) => setQuotaMaxUsers(Number(e.target.value))}
-                        className="w-full rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 px-3 py-1.5 text-gray-800 dark:text-gray-200 focus:outline-none"
+                        className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
                       />
                     </div>
                     <div className="space-y-1">
@@ -677,7 +677,7 @@ export default function PlatformTenantsPage() {
                         min={1}
                         value={quotaStorageGb}
                         onChange={(e) => setQuotaStorageGb(Number(e.target.value))}
-                        className="w-full rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 px-3 py-1.5 text-gray-800 dark:text-gray-200 focus:outline-none"
+                        className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
                       />
                     </div>
                   </div>
@@ -774,7 +774,7 @@ export default function PlatformTenantsPage() {
                 value={suspendReason}
                 onChange={(e) => setSuspendReason(e.target.value)}
                 placeholder="Ex: Impayé persistant, non-respect des CGU..."
-                className="w-full rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 p-2.5 text-gray-800 dark:text-gray-200 focus:outline-none focus:ring-1 focus:ring-error-500"
+                className="w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 focus:ring-error-500"
               />
             </div>
 

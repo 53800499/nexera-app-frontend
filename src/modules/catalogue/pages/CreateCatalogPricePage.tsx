@@ -43,7 +43,7 @@ export default function CreateCatalogPricePage({ itemId }: { itemId: string }) {
             action={
               <Link
                 href="/catalogue"
-                className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300"
+                className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 transition shadow-theme-xs"
               >
                 Retour au catalogue
               </Link>
@@ -69,7 +69,7 @@ export default function CreateCatalogPricePage({ itemId }: { itemId: string }) {
                 action={
                   <Link
                     href={`/catalogue/${itemId}`}
-                    className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300"
+                    className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 transition shadow-theme-xs"
                   >
                     Voir la fiche
                   </Link>

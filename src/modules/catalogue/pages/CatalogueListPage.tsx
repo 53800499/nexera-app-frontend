@@ -38,14 +38,14 @@ export default function CatalogueListPage() {
           {canManageCatalogue && tab === "items" ? (
             <Link
               href="/catalogue/nouveau"
-              className="rounded-lg bg-brand-500 px-4 py-2 text-sm font-medium text-white hover:bg-brand-600"
+              className="inline-flex items-center justify-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-600 transition shadow-theme-xs"
             >
               Nouvel article
             </Link>
           ) : canManageCatalogue && tab === "categories" ? (
             <Link
               href="/catalogue/categories/nouveau"
-              className="rounded-lg bg-brand-500 px-4 py-2 text-sm font-medium text-white hover:bg-brand-600"
+              className="inline-flex items-center justify-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-600 transition shadow-theme-xs"
             >
               Nouvelle catégorie
             </Link>
@@ -95,7 +95,7 @@ export default function CatalogueListPage() {
               </div>
               <button
                 type="submit"
-                className="rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium hover:bg-gray-50 dark:border-gray-700 dark:hover:bg-gray-800"
+                className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium hover:bg-gray-50 dark:border-gray-700 dark:hover:bg-gray-800 transition shadow-theme-xs text-gray-700 dark:text-gray-300"
               >
                 Rechercher
               </button>

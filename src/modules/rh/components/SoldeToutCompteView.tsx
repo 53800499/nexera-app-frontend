@@ -164,7 +164,7 @@ export const SoldeToutCompteView: React.FC = () => {
         </div>
         <button
           onClick={() => setIsCreateOpen(true)}
-          className="inline-flex items-center gap-2 rounded-xl bg-brand-500 px-4 py-2.5 text-sm font-medium text-white shadow-xs hover:bg-brand-600 focus:outline-hidden focus:ring-2 focus:ring-brand-500 transition-all active:scale-[0.98]"
+          className="inline-flex items-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white shadow-theme-xs hover:bg-brand-600 focus:outline-hidden transition-all active:scale-[0.98] justify-center"
         >
           <span className="text-base font-bold leading-none">+</span>
           <span>Établir un Solde de Tout Compte</span>
@@ -206,7 +206,7 @@ export const SoldeToutCompteView: React.FC = () => {
                 <th className="px-6 py-4 text-right">Indemnité Congés</th>
                 <th className="px-6 py-4 text-right">Net Total Dû</th>
                 <th className="px-6 py-4">Signature</th>
-                <th className="px-6 py-4 text-right">Actions</th>
+                <th className="px-6 py-4 text-right whitespace-nowrap">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
@@ -237,7 +237,7 @@ export const SoldeToutCompteView: React.FC = () => {
                     <p className="mt-1 text-xs text-gray-400">Établissez le règlement d'un contrat clôturé ou résilié.</p>
                     <button
                       onClick={() => setIsCreateOpen(true)}
-                      className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-brand-500 px-3.5 py-1.5 text-xs font-medium text-white hover:bg-brand-600 shadow-2xs"
+                      className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-brand-500 px-3.5 py-1.5 text-xs font-medium text-white hover:bg-brand-600 shadow-theme-xs justify-center transition"
                     >
                       <PlusIcon className="h-3.5 w-3.5 shrink-0" />
                       <span>Établir un Solde de Tout Compte</span>
@@ -278,8 +278,8 @@ export const SoldeToutCompteView: React.FC = () => {
                         );
                       })()}
                     </td>
-                    <td className="px-6 py-4 text-right">
-                      <div className="flex items-center justify-end gap-2">
+                    <td className="px-6 py-4 text-right whitespace-nowrap">
+                      <div className="inline-flex items-center justify-end gap-1.5">
                         <a
                           href={`/rh/comptabilite?tab=stc&stcId=${s.id}`}
                           className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700 transition-colors shadow-2xs"
@@ -291,7 +291,7 @@ export const SoldeToutCompteView: React.FC = () => {
                         {s.statutSignature !== "SIGNE_SANS_RESERVE" ? (
                           <button
                             onClick={() => handleSign(s.id)}
-                            className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-50 px-2.5 py-1.5 text-xs font-semibold text-emerald-700 hover:bg-emerald-100 dark:bg-emerald-950/60 dark:text-emerald-300 dark:hover:bg-emerald-900/60 transition-colors"
+                            className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50/70 px-3 py-1.5 text-xs font-medium text-emerald-700 hover:bg-emerald-100 disabled:opacity-50 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300 dark:hover:bg-emerald-500/20 transition shadow-theme-xs whitespace-nowrap"
                           >
                             <PencilIcon className="h-3.5 w-3.5 shrink-0" />
                             <span>Signer</span>
@@ -346,7 +346,7 @@ export const SoldeToutCompteView: React.FC = () => {
               required
               value={form.dateEtablissement}
               onChange={(e) => setForm({ ...form, dateEtablissement: e.target.value })}
-              className="w-full rounded-xl border border-gray-300 p-2.5 text-sm dark:bg-gray-800 dark:border-gray-700 dark:text-white focus:ring-2 focus:ring-brand-500 outline-hidden"
+              className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
             />
           </div>
           <div className="grid grid-cols-2 gap-3 text-xs">
@@ -357,7 +357,7 @@ export const SoldeToutCompteView: React.FC = () => {
                 min={0}
                 value={form.montantDernierSalaireNet}
                 onChange={(e) => setForm({ ...form, montantDernierSalaireNet: parseFloat(e.target.value) || 0 })}
-                className="w-full rounded-xl border border-gray-300 p-2.5 dark:bg-gray-800 dark:border-gray-700 dark:text-white font-mono font-semibold"
+                className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 font-mono font-semibold"
               />
             </div>
             <div>
@@ -367,7 +367,7 @@ export const SoldeToutCompteView: React.FC = () => {
                 min={0}
                 value={form.montantIndemnitePreavisNet}
                 onChange={(e) => setForm({ ...form, montantIndemnitePreavisNet: parseFloat(e.target.value) || 0 })}
-                className="w-full rounded-xl border border-gray-300 p-2.5 dark:bg-gray-800 dark:border-gray-700 dark:text-white font-mono font-semibold"
+                className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 font-mono font-semibold"
               />
             </div>
             <div>
@@ -377,7 +377,7 @@ export const SoldeToutCompteView: React.FC = () => {
                 min={0}
                 value={form.montantIndemniteLicenciementNet}
                 onChange={(e) => setForm({ ...form, montantIndemniteLicenciementNet: parseFloat(e.target.value) || 0 })}
-                className="w-full rounded-xl border border-gray-300 p-2.5 dark:bg-gray-800 dark:border-gray-700 dark:text-white font-mono font-semibold"
+                className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 font-mono font-semibold"
               />
             </div>
             <div>
@@ -387,7 +387,7 @@ export const SoldeToutCompteView: React.FC = () => {
                 min={0}
                 value={form.montantIndemniteCongesPayesNet}
                 onChange={(e) => setForm({ ...form, montantIndemniteCongesPayesNet: parseFloat(e.target.value) || 0 })}
-                className="w-full rounded-xl border border-gray-300 p-2.5 dark:bg-gray-800 dark:border-gray-700 dark:text-white font-mono font-semibold"
+                className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 font-mono font-semibold"
               />
             </div>
           </div>
@@ -396,14 +396,14 @@ export const SoldeToutCompteView: React.FC = () => {
               type="button"
               disabled={isSubmitting}
               onClick={() => setIsCreateOpen(false)}
-              className="rounded-xl border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800 transition-colors"
+              className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800 transition-colors shadow-theme-xs"
             >
               Annuler
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="inline-flex items-center gap-2 rounded-xl bg-brand-500 px-5 py-2 text-sm font-semibold text-white hover:bg-brand-600 shadow-xs disabled:opacity-50 transition-all active:scale-[0.98]"
+              className="inline-flex items-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-600 shadow-theme-xs disabled:opacity-50 transition-all active:scale-[0.98] justify-center"
             >
               {isSubmitting && (
                 <div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />

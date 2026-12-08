@@ -48,10 +48,10 @@ function PriceRow({
         </span>
       </td>
       {canManage ? (
-        <td className="px-4 py-3">
+        <td className="px-4 py-3 whitespace-nowrap text-right">
           <Link
             href={`/catalogue/${itemId}/tarifs/${price.id}/modifier`}
-            className="rounded border border-brand-300 px-2 py-1 text-xs text-brand-600 hover:bg-brand-50 dark:border-brand-500/40 dark:text-brand-400"
+            className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-brand-200 bg-brand-50/70 px-3 py-1.5 text-xs font-medium text-brand-700 hover:bg-brand-100 disabled:opacity-50 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-300 dark:hover:bg-brand-500/20 transition shadow-theme-xs whitespace-nowrap"
           >
             Modifier
           </Link>
@@ -79,7 +79,7 @@ export function CatalogItemPricesSection({ itemId, canManage }: Props) {
         {canManage ? (
           <Link
             href={`/catalogue/${itemId}/tarifs/nouveau`}
-            className="rounded-lg bg-brand-500 px-4 py-2 text-sm font-medium text-white hover:bg-brand-600"
+            className="inline-flex items-center justify-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-600 transition shadow-theme-xs"
           >
             Ajouter un tarif
           </Link>
@@ -94,7 +94,7 @@ export function CatalogItemPricesSection({ itemId, canManage }: Props) {
               <th className="px-4 py-3">Prix HT</th>
               <th className="px-4 py-3">Validité</th>
               <th className="px-4 py-3">Statut</th>
-              {canManage ? <th className="px-4 py-3">Actions</th> : null}
+              {canManage ? <th className="px-4 py-3 text-right whitespace-nowrap">Actions</th> : null}
             </tr>
           </thead>
           <tbody>

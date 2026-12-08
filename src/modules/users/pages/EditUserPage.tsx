@@ -41,7 +41,7 @@ export default function EditUserPage({ id }: { id: string }) {
         action={
           <Link
             href="/utilisateurs"
-            className="rounded-lg border border-gray-300 px-4 py-2 text-sm"
+            className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium transition shadow-theme-xs"
           >
             Retour à la liste
           </Link>
@@ -58,7 +58,7 @@ export default function EditUserPage({ id }: { id: string }) {
         action={
           <Link
             href="/utilisateurs"
-            className="rounded-lg bg-brand-500 px-4 py-2 text-sm text-white"
+            className="inline-flex items-center justify-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm text-white font-medium transition shadow-theme-xs"
           >
             Retour à la liste
           </Link>

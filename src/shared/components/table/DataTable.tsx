@@ -59,15 +59,23 @@ export function DataTable<T>({
     <Table className={tableClassName}>
       <TableHeader className={headerClassName}>
         <TableRow>
-          {columns.map((column) => (
-            <TableCell
-              key={column.key}
-              isHeader
-              className={`${DEFAULT_HEADER_CELL_CLASS} ${column.className ?? ""} ${column.headerClassName ?? ""}`}
-            >
-              {column.header}
-            </TableCell>
-          ))}
+          {columns.map((column) => {
+            const isActionsCol =
+              column.key === "actions" ||
+              column.header === "Actions" ||
+              column.header === "Action";
+            const headerLabel =
+              column.header === "Action" ? "Actions" : column.header;
+            return (
+              <TableCell
+                key={column.key}
+                isHeader
+                className={`${DEFAULT_HEADER_CELL_CLASS} ${isActionsCol ? "text-right whitespace-nowrap" : ""} ${column.className ?? ""} ${column.headerClassName ?? ""}`}
+              >
+                {headerLabel}
+              </TableCell>
+            );
+          })}
         </TableRow>
       </TableHeader>
 
@@ -81,18 +89,24 @@ export function DataTable<T>({
         ) : (
           data.map((row, rowIndex) => (
             <TableRow key={rowKey(row, rowIndex)} className={rowClassName?.(row, rowIndex)}>
-              {columns.map((column) => (
-                <TableCell
-                  key={`${column.key}-${rowIndex}`}
-                  className={`${DEFAULT_BODY_CELL_CLASS} ${column.className ?? ""} ${column.cellClassName ?? ""}`}
-                >
-                  {column.render
-                    ? column.render(row, rowIndex)
-                    : column.accessor
-                      ? column.accessor(row)
-                      : null}
-                </TableCell>
-              ))}
+              {columns.map((column) => {
+                const isActionsCol =
+                  column.key === "actions" ||
+                  column.header === "Actions" ||
+                  column.header === "Action";
+                return (
+                  <TableCell
+                    key={`${column.key}-${rowIndex}`}
+                    className={`${DEFAULT_BODY_CELL_CLASS} ${isActionsCol ? "text-right whitespace-nowrap" : ""} ${column.className ?? ""} ${column.cellClassName ?? ""}`}
+                  >
+                    {column.render
+                      ? column.render(row, rowIndex)
+                      : column.accessor
+                        ? column.accessor(row)
+                        : null}
+                  </TableCell>
+                );
+              })}
             </TableRow>
           ))
         )}

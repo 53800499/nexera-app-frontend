@@ -214,14 +214,14 @@ export const ContratListView: React.FC = () => {
         <div className="flex flex-wrap items-center gap-3">
           <button
             onClick={() => setIsSimulateurOpen(true)}
-            className="inline-flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 shadow-2xs hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-750 transition-colors"
+            className="inline-flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 shadow-theme-xs hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-750 transition-colors justify-center"
           >
             <Calculator className="h-4 w-4 shrink-0 text-gray-500" strokeWidth={2} aria-hidden="true" />
             <span>Simulateur CCGT</span>
           </button>
           <button
             onClick={() => setIsCreateOpen(true)}
-            className="inline-flex items-center gap-2 rounded-xl bg-brand-500 px-4 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-brand-600 focus:outline-hidden transition-all active:scale-[0.98]"
+            className="inline-flex items-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white shadow-theme-xs hover:bg-brand-600 focus:outline-hidden transition-all active:scale-[0.98] justify-center"
           >
             <PlusIcon className="h-4 w-4 shrink-0" />
             <span>Nouveau Contrat</span>
@@ -319,7 +319,7 @@ export const ContratListView: React.FC = () => {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Rechercher par nom, matricule, N° contrat, poste..."
-              className="w-full rounded-xl border border-gray-200 bg-white py-2 pl-9 pr-4 text-sm text-gray-900 shadow-2xs focus:border-brand-500 focus:outline-hidden dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+              className="w-full h-11 rounded-lg border border-gray-300 bg-white py-2.5 pr-4 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 pl-9 pr-4"
             />
             <Search className="absolute left-3 top-2.5 h-4 w-4 text-gray-400 pointer-events-none" strokeWidth={2} aria-hidden="true" />
           </div>
@@ -389,7 +389,7 @@ export const ContratListView: React.FC = () => {
                 <th className="px-6 py-4">Période & Essai</th>
                 <th className="px-6 py-4 text-right">Salaire Brut Base</th>
                 <th className="px-6 py-4">Statut</th>
-                <th className="px-6 py-4 text-right">Actions</th>
+                <th className="px-6 py-4 text-right whitespace-nowrap">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
@@ -424,7 +424,7 @@ export const ContratListView: React.FC = () => {
                     </p>
                     <button
                       onClick={() => setIsCreateOpen(true)}
-                      className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-brand-500 px-3.5 py-1.5 text-xs font-medium text-white hover:bg-brand-600 shadow-2xs"
+                      className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-brand-500 px-3.5 py-1.5 text-xs font-medium text-white hover:bg-brand-600 shadow-theme-xs justify-center transition"
                     >
                       + Nouveau Contrat
                     </button>
@@ -441,10 +441,10 @@ export const ContratListView: React.FC = () => {
                       className="hover:bg-gray-50/70 dark:hover:bg-gray-800/50 transition-colors"
                     >
                       {/* N° Contrat */}
-                      <td className="px-6 py-4">
+                      <td className="px-6 py-4 whitespace-nowrap text-right">
                         <button
                           onClick={() => handleOpenDetail(c.id)}
-                          className="font-mono font-bold text-brand-600 dark:text-brand-400 hover:underline cursor-pointer"
+                          className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-brand-200 bg-brand-50/70 px-3 py-1.5 text-xs font-medium text-brand-700 hover:bg-brand-100 disabled:opacity-50 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-300 dark:hover:bg-brand-500/20 transition shadow-theme-xs whitespace-nowrap"
                           title="Cliquer pour afficher la fiche détaillée 360°"
                         >
                           {c.numeroContrat}
@@ -540,12 +540,12 @@ export const ContratListView: React.FC = () => {
                       </td>
 
                       {/* COLONNE ACTIONS */}
-                      <td className="px-6 py-4 text-right">
+                      <td className="px-6 py-4 text-right whitespace-nowrap">
                         <div className="flex items-center justify-end gap-1.5 relative">
                           {/* 1. Consulter Fiche 360° */}
                           <button
                             onClick={() => handleOpenDetail(c.id)}
-                            className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-gray-500 hover:bg-gray-100 hover:text-brand-600 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-brand-400 transition-colors"
+                            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-brand-200 bg-brand-50/70 text-brand-600 hover:bg-brand-100 disabled:opacity-50 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-400 dark:hover:bg-brand-500/20 transition shadow-theme-xs"
                             title="Voir le dossier 360° du contrat"
                           >
                             <EyeIcon className="h-4 w-4" />
@@ -554,7 +554,7 @@ export const ContratListView: React.FC = () => {
                           {/* 2. Modifier le contrat */}
                           <button
                             onClick={() => handleOpenEdit(c)}
-                            className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-gray-500 hover:bg-gray-100 hover:text-blue-600 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-blue-400 transition-colors"
+                            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-brand-200 bg-brand-50/70 text-brand-600 hover:bg-brand-100 disabled:opacity-50 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-400 dark:hover:bg-brand-500/20 transition shadow-theme-xs"
                             title="Modifier les conditions du contrat"
                           >
                             <PencilIcon className="h-4 w-4" />

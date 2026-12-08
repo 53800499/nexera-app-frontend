@@ -150,7 +150,7 @@ export function MecefCertificationCard({
         if (isMounted) setQrCodeDataUrl(url);
       })
       .catch((err) => {
-        console.error("Erreur génération QR Code e-MECeF:", err);
+        console.warn("Erreur génération QR Code e-MECeF:", err instanceof Error ? err.message : String(err));
       });
 
     return () => {
@@ -225,7 +225,7 @@ export function MecefCertificationCard({
                 type="button"
                 onClick={onRetry}
                 disabled={isRetrying}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-red-600 px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm hover:bg-red-700 disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-red-600 px-3.5 py-1.5 text-xs font-medium text-white shadow-theme-xs hover:bg-red-700 disabled:opacity-50 justify-center transition"
               >
                 <RefreshCw className={`h-3.5 w-3.5 ${isRetrying ? "animate-spin" : ""}`} aria-hidden="true" />
                 {isRetrying ? "Certification en cours..." : "Réessayer"}
@@ -234,7 +234,7 @@ export function MecefCertificationCard({
 
             <Link
               href="/parametres/emecef"
-              className="inline-flex items-center gap-1 rounded-lg border border-red-300 bg-white px-3 py-1.5 text-xs font-medium text-red-800 shadow-xs hover:bg-red-50 dark:border-red-800 dark:bg-gray-900 dark:text-red-300 dark:hover:bg-gray-800"
+              className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50/70 px-3 py-1.5 text-xs font-medium text-rose-700 hover:bg-rose-100 disabled:opacity-50 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300 dark:hover:bg-rose-500/20 transition shadow-theme-xs whitespace-nowrap"
             >
               Paramètres e-MECeF
             </Link>

@@ -101,7 +101,7 @@ export default function ResetPasswordForm() {
           />
           <Link
             href={AUTH_ROUTES.forgotPassword}
-            className="mt-5 inline-flex items-center justify-center rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-600"
+            className="mt-5 inline-flex items-center justify-center rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-600 transition shadow-theme-xs"
           >
             Demander un nouveau lien
           </Link>

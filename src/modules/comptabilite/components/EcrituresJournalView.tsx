@@ -1,13 +1,14 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { useActionFeedback } from "@/shared/components/feedback";
+import { useActionFeedback, useActionFeedbackStore } from "@/shared/components/feedback";
 import { comptabiliteApi } from "../services/comptabiliteApi.service";
 import type {
   ComptaCompte,
   ComptaEcriture,
   ComptaExercice,
   ComptaJournal,
+  ComptaModeleSaisie,
   ComptaPeriode,
 } from "../types/comptabilite.types";
 import {
@@ -18,6 +19,12 @@ import {
   PaperAirplaneIcon,
 } from "./ComptaIcons";
 import { Select2 } from "@/components/ui/Select2";
+import {
+  formatEcritureLibelle,
+  formatPieceRef,
+  getEcritureStatutBadge,
+  isEcritureExtourne,
+} from "../utils/ecritureFormat";
 
 interface NouvelleLigne {
   compteId: string;
@@ -35,6 +42,15 @@ export const EcrituresJournalView: React.FC = () => {
   const [journaux, setJournaux] = useState<ComptaJournal[]>([]);
   const [exercices, setExercices] = useState<ComptaExercice[]>([]);
   const [comptes, setComptes] = useState<ComptaCompte[]>([]);
+  const [modelesSaisie, setModelesSaisie] = useState<ComptaModeleSaisie[]>([]);
+  const [showJournauxModal, setShowJournauxModal] = useState(false);
+  const [newJournalCode, setNewJournalCode] = useState("");
+  const [newJournalLibelle, setNewJournalLibelle] = useState("");
+  const [newJournalType, setNewJournalType] = useState<string>("OD");
+  const [newJournalCompteId, setNewJournalCompteId] = useState("");
+  const [editingJournalId, setEditingJournalId] = useState<string | null>(null);
+  const [showModelesModal, setShowModelesModal] = useState(false);
+  const [newModeleLibelle, setNewModeleLibelle] = useState("");
 
   const [selectedJournal, setSelectedJournal] = useState<string>("");
   const [selectedExercice, setSelectedExercice] = useState<string>("");
@@ -65,6 +81,7 @@ export const EcrituresJournalView: React.FC = () => {
   const [editPieceRef, setEditPieceRef] = useState("");
   const [editLignes, setEditLignes] = useState<NouvelleLigne[]>([]);
   const [isUpdating, setIsUpdating] = useState(false);
+  const [processingEcritureId, setProcessingEcritureId] = useState<string | null>(null);
 
   useEffect(() => {
     initialiser();
@@ -86,6 +103,7 @@ export const EcrituresJournalView: React.FC = () => {
       const cList = cRes.status === "fulfilled" ? cRes.value : [];
 
       setJournaux(jList);
+      comptabiliteApi.getModelesSaisie().then(setModelesSaisie).catch(() => {});
       setExercices(eList);
       setComptes(cList);
 
@@ -100,8 +118,14 @@ export const EcrituresJournalView: React.FC = () => {
       if (jList.length > 0) {
         setJournalId(jList[0].id);
       }
-    } catch (err) {
-      console.error(err);
+    } catch (err: any) {
+      const msg = err?.message || "Impossible de charger les référentiels comptables.";
+      console.warn("Erreur chargement référentiels écritures:", msg);
+      showResult({
+        variant: "error",
+        title: "Chargement impossible",
+        message: msg,
+      });
     }
   };
 
@@ -114,8 +138,14 @@ export const EcrituresJournalView: React.FC = () => {
         statut: selectedStatut || undefined,
       });
       setEcritures(data);
-    } catch (err) {
-      console.error(err);
+    } catch (err: any) {
+      const msg = err?.message || "Impossible de charger le journal des écritures.";
+      console.warn("Erreur chargement écritures:", msg);
+      showResult({
+        variant: "error",
+        title: "Chargement impossible",
+        message: msg,
+      });
     } finally {
       setIsLoading(false);
     }
@@ -209,6 +239,13 @@ export const EcrituresJournalView: React.FC = () => {
     }
 
     setIsSubmitting(true);
+    useActionFeedbackStore
+      .getState()
+      .startLoading(
+        soumettreDirectement
+          ? "Enregistrement et soumission de l'écriture..."
+          : "Enregistrement du brouillon d'écriture...",
+      );
     try {
       const payload = {
         exerciceId: exerciceId || undefined,
@@ -237,6 +274,8 @@ export const EcrituresJournalView: React.FC = () => {
 
       setShowModal(false);
       resetForm();
+      await chargerEcritures();
+      useActionFeedbackStore.getState().stopLoading();
       showResult({
         variant: "success",
         title: soumettreDirectement ? "Écriture soumise" : "Brouillon enregistré",
@@ -244,8 +283,8 @@ export const EcrituresJournalView: React.FC = () => {
           ? "L'écriture a été enregistrée et transmise au circuit de validation."
           : "L'écriture comptable a été enregistrée avec succès en brouillon.",
       });
-      chargerEcritures();
     } catch (err: any) {
+      useActionFeedbackStore.getState().stopLoading();
       showResult({
         variant: "error",
         title: "Erreur enregistrement",
@@ -374,6 +413,13 @@ export const EcrituresJournalView: React.FC = () => {
     }
 
     setIsUpdating(true);
+    useActionFeedbackStore
+      .getState()
+      .startLoading(
+        soumettreDirectement
+          ? "Mise à jour et soumission de l'écriture..."
+          : "Mise à jour de l'écriture comptable...",
+      );
     try {
       await comptabiliteApi.updateEcriture(editEcriture.id, {
         dateEcriture: editDateEcriture,
@@ -395,6 +441,8 @@ export const EcrituresJournalView: React.FC = () => {
       }
 
       setEditEcriture(null);
+      await chargerEcritures();
+      useActionFeedbackStore.getState().stopLoading();
       showResult({
         variant: "success",
         title: "Écriture mise à jour",
@@ -402,8 +450,8 @@ export const EcrituresJournalView: React.FC = () => {
           ? "L'écriture a été modifiée et soumise au workflow de validation."
           : "L'écriture comptable a été mise à jour avec succès.",
       });
-      chargerEcritures();
     } catch (err: any) {
+      useActionFeedbackStore.getState().stopLoading();
       showResult({
         variant: "error",
         title: "Erreur modification",
@@ -411,6 +459,146 @@ export const EcrituresJournalView: React.FC = () => {
       });
     } finally {
       setIsUpdating(false);
+    }
+  };
+
+  const handleContrepasser = async (e: ComptaEcriture) => {
+    const confirmed = await confirm({
+      title: "Contre-passer l'écriture (Extourne EF-015)",
+      message: `Générer une écriture miroir inversée pour annuler comptablement "${e.numEcriture || formatEcritureLibelle(e.libelle)}" ?`,
+      confirmLabel: "Contre-passer",
+      cancelLabel: "Annuler",
+      variant: "warning",
+    });
+    if (!confirmed) return;
+
+    setProcessingEcritureId(e.id);
+    useActionFeedbackStore
+      .getState()
+      .startLoading("Génération de l'écriture de contre-passation...");
+    try {
+      await comptabiliteApi.contrepasserEcriture(e.id, { motif: `Contre-passation de ${e.numEcriture || formatEcritureLibelle(e.libelle)}` });
+      await chargerEcritures();
+      useActionFeedbackStore.getState().stopLoading();
+      showResult({
+        variant: "success",
+        title: "Extourne générée",
+        message: "L'écriture de contre-passation a été créée et soumise en validation.",
+      });
+    } catch (err: any) {
+      useActionFeedbackStore.getState().stopLoading();
+      showResult({
+        variant: "error",
+        title: "Erreur contre-passation",
+        message: err.message || "Impossible de contre-passer cette écriture.",
+      });
+    } finally {
+      setProcessingEcritureId(null);
+    }
+  };
+
+  const handleSaveJournal = async (ev: React.FormEvent) => {
+    ev.preventDefault();
+    if (!newJournalLibelle.trim() || (!editingJournalId && !newJournalCode.trim())) return;
+    useActionFeedbackStore
+      .getState()
+      .startLoading("Enregistrement du journal comptable...");
+    try {
+      if (editingJournalId) {
+        await comptabiliteApi.updateJournal(editingJournalId, {
+          libelle: newJournalLibelle.trim(),
+          compteTresorerieId: newJournalCompteId || undefined,
+        });
+      } else {
+        await comptabiliteApi.createJournal({
+          codeJournal: newJournalCode.trim().toUpperCase(),
+          libelle: newJournalLibelle.trim(),
+          typeJournal: newJournalType as any,
+          compteTresorerieId: newJournalCompteId || undefined,
+        });
+      }
+      setEditingJournalId(null);
+      setNewJournalCode("");
+      setNewJournalLibelle("");
+      setNewJournalCompteId("");
+      const jList = await comptabiliteApi.getJournaux();
+      setJournaux(jList);
+      useActionFeedbackStore.getState().stopLoading();
+      showResult({
+        variant: "success",
+        title: "Journal enregistré",
+        message: "Le paramétrage du journal comptable a été sauvegardé.",
+      });
+    } catch (err: any) {
+      useActionFeedbackStore.getState().stopLoading();
+      showResult({
+        variant: "error",
+        title: "Erreur journal",
+        message: err.message || "Erreur lors de l'enregistrement du journal.",
+      });
+    }
+  };
+
+  const handleAppliquerModele = (m: ComptaModeleSaisie) => {
+    if (m.journalDefautId) setJournalId(m.journalDefautId);
+    setLibelle(m.libelle);
+    setLignes(
+      m.lignes.map((l) => ({
+        compteId: l.compteId,
+        compteNumero: l.compte?.numero || l.compte?.numeroCompte || "",
+        compteIntitule: l.compte?.intitule || l.compte?.libelle || "",
+        libelleLigne: l.libelleType || m.libelle,
+        montantDebit: l.sens === "D" ? Number(l.montantFixe || 0) : 0,
+        montantCredit: l.sens === "C" ? Number(l.montantFixe || 0) : 0,
+      })),
+    );
+    setShowModelesModal(false);
+    setShowModal(true);
+  };
+
+  const handleSaveCurrentAsModele = async () => {
+    if (!newModeleLibelle.trim()) return;
+    const valides = lignes.filter((l) => l.compteId && (Number(l.montantDebit) > 0 || Number(l.montantCredit) > 0));
+    if (valides.length < 2) {
+      showResult({
+        variant: "error",
+        title: "Lignes requises",
+        message: "Renseignez au moins 2 lignes équilibrées dans le formulaire de saisie pour créer un modèle.",
+      });
+      return;
+    }
+    useActionFeedbackStore
+      .getState()
+      .startLoading("Enregistrement du modèle de saisie...");
+    try {
+      await comptabiliteApi.createModeleSaisie({
+        libelle: newModeleLibelle.trim(),
+        journalDefautId: journalId || undefined,
+        lignes: valides.map((l, idx) => ({
+          ordre: idx + 1,
+          compteId: l.compteId,
+          libelleType: l.libelleLigne || newModeleLibelle.trim(),
+          sens: Number(l.montantDebit) > 0 ? "D" : "C",
+          montantFixe: Number(l.montantDebit) > 0 ? Number(l.montantDebit) : Number(l.montantCredit),
+          montantVariable: false,
+        })),
+      });
+      setNewModeleLibelle("");
+      const mList = await comptabiliteApi.getModelesSaisie();
+      setModelesSaisie(mList);
+      useActionFeedbackStore.getState().stopLoading();
+      showResult({
+        variant: "success",
+        title: "Modèle de saisie créé",
+        message: "Le modèle a été enregistré et est prêt à être réutilisé (UC-05).",
+      });
+    } catch (err: any) {
+      useActionFeedbackStore.getState().stopLoading();
+      showResult({
+        variant: "error",
+        title: "Erreur modèle",
+        message: err.message || "Erreur lors de la création du modèle.",
+      });
     }
   };
 
@@ -424,20 +612,28 @@ export const EcrituresJournalView: React.FC = () => {
     });
     if (!confirmed) return;
 
+    setProcessingEcritureId(e.id);
+    useActionFeedbackStore
+      .getState()
+      .startLoading("Suppression de l'écriture brouillon...");
     try {
       await comptabiliteApi.deleteEcriture(e.id);
+      await chargerEcritures();
+      useActionFeedbackStore.getState().stopLoading();
       showResult({
         variant: "success",
         title: "Écriture supprimée",
         message: "L'écriture a été supprimée avec succès.",
       });
-      chargerEcritures();
     } catch (err: any) {
+      useActionFeedbackStore.getState().stopLoading();
       showResult({
         variant: "error",
         title: "Erreur suppression",
         message: err.message || "Erreur lors de la suppression de l'écriture.",
       });
+    } finally {
+      setProcessingEcritureId(null);
     }
   };
 
@@ -455,10 +651,28 @@ export const EcrituresJournalView: React.FC = () => {
         </div>
         <button
           onClick={() => setShowModal(true)}
-          className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow hover:bg-blue-500 transition"
+          className="inline-flex items-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white shadow-theme-xs hover:bg-brand-600 transition justify-center"
         >
           <PlusIcon className="w-4 h-4" />
           Saisir une Écriture
+        </button>
+      </div>
+
+      {/* Barre d'outils Journaux (UC-03) & Modèles de Saisie (UC-05) */}
+      <div className="flex flex-wrap items-center justify-end gap-2">
+        <button
+          type="button"
+          onClick={() => setShowJournauxModal(true)}
+          className="inline-flex items-center gap-1.5 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 shadow-theme-xs hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 transition justify-center"
+        >
+          Gérer les Journaux ({journaux.length})
+        </button>
+        <button
+          type="button"
+          onClick={() => setShowModelesModal(true)}
+          className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50 px-4 py-2.5 text-sm font-medium text-indigo-700 hover:bg-indigo-100 dark:border-indigo-900/60 dark:bg-indigo-950/40 dark:text-indigo-300 transition justify-center"
+        >
+          Modèles de Saisie ({modelesSaisie.length})
         </button>
       </div>
 
@@ -512,14 +726,17 @@ export const EcrituresJournalView: React.FC = () => {
             <option value="BROUILLON">Brouillon</option>
             <option value="EN_ATTENTE_VALIDATION">En attente de validation</option>
             <option value="VALIDEE">Validée</option>
+            <option value="CONTRE_PASSEE">Contre-passée</option>
+            <option value="EXTOURNE">Contre-passation (Extourne)</option>
             <option value="REJETEE">Rejetée</option>
+            <option value="ANNULEE">Annulée</option>
           </Select2>
         </div>
 
         <div className="flex items-end">
           <button
             onClick={chargerEcritures}
-            className="w-full rounded-lg bg-gray-100 py-2 text-xs font-semibold text-gray-700 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-300"
+            className="inline-flex items-center justify-center gap-2 w-full rounded-lg bg-gray-100 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-300 transition"
           >
             Actualiser
           </button>
@@ -539,7 +756,7 @@ export const EcrituresJournalView: React.FC = () => {
               <th className="py-3 px-4 text-right">Débit</th>
               <th className="py-3 px-4 text-right">Crédit</th>
               <th className="py-3 px-4 text-center">Statut</th>
-              <th className="py-3 px-4 text-right">Action</th>
+              <th className="py-3 px-4 text-right whitespace-nowrap">Actions</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-200 dark:divide-gray-800">
@@ -573,11 +790,11 @@ export const EcrituresJournalView: React.FC = () => {
                         {e.journal?.codeJournal || "OD"}
                       </span>
                     </td>
-                    <td className="py-3 px-4 text-gray-600 dark:text-gray-300 font-mono">
-                      {e.pieceRef || "—"}
+                    <td className="py-3 px-4 text-gray-600 dark:text-gray-300 font-mono" title={e.pieceRef || ""}>
+                      {formatPieceRef(e.pieceRef)}
                     </td>
-                    <td className="py-3 px-4 font-medium text-gray-800 dark:text-gray-200 max-w-xs truncate">
-                      {e.libelle}
+                    <td className="py-3 px-4 font-medium text-gray-800 dark:text-gray-200 max-w-xs truncate" title={formatEcritureLibelle(e.libelle)}>
+                      {formatEcritureLibelle(e.libelle)}
                     </td>
                     <td className="py-3 px-4 text-right font-mono text-gray-900 dark:text-white">
                       {formatCurrency(totalDeb)}
@@ -586,31 +803,44 @@ export const EcrituresJournalView: React.FC = () => {
                       {formatCurrency(totalCred)}
                     </td>
                     <td className="py-3 px-4 text-center">
-                      <span
-                        className={`rounded px-2 py-0.5 text-[10px] font-semibold ${
-                          e.statut === "VALIDEE"
-                            ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300"
-                            : e.statut === "EN_ATTENTE_VALIDATION"
-                            ? "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300"
-                            : e.statut === "REJETEE"
-                            ? "bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-300"
-                            : "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300"
-                        }`}
-                      >
-                        {e.statut}
-                      </span>
+                      {(() => {
+                        const badge = getEcritureStatutBadge(e);
+                        return (
+                          <span
+                            title={badge.title}
+                            className={`inline-block rounded px-2 py-0.5 text-[10px] font-semibold ${badge.className}`}
+                          >
+                            {badge.label}
+                          </span>
+                        );
+                      })()}
                     </td>
-                    <td className="py-3 px-4 text-right">
-                      <div className="flex items-center justify-end gap-1.5">
+                    <td className="py-3 px-4 text-right whitespace-nowrap">
+                      <div className="inline-flex items-center justify-end gap-1.5">
                         <button
                           type="button"
                           onClick={() => setDetailEcriture(e)}
                           title="Consulter le détail de l'écriture"
                           aria-label="Détail"
-                          className="inline-flex items-center justify-center rounded-lg border border-gray-300 p-1.5 text-gray-700 hover:bg-gray-100 hover:text-gray-900 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800 transition shadow-xs"
+                          className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-600 hover:bg-gray-50 hover:text-gray-900 disabled:opacity-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700 transition shadow-theme-xs"
                         >
                           <EyeIcon className="w-3.5 h-3.5" />
                         </button>
+                        {e.statut === "VALIDEE" &&
+                          !e.estContrePassee &&
+                          !e.contrepassationEnCours &&
+                          !isEcritureExtourne(e) && (
+                          <button
+                            type="button"
+                            disabled={processingEcritureId === e.id}
+                            onClick={() => handleContrepasser(e)}
+                            title="Contre-passer (Extourne EF-015)"
+                            aria-label="Contre-passer"
+                            className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-amber-200 bg-amber-50/70 px-3 py-1.5 text-xs font-medium text-amber-800 hover:bg-amber-100 disabled:opacity-50 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-300 dark:hover:bg-amber-500/20 transition shadow-theme-xs whitespace-nowrap"
+                          >
+                            Extourner
+                          </button>
+                        )}
                         {(e.statut === "BROUILLON" || e.statut === "REJETEE") && (
                           <>
                             <button
@@ -618,33 +848,42 @@ export const EcrituresJournalView: React.FC = () => {
                               onClick={() => openEdit(e)}
                               title="Modifier l'écriture"
                               aria-label="Modifier"
-                              className="inline-flex items-center justify-center rounded-lg border border-blue-200 p-1.5 text-blue-600 hover:bg-blue-50 hover:border-blue-300 dark:border-blue-900/60 dark:text-blue-400 dark:hover:bg-blue-950/40 transition shadow-xs"
+                              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-brand-200 bg-brand-50/70 text-brand-600 hover:bg-brand-100 disabled:opacity-50 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-400 dark:hover:bg-brand-500/20 transition shadow-theme-xs"
                             >
                               <PencilSquareIcon className="w-3.5 h-3.5" />
                             </button>
                             {e.statut === "BROUILLON" && (
                               <button
                                 type="button"
+                                disabled={processingEcritureId === e.id}
                                 onClick={async () => {
+                                  setProcessingEcritureId(e.id);
+                                  useActionFeedbackStore
+                                    .getState()
+                                    .startLoading("Soumission de l'écriture au circuit de validation...");
                                   try {
                                     await comptabiliteApi.soumettreValidation(e.id);
+                                    await chargerEcritures();
+                                    useActionFeedbackStore.getState().stopLoading();
                                     showResult({
                                       variant: "success",
                                       title: "Écriture soumise",
                                       message: "L'écriture a été soumise au circuit de validation.",
                                     });
-                                    chargerEcritures();
                                   } catch (err: any) {
+                                    useActionFeedbackStore.getState().stopLoading();
                                     showResult({
                                       variant: "error",
                                       title: "Erreur soumission",
                                       message: err.message || "Erreur lors de la transmission.",
                                     });
+                                  } finally {
+                                    setProcessingEcritureId(null);
                                   }
                                 }}
                                 title="Soumettre au circuit de validation"
                                 aria-label="Soumettre"
-                                className="inline-flex items-center justify-center rounded-lg border border-emerald-200 p-1.5 text-emerald-600 hover:bg-emerald-50 hover:border-emerald-300 dark:border-emerald-900/60 dark:text-emerald-400 dark:hover:bg-emerald-950/40 transition shadow-xs"
+                                className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-emerald-200 bg-emerald-50/70 text-emerald-600 hover:bg-emerald-100 disabled:opacity-50 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-400 dark:hover:bg-emerald-500/20 transition shadow-theme-xs"
                               >
                                 <PaperAirplaneIcon className="w-3.5 h-3.5" />
                               </button>
@@ -654,7 +893,7 @@ export const EcrituresJournalView: React.FC = () => {
                               onClick={() => handleDeleteEcriture(e)}
                               title="Supprimer définitivement l'écriture brouillon"
                               aria-label="Supprimer"
-                              className="inline-flex items-center justify-center rounded-lg border border-rose-200 p-1.5 text-rose-600 hover:bg-rose-50 hover:border-rose-300 dark:border-rose-900/50 dark:text-rose-400 dark:hover:bg-rose-950/40 transition shadow-xs"
+                              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-rose-200 bg-rose-50/70 text-rose-600 hover:bg-rose-100 disabled:opacity-50 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-400 dark:hover:bg-rose-500/20 transition shadow-theme-xs"
                             >
                               <TrashIcon className="w-3.5 h-3.5" />
                             </button>
@@ -669,6 +908,197 @@ export const EcrituresJournalView: React.FC = () => {
           </tbody>
         </table>
       </div>
+
+      {/* Modal Gestion des Journaux (UC-03) */}
+      {showJournauxModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
+          <div className="flex max-h-[88vh] w-full max-w-3xl flex-col rounded-2xl bg-white p-6 shadow-2xl dark:bg-gray-900">
+            <div className="flex items-center justify-between border-b border-gray-200 pb-3 dark:border-gray-800">
+              <div>
+                <h2 className="text-base font-bold text-gray-900 dark:text-white">
+                  Gestion des Journaux Comptables (UC-03)
+                </h2>
+                <p className="text-xs text-gray-500">
+                  Créez des journaux et rattachez un compte de trésorerie (classe 5) aux journaux de Banque / Caisse.
+                </p>
+              </div>
+              <button type="button" onClick={() => setShowJournauxModal(false)} className="rounded-lg p-1.5 text-gray-500 hover:bg-gray-100">✕</button>
+            </div>
+
+            <form onSubmit={handleSaveJournal} className="mt-4 grid grid-cols-1 gap-3 rounded-xl border border-gray-200 bg-gray-50/70 p-4 dark:border-gray-800 dark:bg-gray-800/40 sm:grid-cols-4">
+              <input
+                type="text"
+                placeholder="Code (ex: BQ2)"
+                maxLength={5}
+                disabled={Boolean(editingJournalId)}
+                required={!editingJournalId}
+                value={newJournalCode}
+                onChange={(e) => setNewJournalCode(e.target.value.toUpperCase())}
+                className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 font-mono uppercase disabled:bg-gray-200"
+              />
+              <input
+                type="text"
+                placeholder="Libellé du journal"
+                required
+                value={newJournalLibelle}
+                onChange={(e) => setNewJournalLibelle(e.target.value)}
+                className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
+              />
+              <Select2
+                value={newJournalType}
+                disabled={Boolean(editingJournalId)}
+                onChange={(e) => setNewJournalType(e.target.value)}
+                className="rounded border border-gray-300 p-2 text-xs dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+              >
+                <option value="VENTES">VENTES</option>
+                <option value="ACHATS">ACHATS</option>
+                <option value="BANQUE">BANQUE</option>
+                <option value="CAISSE">CAISSE</option>
+                <option value="OD">OPÉRATIONS DIVERSES (OD)</option>
+                <option value="PAIE">PAIE</option>
+                <option value="A_NOUVEAUX">À NOUVEAUX</option>
+              </Select2>
+              <Select2
+                value={newJournalCompteId}
+                onChange={(e) => setNewJournalCompteId(e.target.value)}
+                className="rounded border border-gray-300 p-2 text-xs dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+              >
+                <option value="">Compte trésorerie (optionnel)</option>
+                {comptes.filter((c) => c.classe === 5).map((c) => (
+                  <option key={c.id} value={c.id}>{c.numero} — {c.intitule}</option>
+                ))}
+              </Select2>
+              <div className="sm:col-span-4 flex justify-end gap-2">
+                {editingJournalId && (
+                  <button
+                    type="button"
+                    onClick={() => { setEditingJournalId(null); setNewJournalCode(""); setNewJournalLibelle(""); setNewJournalCompteId(""); }}
+                    className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-3 py-1.5 text-xs text-gray-600 font-medium transition shadow-theme-xs dark:text-gray-300"
+                  >
+                    Annuler édition
+                  </button>
+                )}
+                <button type="submit" className="inline-flex items-center justify-center gap-2 rounded-lg bg-brand-500 px-4 py-1.5 text-xs font-medium text-white hover:bg-brand-600 transition shadow-theme-xs">
+                  {editingJournalId ? "Mettre à jour" : "Créer le Journal"}
+                </button>
+              </div>
+            </form>
+
+            <div className="mt-4 flex-1 overflow-y-auto rounded-lg border border-gray-200 dark:border-gray-800">
+              <table className="w-full text-left text-xs">
+                <thead className="bg-gray-50 text-gray-600 dark:bg-gray-800 dark:text-gray-300">
+                  <tr>
+                    <th className="px-3 py-2">Code</th>
+                    <th className="px-3 py-2">Libellé</th>
+                    <th className="px-3 py-2">Type</th>
+                    <th className="px-3 py-2">Compte Trésorerie</th>
+                    <th className="px-3 py-2 text-right whitespace-nowrap">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
+                  {journaux.map((j) => (
+                    <tr key={j.id}>
+                      <td className="px-3 py-2 font-mono font-bold">{j.codeJournal}</td>
+                      <td className="px-3 py-2">{j.libelle}</td>
+                      <td className="px-3 py-2">{j.typeJournal}</td>
+                      <td className="px-3 py-2 font-mono">{j.compteTresorerie?.numero || "—"}</td>
+                      <td className="px-3 py-2 text-right whitespace-nowrap">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setEditingJournalId(j.id);
+                            setNewJournalCode(j.codeJournal);
+                            setNewJournalLibelle(j.libelle);
+                            setNewJournalType(j.typeJournal);
+                            setNewJournalCompteId(j.compteTresorerieId || "");
+                          }}
+                          className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-brand-200 bg-brand-50/70 px-3 py-1.5 text-xs font-medium text-brand-700 hover:bg-brand-100 disabled:opacity-50 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-300 dark:hover:bg-brand-500/20 transition shadow-theme-xs whitespace-nowrap"
+                        >
+                          Configurer
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Modal Modèles de Saisie (UC-05) */}
+      {showModelesModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
+          <div className="flex max-h-[85vh] w-full max-w-2xl flex-col rounded-2xl bg-white p-6 shadow-2xl dark:bg-gray-900">
+            <div className="flex items-center justify-between border-b border-gray-200 pb-3 dark:border-gray-800">
+              <div>
+                <h2 className="text-base font-bold text-gray-900 dark:text-white">
+                  Modèles de Saisie Récurrents (UC-05)
+                </h2>
+                <p className="text-xs text-gray-500">
+                  Appliquez un modèle existant pour pré-remplir votre écriture (brouillon EF-017).
+                </p>
+              </div>
+              <button type="button" onClick={() => setShowModelesModal(false)} className="rounded-lg p-1.5 text-gray-500 hover:bg-gray-100">✕</button>
+            </div>
+
+            <div className="mt-4 flex gap-2">
+              <input
+                type="text"
+                placeholder="Nom du modèle (depuis les lignes actuellement saisies)..."
+                value={newModeleLibelle}
+                onChange={(e) => setNewModeleLibelle(e.target.value)}
+                className="flex-1 h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
+              />
+              <button
+                type="button"
+                onClick={handleSaveCurrentAsModele}
+                className="inline-flex items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-indigo-500 transition"
+              >
+                Enregistrer saisie actuelle
+              </button>
+            </div>
+
+            <div className="mt-4 flex-1 space-y-2 overflow-y-auto">
+              {modelesSaisie.length === 0 ? (
+                <p className="py-8 text-center text-xs text-gray-400">
+                  Aucun modèle enregistré. Remplissez d&apos;abord une écriture puis enregistrez-la comme modèle.
+                </p>
+              ) : (
+                modelesSaisie.map((m) => (
+                  <div key={m.id} className="flex items-center justify-between rounded-lg border border-gray-200 p-3 text-xs dark:border-gray-800">
+                    <div>
+                      <p className="font-bold text-gray-900 dark:text-white">{m.libelle}</p>
+                      <p className="text-[11px] text-gray-500">
+                        {m.lignes?.length || 0} lignes • Journal : {m.journalDefaut?.codeJournal || "Au choix"}
+                      </p>
+                    </div>
+                    <div className="flex gap-2">
+                      <button
+                        type="button"
+                        onClick={() => handleAppliquerModele(m)}
+                        className="inline-flex items-center justify-center gap-2 rounded-lg bg-brand-500 px-3 py-1.5 font-medium text-white hover:bg-brand-600 transition shadow-theme-xs"
+                      >
+                        Utiliser
+                      </button>
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          await comptabiliteApi.deleteModeleSaisie(m.id);
+                          setModelesSaisie(await comptabiliteApi.getModelesSaisie());
+                        }}
+                        className="inline-flex items-center justify-center gap-2 rounded-lg border border-rose-200 px-3 py-1.5 text-rose-600 hover:bg-rose-50 font-medium transition"
+                      >
+                        Supprimer
+                      </button>
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Modal Saisie d'Écriture */}
       {showModal && (
@@ -718,7 +1148,7 @@ export const EcrituresJournalView: React.FC = () => {
                   type="date"
                   value={dateEcriture}
                   onChange={(e) => setDateEcriture(e.target.value)}
-                  className="mt-1 w-full rounded border border-gray-300 p-2 text-xs dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                  className="mt-1 w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
                 />
               </div>
 
@@ -731,7 +1161,7 @@ export const EcrituresJournalView: React.FC = () => {
                   placeholder="Ex: FAC-2026-0042"
                   value={pieceRef}
                   onChange={(e) => setPieceRef(e.target.value)}
-                  className="mt-1 w-full rounded border border-gray-300 p-2 text-xs dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                  className="mt-1 w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
                 />
               </div>
 
@@ -764,7 +1194,7 @@ export const EcrituresJournalView: React.FC = () => {
                 placeholder="Ex: Règlement facture fournisseur matériel informatique"
                 value={libelle}
                 onChange={(e) => setLibelle(e.target.value)}
-                className="mt-1 w-full rounded border border-gray-300 p-2 text-xs dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                className="mt-1 w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
               />
             </div>
 
@@ -777,7 +1207,7 @@ export const EcrituresJournalView: React.FC = () => {
                 <button
                   type="button"
                   onClick={ajouterLigne}
-                  className="inline-flex items-center gap-1 rounded bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-600 hover:bg-blue-100 dark:bg-blue-950 dark:text-blue-300"
+                  className="inline-flex items-center gap-1 rounded-lg bg-blue-50 px-3 py-1.5 text-xs font-medium text-blue-600 hover:bg-blue-100 dark:bg-blue-950 dark:text-blue-300 justify-center transition"
                 >
                   <PlusIcon className="w-3.5 h-3.5" />
                   Ajouter Ligne
@@ -818,7 +1248,7 @@ export const EcrituresJournalView: React.FC = () => {
                             return copy;
                           });
                         }}
-                        className="w-full rounded border border-gray-300 p-1.5 text-xs dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                        className="w-full h-9 rounded-lg border border-gray-300 bg-white px-2.5 py-1.5 text-xs text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
                       />
                     </div>
 
@@ -836,7 +1266,7 @@ export const EcrituresJournalView: React.FC = () => {
                             return copy;
                           });
                         }}
-                        className="w-full rounded border border-gray-300 p-1.5 text-xs text-right font-mono text-blue-600 dark:border-gray-700 dark:bg-gray-800 dark:text-blue-400"
+                        className="w-full h-9 rounded-lg border border-gray-300 bg-white px-2.5 py-1.5 text-xs text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 text-right font-mono dark:text-blue-400 text-blue-600"
                       />
                     </div>
 
@@ -854,7 +1284,7 @@ export const EcrituresJournalView: React.FC = () => {
                             return copy;
                           });
                         }}
-                        className="w-full rounded border border-gray-300 p-1.5 text-xs text-right font-mono text-purple-600 dark:border-gray-700 dark:bg-gray-800 dark:text-purple-400"
+                        className="w-full h-9 rounded-lg border border-gray-300 bg-white px-2.5 py-1.5 text-xs text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 text-right font-mono text-purple-600 dark:text-purple-400"
                       />
                     </div>
 
@@ -910,7 +1340,7 @@ export const EcrituresJournalView: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setShowModal(false)}
-                className="rounded-lg border border-gray-300 px-4 py-2 text-xs font-semibold text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300"
+                className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 transition shadow-theme-xs"
               >
                 Annuler
               </button>
@@ -918,7 +1348,7 @@ export const EcrituresJournalView: React.FC = () => {
                 type="button"
                 disabled={isSubmitting || !estEquilibree}
                 onClick={() => handleSubmit(false)}
-                className="rounded-lg border border-blue-600 px-4 py-2 text-xs font-semibold text-blue-600 hover:bg-blue-50 dark:border-blue-400 dark:text-blue-300"
+                className="inline-flex items-center justify-center gap-2 rounded-lg border border-brand-500 px-4 py-2.5 text-sm font-medium text-brand-600 hover:bg-brand-50 dark:border-brand-400 dark:text-brand-400 transition"
               >
                 Sauvegarder Brouillon
               </button>
@@ -926,7 +1356,7 @@ export const EcrituresJournalView: React.FC = () => {
                 type="button"
                 disabled={isSubmitting || !estEquilibree}
                 onClick={() => handleSubmit(true)}
-                className="rounded-lg bg-blue-600 px-4 py-2 text-xs font-semibold text-white shadow hover:bg-blue-500 disabled:opacity-50"
+                className="inline-flex items-center justify-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white shadow-theme-xs hover:bg-brand-600 disabled:opacity-50 transition"
               >
                 {isSubmitting ? "Traitement..." : "Sauvegarder & Soumettre"}
               </button>
@@ -945,22 +1375,20 @@ export const EcrituresJournalView: React.FC = () => {
                   <span className="font-mono text-sm font-bold text-blue-600 dark:text-blue-400">
                     {detailEcriture.numEcriture || "ÉCRITURE BROUILLON"}
                   </span>
-                  <span
-                    className={`rounded px-2 py-0.5 text-[10px] font-semibold ${
-                      detailEcriture.statut === "VALIDEE"
-                        ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300"
-                        : detailEcriture.statut === "EN_ATTENTE_VALIDATION"
-                        ? "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300"
-                        : detailEcriture.statut === "REJETEE"
-                        ? "bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-300"
-                        : "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300"
-                    }`}
-                  >
-                    {detailEcriture.statut}
-                  </span>
+                  {(() => {
+                    const badge = getEcritureStatutBadge(detailEcriture);
+                    return (
+                      <span
+                        title={badge.title}
+                        className={`rounded px-2 py-0.5 text-[10px] font-semibold ${badge.className}`}
+                      >
+                        {badge.label}
+                      </span>
+                    );
+                  })()}
                 </div>
                 <h2 className="mt-1 text-base font-bold text-gray-900 dark:text-white">
-                  {detailEcriture.libelle}
+                  {formatEcritureLibelle(detailEcriture.libelle)}
                 </h2>
               </div>
               <button
@@ -988,7 +1416,7 @@ export const EcrituresJournalView: React.FC = () => {
               <div className="rounded-lg bg-gray-50 p-2.5 dark:bg-gray-800/60">
                 <span className="text-gray-500 dark:text-gray-400">Pièce Réf.</span>
                 <p className="mt-0.5 font-mono font-semibold text-gray-900 dark:text-white">
-                  {detailEcriture.pieceRef || "—"}
+                  {formatPieceRef(detailEcriture.pieceRef)}
                 </p>
               </div>
               <div className="rounded-lg bg-gray-50 p-2.5 dark:bg-gray-800/60">
@@ -1034,7 +1462,7 @@ export const EcrituresJournalView: React.FC = () => {
                         )}
                       </td>
                       <td className="py-2.5 px-3 text-gray-600 dark:text-gray-400">
-                        {l.libelleLigne || detailEcriture.libelle}
+                        {formatEcritureLibelle(l.libelleLigne || detailEcriture.libelle)}
                       </td>
                       <td className="py-2.5 px-3 text-right font-mono text-gray-900 dark:text-white">
                         {Number(l.montantDebit) > 0 ? formatCurrency(Number(l.montantDebit)) : "—"}
@@ -1070,7 +1498,7 @@ export const EcrituresJournalView: React.FC = () => {
               <div className="flex gap-2">
                 <button
                   onClick={() => window.print()}
-                  className="rounded-lg border border-gray-300 px-3 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300"
+                  className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 transition shadow-theme-xs"
                 >
                   Imprimer la pièce
                 </button>
@@ -1081,7 +1509,7 @@ export const EcrituresJournalView: React.FC = () => {
                       setDetailEcriture(null);
                       openEdit(e);
                     }}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-blue-300 px-3 py-1.5 text-xs font-semibold text-blue-600 hover:bg-blue-50 dark:border-blue-500/40 dark:text-blue-400"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-blue-300 px-3 py-1.5 text-xs font-medium text-blue-600 hover:bg-blue-50 dark:border-blue-500/40 dark:text-blue-400 justify-center transition"
                   >
                     <PencilSquareIcon className="w-3.5 h-3.5" />
                     Modifier
@@ -1089,12 +1517,35 @@ export const EcrituresJournalView: React.FC = () => {
                 )}
                 {detailEcriture.statut === "BROUILLON" && (
                   <button
+                    disabled={processingEcritureId === detailEcriture.id}
                     onClick={async () => {
-                      await comptabiliteApi.soumettreValidation(detailEcriture.id);
-                      setDetailEcriture(null);
-                      chargerEcritures();
+                      const targetId = detailEcriture.id;
+                      setProcessingEcritureId(targetId);
+                      useActionFeedbackStore
+                        .getState()
+                        .startLoading("Soumission de l'écriture au circuit de validation...");
+                      try {
+                        await comptabiliteApi.soumettreValidation(targetId);
+                        setDetailEcriture(null);
+                        await chargerEcritures();
+                        useActionFeedbackStore.getState().stopLoading();
+                        showResult({
+                          variant: "success",
+                          title: "Écriture soumise",
+                          message: "L'écriture a été soumise au circuit de validation.",
+                        });
+                      } catch (err: any) {
+                        useActionFeedbackStore.getState().stopLoading();
+                        showResult({
+                          variant: "error",
+                          title: "Erreur soumission",
+                          message: err.message || "Erreur lors de la transmission.",
+                        });
+                      } finally {
+                        setProcessingEcritureId(null);
+                      }
                     }}
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-500"
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-emerald-500 justify-center transition"
                   >
                     <PaperAirplaneIcon className="w-3.5 h-3.5" />
                     Soumettre
@@ -1103,7 +1554,7 @@ export const EcrituresJournalView: React.FC = () => {
               </div>
               <button
                 onClick={() => setDetailEcriture(null)}
-                className="rounded-lg bg-gray-100 px-4 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-300"
+                className="inline-flex items-center justify-center gap-2 rounded-lg bg-gray-100 px-4 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-300 transition"
               >
                 Fermer
               </button>
@@ -1140,7 +1591,7 @@ export const EcrituresJournalView: React.FC = () => {
                     required
                     value={editDateEcriture}
                     onChange={(e) => setEditDateEcriture(e.target.value)}
-                    className="mt-1 w-full rounded-lg border border-gray-300 p-2 text-xs dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                    className="mt-1 w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
                   />
                 </div>
                 <div>
@@ -1152,7 +1603,7 @@ export const EcrituresJournalView: React.FC = () => {
                     value={editPieceRef}
                     onChange={(e) => setEditPieceRef(e.target.value)}
                     placeholder="Ex: FA-2026-001"
-                    className="mt-1 w-full rounded-lg border border-gray-300 p-2 text-xs dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                    className="mt-1 w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
                   />
                 </div>
                 <div>
@@ -1164,7 +1615,7 @@ export const EcrituresJournalView: React.FC = () => {
                     required
                     value={editLibelle}
                     onChange={(e) => setEditLibelle(e.target.value)}
-                    className="mt-1 w-full rounded-lg border border-gray-300 p-2 text-xs dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                    className="mt-1 w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
                   />
                 </div>
               </div>
@@ -1178,7 +1629,7 @@ export const EcrituresJournalView: React.FC = () => {
                   <button
                     type="button"
                     onClick={ajouterLigneEdit}
-                    className="inline-flex items-center gap-1 rounded bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-600 hover:bg-blue-100 dark:bg-blue-950 dark:text-blue-300"
+                    className="inline-flex items-center gap-1 rounded-lg bg-blue-50 px-3 py-1.5 text-xs font-medium text-blue-600 hover:bg-blue-100 dark:bg-blue-950 dark:text-blue-300 justify-center transition"
                   >
                     <PlusIcon className="w-3.5 h-3.5" />
                     Ajouter Ligne
@@ -1219,7 +1670,7 @@ export const EcrituresJournalView: React.FC = () => {
                             });
                           }}
                           placeholder="Libellé de la ligne"
-                          className="w-full rounded border border-gray-300 p-1.5 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                          className="w-full h-9 rounded-lg border border-gray-300 bg-white px-2.5 py-1.5 text-xs text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
                         />
                       </div>
                       <div className="col-span-2">
@@ -1238,7 +1689,7 @@ export const EcrituresJournalView: React.FC = () => {
                             });
                           }}
                           placeholder="Débit"
-                          className="w-full text-right font-mono rounded border border-gray-300 p-1.5 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                          className="w-full h-9 rounded-lg border border-gray-300 bg-white px-2.5 py-1.5 text-xs text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 text-right font-mono"
                         />
                       </div>
                       <div className="col-span-2 flex items-center gap-1">
@@ -1257,7 +1708,7 @@ export const EcrituresJournalView: React.FC = () => {
                             });
                           }}
                           placeholder="Crédit"
-                          className="w-full text-right font-mono rounded border border-gray-300 p-1.5 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                          className="w-full h-9 rounded-lg border border-gray-300 bg-white px-2.5 py-1.5 text-xs text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 text-right font-mono"
                         />
                         <button
                           type="button"
@@ -1303,7 +1754,7 @@ export const EcrituresJournalView: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setEditEcriture(null)}
-                  className="rounded-lg border border-gray-300 px-4 py-2 text-xs font-semibold text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300"
+                  className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 transition shadow-theme-xs"
                 >
                   Annuler
                 </button>
@@ -1311,7 +1762,7 @@ export const EcrituresJournalView: React.FC = () => {
                   type="button"
                   disabled={isUpdating}
                   onClick={() => handleUpdateEcriture(false)}
-                  className="rounded-lg border border-blue-600 px-4 py-2 text-xs font-semibold text-blue-600 hover:bg-blue-50 dark:border-blue-400 dark:text-blue-300"
+                  className="inline-flex items-center justify-center gap-2 rounded-lg border border-brand-500 px-4 py-2.5 text-sm font-medium text-brand-600 hover:bg-brand-50 dark:border-brand-400 dark:text-brand-400 transition"
                 >
                   {isUpdating ? "Enregistrement..." : "Sauvegarder les modifications"}
                 </button>
@@ -1319,7 +1770,7 @@ export const EcrituresJournalView: React.FC = () => {
                   type="button"
                   disabled={isUpdating}
                   onClick={() => handleUpdateEcriture(true)}
-                  className="rounded-lg bg-blue-600 px-4 py-2 text-xs font-semibold text-white shadow hover:bg-blue-500 disabled:opacity-50"
+                  className="inline-flex items-center justify-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white shadow-theme-xs hover:bg-brand-600 disabled:opacity-50 transition"
                 >
                   {isUpdating ? "Traitement..." : "Sauvegarder & Soumettre"}
                 </button>

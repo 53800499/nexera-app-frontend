@@ -69,7 +69,7 @@ export function CatalogCategoriesPanel({ canManage }: Props) {
         {canManage ? (
           <Link
             href="/catalogue/categories/nouveau"
-            className="rounded-lg bg-brand-500 px-4 py-2 text-sm font-medium text-white hover:bg-brand-600"
+            className="inline-flex items-center justify-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-600 transition shadow-theme-xs"
           >
             Nouvelle catégorie
           </Link>
@@ -83,7 +83,7 @@ export function CatalogCategoriesPanel({ canManage }: Props) {
               <th className="px-4 py-3">Nom</th>
               <th className="px-4 py-3">Code</th>
               <th className="px-4 py-3">Parent</th>
-              {canManage ? <th className="px-4 py-3">Actions</th> : null}
+              {canManage ? <th className="px-4 py-3 text-right whitespace-nowrap">Actions</th> : null}
             </tr>
           </thead>
           <tbody>
@@ -112,17 +112,17 @@ export function CatalogCategoriesPanel({ canManage }: Props) {
                     {category.parent?.name ?? "—"}
                   </td>
                   {canManage ? (
-                    <td className="px-4 py-3">
-                      <div className="flex gap-2">
+                    <td className="px-4 py-3 whitespace-nowrap text-right">
+                      <div className="inline-flex gap-1.5 justify-end items-center">
                         <Link
                           href={`/catalogue/categories/${category.id}/modifier`}
-                          className="rounded border border-brand-300 px-2 py-1 text-xs text-brand-600 hover:bg-brand-50 dark:border-brand-500/40 dark:text-brand-400"
+                          className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-brand-200 bg-brand-50/70 px-3 py-1.5 text-xs font-medium text-brand-700 hover:bg-brand-100 disabled:opacity-50 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-300 dark:hover:bg-brand-500/20 transition shadow-theme-xs whitespace-nowrap"
                         >
                           Modifier
                         </Link>
                         <button
                           type="button"
-                          className="rounded border border-error-300 px-2 py-1 text-xs text-error-600 hover:bg-error-50"
+                          className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50/70 px-3 py-1.5 text-xs font-medium text-rose-700 hover:bg-rose-100 disabled:opacity-50 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300 dark:hover:bg-rose-500/20 transition shadow-theme-xs whitespace-nowrap"
                           onClick={() => onDelete(category)}
                         >
                           Supprimer

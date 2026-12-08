@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { useActionFeedback } from "@/shared/components/feedback";
+import * as XLSX from "xlsx";
 import { comptabiliteApi } from "../services/comptabiliteApi.service";
 import type {
   ComptaExercice,
@@ -16,19 +17,32 @@ export const EtatsFinanciersView: React.FC = () => {
   const [selectedExercice, setSelectedExercice] = useState<string>("");
   const [systeme, setSysteme] = useState<"SN" | "SMT">("SN");
   const [etat, setEtat] = useState<EtatFinancierResponse | null>(null);
-  const [activeTab, setActiveTab] = useState<"BILAN" | "RESULTAT" | "FLUX">("BILAN");
+  const [historique, setHistorique] = useState<any[]>([]);
+  const [activeTab, setActiveTab] = useState<"BILAN" | "RESULTAT" | "FLUX" | "NOTES" | "HISTORIQUE">("BILAN");
   const [isLoading, setIsLoading] = useState(false);
   const [isGenerating, setIsGenerating] = useState(false);
 
   useEffect(() => {
-    comptabiliteApi.getExercices().then((exs) => {
-      setExercices(exs);
-      const courant = exs.find((e) => e.statut === "OUVERT") || exs[0];
-      if (courant) {
-        setSelectedExercice(courant.id);
-        genererEtat(courant.id, "PROVISOIRE");
-      }
-    });
+    comptabiliteApi
+      .getExercices()
+      .then((exs) => {
+        setExercices(exs);
+        const courant = exs.find((e) => e.statut === "OUVERT") || exs[0];
+        if (courant) {
+          setSelectedExercice(courant.id);
+          genererEtat(courant.id, "PROVISOIRE");
+        }
+      })
+      .catch((err) => {
+        console.warn("Erreur chargement exercices comptables:", err instanceof Error ? err.message : String(err));
+        showResult({
+          variant: "error",
+          title: "Chargement impossible",
+          message:
+            err?.message ||
+            "Impossible de charger les exercices comptables.",
+        });
+      });
   }, []);
 
   const genererEtat = async (exId: string, typeEdition: "PROVISOIRE" | "DEFINITIF") => {
@@ -40,6 +54,8 @@ export const EtatsFinanciersView: React.FC = () => {
         typeEdition,
       });
       setEtat(res);
+      const hist = await comptabiliteApi.getHistoriqueEtatsFinanciers(exId).catch(() => []);
+      setHistorique(hist);
     } catch (err: any) {
       showResult({
         variant: "error",
@@ -49,6 +65,59 @@ export const EtatsFinanciersView: React.FC = () => {
     } finally {
       setIsGenerating(false);
     }
+  };
+
+  const handleExportExcelOfficiel = () => {
+    if (!etat) return;
+    const wb = XLSX.utils.book_new();
+    const ficheRows = [
+      { Rubrique: "Entité", Valeur: etat.entite?.nom || "Entreprise" },
+      { Rubrique: "IFU", Valeur: etat.entite?.ifu || "" },
+      { Rubrique: "Exercice", Valeur: etat.annee },
+      { Rubrique: "Système Comptable Retenu", Valeur: etat.systemeComptable },
+      { Rubrique: "Système Suggéré (CA vs Seuil)", Valeur: etat.systemeSuggere || etat.systemeComptable },
+      { Rubrique: "Chiffre d'Affaires", Valeur: etat.caExercice ?? 0 },
+      { Rubrique: "Type d'Édition", Valeur: etat.typeEdition },
+      { Rubrique: "Total Actif", Valeur: etat.bilan.actif.totalActif },
+      { Rubrique: "Total Passif", Valeur: etat.bilan.passif.totalPassif },
+      { Rubrique: "Résultat Net", Valeur: etat.compteResultat.resultatNet },
+    ];
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(ficheRows), "Fiche_Identification");
+    const bilanRows = (etat.postesBilan || []).map((p) => ({
+      Réf: p.ref,
+      Section: p.section,
+      Poste: p.libelle,
+      Brut: p.brut,
+      "Amort / Prov": p.amort,
+      Net: p.net,
+    }));
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(bilanRows), "Bilan_SYSCOHADA");
+    const resRows = (etat.postesResultat || []).map((r) => ({
+      Réf: r.refOfficielle || r.ref,
+      "Réf Interne": r.ref,
+      Libellé: r.libelle,
+      Signe: r.signe,
+      Montant: r.montant,
+    }));
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(resRows), "Compte_Resultat");
+    const tftRows = [
+      { Rubrique: "CAFG (Capacité d'Autofinancement Globale)", Montant: etat.fluxTresorerie.cafg ?? 0 },
+      { Rubrique: "Variation du BFR", Montant: etat.fluxTresorerie.variationBfr ?? 0 },
+      { Rubrique: "Flux opérationnels", Montant: etat.fluxTresorerie.fluxOperationnels ?? 0 },
+      { Rubrique: "Flux d'investissement", Montant: etat.fluxTresorerie.fluxInvestissement ?? 0 },
+      { Rubrique: "Flux de financement", Montant: etat.fluxTresorerie.fluxFinancement ?? 0 },
+      { Rubrique: "Trésorerie nette début d'exercice", Montant: etat.fluxTresorerie.tresorerieNetteDebut },
+      { Rubrique: "Variation nette de trésorerie", Montant: etat.fluxTresorerie.variationTresorerie },
+      { Rubrique: "Trésorerie nette fin d'exercice", Montant: etat.fluxTresorerie.tresorerieNetteFin },
+    ];
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(tftRows), "TFT_Flux_Tresorerie");
+    const notesRows = (etat.notesAnnexes || []).map((n) => ({
+      Note: n.numeroNote,
+      Intitulé: n.libelleNote,
+      Données: JSON.stringify(n.contenuJson),
+    }));
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(notesRows), "Notes_Annexes");
+    XLSX.writeFile(wb, `etats_financiers_${etat.systemeComptable}_${etat.annee}_${etat.typeEdition}.xlsx`);
   };
 
   const formatCurrency = (val?: number) =>
@@ -70,7 +139,24 @@ export const EtatsFinanciersView: React.FC = () => {
             Bilan, Compte de Résultat et Tableau des Flux de Trésorerie (AUDCIF / Bénin).
           </p>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+          <button
+            type="button"
+            onClick={handleExportExcelOfficiel}
+            disabled={!etat}
+            className="inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-medium text-white shadow-theme-xs hover:bg-emerald-500 disabled:opacity-50 transition"
+          >
+            Télécharger Excel (.xlsx)
+          </button>
+          <button
+            type="button"
+            onClick={() => selectedExercice && genererEtat(selectedExercice, "DEFINITIF")}
+            disabled={!selectedExercice || isGenerating || exercices.find((e) => e.id === selectedExercice)?.statut === "OUVERT"}
+            title="Disponible uniquement sur exercice CLÔTURÉ ou ARCHIVÉ (EF-067)"
+            className="inline-flex items-center justify-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white shadow-theme-xs hover:bg-brand-600 disabled:opacity-50 transition"
+          >
+            Édition Définitive
+          </button>
           <Select2
             value={systeme}
             onChange={(e: any) => {
@@ -100,7 +186,7 @@ export const EtatsFinanciersView: React.FC = () => {
 
           <button
             onClick={() => window.print()}
-            className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-xs font-semibold text-gray-700 shadow-sm hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300"
+            className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 shadow-theme-xs hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 transition"
           >
             Imprimer
           </button>
@@ -140,6 +226,26 @@ export const EtatsFinanciersView: React.FC = () => {
           >
             Tableau des Flux de Trésorerie (TFT)
           </button>
+          <button
+            onClick={() => setActiveTab("NOTES")}
+            className={`pb-3 text-sm font-semibold transition border-b-2 ${
+              activeTab === "NOTES"
+                ? "border-blue-600 text-blue-600 dark:border-blue-400 dark:text-blue-400"
+                : "border-transparent text-gray-500 hover:text-gray-700 dark:text-gray-400"
+            }`}
+          >
+            Notes Annexes ({etat?.notesAnnexes?.length || 0})
+          </button>
+          <button
+            onClick={() => setActiveTab("HISTORIQUE")}
+            className={`pb-3 text-sm font-semibold transition border-b-2 ${
+              activeTab === "HISTORIQUE"
+                ? "border-blue-600 text-blue-600 dark:border-blue-400 dark:text-blue-400"
+                : "border-transparent text-gray-500 hover:text-gray-700 dark:text-gray-400"
+            }`}
+          >
+            Historique Éditions ({historique.length})
+          </button>
         </nav>
       </div>
 
@@ -155,6 +261,19 @@ export const EtatsFinanciersView: React.FC = () => {
         </div>
       ) : (
         <div className="space-y-6">
+          {/* Suggestion automatique SN vs SMT (EF-061) */}
+          {etat.systemeSuggere && (
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-blue-200 bg-blue-50/70 px-4 py-3 text-xs text-blue-900 dark:border-blue-900/50 dark:bg-blue-950/30 dark:text-blue-200">
+              <span>
+                Suggestion réglementaire (CA : <strong>{formatCurrency(etat.caExercice)}</strong> / Seuil SMT : <strong>{formatCurrency(etat.seuilSmt)}</strong>) :{" "}
+                <strong>{etat.systemeSuggere === "SMT" ? "Système Minimal de Trésorerie (SMT)" : "Système Normal (SN)"}</strong>
+              </span>
+              <span className="rounded bg-white/80 px-2 py-0.5 font-semibold text-blue-800 dark:bg-gray-900 dark:text-blue-300">
+                Édition : {etat.systemeComptable} • {etat.typeEdition}
+              </span>
+            </div>
+          )}
+
           {/* TAB 1: BILAN */}
           {activeTab === "BILAN" && (
             <div className="space-y-4">
@@ -332,6 +451,51 @@ export const EtatsFinanciersView: React.FC = () => {
                   <span>{formatCurrency(etat.compteResultat.resultatNet)}</span>
                 </div>
               </div>
+            </div>
+          )}
+
+          {/* TAB 4: NOTES ANNEXES */}
+          {activeTab === "NOTES" && (
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              {(etat.notesAnnexes || []).map((n, idx) => (
+                <div key={n.id || idx} className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-800 dark:bg-gray-900">
+                  <div className="flex items-center justify-between border-b border-gray-100 pb-2 dark:border-gray-800">
+                    <span className="font-mono text-xs font-bold text-blue-600 dark:text-blue-400">{n.numeroNote}</span>
+                    <span className="text-xs font-semibold text-gray-800 dark:text-gray-200">{n.libelleNote}</span>
+                  </div>
+                  <pre className="mt-2 overflow-x-auto rounded bg-gray-50 p-2 text-[11px] font-mono text-gray-700 dark:bg-gray-800/60 dark:text-gray-300">
+                    {JSON.stringify(n.contenuJson, null, 2)}
+                  </pre>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {/* TAB 5: HISTORIQUE DES ÉDITIONS (EF-065) */}
+          {activeTab === "HISTORIQUE" && (
+            <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900">
+              <table className="w-full text-left text-xs">
+                <thead className="bg-gray-50 text-gray-600 dark:bg-gray-800 dark:text-gray-300">
+                  <tr>
+                    <th className="px-4 py-2.5">Date Génération</th>
+                    <th className="px-4 py-2.5">Système</th>
+                    <th className="px-4 py-2.5">Type Édition</th>
+                    <th className="px-4 py-2.5 text-right">Total Actif</th>
+                    <th className="px-4 py-2.5 text-right">Total Passif</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
+                  {historique.map((h) => (
+                    <tr key={h.id}>
+                      <td className="px-4 py-2.5 font-mono">{new Date(h.genereLe).toLocaleString("fr-FR")}</td>
+                      <td className="px-4 py-2.5 font-bold">{h.systemeComptable}</td>
+                      <td className="px-4 py-2.5">{h.typeEdition}</td>
+                      <td className="px-4 py-2.5 text-right font-mono">{formatCurrency(Number(h.totalActif))}</td>
+                      <td className="px-4 py-2.5 text-right font-mono">{formatCurrency(Number(h.totalPassif))}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
           )}
 

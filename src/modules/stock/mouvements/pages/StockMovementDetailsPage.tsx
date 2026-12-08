@@ -171,7 +171,7 @@ function EditSerialsModal({
           onChange={(e) => setSerialsText(e.target.value)}
           rows={4}
           required
-          className="w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 font-mono text-sm dark:border-gray-700 dark:bg-gray-900"
+          className="w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 font-mono"
           placeholder={"Un numéro de série par ligne ou séparés par virgule"}
         />
 
@@ -370,7 +370,7 @@ export default function StockMovementDetailsPage({ id }: { id: string }) {
                       Numéros de série
                     </th>
                     {movement.status === "draft" && canManageStock ? (
-                      <th className="px-4 py-3 text-center font-medium">Action</th>
+                      <th className="px-4 py-3 text-right font-medium whitespace-nowrap">Actions</th>
                     ) : null}
                   </tr>
                 </thead>
@@ -416,12 +416,12 @@ export default function StockMovementDetailsPage({ id }: { id: string }) {
                         )}
                       </td>
                       {movement.status === "draft" && canManageStock ? (
-                        <td className="px-4 py-3 text-center">
+                        <td className="px-4 py-3 text-right whitespace-nowrap">
                           {line.stockItem?.trackSerials ? (
                             <button
                               type="button"
                               onClick={() => setEditingLine(line)}
-                              className="rounded px-2 py-1 text-xs font-medium text-primary hover:bg-primary/10"
+                              className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700 transition shadow-theme-xs whitespace-nowrap"
                             >
                               Corriger séries
                             </button>

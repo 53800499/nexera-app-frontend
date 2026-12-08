@@ -48,10 +48,10 @@ export function RolesTable({ roles, canManage, onDelete, isDeleting }: Props) {
       key: "actions",
       header: "Actions",
       render: (role) => (
-        <div className="flex items-center gap-2">
+        <div className="inline-flex flex-wrap items-center justify-end gap-1.5">
           <Link
             href={`/roles/${role.id}`}
-            className="rounded border border-gray-300 px-2 py-1 text-xs hover:bg-gray-50 dark:border-gray-700 dark:hover:bg-gray-800"
+            className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700 transition shadow-theme-xs whitespace-nowrap"
           >
             Détail
           </Link>
@@ -60,7 +60,7 @@ export function RolesTable({ roles, canManage, onDelete, isDeleting }: Props) {
               type="button"
               disabled={isDeleting}
               onClick={() => onDelete(role)}
-              className="rounded border border-error-300 px-2 py-1 text-xs text-error-600 hover:bg-error-50 disabled:opacity-50 dark:border-error-500/40 dark:text-error-400"
+              className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50/70 px-3 py-1.5 text-xs font-medium text-rose-700 hover:bg-rose-100 disabled:opacity-50 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300 dark:hover:bg-rose-500/20 transition shadow-theme-xs whitespace-nowrap"
             >
               Supprimer
             </button>
@@ -87,7 +87,7 @@ export function RolesTable({ roles, canManage, onDelete, isDeleting }: Props) {
                   canManage ? (
                     <Link
                       href="/roles/nouveau"
-                      className="rounded-lg bg-brand-500 px-4 py-2 text-sm font-medium text-white hover:bg-brand-600"
+                      className="inline-flex items-center justify-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-600 transition shadow-theme-xs"
                     >
                       Créer un rôle
                     </Link>

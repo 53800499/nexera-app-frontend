@@ -1,14 +1,17 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { useActionFeedback } from "@/shared/components/feedback";
 import { comptabiliteApi } from "../services/comptabiliteApi.service";
 import type {
   ComptaExercice,
   GrandLivreCompte,
 } from "../types/comptabilite.types";
 import { Select2 } from "@/components/ui/Select2";
+import { formatEcritureLibelle, formatPieceRef } from "../utils/ecritureFormat";
 
 export const GrandLivreView: React.FC = () => {
+  const { showResult } = useActionFeedback();
   const [exercices, setExercices] = useState<ComptaExercice[]>([]);
   const [selectedExercice, setSelectedExercice] = useState<string>("");
   const [compteNumero, setCompteNumero] = useState<string>("");
@@ -18,14 +21,29 @@ export const GrandLivreView: React.FC = () => {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    comptabiliteApi.getExercices().then((exs) => {
-      setExercices(exs);
-      const courant = exs.find((e) => e.statut === "OUVERT") || exs[0];
-      if (courant) {
-        setSelectedExercice(courant.id);
-        chargerGrandLivre(courant.id);
-      }
-    });
+    comptabiliteApi
+      .getExercices()
+      .then((exs) => {
+        setExercices(exs);
+        const courant = exs.find((e) => e.statut === "OUVERT") || exs[0];
+        if (courant) {
+          setSelectedExercice(courant.id);
+          chargerGrandLivre(courant.id);
+        } else {
+          setIsLoading(false);
+        }
+      })
+      .catch((err) => {
+        console.warn("Erreur chargement exercices comptables:", err instanceof Error ? err.message : String(err));
+        setIsLoading(false);
+        showResult({
+          variant: "error",
+          title: "Chargement impossible",
+          message:
+            err?.message ||
+            "Impossible de charger les exercices comptables.",
+        });
+      });
   }, []);
 
   const chargerGrandLivre = async (exId?: string) => {
@@ -40,8 +58,14 @@ export const GrandLivreView: React.FC = () => {
         dateFin: dateFin || undefined,
       });
       setGrandLivre(data);
-    } catch (err) {
-      console.error(err);
+    } catch (err: any) {
+      const msg = err?.message || "Impossible de charger le Grand Livre.";
+      console.warn("Erreur chargement Grand Livre:", msg);
+      showResult({
+        variant: "error",
+        title: "Chargement impossible",
+        message: msg,
+      });
     } finally {
       setIsLoading(false);
     }
@@ -68,7 +92,7 @@ export const GrandLivreView: React.FC = () => {
         </div>
         <button
           onClick={() => window.print()}
-          className="inline-flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2 text-xs font-semibold text-gray-700 shadow-sm hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300"
+          className="inline-flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 shadow-theme-xs hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 justify-center transition"
         >
           Imprimer / Exporter
         </button>
@@ -105,7 +129,7 @@ export const GrandLivreView: React.FC = () => {
             placeholder="Ex: 521, 411, 701..."
             value={compteNumero}
             onChange={(e) => setCompteNumero(e.target.value)}
-            className="mt-1 w-full rounded-lg border border-gray-300 p-2 text-xs dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+            className="mt-1 w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
           />
         </div>
 
@@ -117,14 +141,14 @@ export const GrandLivreView: React.FC = () => {
             type="date"
             value={dateDebut}
             onChange={(e) => setDateDebut(e.target.value)}
-            className="mt-1 w-full rounded-lg border border-gray-300 p-2 text-xs dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+            className="mt-1 w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
           />
         </div>
 
         <div className="flex items-end">
           <button
             onClick={() => chargerGrandLivre()}
-            className="w-full rounded-lg bg-blue-600 py-2 text-xs font-semibold text-white hover:bg-blue-500 shadow"
+            className="inline-flex items-center justify-center gap-2 w-full rounded-lg bg-brand-500 py-2.5 text-sm font-medium text-white hover:bg-brand-600 shadow-theme-xs transition"
           >
             Filtrer
           </button>
@@ -216,10 +240,10 @@ export const GrandLivreView: React.FC = () => {
                         {l.journalCode}
                       </td>
                       <td className="py-2.5 px-4 font-mono text-gray-500">
-                        {l.pieceRef || "—"}
+                        {formatPieceRef(l.pieceRef)}
                       </td>
                       <td className="py-2.5 px-4 text-gray-700 dark:text-gray-300">
-                        {l.libelle}
+                        {formatEcritureLibelle(l.libelle)}
                         {l.compteAuxiliaire && (
                           <span className="ml-2 text-[10px] text-indigo-500 font-mono">
                             [{l.compteAuxiliaire.code}]

@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { useActionFeedback } from "@/shared/components/feedback";
+import { useActionFeedback, useActionFeedbackStore } from "@/shared/components/feedback";
 import { comptabiliteApi } from "../services/comptabiliteApi.service";
 import type { ComptaExercice, ComptaPeriode } from "../types/comptabilite.types";
 import {
@@ -78,6 +78,7 @@ export const ExercicesClotureView: React.FC = () => {
   const [exercices, setExercices] = useState<ComptaExercice[]>([]);
   const [selectedExercice, setSelectedExercice] = useState<ComptaExercice | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
+  const [processingPeriodeId, setProcessingPeriodeId] = useState<string | null>(null);
 
   // Modal Nouvel Exercice
   const [showCreateModal, setShowCreateModal] = useState(false);
@@ -98,34 +99,51 @@ export const ExercicesClotureView: React.FC = () => {
     chargerExercices();
   }, []);
 
-  const chargerExercices = async () => {
+  const chargerExercices = async (preferredId?: string) => {
     try {
       const data = await comptabiliteApi.getExercices();
       setExercices(data);
-      const courant = data.find((e) => e.statut === "OUVERT") || data[0];
-      setSelectedExercice(courant || null);
-    } catch (err) {
-      console.error(err);
+      setSelectedExercice((prev) => {
+        const targetId = preferredId ?? prev?.id;
+        if (targetId) {
+          const updated = data.find((e) => e.id === targetId);
+          if (updated) return updated;
+        }
+        return data.find((e) => e.statut === "OUVERT") || data[0] || null;
+      });
+    } catch (err: any) {
+      const msg = err?.message || "Impossible de charger les exercices comptables.";
+      console.warn("Erreur chargement exercices comptables:", msg);
+      showResult({
+        variant: "error",
+        title: "Chargement impossible",
+        message: msg,
+      });
     }
   };
 
   const handleCreateExercice = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsCreating(true);
+    useActionFeedbackStore
+      .getState()
+      .startLoading(`Ouverture de l'exercice comptable ${newAnnee} en cours...`);
     try {
-      await comptabiliteApi.createExercice({
+      const created = await comptabiliteApi.createExercice({
         annee: Number(newAnnee),
         dateDebut: newDateDebut,
         dateFin: newDateFin,
       });
       setShowCreateModal(false);
+      await chargerExercices(created?.id);
+      useActionFeedbackStore.getState().stopLoading();
       showResult({
         variant: "success",
         title: "Exercice créé",
         message: `L'exercice comptable ${newAnnee} a été créé avec ses 12 périodes mensuelles.`,
       });
-      await chargerExercices();
     } catch (err: any) {
+      useActionFeedbackStore.getState().stopLoading();
       showResult({
         variant: "error",
         title: "Erreur création exercice",
@@ -147,15 +165,21 @@ export const ExercicesClotureView: React.FC = () => {
     if (!confirmed) return;
 
     setIsProcessing(true);
+    setProcessingPeriodeId(p.id);
+    useActionFeedbackStore
+      .getState()
+      .startLoading(`Clôture de la période ${p.libelle} en cours...`);
     try {
       await comptabiliteApi.cloturerPeriode(p.id);
+      await chargerExercices(selectedExercice?.id);
+      useActionFeedbackStore.getState().stopLoading();
       showResult({
         variant: "success",
         title: "Période clôturée",
         message: `La période ${p.libelle} a été clôturée avec succès.`,
       });
-      await chargerExercices();
     } catch (err: any) {
+      useActionFeedbackStore.getState().stopLoading();
       showResult({
         variant: "error",
         title: "Erreur clôture période",
@@ -163,14 +187,16 @@ export const ExercicesClotureView: React.FC = () => {
       });
     } finally {
       setIsProcessing(false);
+      setProcessingPeriodeId(null);
     }
   };
 
-  const handleCloturerExercice = async () => {
-    if (!selectedExercice) return;
+  const handleCloturerExercice = async (exerciceCible?: ComptaExercice) => {
+    const cible = exerciceCible ?? selectedExercice;
+    if (!cible) return;
     const confirmed = await confirm({
       title: "Clôture définitive de l'exercice",
-      message: `Êtes-vous sûr de vouloir clôturer définitivement l'exercice ${selectedExercice.annee} ? Cette action générera les écritures de détermination du résultat et les à-nouveaux de réouverture.`,
+      message: `Êtes-vous sûr de vouloir clôturer définitivement l'exercice ${cible.annee} ? Cette action générera les écritures de détermination du résultat et les à-nouveaux de réouverture.`,
       confirmLabel: "Clôturer définitivement",
       cancelLabel: "Annuler",
       variant: "danger",
@@ -178,15 +204,20 @@ export const ExercicesClotureView: React.FC = () => {
     if (!confirmed) return;
 
     setIsProcessing(true);
+    useActionFeedbackStore
+      .getState()
+      .startLoading(`Clôture définitive de l'exercice ${cible.annee} en cours...`);
     try {
-      await comptabiliteApi.cloturerExercice(selectedExercice.id);
+      await comptabiliteApi.cloturerExercice(cible.id);
+      await chargerExercices(cible.id);
+      useActionFeedbackStore.getState().stopLoading();
       showResult({
         variant: "success",
         title: "Exercice clôturé",
-        message: `L'exercice ${selectedExercice.annee} a été clôturé avec succès. Les écritures de bilan d'ouverture sont prêtes.`,
+        message: `L'exercice ${cible.annee} a été clôturé avec succès. Les écritures de bilan d'ouverture sont prêtes.`,
       });
-      await chargerExercices();
     } catch (err: any) {
+      useActionFeedbackStore.getState().stopLoading();
       showResult({
         variant: "error",
         title: "Erreur clôture exercice",
@@ -208,6 +239,9 @@ export const ExercicesClotureView: React.FC = () => {
     }
 
     setIsProcessing(true);
+    useActionFeedbackStore
+      .getState()
+      .startLoading("Réouverture de la période pour régularisation en cours...");
     try {
       await comptabiliteApi.rouvrirExercice(
         selectedExercice.id,
@@ -217,13 +251,15 @@ export const ExercicesClotureView: React.FC = () => {
       setShowReouvrirModal(false);
       setMotifReouverture("");
       setPeriodeToReopen(null);
+      await chargerExercices(selectedExercice.id);
+      useActionFeedbackStore.getState().stopLoading();
       showResult({
         variant: "success",
         title: "Période rouverte",
         message: "Période rouverte pour régularisation avec succès.",
       });
-      await chargerExercices();
     } catch (err: any) {
+      useActionFeedbackStore.getState().stopLoading();
       showResult({
         variant: "error",
         title: "Erreur réouverture",
@@ -234,11 +270,54 @@ export const ExercicesClotureView: React.FC = () => {
     }
   };
 
-  const handleArchiverExercice = async () => {
+  const handleGenererANouveaux = async () => {
     if (!selectedExercice) return;
+    const prevClosed = exercices.find(
+      (e) =>
+        e.id !== selectedExercice.id &&
+        (e.statut === "CLOTURE" || e.statut === "ARCHIVE") &&
+        new Date(e.dateFin) < new Date(selectedExercice.dateDebut),
+    );
+    if (!prevClosed) {
+      showResult({
+        variant: "error",
+        title: "Aucun exercice antérieur clôturé",
+        message: "Un exercice précédent clôturé ou archivé est requis pour reprendre les à-nouveaux.",
+      });
+      return;
+    }
+
+    setIsProcessing(true);
+    useActionFeedbackStore
+      .getState()
+      .startLoading("Génération des écritures À-Nouveaux en cours...");
+    try {
+      const res = await comptabiliteApi.genererANouveaux(selectedExercice.id, prevClosed.id);
+      await chargerExercices(selectedExercice.id);
+      useActionFeedbackStore.getState().stopLoading();
+      showResult({
+        variant: "success",
+        title: "À-Nouveaux (REPORT)",
+        message: res.message || "Écriture de reprise des soldes générée.",
+      });
+    } catch (err: any) {
+      useActionFeedbackStore.getState().stopLoading();
+      showResult({
+        variant: "error",
+        title: "Erreur génération À-Nouveaux",
+        message: err.message || "Impossible de générer les à-nouveaux.",
+      });
+    } finally {
+      setIsProcessing(false);
+    }
+  };
+
+  const handleArchiverExercice = async (exerciceCible?: ComptaExercice) => {
+    const cible = exerciceCible ?? selectedExercice;
+    if (!cible) return;
     const confirmed = await confirm({
       title: "Archivage & Scellement Légal du FEC",
-      message: `ATTENTION ACTION IRRÉVERSIBLE : L'archivage de l'exercice ${selectedExercice.annee} scellera définitivement le FEC avec empreinte SHA-256 et interdira toute modification future. Continuer ?`,
+      message: `ATTENTION ACTION IRRÉVERSIBLE : L'archivage de l'exercice ${cible.annee} scellera définitivement le FEC avec empreinte SHA-256 et interdira toute modification future. Continuer ?`,
       confirmLabel: "Archiver et sceller définitivement",
       cancelLabel: "Annuler",
       variant: "danger",
@@ -246,15 +325,20 @@ export const ExercicesClotureView: React.FC = () => {
     if (!confirmed) return;
 
     setIsProcessing(true);
+    useActionFeedbackStore
+      .getState()
+      .startLoading(`Archivage et scellement légal de l'exercice ${cible.annee} en cours...`);
     try {
-      await comptabiliteApi.archiverExercice(selectedExercice.id);
+      await comptabiliteApi.archiverExercice(cible.id);
+      await chargerExercices(cible.id);
+      useActionFeedbackStore.getState().stopLoading();
       showResult({
         variant: "success",
         title: "Exercice archivé",
-        message: `L'exercice ${selectedExercice.annee} a été archivé et scellé avec succès.`,
+        message: `L'exercice ${cible.annee} a été archivé et scellé avec succès.`,
       });
-      await chargerExercices();
     } catch (err: any) {
+      useActionFeedbackStore.getState().stopLoading();
       showResult({
         variant: "error",
         title: "Erreur archivage",
@@ -285,29 +369,39 @@ export const ExercicesClotureView: React.FC = () => {
               setNewDateFin(`${new Date().getFullYear()}-12-31`);
               setShowCreateModal(true);
             }}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3.5 py-2 text-xs font-semibold text-white shadow hover:bg-blue-500 transition"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white shadow-theme-xs hover:bg-brand-600 transition justify-center"
           >
             <PlusIcon className="w-4 h-4" />
             Nouvel Exercice
           </button>
           {selectedExercice?.statut === "OUVERT" && (
-            <button
-              onClick={handleCloturerExercice}
+            <>
+              <button
+                type="button"
+                onClick={handleGenererANouveaux}
+                disabled={isProcessing}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-600 bg-emerald-50 px-4 py-2.5 text-sm font-medium text-emerald-700 hover:bg-emerald-100 disabled:opacity-50 dark:bg-emerald-950/40 dark:text-emerald-300 justify-center transition"
+              >
+                {isProcessing ? "Génération..." : "Reprendre À-Nouveaux (REPORT)"}
+              </button>
+              <button
+                onClick={() => handleCloturerExercice()}
               disabled={isProcessing}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white shadow hover:bg-indigo-500 disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-medium text-white shadow-theme-xs hover:bg-indigo-500 disabled:opacity-50 justify-center transition"
             >
               <LockClosedIcon className="w-4 h-4" />
-              Clôturer l'Exercice {selectedExercice.annee}
+              {isProcessing ? "Clôture en cours..." : `Clôturer l'Exercice ${selectedExercice.annee}`}
             </button>
+            </>
           )}
           {selectedExercice?.statut === "CLOTURE" && (
             <button
-              onClick={handleArchiverExercice}
+              onClick={() => handleArchiverExercice()}
               disabled={isProcessing}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-rose-600 px-3.5 py-2 text-xs font-semibold text-white shadow hover:bg-rose-500 disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-rose-600 px-4 py-2.5 text-sm font-medium text-white shadow-theme-xs hover:bg-rose-500 disabled:opacity-50 justify-center transition"
             >
               <LockClosedIcon className="w-4 h-4" />
-              Archiver Définitivement (Scellement)
+              {isProcessing ? "Archivage en cours..." : "Archiver Définitivement (Scellement)"}
             </button>
           )}
         </div>
@@ -325,7 +419,7 @@ export const ExercicesClotureView: React.FC = () => {
               <th className="py-2.5 px-4">Période d'activité</th>
               <th className="py-2.5 px-4 text-center">Périodes Mensuelles</th>
               <th className="py-2.5 px-4 text-center">Statut</th>
-              <th className="py-2.5 px-4 text-right">Actions</th>
+              <th className="py-2.5 px-4 text-right whitespace-nowrap">Actions</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
@@ -372,14 +466,14 @@ export const ExercicesClotureView: React.FC = () => {
                       {ex.statut}
                     </span>
                   </td>
-                  <td className="py-3 px-4 text-right">
-                    <div className="flex items-center justify-end gap-1.5">
+                  <td className="py-3 px-4 text-right whitespace-nowrap">
+                    <div className="inline-flex items-center justify-end gap-1.5">
                       <button
                         type="button"
                         onClick={() => setDetailExercice(ex)}
                         title="Consulter les détails de l'exercice"
                         aria-label="Détail"
-                        className="inline-flex items-center justify-center rounded-lg border border-gray-300 p-1.5 text-gray-700 hover:bg-gray-100 hover:text-gray-900 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800 transition shadow-xs"
+                        className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-600 hover:bg-gray-50 hover:text-gray-900 disabled:opacity-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700 transition shadow-theme-xs"
                       >
                         <EyeIcon className="w-3.5 h-3.5" />
                       </button>
@@ -389,7 +483,7 @@ export const ExercicesClotureView: React.FC = () => {
                           onClick={() => setSelectedExercice(ex)}
                           title="Sélectionner pour afficher les périodes"
                           aria-label="Sélectionner"
-                          className="inline-flex items-center justify-center rounded-lg border border-blue-200 p-1.5 text-blue-600 hover:bg-blue-50 hover:border-blue-300 dark:border-blue-900/60 dark:text-blue-400 dark:hover:bg-blue-950/40 transition shadow-xs"
+                          className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-brand-200 bg-brand-50/70 text-brand-600 hover:bg-brand-100 disabled:opacity-50 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-400 dark:hover:bg-brand-500/20 transition shadow-theme-xs"
                         >
                           <CursorArrowRaysIcon className="w-3.5 h-3.5" />
                         </button>
@@ -397,13 +491,14 @@ export const ExercicesClotureView: React.FC = () => {
                       {ex.statut === "OUVERT" && (
                         <button
                           type="button"
+                          disabled={isProcessing}
                           onClick={() => {
                             setSelectedExercice(ex);
-                            handleCloturerExercice();
+                            handleCloturerExercice(ex);
                           }}
                           title="Clôturer l'exercice comptable"
                           aria-label="Clôturer"
-                          className="inline-flex items-center justify-center rounded-lg border border-indigo-200 p-1.5 text-indigo-600 hover:bg-indigo-50 hover:border-indigo-300 dark:border-indigo-800/60 dark:text-indigo-400 dark:hover:bg-indigo-950/40 transition shadow-xs"
+                          className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-emerald-200 bg-emerald-50/70 text-emerald-600 hover:bg-emerald-100 disabled:opacity-50 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-400 dark:hover:bg-emerald-500/20 transition shadow-theme-xs"
                         >
                           <LockClosedIcon className="w-3.5 h-3.5" />
                         </button>
@@ -411,13 +506,14 @@ export const ExercicesClotureView: React.FC = () => {
                       {ex.statut === "CLOTURE" && (
                         <button
                           type="button"
+                          disabled={isProcessing}
                           onClick={() => {
                             setSelectedExercice(ex);
-                            handleArchiverExercice();
+                            handleArchiverExercice(ex);
                           }}
                           title="Archiver l'exercice clôturé"
                           aria-label="Archiver"
-                          className="inline-flex items-center justify-center rounded-lg border border-rose-200 p-1.5 text-rose-600 hover:bg-rose-50 hover:border-rose-300 dark:border-rose-900/50 dark:text-rose-400 dark:hover:bg-rose-950/40 transition shadow-xs"
+                          className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-rose-200 bg-rose-50/70 text-rose-600 hover:bg-rose-100 disabled:opacity-50 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-400 dark:hover:bg-rose-500/20 transition shadow-theme-xs"
                         >
                           <ArchiveBoxIcon className="w-3.5 h-3.5" />
                         </button>
@@ -476,10 +572,10 @@ export const ExercicesClotureView: React.FC = () => {
                           type="button"
                           onClick={() => handleCloturerPeriode(p)}
                           disabled={isProcessing}
-                          className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-2.5 py-1 text-xs font-medium text-white hover:bg-blue-500 shadow-xs"
+                          className="inline-flex items-center gap-1.5 rounded-lg bg-brand-500 px-3 py-1.5 text-xs font-medium text-white hover:bg-brand-600 shadow-theme-xs justify-center transition"
                         >
                           <LockClosedIcon className="w-3.5 h-3.5" />
-                          Clôturer Mois
+                          {processingPeriodeId === p.id ? "Clôture..." : "Clôturer Mois"}
                         </button>
                       ) : (
                         <button
@@ -488,7 +584,7 @@ export const ExercicesClotureView: React.FC = () => {
                             setPeriodeToReopen(p);
                             setShowReouvrirModal(true);
                           }}
-                          className="inline-flex items-center gap-1.5 rounded-lg border border-amber-300 bg-amber-50 px-2.5 py-1 text-xs font-medium text-amber-800 hover:bg-amber-100 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-300 shadow-xs"
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-amber-300 bg-amber-50 px-3 py-1.5 text-xs font-medium text-amber-800 hover:bg-amber-100 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-300 shadow-theme-xs justify-center transition"
                         >
                           <PowerIcon className="w-3.5 h-3.5" />
                           Rouvrir la période
@@ -524,7 +620,7 @@ export const ExercicesClotureView: React.FC = () => {
                 placeholder="Ex: Écriture d'inventaire omise, ajustement amortissement suite à contrôle..."
                 value={motifReouverture}
                 onChange={(e) => setMotifReouverture(e.target.value)}
-                className="mt-1 w-full rounded-lg border border-gray-300 p-2 text-xs dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                className="mt-1 w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
               />
             </div>
 
@@ -535,7 +631,7 @@ export const ExercicesClotureView: React.FC = () => {
                   setShowReouvrirModal(false);
                   setPeriodeToReopen(null);
                 }}
-                className="rounded-lg border border-gray-300 px-3 py-1.5 text-xs text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300"
+                className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-3 py-1.5 text-xs text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 font-medium transition shadow-theme-xs"
               >
                 Annuler
               </button>
@@ -543,9 +639,9 @@ export const ExercicesClotureView: React.FC = () => {
                 type="button"
                 disabled={!motifReouverture.trim() || isProcessing}
                 onClick={handleConfirmerReouverture}
-                className="rounded-lg bg-amber-600 px-4 py-1.5 text-xs font-semibold text-white shadow hover:bg-amber-500 disabled:opacity-50"
+                className="inline-flex items-center justify-center gap-2 rounded-lg bg-brand-500 px-4 py-1.5 text-xs font-medium text-white shadow-theme-xs hover:bg-amber-500 disabled:opacity-50 transition"
               >
-                Confirmer la Réouverture
+                {isProcessing ? "Réouverture en cours..." : "Confirmer la Réouverture"}
               </button>
             </div>
           </div>
@@ -582,7 +678,7 @@ export const ExercicesClotureView: React.FC = () => {
                       setNewDateFin(`${y}-12-31`);
                     }
                   }}
-                  className="mt-1 w-full rounded-lg border border-gray-300 p-2.5 font-mono text-sm dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                  className="mt-1 w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 font-mono"
                 />
               </div>
 
@@ -595,7 +691,7 @@ export const ExercicesClotureView: React.FC = () => {
                   required
                   value={newDateDebut}
                   onChange={(e) => setNewDateDebut(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-gray-300 p-2 text-xs dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                  className="mt-1 w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
                 />
               </div>
 
@@ -608,7 +704,7 @@ export const ExercicesClotureView: React.FC = () => {
                   required
                   value={newDateFin}
                   onChange={(e) => setNewDateFin(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-gray-300 p-2 text-xs dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                  className="mt-1 w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
                 />
               </div>
 
@@ -616,14 +712,14 @@ export const ExercicesClotureView: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setShowCreateModal(false)}
-                  className="rounded-lg border border-gray-300 px-4 py-2 text-xs font-semibold text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300"
+                  className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 transition shadow-theme-xs"
                 >
                   Annuler
                 </button>
                 <button
                   type="submit"
                   disabled={isCreating}
-                  className="rounded-lg bg-blue-600 px-4 py-2 text-xs font-semibold text-white shadow hover:bg-blue-500 disabled:opacity-50"
+                  className="inline-flex items-center justify-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white shadow-theme-xs hover:bg-brand-600 disabled:opacity-50 transition"
                 >
                   {isCreating ? "Création en cours..." : "Créer l'Exercice"}
                 </button>
@@ -705,7 +801,7 @@ export const ExercicesClotureView: React.FC = () => {
                       setDetailExercice(null);
                       handleCloturerExercice();
                     }}
-                    className="rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-500"
+                    className="inline-flex items-center justify-center gap-2 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-indigo-500 transition"
                   >
                     Clôturer Exercice
                   </button>
@@ -717,7 +813,7 @@ export const ExercicesClotureView: React.FC = () => {
                       setDetailExercice(null);
                       handleArchiverExercice();
                     }}
-                    className="rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-rose-500"
+                    className="inline-flex items-center justify-center gap-2 rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-rose-500 transition"
                   >
                     Archiver Définitivement
                   </button>
@@ -725,7 +821,7 @@ export const ExercicesClotureView: React.FC = () => {
               </div>
               <button
                 onClick={() => setDetailExercice(null)}
-                className="rounded-lg bg-gray-100 px-4 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-300"
+                className="inline-flex items-center justify-center gap-2 rounded-lg bg-gray-100 px-4 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-300 transition"
               >
                 Fermer
               </button>

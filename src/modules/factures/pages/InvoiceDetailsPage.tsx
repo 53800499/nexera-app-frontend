@@ -331,7 +331,7 @@ export default function InvoiceDetailsPage({ id }: { id: string }) {
                   {canEditInvoice(status) ? (
                     <Link
                       href={`/factures/${invoice.id}/modifier`}
-                      className="rounded-lg border border-brand-300 px-4 py-2 text-sm font-medium text-brand-600 hover:bg-brand-50 dark:border-brand-500/40 dark:text-brand-400"
+                      className="inline-flex items-center justify-center gap-2 rounded-lg border border-brand-300 px-4 py-2.5 text-sm font-medium text-brand-600 hover:bg-brand-50 dark:border-brand-500/40 dark:text-brand-400 transition shadow-theme-xs"
                     >
                       Modifier
                     </Link>
@@ -358,7 +358,7 @@ export default function InvoiceDetailsPage({ id }: { id: string }) {
                           },
                         })
                       }
-                      className="rounded-lg bg-brand-500 px-4 py-2 text-sm font-medium text-white hover:bg-brand-600"
+                      className="inline-flex items-center justify-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-600 transition shadow-theme-xs"
                     >
                       Émettre
                     </button>
@@ -367,7 +367,7 @@ export default function InvoiceDetailsPage({ id }: { id: string }) {
                     <button
                       type="button"
                       onClick={() => setShowNormalizeModal(true)}
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-500 bg-emerald-50 px-4 py-2 text-sm font-semibold text-emerald-700 hover:bg-emerald-100 dark:border-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-300"
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-500 bg-emerald-50 px-4 py-2.5 text-sm font-medium text-emerald-700 hover:bg-emerald-100 dark:border-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-300 justify-center transition"
                     >
                       <ShieldCheck className="h-4 w-4 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
                       {invoice.normalizationStatus === "failed"
@@ -402,7 +402,7 @@ export default function InvoiceDetailsPage({ id }: { id: string }) {
                           },
                         })
                       }
-                      className="rounded-lg border border-indigo-300 px-4 py-2 text-sm text-indigo-700 hover:bg-indigo-50"
+                      className="inline-flex items-center justify-center gap-2 rounded-lg border border-indigo-300 px-4 py-2.5 text-sm text-indigo-700 hover:bg-indigo-50 font-medium transition"
                     >
                       Envoyer
                     </button>
@@ -412,14 +412,14 @@ export default function InvoiceDetailsPage({ id }: { id: string }) {
                       <button
                         type="button"
                         onClick={handlePreview}
-                        className="rounded-lg border border-gray-300 px-4 py-2 text-sm hover:bg-gray-50 dark:border-gray-700 dark:hover:bg-gray-800"
+                        className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-4 py-2.5 text-sm hover:bg-gray-50 dark:border-gray-700 dark:hover:bg-gray-800 font-medium transition shadow-theme-xs text-gray-700 dark:text-gray-300"
                       >
                         Aperçu
                       </button>
                       <button
                         type="button"
                         onClick={handleDownloadPdf}
-                        className="rounded-lg border border-gray-300 px-4 py-2 text-sm hover:bg-gray-50 dark:border-gray-700 dark:hover:bg-gray-800"
+                        className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-4 py-2.5 text-sm hover:bg-gray-50 dark:border-gray-700 dark:hover:bg-gray-800 font-medium transition shadow-theme-xs text-gray-700 dark:text-gray-300"
                       >
                         PDF
                       </button>
@@ -429,7 +429,7 @@ export default function InvoiceDetailsPage({ id }: { id: string }) {
                     <button
                       type="button"
                       onClick={() => setShowCreditForm((value) => !value)}
-                      className="rounded-lg border border-amber-300 px-4 py-2 text-sm text-amber-700 hover:bg-amber-50"
+                      className="inline-flex items-center justify-center gap-2 rounded-lg border border-amber-300 px-4 py-2.5 text-sm text-amber-700 hover:bg-amber-50 font-medium transition"
                     >
                       Créer un avoir
                     </button>
@@ -453,7 +453,7 @@ export default function InvoiceDetailsPage({ id }: { id: string }) {
                           action: () => removeMutation.mutateAsync(invoice.id),
                         })
                       }
-                      className="rounded-lg border border-red-300 px-4 py-2 text-sm text-red-600 hover:bg-red-50"
+                      className="inline-flex items-center justify-center gap-2 rounded-lg border border-red-300 px-4 py-2.5 text-sm text-red-600 hover:bg-red-50 font-medium transition"
                     >
                       Supprimer
                     </button>
@@ -540,7 +540,7 @@ export default function InvoiceDetailsPage({ id }: { id: string }) {
                     type="button"
                     onClick={() => void createCreditNote()}
                     disabled={maxCreditAmount <= 0}
-                    className="rounded-lg bg-amber-600 px-4 py-2 text-sm font-medium text-white hover:bg-amber-700 disabled:opacity-50"
+                    className="inline-flex items-center justify-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-600 disabled:opacity-50 transition shadow-theme-xs"
                   >
                     {creditAmount !== "" && creditAmount > 0
                       ? "Confirmer l'avoir partiel"
@@ -796,7 +796,7 @@ export default function InvoiceDetailsPage({ id }: { id: string }) {
                   <button
                     type="button"
                     onClick={() => setShowReminderForm(true)}
-                    className="rounded-lg border border-amber-300 px-4 py-2 text-sm text-amber-700 hover:bg-amber-50"
+                    className="inline-flex items-center justify-center gap-2 rounded-lg border border-amber-300 px-4 py-2.5 text-sm text-amber-700 hover:bg-amber-50 font-medium transition"
                   >
                     Envoyer une relance manuelle
                   </button>

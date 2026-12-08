@@ -52,7 +52,7 @@ export function LinkedCompaniesTable({ companies }: Props) {
             <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wide text-gray-500">
               Droits accordés
             </th>
-            <th className="px-4 py-3 text-right text-xs font-medium uppercase tracking-wide text-gray-500">
+            <th className="px-4 py-3 text-right text-xs font-medium uppercase tracking-wide text-gray-500 whitespace-nowrap">
               Actions
             </th>
           </tr>
@@ -80,11 +80,11 @@ export function LinkedCompaniesTable({ companies }: Props) {
                     compact
                   />
                 </td>
-                <td className="px-4 py-3 text-right">
+                <td className="px-4 py-3 text-right whitespace-nowrap">
                   {hasAnyPermission ? (
                     <Link
                       href={CABINET_ROUTES.dossier(company.id)}
-                      className="text-sm font-medium text-brand-500 hover:text-brand-600"
+                      className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-brand-200 bg-brand-50/70 px-3 py-1.5 text-xs font-medium text-brand-700 hover:bg-brand-100 disabled:opacity-50 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-300 dark:hover:bg-brand-500/20 transition shadow-theme-xs whitespace-nowrap"
                     >
                       Consulter le dossier
                     </Link>

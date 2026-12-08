@@ -67,8 +67,10 @@ export const IsCalculView: React.FC = () => {
           }
         }
       }
-    } catch (err) {
-      console.error("Erreur chargement IS:", err);
+    } catch (err: any) {
+      const msg = err?.message || "Impossible de charger les données fiscales. Réessayez dans quelques instants.";
+      console.warn("Erreur chargement IS:", msg);
+      toast.error("Chargement impossible", msg);
     } finally {
       setIsLoading(false);
     }
@@ -92,8 +94,10 @@ export const IsCalculView: React.FC = () => {
       } catch {
         setComptaSyncData(null);
       }
-    } catch (e) {
-      console.error(e);
+    } catch (e: any) {
+      const msg = e?.message || "Impossible de charger cet élément.";
+      console.warn("Erreur chargement fiscalité:", msg);
+      toast.error("Chargement impossible", msg);
     }
   };
 
@@ -286,7 +290,7 @@ export const IsCalculView: React.FC = () => {
         <div className="flex items-center gap-3">
           <button
             onClick={() => setIsCreating(true)}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-amber-600 px-4 py-2 text-sm font-medium text-white hover:bg-amber-700 shadow-sm transition"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-600 shadow-theme-xs transition justify-center"
           >
             <PlusIcon className="h-4 w-4 shrink-0" />
             <span>Nouvel Exercice Fiscal</span>
@@ -401,7 +405,7 @@ export const IsCalculView: React.FC = () => {
                     <button
                       onClick={handleSyncCompta}
                       disabled={isSyncingCompta || actionLoading}
-                      className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-2 text-xs font-medium text-white hover:bg-indigo-700 transition shadow-sm"
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-indigo-700 transition shadow-theme-xs justify-center"
                       title="Importer les données réelles de la comptabilité générale (Grand Livre)"
                     >
                       <SyncIcon className={`h-3.5 w-3.5 shrink-0 ${isSyncingCompta ? "animate-spin" : ""}`} />
@@ -410,7 +414,7 @@ export const IsCalculView: React.FC = () => {
                     <button
                       onClick={handleCalculerIs}
                       disabled={actionLoading}
-                      className="inline-flex items-center gap-1.5 rounded-lg bg-amber-600 px-4 py-2 text-xs font-medium text-white hover:bg-amber-700 transition shadow-sm"
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-600 transition shadow-theme-xs justify-center"
                     >
                       <SyncIcon className={`h-3.5 w-3.5 shrink-0 ${actionLoading ? "animate-spin" : ""}`} />
                       <span>{calc ? "Recalculer l'IS" : "Calculer l'IS"}</span>
@@ -420,7 +424,7 @@ export const IsCalculView: React.FC = () => {
                       <button
                         onClick={handleValiderTransmissionM3}
                         disabled={actionLoading}
-                        className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-4 py-2 text-xs font-medium text-white hover:bg-emerald-700 transition shadow-sm"
+                        className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-emerald-700 transition shadow-theme-xs justify-center"
                       >
                         <CheckCircleIcon className="h-3.5 w-3.5 shrink-0" />
                         <span>Valider &amp; Comptabiliser (695 / 444)</span>
@@ -436,7 +440,7 @@ export const IsCalculView: React.FC = () => {
                       type="button"
                       onClick={() => selectedEx && previewIs(selectedEx, contribuable)}
                       disabled={isExporting || !selectedEx}
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-gray-300 bg-white px-3 py-2 text-xs font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 transition shadow-sm"
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 transition shadow-theme-xs justify-center"
                       title="Aperçu avant impression du bordereau officiel d'IS"
                     >
                       <DocsIcon className="h-3.5 w-3.5 text-amber-600" />
@@ -446,7 +450,7 @@ export const IsCalculView: React.FC = () => {
                       type="button"
                       onClick={() => selectedEx && downloadIs(selectedEx, contribuable)}
                       disabled={isExporting || !selectedEx}
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-gray-300 bg-white px-3 py-2 text-xs font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 transition shadow-sm"
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 transition shadow-theme-xs justify-center"
                       title="Télécharger le bordereau de calcul IS officiel en PDF"
                     >
                       <span>{isExporting ? "Export..." : "Bordereau IS (PDF)"}</span>
@@ -566,7 +570,7 @@ export const IsCalculView: React.FC = () => {
                         type="button"
                         onClick={handleSyncCompta}
                         disabled={isSyncingCompta}
-                        className="px-3 py-1 rounded bg-indigo-600 text-white font-medium hover:bg-indigo-700 shadow-sm transition"
+                        className="inline-flex items-center justify-center gap-2 px-3 py-1.5 rounded-lg bg-indigo-600 text-white font-medium hover:bg-indigo-700 shadow-theme-xs transition"
                       >
                         {isSyncingCompta ? "Importation..." : "Importer maintenant"}
                       </button>
@@ -584,7 +588,7 @@ export const IsCalculView: React.FC = () => {
                       type="number"
                       value={resComptable}
                       onChange={(e) => setResComptable(Number(e.target.value))}
-                      className="w-full rounded-lg border border-gray-300 p-2 text-sm dark:border-gray-700 dark:bg-gray-900 dark:text-white font-semibold"
+                      className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 font-semibold"
                     />
                   </div>
                   <div>
@@ -595,7 +599,7 @@ export const IsCalculView: React.FC = () => {
                       type="number"
                       value={produitsEncaissables}
                       onChange={(e) => setProduitsEncaissables(Number(e.target.value))}
-                      className="w-full rounded-lg border border-gray-300 p-2 text-sm dark:border-gray-700 dark:bg-gray-900 dark:text-white font-semibold"
+                      className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 font-semibold"
                     />
                   </div>
                 </div>
@@ -653,7 +657,7 @@ export const IsCalculView: React.FC = () => {
                     </h3>
                     <button
                       onClick={() => setShowAddRetraitement(true)}
-                      className="rounded-lg border border-gray-300 px-3 py-1 text-xs font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-200"
+                      className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-200 transition shadow-theme-xs"
                     >
                       + Ajouter Retraitement
                     </button>
@@ -672,7 +676,7 @@ export const IsCalculView: React.FC = () => {
                             <th className="px-3 py-2 text-left font-semibold text-gray-600 dark:text-gray-300">Libellé</th>
                             <th className="px-3 py-2 text-left font-semibold text-gray-600 dark:text-gray-300">Base Légale</th>
                             <th className="px-3 py-2 text-right font-semibold text-gray-600 dark:text-gray-300">Montant</th>
-                            <th className="px-3 py-2 text-center font-semibold text-gray-600 dark:text-gray-300">Action</th>
+                            <th className="px-3 py-2 text-right font-semibold text-gray-600 dark:text-gray-300 whitespace-nowrap">Actions</th>
                           </tr>
                         </thead>
                         <tbody className="divide-y divide-gray-100 dark:divide-gray-700/60 bg-white dark:bg-gray-800/60">
@@ -697,10 +701,10 @@ export const IsCalculView: React.FC = () => {
                               <td className="px-3 py-2 text-right font-bold text-gray-900 dark:text-white">
                                 {formatCurrency(r.montant)}
                               </td>
-                              <td className="px-3 py-2 text-center">
+                              <td className="px-3 py-2 text-right whitespace-nowrap">
                                 <button
                                   onClick={() => handleDeleteRetraitement(r.id)}
-                                  className="text-rose-600 hover:text-rose-800 text-xs font-semibold"
+                                  className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50/70 px-3 py-1.5 text-xs font-medium text-rose-700 hover:bg-rose-100 disabled:opacity-50 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300 dark:hover:bg-rose-500/20 transition shadow-theme-xs whitespace-nowrap"
                                 >
                                   Supprimer
                                 </button>
@@ -760,7 +764,7 @@ export const IsCalculView: React.FC = () => {
                               <button
                                 onClick={() => handlePayerAcompte(ac.id, ac.montantDu)}
                                 disabled={actionLoading}
-                                className="w-full mt-2 rounded-lg bg-emerald-600 py-1 text-xs font-medium text-white hover:bg-emerald-700 transition"
+                                className="inline-flex items-center justify-center gap-2 w-full mt-2 rounded-lg bg-emerald-600 py-1.5 text-xs font-medium text-white hover:bg-emerald-700 transition"
                               >
                                 Enregistrer Règlement
                               </button>
@@ -798,7 +802,7 @@ export const IsCalculView: React.FC = () => {
                   value={newDateDebut}
                   onChange={(e) => setNewDateDebut(e.target.value)}
                   required
-                  className="w-full rounded-lg border border-gray-300 p-2 text-sm dark:border-gray-700 dark:bg-gray-900 dark:text-white"
+                  className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
                 />
               </div>
 
@@ -811,7 +815,7 @@ export const IsCalculView: React.FC = () => {
                   value={newDateFin}
                   onChange={(e) => setNewDateFin(e.target.value)}
                   required
-                  className="w-full rounded-lg border border-gray-300 p-2 text-sm dark:border-gray-700 dark:bg-gray-900 dark:text-white"
+                  className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
                 />
               </div>
 
@@ -822,14 +826,14 @@ export const IsCalculView: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => { setIsCreating(false); clearExerciceError(); }}
-                  className="rounded-lg border border-gray-300 px-4 py-2 text-xs font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300"
+                  className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 transition shadow-theme-xs"
                 >
                   Annuler
                 </button>
                 <button
                   type="submit"
                   disabled={actionLoading}
-                  className="rounded-lg bg-amber-600 px-4 py-2 text-xs font-medium text-white hover:bg-amber-700 shadow-sm disabled:opacity-60"
+                  className="inline-flex items-center justify-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-600 shadow-theme-xs disabled:opacity-60 transition"
                 >
                   {actionLoading ? "Création..." : "Ouvrir l’Exercice"}
                 </button>
@@ -871,7 +875,7 @@ export const IsCalculView: React.FC = () => {
                   onChange={(e) => setRetraitementLibelle(e.target.value)}
                   required
                   placeholder="Ex: Amendes et pénalités non déductibles"
-                  className="w-full rounded-lg border border-gray-300 p-2 text-sm dark:border-gray-700 dark:bg-gray-900 dark:text-white"
+                  className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
                 />
               </div>
 
@@ -884,7 +888,7 @@ export const IsCalculView: React.FC = () => {
                   value={retraitementBaseLegale}
                   onChange={(e) => setRetraitementBaseLegale(e.target.value)}
                   placeholder="Ex: CGI 2026 Art. 47 § 2"
-                  className="w-full rounded-lg border border-gray-300 p-2 text-sm dark:border-gray-700 dark:bg-gray-900 dark:text-white"
+                  className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
                 />
               </div>
 
@@ -898,7 +902,7 @@ export const IsCalculView: React.FC = () => {
                   onChange={(e) => setRetraitementMontant(Number(e.target.value))}
                   min={1}
                   required
-                  className="w-full rounded-lg border border-gray-300 p-2 text-sm dark:border-gray-700 dark:bg-gray-900 dark:text-white"
+                  className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
                 />
               </div>
 
@@ -909,14 +913,14 @@ export const IsCalculView: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => { setShowAddRetraitement(false); clearRetraitementError(); }}
-                  className="rounded-lg border border-gray-300 px-4 py-2 text-xs font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300"
+                  className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 transition shadow-theme-xs"
                 >
                   Annuler
                 </button>
                 <button
                   type="submit"
                   disabled={actionLoading}
-                  className="rounded-lg bg-amber-600 px-4 py-2 text-xs font-medium text-white hover:bg-amber-700 shadow-sm disabled:opacity-60"
+                  className="inline-flex items-center justify-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-600 shadow-theme-xs disabled:opacity-60 transition"
                 >
                   {actionLoading ? "Enregistrement..." : "Enregistrer"}
                 </button>

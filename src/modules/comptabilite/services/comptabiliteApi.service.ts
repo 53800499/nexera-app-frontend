@@ -36,7 +36,7 @@ function normalizeAuxiliaire(a: any): ComptaCompteAuxiliaire {
     libelle: a.libelle ?? a.intitule ?? "",
     typeTiers: a.typeTiers ?? a.tiersType ?? "CLIENT",
     actif: a.actif !== undefined ? Boolean(a.actif) : a.statut === "ACTIF",
-    statut: a.statut ?? (a.actif ? "ACTIF" : "INACTIF"),
+    statut: a.statut ?? (a.actif ? "ACTIF" : "DESACTIVE"),
   };
 }
 
@@ -54,7 +54,7 @@ function normalizeCompte(c: any): ComptaCompte {
     classe: cls,
     sensAttendu: c.sensAttendu ?? "DEBITEUR",
     actif: c.actif !== undefined ? Boolean(c.actif) : c.statut === "ACTIF",
-    statut: c.statut ?? (c.actif ? "ACTIF" : "INACTIF"),
+    statut: c.statut ?? (c.actif ? "ACTIF" : "DESACTIVE"),
     estRacineSyscohada: c.estRacineSyscohada ?? false,
     mouvemente: Boolean(c.mouvemente),
     auxiliaires: (c.comptesAuxiliaires || c.auxiliaires || []).map(normalizeAuxiliaire),
@@ -137,6 +137,16 @@ function normalizeEcriture(e: any): ComptaEcriture {
 
 export const comptabiliteApi = {
   // ---------------- PLAN COMPTABLE SYSCOHADA (UC-01, UC-02) ----------------
+  getPlanComptableModeles: async (filters?: { paysCode?: string; classe?: number; search?: string }) => {
+    const params = new URLSearchParams();
+    if (filters?.paysCode) params.append("paysCode", filters.paysCode);
+    if (filters?.classe) params.append("classe", String(filters.classe));
+    if (filters?.search) params.append("search", filters.search);
+    const query = params.toString() ? `?${params.toString()}` : "";
+    const res = await authorizedFetch<any>(`/compta/plan-comptable/modeles${query}`);
+    return normalizeArray<any>(res);
+  },
+
   getPlanComptable: async (filters?: { classe?: number; actif?: boolean; search?: string }) => {
     const params = new URLSearchParams();
     if (filters?.classe) params.append("classe", String(filters.classe));
@@ -195,7 +205,7 @@ export const comptabiliteApi = {
         libelle: lib,
         intitule: lib,
         sensAttendu: data.sensAttendu,
-        statut: data.statut ?? (data.actif !== undefined ? (data.actif ? "ACTIF" : "INACTIF") : undefined),
+        statut: data.statut ?? (data.actif !== undefined ? (data.actif ? "ACTIF" : "DESACTIVE") : undefined),
       }),
     }).then(normalizeCompte);
   },
@@ -244,6 +254,12 @@ export const comptabiliteApi = {
     });
   },
 
+  updateJournal: (id: string, data: { libelle?: string; compteTresorerieId?: string; moduleSourceDefaut?: string }) =>
+    authorizedFetch<ComptaJournal>(`/compta/journaux-exercices/journaux/${id}`, {
+      method: "PUT",
+      body: JSON.stringify(data),
+    }),
+
   getExercices: async () => {
     const res = await authorizedFetch<any>("/compta/journaux-exercices/exercices");
     return normalizeArray<any>(res).map(normalizeExercice);
@@ -276,6 +292,12 @@ export const comptabiliteApi = {
     authorizedFetch<any>(`/compta/journaux-exercices/exercices/${exerciceId}/archiver`, {
       method: "POST",
     }).then(normalizeExercice),
+
+  genererANouveaux: (exerciceCibleId: string, exercicePrecedentId: string) =>
+    authorizedFetch<any>(`/compta/journaux-exercices/exercices/${exerciceCibleId}/a-nouveaux`, {
+      method: "POST",
+      body: JSON.stringify({ exercicePrecedentId }),
+    }),
 
   // ---------------- ÉCRITURES COMPTABLES (UC-04, UC-05) ----------------
   getEcritures: async (filters?: {
@@ -369,6 +391,55 @@ export const comptabiliteApi = {
       method: "DELETE",
     }),
 
+  contrepasserEcriture: (id: string, data?: { dateContrepassation?: string; motif?: string }) =>
+    authorizedFetch<any>(`/compta/ecritures/${id}/contrepasser`, {
+      method: "POST",
+      body: JSON.stringify(data || {}),
+    }).then(normalizeEcriture),
+
+  getModelesSaisie: async () => {
+    const res = await authorizedFetch<any>("/compta/ecritures/modeles");
+    return normalizeArray<any>(res);
+  },
+
+  createModeleSaisie: (data: {
+    libelle: string;
+    journalDefautId?: string;
+    periodicite?: "AUCUNE" | "MENSUELLE" | "TRIMESTRIELLE";
+    lignes: Array<{
+      ordre: number;
+      compteId: string;
+      libelleType?: string;
+      sens: "D" | "C";
+      montantFixe?: number;
+      montantVariable?: boolean;
+    }>;
+  }) =>
+    authorizedFetch<any>("/compta/ecritures/modeles", {
+      method: "POST",
+      body: JSON.stringify(data),
+    }),
+
+  deleteModeleSaisie: (id: string) =>
+    authorizedFetch<any>(`/compta/ecritures/modeles/${id}`, {
+      method: "DELETE",
+    }),
+
+  genererDepuisModele: (
+    modeleId: string,
+    data: {
+      journalId?: string;
+      dateEcriture: string;
+      refPiece?: string;
+      libelle?: string;
+      montants?: Array<{ ordre: number; montant: number; libelleLigne?: string }>;
+    },
+  ) =>
+    authorizedFetch<any>(`/compta/ecritures/modeles/${modeleId}/generer`, {
+      method: "POST",
+      body: JSON.stringify(data),
+    }).then(normalizeEcriture),
+
   // ---------------- CIRCUIT DE VALIDATION (UC-07) ----------------
   getEnAttenteValidation: async (filters?: { journalId?: string; exerciceId?: string }) => {
     const params = new URLSearchParams();
@@ -460,6 +531,13 @@ export const comptabiliteApi = {
     return normalizeArray<any>(res);
   },
 
+  getLignesLettrees: async (compteAuxiliaireId: string) => {
+    const res = await authorizedFetch<any>(
+      `/compta/lettrage-rapprochement/lettrage/lettrees?compteAuxiliaireId=${compteAuxiliaireId}`,
+    );
+    return normalizeArray<any>(res);
+  },
+
   lettrerManuel: (data: { compteAuxiliaireId: string; ligneIds: string[]; codeLettre?: string }) =>
     authorizedFetch<any>("/compta/lettrage-rapprochement/lettrage/manuel", {
       method: "POST",
@@ -488,6 +566,17 @@ export const comptabiliteApi = {
       method: "POST",
     }),
 
+  rapprocherManuel: (data: { ligneReleveId: string; ecritureLigneId: string }) =>
+    authorizedFetch<any>("/compta/lettrage-rapprochement/rapprochement/manuel", {
+      method: "POST",
+      body: JSON.stringify(data),
+    }),
+
+  annulerRapprochement: (rapprochementId: string) =>
+    authorizedFetch<any>(`/compta/lettrage-rapprochement/rapprochement/${rapprochementId}`, {
+      method: "DELETE",
+    }),
+
   getEtatRapprochement: (releveId: string) =>
     authorizedFetch<any>(`/compta/lettrage-rapprochement/rapprochement/${releveId}/etat`),
 
@@ -511,6 +600,21 @@ export const comptabiliteApi = {
       compteCredit: r.compteCredit ? normalizeCompte(r.compteCredit) : undefined,
     })),
 
+  updateRegle: (id: string, data: any) =>
+    authorizedFetch<any>(`/compta/moteur-regles/regles/${id}`, {
+      method: "PUT",
+      body: JSON.stringify(data),
+    }).then((r: any) => ({
+      ...r,
+      compteDebit: r.compteDebit ? normalizeCompte(r.compteDebit) : undefined,
+      compteCredit: r.compteCredit ? normalizeCompte(r.compteCredit) : undefined,
+    })),
+
+  deleteRegle: (id: string) =>
+    authorizedFetch<any>(`/compta/moteur-regles/regles/${id}`, {
+      method: "DELETE",
+    }),
+
   getEvenements: async (filters?: { statutTraitement?: string; moduleSource?: string }) => {
     const params = new URLSearchParams();
     if (filters?.statutTraitement) params.append("statutTraitement", filters.statutTraitement);
@@ -529,12 +633,45 @@ export const comptabiliteApi = {
   genererEtatsFinanciers: (data: {
     exerciceId: string;
     systemeRetenu?: "SN" | "SMT";
-    typeEdition?: "PROVISOIRE" | "DEFINITIF";
+    typeEdition?: "PROVISOIRE" | "DEFINITIF" | "DEFINITIVE";
   }) =>
     authorizedFetch<EtatFinancierResponse>("/compta/etats-financiers/generer", {
       method: "POST",
       body: JSON.stringify(data),
     }),
+
+  getHistoriqueEtatsFinanciers: async (exerciceId?: string) => {
+    const query = exerciceId ? `?exerciceId=${exerciceId}` : "";
+    const res = await authorizedFetch<any>(`/compta/etats-financiers/historique${query}`);
+    return normalizeArray<any>(res);
+  },
+
+  // ---------------- MIGRATION & EXPORT BASE COMPTABLE (UC-19) ----------------
+  simulerMigration: (data: {
+    exerciceId: string;
+    exerciceHistoriqueClos: boolean;
+    logicielSource?: string;
+    ecritures: any[];
+  }) =>
+    authorizedFetch<any>("/compta/migration/simuler", {
+      method: "POST",
+      body: JSON.stringify(data),
+    }),
+
+  appliquerMigration: (jobId: string) =>
+    authorizedFetch<any>(`/compta/migration/appliquer/${jobId}`, {
+      method: "POST",
+    }),
+
+  getMigrationJobs: async () => {
+    const res = await authorizedFetch<any>("/compta/migration/jobs");
+    return normalizeArray<any>(res);
+  },
+
+  exporterBaseComplete: (exerciceId?: string) => {
+    const query = exerciceId ? `?exerciceId=${exerciceId}` : "";
+    return authorizedFetch<any>(`/compta/migration/export${query}`);
+  },
 
   genererFec: (data: {
     exerciceId: string;

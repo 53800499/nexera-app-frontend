@@ -43,9 +43,9 @@ export function ActionResultDialog() {
         <h4
           className={cn(
             "mb-2 text-2xl font-semibold sm:text-title-sm",
-            variant === "success"
-              ? "text-gray-800 dark:text-white/90"
-              : "text-error-700 dark:text-error-300",
+            variant === "error"
+              ? "text-error-700 dark:text-error-300"
+              : "text-gray-800 dark:text-white/90",
           )}
         >
           {resultDialog.title}

@@ -35,7 +35,7 @@ export function DashboardPeriodFilter({
       </div>
       <button
         type="submit"
-        className="rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-600"
+        className="inline-flex items-center justify-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-600 transition shadow-theme-xs"
       >
         Actualiser
       </button>

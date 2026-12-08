@@ -39,8 +39,10 @@ export const CalendrierFiscalView: React.FC = () => {
         const list = await fiscaliteApi.listEcheances(p.id);
         setEcheances(list);
       }
-    } catch (err) {
-      console.error("Erreur chargement calendrier fiscal:", err);
+    } catch (err: any) {
+      const msg = err?.message || "Impossible de charger les données fiscales. Réessayez dans quelques instants.";
+      console.warn("Erreur chargement calendrier fiscal:", msg);
+      toast.error("Chargement impossible", msg);
     } finally {
       setIsLoading(false);
     }
@@ -150,7 +152,7 @@ export const CalendrierFiscalView: React.FC = () => {
             type="button"
             onClick={() => previewCalendrier(echeances, contribuable)}
             disabled={isExporting || echeances.length === 0}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 transition shadow-sm disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 transition shadow-theme-xs disabled:opacity-50 justify-center"
             title="Aperçu avant impression de l'échéancier fiscal"
           >
             <DocsIcon className="h-4 w-4 text-amber-600" />
@@ -160,7 +162,7 @@ export const CalendrierFiscalView: React.FC = () => {
             type="button"
             onClick={() => downloadCalendrier(echeances, contribuable)}
             disabled={isExporting || echeances.length === 0}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-amber-300 bg-amber-50 px-3.5 py-2 text-sm font-medium text-amber-800 hover:bg-amber-100 dark:border-amber-700 dark:bg-amber-950/40 dark:text-amber-300 transition shadow-sm disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-amber-300 bg-amber-50 px-4 py-2.5 text-sm font-medium text-amber-800 hover:bg-amber-100 dark:border-amber-700 dark:bg-amber-950/40 dark:text-amber-300 transition shadow-theme-xs disabled:opacity-50 justify-center"
             title="Télécharger l'échéancier officiel en PDF"
           >
             <span>{isExporting ? "Exportation..." : "Échéancier (PDF)"}</span>
@@ -168,7 +170,7 @@ export const CalendrierFiscalView: React.FC = () => {
           <button
             onClick={handleSyncEcheances}
             disabled={actionLoading}
-            className="inline-flex items-center gap-2 rounded-lg bg-amber-600 px-4 py-2 text-sm font-medium text-white hover:bg-amber-700 shadow-sm transition"
+            className="inline-flex items-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-600 shadow-theme-xs transition justify-center"
           >
             <SyncIcon className={`h-4 w-4 shrink-0 ${actionLoading ? "animate-spin" : ""}`} />
             <span>Synchroniser les Échéances</span>
@@ -245,7 +247,7 @@ export const CalendrierFiscalView: React.FC = () => {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Rechercher une taxe ou obligation..."
-            className="w-full rounded-lg border border-gray-200 bg-gray-50 px-3 py-1.5 text-xs placeholder-gray-400 focus:bg-white dark:border-gray-700 dark:bg-gray-900 dark:text-white"
+            className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
           />
           {searchQuery && (
             <button
@@ -278,7 +280,7 @@ export const CalendrierFiscalView: React.FC = () => {
                 <th className="px-4 py-3 text-left font-semibold text-gray-600 dark:text-gray-300">Date Limite Légale</th>
                 <th className="px-4 py-3 text-right font-semibold text-gray-600 dark:text-gray-300">Montant Estimé</th>
                 <th className="px-4 py-3 text-center font-semibold text-gray-600 dark:text-gray-300">Statut</th>
-                <th className="px-4 py-3 text-center font-semibold text-gray-600 dark:text-gray-300">Action</th>
+                <th className="px-4 py-3 text-right font-semibold text-gray-600 dark:text-gray-300 whitespace-nowrap">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100 dark:divide-gray-700/60 bg-white dark:bg-gray-800/60">
@@ -316,12 +318,12 @@ export const CalendrierFiscalView: React.FC = () => {
                         {isLate ? "EN RETARD" : e.statut}
                       </span>
                     </td>
-                    <td className="px-4 py-3 text-center">
+                    <td className="px-4 py-3 text-right whitespace-nowrap">
                       {e.statut !== "PAYEE" && (
                         <button
                           onClick={() => handleMarquerPayee(e.id)}
                           disabled={actionLoading}
-                          className="rounded bg-emerald-600 px-2.5 py-1 text-[11px] font-medium text-white hover:bg-emerald-700 transition"
+                          className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50/70 px-3 py-1.5 text-xs font-medium text-emerald-700 hover:bg-emerald-100 disabled:opacity-50 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300 dark:hover:bg-emerald-500/20 transition shadow-theme-xs whitespace-nowrap"
                         >
                           Marquer Payé
                         </button>

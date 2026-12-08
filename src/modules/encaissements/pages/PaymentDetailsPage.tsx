@@ -168,7 +168,7 @@ export default function PaymentDetailsPage({ id }: { id: string }) {
                   type="button"
                   disabled={isBusy}
                   onClick={handlePreview}
-                  className="rounded-lg border border-gray-300 px-4 py-2 text-sm hover:bg-gray-50 disabled:opacity-60 dark:border-gray-700 dark:hover:bg-gray-800"
+                  className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-4 py-2.5 text-sm hover:bg-gray-50 disabled:opacity-60 dark:border-gray-700 dark:hover:bg-gray-800 font-medium transition shadow-theme-xs text-gray-700 dark:text-gray-300"
                 >
                   Aperçu
                 </button>
@@ -176,7 +176,7 @@ export default function PaymentDetailsPage({ id }: { id: string }) {
                   type="button"
                   disabled={isBusy}
                   onClick={handleDownloadPdf}
-                  className="rounded-lg border border-gray-300 px-4 py-2 text-sm hover:bg-gray-50 disabled:opacity-60 dark:border-gray-700 dark:hover:bg-gray-800"
+                  className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-4 py-2.5 text-sm hover:bg-gray-50 disabled:opacity-60 dark:border-gray-700 dark:hover:bg-gray-800 font-medium transition shadow-theme-xs text-gray-700 dark:text-gray-300"
                 >
                   PDF
                 </button>
@@ -185,7 +185,7 @@ export default function PaymentDetailsPage({ id }: { id: string }) {
                     type="button"
                     disabled={isBusy}
                     onClick={() => setShowCancelForm((value) => !value)}
-                    className="rounded-lg border border-red-300 px-4 py-2 text-sm text-red-600 hover:bg-red-50 disabled:opacity-60"
+                    className="inline-flex items-center justify-center gap-2 rounded-lg border border-red-300 px-4 py-2.5 text-sm text-red-600 hover:bg-red-50 disabled:opacity-60 font-medium transition"
                   >
                     Annuler l&apos;encaissement
                   </button>
@@ -220,7 +220,7 @@ export default function PaymentDetailsPage({ id }: { id: string }) {
                       type="button"
                       disabled={cancelMutation.isPending || isBusy}
                       onClick={() => void handleCancel()}
-                      className="rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700 disabled:opacity-60"
+                      className="inline-flex items-center justify-center gap-2 rounded-lg bg-red-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-red-700 disabled:opacity-60 transition"
                     >
                       Confirmer l&apos;annulation
                     </button>
@@ -230,7 +230,7 @@ export default function PaymentDetailsPage({ id }: { id: string }) {
                         setShowCancelForm(false);
                         setCancelReasonError(null);
                       }}
-                      className="rounded-lg border border-gray-300 px-4 py-2 text-sm"
+                      className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium transition shadow-theme-xs text-gray-700 dark:text-gray-300"
                     >
                       Fermer
                     </button>

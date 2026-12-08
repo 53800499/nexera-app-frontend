@@ -193,7 +193,7 @@ export default function CreateStockEntryPage() {
             action={
               <Link
                 href="/stock/articles"
-                className="rounded-lg border border-gray-300 px-4 py-2 text-sm"
+                className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium transition shadow-theme-xs"
               >
                 Aller aux articles
               </Link>
@@ -294,7 +294,7 @@ export default function CreateStockEntryPage() {
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
                   rows={2}
-                  className="w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm dark:border-gray-700 dark:bg-gray-900"
+                  className="w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
                 />
               </div>
             </section>
@@ -542,7 +542,7 @@ export default function CreateStockEntryPage() {
                                     input.value = "";
                                   }
                                 }}
-                                className="h-10 flex-1 rounded-lg border border-gray-300 bg-white px-3 font-mono text-sm focus:border-primary focus:outline-none dark:border-gray-700 dark:bg-gray-900"
+                                className="flex-1 h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 font-mono"
                               />
                             </div>
 
@@ -560,7 +560,7 @@ export default function CreateStockEntryPage() {
                                 }
                                 rows={2}
                                 required={validateNow}
-                                className="w-full rounded-lg border border-gray-300 bg-white px-4 py-2 font-mono text-sm focus:border-primary focus:outline-none dark:border-gray-700 dark:bg-gray-900"
+                                className="w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 font-mono"
                                 placeholder="SN-001\nSN-002…"
                               />
                             </div>

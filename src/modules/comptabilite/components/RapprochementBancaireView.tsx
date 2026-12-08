@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { useActionFeedback } from "@/shared/components/feedback";
+import { useActionFeedback, useActionFeedbackStore } from "@/shared/components/feedback";
 import { comptabiliteApi } from "../services/comptabiliteApi.service";
 import type { ComptaJournal } from "../types/comptabilite.types";
 import { BankIcon, CheckStampIcon, PlusIcon } from "./ComptaIcons";
@@ -12,6 +12,8 @@ export const RapprochementBancaireView: React.FC = () => {
   const [journauxBanque, setJournauxBanque] = useState<ComptaJournal[]>([]);
   const [selectedJournal, setSelectedJournal] = useState<string>("");
   const [etatRapprochement, setEtatRapprochement] = useState<any | null>(null);
+  const [selectedLigneReleveId, setSelectedLigneReleveId] = useState<string>("");
+  const [selectedEcritureLigneId, setSelectedEcritureLigneId] = useState<string>("");
   const [isLoading, setIsLoading] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
 
@@ -24,13 +26,25 @@ export const RapprochementBancaireView: React.FC = () => {
   const [csvContent, setCsvContent] = useState("");
 
   useEffect(() => {
-    comptabiliteApi.getJournaux().then((data) => {
-      const bqs = data.filter((j) => j.typeJournal === "BANQUE");
-      setJournauxBanque(bqs);
-      if (bqs.length > 0) {
-        setSelectedJournal(bqs[0].id);
-      }
-    });
+    comptabiliteApi
+      .getJournaux()
+      .then((data) => {
+        const bqs = data.filter((j) => j.typeJournal === "BANQUE");
+        setJournauxBanque(bqs);
+        if (bqs.length > 0) {
+          setSelectedJournal(bqs[0].id);
+        }
+      })
+      .catch((err) => {
+        console.warn("Erreur chargement journaux bancaires:", err instanceof Error ? err.message : String(err));
+        showResult({
+          variant: "error",
+          title: "Chargement impossible",
+          message:
+            err?.message ||
+            "Impossible de charger les journaux bancaires.",
+        });
+      });
   }, []);
 
   const handleImporterReleve = async (e: React.FormEvent) => {
@@ -69,6 +83,9 @@ export const RapprochementBancaireView: React.FC = () => {
     }
 
     setIsProcessing(true);
+    useActionFeedbackStore
+      .getState()
+      .startLoading("Importation du relevé et rapprochement automatique...");
     try {
       const res = await comptabiliteApi.importerReleve({
         journalId: selectedJournal,
@@ -82,23 +99,56 @@ export const RapprochementBancaireView: React.FC = () => {
 
       setShowImportModal(false);
       setCsvContent("");
-      showResult({
-        variant: "success",
-        title: "Relevé importé",
-        message: `Relevé intégré : ${res.importedCount} ligne(s) importée(s), ${res.duplicateCount} doublon(s) ignoré(s).`,
-      });
-
-      // Rapprochement automatique immédiat
       if (res.releveId) {
         await comptabiliteApi.rapprocherAutomatique(res.releveId);
         const etat = await comptabiliteApi.getEtatRapprochement(res.releveId);
         setEtatRapprochement(etat);
       }
+      useActionFeedbackStore.getState().stopLoading();
+      showResult({
+        variant: "success",
+        title: "Relevé importé",
+        message: `Relevé intégré : ${res.importedCount} ligne(s) importée(s), ${res.duplicateCount} doublon(s) ignoré(s).`,
+      });
     } catch (err: any) {
+      useActionFeedbackStore.getState().stopLoading();
       showResult({
         variant: "error",
         title: "Erreur import relevé",
         message: err.message || "Erreur lors de l'import du relevé bancaire.",
+      });
+    } finally {
+      setIsProcessing(false);
+    }
+  };
+
+  const handleRapprocherManuel = async () => {
+    if (!selectedLigneReleveId || !selectedEcritureLigneId || !etatRapprochement?.releveId) return;
+    setIsProcessing(true);
+    useActionFeedbackStore
+      .getState()
+      .startLoading("Rapprochement manuel en cours...");
+    try {
+      await comptabiliteApi.rapprocherManuel({
+        ligneReleveId: selectedLigneReleveId,
+        ecritureLigneId: selectedEcritureLigneId,
+      });
+      setSelectedLigneReleveId("");
+      setSelectedEcritureLigneId("");
+      const etat = await comptabiliteApi.getEtatRapprochement(etatRapprochement.releveId);
+      setEtatRapprochement(etat);
+      useActionFeedbackStore.getState().stopLoading();
+      showResult({
+        variant: "success",
+        title: "Rapprochement manuel validé",
+        message: "La ligne du relevé a été appariée avec l'écriture comptable.",
+      });
+    } catch (err: any) {
+      useActionFeedbackStore.getState().stopLoading();
+      showResult({
+        variant: "error",
+        title: "Erreur rapprochement manuel",
+        message: err.message || "Impossible de rapprocher ces deux lignes.",
       });
     } finally {
       setIsProcessing(false);
@@ -127,7 +177,7 @@ export const RapprochementBancaireView: React.FC = () => {
         <div className="flex items-center gap-3">
           <button
             onClick={() => setShowImportModal(true)}
-            className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow hover:bg-blue-500 transition"
+            className="inline-flex items-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white shadow-theme-xs hover:bg-brand-600 transition justify-center"
           >
             <PlusIcon className="w-4 h-4" />
             Importer un Relevé Bancaire
@@ -147,7 +197,7 @@ export const RapprochementBancaireView: React.FC = () => {
         >
           {journauxBanque.map((j) => (
             <option key={j.id} value={j.id}>
-              {j.codeJournal} — {j.libelle} ({j.compteContrepartie?.numero || "521"})
+              {j.codeJournal} — {j.libelle} ({j.compteTresorerie?.numero || j.compteContrepartie?.numero || "521"})
             </option>
           ))}
         </Select2>
@@ -184,6 +234,24 @@ export const RapprochementBancaireView: React.FC = () => {
             </div>
           </div>
 
+          {/* Action rapprochement manuel entre sélection relevé & écriture */}
+          {(selectedLigneReleveId || selectedEcritureLigneId) && (
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-blue-200 bg-blue-50/80 px-4 py-3 text-xs dark:border-blue-900/50 dark:bg-blue-950/30">
+              <span className="font-medium text-blue-900 dark:text-blue-200">
+                Rapprochement manuel : sélectionnez une ligne du relevé et une écriture comptable correspondante.
+              </span>
+              <button
+                type="button"
+                disabled={!selectedLigneReleveId || !selectedEcritureLigneId || isProcessing}
+                onClick={handleRapprocherManuel}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-brand-500 px-3.5 py-1.5 font-medium text-white shadow-theme-xs hover:bg-brand-600 disabled:opacity-50 justify-center transition"
+              >
+                <CheckStampIcon className="w-4 h-4" />
+                Rapprocher la paire sélectionnée
+              </button>
+            </div>
+          )}
+
           {/* 2 Colonnes : Lignes relevé non rapprochées vs Écritures comptables non débitées */}
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
             {/* Lignes Relevé Non Rapprochées */}
@@ -200,11 +268,12 @@ export const RapprochementBancaireView: React.FC = () => {
                   etatRapprochement.lignesReleveNonRapprochees.map((l: any) => (
                     <div
                       key={l.id}
-                      className="flex items-center justify-between rounded-lg border border-gray-100 bg-gray-50/70 p-3 text-xs dark:border-gray-800 dark:bg-gray-800/40"
+                      onClick={() => setSelectedLigneReleveId((prev) => (prev === l.id ? "" : l.id))}
+                      className="flex cursor-pointer items-center justify-between rounded-lg border border-gray-100 bg-gray-50/70 p-3 text-xs hover:border-blue-300 dark:border-gray-800 dark:bg-gray-800/40"
                     >
                       <div>
                         <p className="font-semibold text-gray-800 dark:text-gray-200">
-                          {l.libelle}
+                          {l.libelle} {selectedLigneReleveId === l.id && <span className="ml-1.5 rounded bg-blue-100 px-1.5 py-0.5 text-[10px] font-bold text-blue-700 dark:bg-blue-900/50 dark:text-blue-300">Sélectionnée</span>}
                         </p>
                         <p className="text-[11px] text-gray-500">
                           {new Date(l.dateOperation).toLocaleDateString("fr-FR")} • Réf: {l.referenceBancaire || "—"}
@@ -233,11 +302,12 @@ export const RapprochementBancaireView: React.FC = () => {
                   etatRapprochement.ecrituresNonRapprochees.map((el: any) => (
                     <div
                       key={el.id}
-                      className="flex items-center justify-between rounded-lg border border-gray-100 bg-gray-50/70 p-3 text-xs dark:border-gray-800 dark:bg-gray-800/40"
+                      onClick={() => setSelectedEcritureLigneId((prev) => (prev === el.id ? "" : el.id))}
+                      className="flex cursor-pointer items-center justify-between rounded-lg border border-gray-100 bg-gray-50/70 p-3 text-xs hover:border-blue-300 dark:border-gray-800 dark:bg-gray-800/40"
                     >
                       <div>
                         <p className="font-semibold text-gray-800 dark:text-gray-200">
-                          {el.libelleLigne || el.ecriture?.libelle}
+                          {el.libelleLigne || el.ecriture?.libelle} {selectedEcritureLigneId === el.id && <span className="ml-1.5 rounded bg-blue-100 px-1.5 py-0.5 text-[10px] font-bold text-blue-700 dark:bg-blue-900/50 dark:text-blue-300">Sélectionnée</span>}
                         </p>
                         <p className="text-[11px] text-gray-500">
                           {new Date(el.ecriture?.dateEcriture).toLocaleDateString("fr-FR")} • N° {el.ecriture?.numEcriture}
@@ -289,7 +359,7 @@ export const RapprochementBancaireView: React.FC = () => {
                     required
                     value={dateDebut}
                     onChange={(e) => setDateDebut(e.target.value)}
-                    className="mt-1 w-full rounded border border-gray-300 p-2 text-xs dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                    className="mt-1 w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
                   />
                 </div>
                 <div>
@@ -301,7 +371,7 @@ export const RapprochementBancaireView: React.FC = () => {
                     required
                     value={dateFin}
                     onChange={(e) => setDateFin(e.target.value)}
-                    className="mt-1 w-full rounded border border-gray-300 p-2 text-xs dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                    className="mt-1 w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
                   />
                 </div>
               </div>
@@ -315,7 +385,7 @@ export const RapprochementBancaireView: React.FC = () => {
                     type="number"
                     value={soldeOuverture}
                     onChange={(e) => setSoldeOuverture(parseFloat(e.target.value) || 0)}
-                    className="mt-1 w-full rounded border border-gray-300 p-2 text-xs font-mono dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                    className="mt-1 w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 font-mono"
                   />
                 </div>
                 <div>
@@ -326,7 +396,7 @@ export const RapprochementBancaireView: React.FC = () => {
                     type="number"
                     value={soldeCloture}
                     onChange={(e) => setSoldeCloture(parseFloat(e.target.value) || 0)}
-                    className="mt-1 w-full rounded border border-gray-300 p-2 text-xs font-mono dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                    className="mt-1 w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 font-mono"
                   />
                 </div>
               </div>
@@ -341,7 +411,7 @@ export const RapprochementBancaireView: React.FC = () => {
                   placeholder={`2026-02-05;Virement Client ABC;150000;VIR-883\n2026-02-12;Prélèvement Électricité;-45000;PREL-SBEE\n2026-02-28;Frais Tenue de Compte;-3500;AGIOS`}
                   value={csvContent}
                   onChange={(e) => setCsvContent(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-gray-300 p-2.5 font-mono text-xs dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                  className="mt-1 w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 font-mono"
                 />
               </div>
 
@@ -349,14 +419,14 @@ export const RapprochementBancaireView: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setShowImportModal(false)}
-                  className="rounded-lg border border-gray-300 px-3 py-1.5 text-xs text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300"
+                  className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-3 py-1.5 text-xs text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 font-medium transition shadow-theme-xs"
                 >
                   Annuler
                 </button>
                 <button
                   type="submit"
                   disabled={isProcessing}
-                  className="rounded-lg bg-blue-600 px-4 py-1.5 text-xs font-semibold text-white shadow hover:bg-blue-500 disabled:opacity-50"
+                  className="inline-flex items-center justify-center gap-2 rounded-lg bg-brand-500 px-4 py-1.5 text-xs font-medium text-white shadow-theme-xs hover:bg-brand-600 disabled:opacity-50 transition"
                 >
                   {isProcessing ? "Import & Rapprochement..." : "Lancer le Rapprochement"}
                 </button>

@@ -49,7 +49,7 @@ export function CockpitDashboardView() {
           <div className="flex items-center gap-3">
             <Link
               href="/cabinet/dossiers"
-              className="inline-flex items-center justify-center rounded-lg bg-brand-500 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2"
+              className="inline-flex items-center justify-center rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white shadow-theme-xs hover:bg-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2 transition"
             >
               + Nouveau Mandat
             </Link>
@@ -252,7 +252,7 @@ export function CockpitDashboardView() {
                   <th className="py-3 px-4">Début</th>
                   <th className="py-3 px-4">Missions</th>
                   <th className="py-3 px-4">Statut</th>
-                  <th className="py-3 pl-4 text-right">Action</th>
+                  <th className="py-3 pl-4 text-right whitespace-nowrap">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
@@ -275,10 +275,10 @@ export function CockpitDashboardView() {
                         {formatStatutMandat(mandat.statut)}
                       </span>
                     </td>
-                    <td className="py-3 pl-4 text-right">
+                    <td className="py-3 pl-4 text-right whitespace-nowrap">
                       <Link
                         href={`/cabinet/dossiers/${mandat.clientTenantId}`}
-                        className="font-medium text-brand-600 hover:text-brand-700 dark:text-brand-400"
+                        className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-brand-200 bg-brand-50/70 px-3 py-1.5 text-xs font-medium text-brand-700 hover:bg-brand-100 disabled:opacity-50 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-300 dark:hover:bg-brand-500/20 transition shadow-theme-xs whitespace-nowrap"
                       >
                         Consulter →
                       </Link>

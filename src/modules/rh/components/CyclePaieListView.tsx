@@ -122,7 +122,7 @@ export const CyclePaieListView: React.FC = () => {
         </div>
         <button
           onClick={() => setIsOpenModalOpen(true)}
-          className="inline-flex items-center gap-2 rounded-xl bg-brand-500 px-4 py-2.5 text-sm font-medium text-white shadow-xs hover:bg-brand-600 focus:outline-hidden focus:ring-2 focus:ring-brand-500 transition-all active:scale-[0.98]"
+          className="inline-flex items-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white shadow-theme-xs hover:bg-brand-600 focus:outline-hidden transition-all active:scale-[0.98] justify-center"
         >
           <PlusIcon className="h-4 w-4 shrink-0 stroke-2" />
           <span>Ouvrir un Nouveau Cycle</span>
@@ -183,7 +183,7 @@ export const CyclePaieListView: React.FC = () => {
             <p className="mt-1 text-xs text-gray-400">Ouvrez le premier cycle pour lancer le calcul des bulletins.</p>
             <button
               onClick={() => setIsOpenModalOpen(true)}
-              className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-brand-500 px-3.5 py-1.5 text-xs font-medium text-white hover:bg-brand-600 shadow-2xs"
+              className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-brand-500 px-3.5 py-1.5 text-xs font-medium text-white hover:bg-brand-600 shadow-theme-xs justify-center transition"
             >
               <PlusIcon className="h-3.5 w-3.5 shrink-0" />
               <span>Ouvrir un Nouveau Cycle</span>
@@ -235,7 +235,7 @@ export const CyclePaieListView: React.FC = () => {
 
               <Link
                 href={`/rh/paie/${cycle.id}`}
-                className="mt-6 block w-full rounded-xl bg-gray-50 py-2.5 text-center text-sm font-semibold text-brand-600 hover:bg-brand-500 hover:text-white dark:bg-gray-800 dark:text-brand-400 dark:hover:bg-brand-500 dark:hover:text-white transition-colors"
+                className="inline-flex items-center justify-center gap-2 mt-6 block w-full rounded-lg bg-gray-50 py-2.5 text-center text-sm font-medium text-brand-600 hover:bg-brand-500 hover:text-white dark:bg-gray-800 dark:text-brand-400 dark:hover:bg-brand-500 dark:hover:text-white transition-colors transition shadow-theme-xs"
               >
                 Gérer le Cycle & Calculer →
               </Link>
@@ -304,7 +304,7 @@ export const CyclePaieListView: React.FC = () => {
                 type="number"
                 value={openForm.annee}
                 onChange={(e) => setOpenForm({ ...openForm, annee: parseInt(e.target.value, 10) })}
-                className="w-full rounded-xl border border-gray-300 p-2.5 text-sm dark:bg-gray-800 dark:border-gray-700 dark:text-white font-mono font-semibold focus:ring-2 focus:ring-brand-500 outline-hidden"
+                className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 font-mono font-semibold"
               />
             </div>
           </div>
@@ -316,7 +316,7 @@ export const CyclePaieListView: React.FC = () => {
               type="date"
               value={openForm.datePaiementPrevue}
               onChange={(e) => setOpenForm({ ...openForm, datePaiementPrevue: e.target.value })}
-              className="w-full rounded-xl border border-gray-300 p-2.5 text-sm dark:bg-gray-800 dark:border-gray-700 dark:text-white focus:ring-2 focus:ring-brand-500 outline-hidden"
+              className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
             />
           </div>
           <div className="flex justify-end gap-3 pt-4 border-t dark:border-gray-800">
@@ -324,14 +324,14 @@ export const CyclePaieListView: React.FC = () => {
               type="button"
               disabled={isSubmitting}
               onClick={() => setIsOpenModalOpen(false)}
-              className="rounded-xl border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800 transition-colors"
+              className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800 transition-colors shadow-theme-xs"
             >
               Annuler
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="inline-flex items-center gap-2 rounded-xl bg-brand-500 px-5 py-2 text-sm font-semibold text-white hover:bg-brand-600 shadow-xs disabled:opacity-50 transition-all active:scale-[0.98]"
+              className="inline-flex items-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-600 shadow-theme-xs disabled:opacity-50 transition-all active:scale-[0.98] justify-center"
             >
               {isSubmitting && (
                 <div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />

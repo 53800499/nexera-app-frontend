@@ -52,8 +52,10 @@ export const LiasseFiscaleView: React.FC = () => {
           await loadLiasse(exId);
         }
       }
-    } catch (err) {
-      console.error("Erreur chargement liasse fiscale:", err);
+    } catch (err: any) {
+      const msg = err?.message || "Impossible de charger les données fiscales. Réessayez dans quelques instants.";
+      console.warn("Erreur chargement liasse fiscale:", msg);
+      toast.error("Chargement impossible", msg);
     } finally {
       setIsLoading(false);
     }
@@ -63,8 +65,10 @@ export const LiasseFiscaleView: React.FC = () => {
     try {
       const l = await fiscaliteApi.getLiasse(exId);
       setLiasseData(l);
-    } catch (e) {
-      console.error(e);
+    } catch (e: any) {
+      const msg = e?.message || "Impossible de charger cet élément.";
+      console.warn("Erreur chargement fiscalité:", msg);
+      toast.error("Chargement impossible", msg);
       setLiasseData(null);
     }
   };
@@ -190,7 +194,7 @@ export const LiasseFiscaleView: React.FC = () => {
             type="button"
             onClick={() => liasseData && previewLiasse(liasseData, contribuable)}
             disabled={!liasseData || isExporting}
-            className="inline-flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 transition shadow-sm disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 transition shadow-theme-xs disabled:opacity-50 justify-center"
             title="Aperçu avant impression de la liasse fiscale SYSCOHADA"
           >
             <DocsIcon className="h-4 w-4 shrink-0 text-purple-600 dark:text-purple-400" />
@@ -200,7 +204,7 @@ export const LiasseFiscaleView: React.FC = () => {
             type="button"
             onClick={() => liasseData && downloadLiasse(liasseData, contribuable)}
             disabled={!liasseData || isExporting}
-            className="inline-flex items-center gap-2 rounded-lg border border-purple-300 bg-purple-50 px-3.5 py-2 text-sm font-medium text-purple-800 hover:bg-purple-100 dark:border-purple-700 dark:bg-purple-950/40 dark:text-purple-300 transition shadow-sm disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-lg border border-purple-300 bg-purple-50 px-4 py-2.5 text-sm font-medium text-purple-800 hover:bg-purple-100 dark:border-purple-700 dark:bg-purple-950/40 dark:text-purple-300 transition shadow-theme-xs disabled:opacity-50 justify-center"
             title="Télécharger la liasse fiscale SYSCOHADA en PDF officiel"
           >
             <PrinterIcon className="h-4 w-4 shrink-0" />
@@ -250,7 +254,7 @@ export const LiasseFiscaleView: React.FC = () => {
           <button
             onClick={handleGenererLiasse}
             disabled={actionLoading || !selectedExId}
-            className="inline-flex items-center gap-2 rounded-lg bg-amber-600 px-4 py-2 text-sm font-medium text-white hover:bg-amber-700 shadow-sm transition"
+            className="inline-flex items-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-600 shadow-theme-xs transition justify-center"
           >
             <SparklesIcon className="h-4 w-4 shrink-0" />
             <span>Générer / Actualiser la Liasse</span>
@@ -297,7 +301,7 @@ export const LiasseFiscaleView: React.FC = () => {
                 <button
                   onClick={handleValiderCabinet}
                   disabled={actionLoading}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-purple-700 px-4 py-2 text-xs font-medium text-white hover:bg-purple-800 transition shadow-sm"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-purple-700 px-4 py-2.5 text-sm font-medium text-white hover:bg-purple-800 transition shadow-theme-xs justify-center"
                 >
                   <SignatureIcon className="h-4 w-4 shrink-0" />
                   <span>Visa &amp; Validation Cabinet</span>
@@ -308,7 +312,7 @@ export const LiasseFiscaleView: React.FC = () => {
                 <button
                   onClick={handleDeposerLiasse}
                   disabled={actionLoading}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-4 py-2 text-xs font-medium text-white hover:bg-emerald-700 transition shadow-sm"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-emerald-700 transition shadow-theme-xs justify-center"
                 >
                   <RocketSendIcon className="h-4 w-4 shrink-0" />
                   <span>Télétransmettre / Déposer à la DGI</span>
@@ -319,7 +323,7 @@ export const LiasseFiscaleView: React.FC = () => {
                 type="button"
                 onClick={() => previewLiasse(liasseData, contribuable)}
                 disabled={isExporting}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-gray-300 bg-white px-3 py-2 text-xs font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 transition shadow-sm"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 transition shadow-theme-xs justify-center"
                 title="Aperçu avant impression de la liasse fiscale"
               >
                 <DocsIcon className="h-3.5 w-3.5 text-purple-600" />
@@ -329,7 +333,7 @@ export const LiasseFiscaleView: React.FC = () => {
                 type="button"
                 onClick={() => downloadLiasse(liasseData, contribuable)}
                 disabled={isExporting}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-gray-300 bg-white px-3 py-2 text-xs font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 transition shadow-sm"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 transition shadow-theme-xs justify-center"
                 title="Télécharger la liasse financière complète en PDF"
               >
                 <span>{isExporting ? "Export..." : "Télécharger PDF"}</span>

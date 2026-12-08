@@ -503,7 +503,7 @@ export function OrderForm({
                   type="button"
                   onClick={() => remove(index)}
                   disabled={fields.length <= 1}
-                  className="h-11 w-full rounded-lg border border-red-200 text-sm text-red-600 disabled:opacity-40"
+                  className="inline-flex items-center justify-center gap-2 h-11 w-full rounded-lg border border-red-200 text-sm text-red-600 disabled:opacity-40 font-medium transition"
                 >
                   Suppr.
                 </button>
@@ -515,7 +515,7 @@ export function OrderForm({
         <button
           type="button"
           onClick={() => append(defaultOrderLine(defaultTaxId))}
-          className="rounded-lg border border-gray-300 px-3 py-2 text-sm hover:bg-gray-50 dark:border-gray-700 dark:hover:bg-gray-800"
+          className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-4 py-2.5 text-sm hover:bg-gray-50 dark:border-gray-700 dark:hover:bg-gray-800 font-medium transition shadow-theme-xs text-gray-700 dark:text-gray-300"
         >
           Ajouter une ligne
         </button>
@@ -526,7 +526,7 @@ export function OrderForm({
       <button
         type="submit"
         disabled={isSubmitting}
-        className="rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-600 disabled:opacity-60"
+        className="inline-flex items-center justify-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-600 disabled:opacity-60 transition shadow-theme-xs"
       >
         {isSubmitting ? "Enregistrement..." : submitLabel}
       </button>

@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { useActionFeedback } from "@/shared/components/feedback";
+import { useActionFeedback, useActionFeedbackStore } from "@/shared/components/feedback";
 import { comptabiliteApi } from "../services/comptabiliteApi.service";
 import type { ComptaExercice, ComptaFecExport } from "../types/comptabilite.types";
 import { DocumentArrowDownIcon, EyeIcon } from "./ComptaIcons";
@@ -18,27 +18,48 @@ export const FecExportView: React.FC = () => {
   const [detailExport, setDetailExport] = useState<ComptaFecExport | null>(null);
 
   useEffect(() => {
-    comptabiliteApi.getExercices().then((exs) => {
-      setExercices(exs);
-      if (exs.length > 0) {
-        setSelectedExercice(exs[0].id);
-        chargerHistorique(exs[0].id);
-      }
-    });
+    comptabiliteApi
+      .getExercices()
+      .then((exs) => {
+        setExercices(exs);
+        if (exs.length > 0) {
+          setSelectedExercice(exs[0].id);
+          chargerHistorique(exs[0].id);
+        }
+      })
+      .catch((err) => {
+        console.warn("Erreur chargement exercices comptables:", err instanceof Error ? err.message : String(err));
+        showResult({
+          variant: "error",
+          title: "Chargement impossible",
+          message:
+            err?.message ||
+            "Impossible de charger les exercices comptables.",
+        });
+      });
   }, []);
 
   const chargerHistorique = async (exId?: string) => {
     try {
       const data = await comptabiliteApi.getHistoriqueFec(exId);
       setHistorique(data);
-    } catch (err) {
-      console.error(err);
+    } catch (err: any) {
+      const msg = err?.message || "Impossible de charger l'historique des exports FEC.";
+      console.warn("Erreur chargement historique FEC:", msg);
+      showResult({
+        variant: "error",
+        title: "Chargement impossible",
+        message: msg,
+      });
     }
   };
 
   const handleGenererFec = async () => {
     if (!selectedExercice) return;
     setIsExporting(true);
+    useActionFeedbackStore
+      .getState()
+      .startLoading("Génération et scellement du fichier FEC en cours...");
     try {
       const res = await comptabiliteApi.genererFec({
         exerciceId: selectedExercice,
@@ -57,13 +78,15 @@ export const FecExportView: React.FC = () => {
       window.URL.revokeObjectURL(url);
       document.body.removeChild(a);
 
+      await chargerHistorique(selectedExercice);
+      useActionFeedbackStore.getState().stopLoading();
       showResult({
         variant: "success",
         title: "Fichier FEC généré",
         message: `${res.nombreLignes} ligne(s) d'écritures exportées.\nEmpreinte SHA-256 : ${res.empreinteSha256?.substring(0, 32)}...`,
       });
-      chargerHistorique(selectedExercice);
     } catch (err: any) {
+      useActionFeedbackStore.getState().stopLoading();
       showResult({
         variant: "error",
         title: "Erreur génération FEC",
@@ -162,7 +185,7 @@ export const FecExportView: React.FC = () => {
           <button
             onClick={handleGenererFec}
             disabled={isExporting || !selectedExercice}
-            className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white shadow hover:bg-blue-500 disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white shadow-theme-xs hover:bg-brand-600 disabled:opacity-50 justify-center transition"
           >
             <DocumentArrowDownIcon className="w-4 h-4" />
             {isExporting ? "Génération & Scellement..." : "Générer et Télécharger le FEC"}
@@ -185,7 +208,7 @@ export const FecExportView: React.FC = () => {
               <th className="py-2.5 px-4">Motif</th>
               <th className="py-2.5 px-4">Empreinte SHA-256</th>
               <th className="py-2.5 px-4 text-center">Scellé</th>
-              <th className="py-2.5 px-4 text-right">Actions</th>
+              <th className="py-2.5 px-4 text-right whitespace-nowrap">Actions</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
@@ -229,13 +252,13 @@ export const FecExportView: React.FC = () => {
                       {h.scelle ? "Scellé (Archivé)" : "Non scellé"}
                     </span>
                   </td>
-                  <td className="py-3 px-4 text-right">
+                  <td className="py-3 px-4 text-right whitespace-nowrap">
                     <button
                       type="button"
                       onClick={() => setDetailExport(h)}
                       title="Consulter les détails du scellement et de l'archive FEC"
                       aria-label="Détail"
-                      className="inline-flex items-center justify-center rounded-lg border border-gray-300 p-1.5 text-gray-700 hover:bg-gray-100 hover:text-gray-900 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800 transition shadow-xs"
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-600 hover:bg-gray-50 hover:text-gray-900 disabled:opacity-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700 transition shadow-theme-xs"
                     >
                       <EyeIcon className="w-3.5 h-3.5" />
                     </button>
@@ -317,7 +340,7 @@ export const FecExportView: React.FC = () => {
             <div className="mt-6 flex justify-end">
               <button
                 onClick={() => setDetailExport(null)}
-                className="rounded-lg bg-gray-100 px-4 py-2 text-xs font-semibold text-gray-700 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-300"
+                className="inline-flex items-center justify-center gap-2 rounded-lg bg-gray-100 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-300 transition"
               >
                 Fermer
               </button>

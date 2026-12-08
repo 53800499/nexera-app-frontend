@@ -89,7 +89,7 @@ export default function EditOrderPage({ id }: { id: string }) {
             action={
               <Link
                 href={`/commandes/${id}`}
-                className="rounded-lg border border-gray-300 px-4 py-2 text-sm"
+                className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium transition shadow-theme-xs"
               >
                 Voir le détail
               </Link>

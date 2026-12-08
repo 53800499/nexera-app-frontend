@@ -189,7 +189,7 @@ export const CreerCompteErpModal: React.FC<CreerCompteErpModalProps> = ({
                 <button
                   type="button"
                   onClick={handleCopyCredentials}
-                  className="inline-flex items-center gap-2 rounded-xl bg-gray-900 px-4 py-2 text-xs font-semibold text-white hover:bg-black dark:bg-white dark:text-gray-900 dark:hover:bg-gray-100 transition-colors shadow-xs"
+                  className="inline-flex items-center gap-2 rounded-lg bg-gray-900 px-4 py-2.5 text-sm font-medium text-white hover:bg-black dark:bg-white dark:text-gray-900 dark:hover:bg-gray-100 transition-colors shadow-theme-xs justify-center"
                 >
                   <CopyIcon className="h-4 w-4" />
                   <span>{copied ? "Identifiants Copiés !" : "Copier les identifiants"}</span>
@@ -201,7 +201,7 @@ export const CreerCompteErpModal: React.FC<CreerCompteErpModalProps> = ({
               <button
                 type="button"
                 onClick={onClose}
-                className="rounded-xl bg-brand-500 px-6 py-2 text-sm font-semibold text-white hover:bg-brand-600 transition-colors"
+                className="inline-flex items-center justify-center gap-2 rounded-lg bg-brand-500 px-6 py-2.5 text-sm font-medium text-white hover:bg-brand-600 transition-colors shadow-theme-xs"
               >
                 Terminer
               </button>
@@ -225,7 +225,7 @@ export const CreerCompteErpModal: React.FC<CreerCompteErpModalProps> = ({
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="ex: prenom.nom@nexera.bj"
-                  className="w-full rounded-xl border border-gray-300 pl-10 pr-4 py-2 text-sm dark:border-gray-700 dark:bg-gray-800 dark:text-white focus:ring-2 focus:ring-brand-500 outline-hidden transition-colors"
+                  className="w-full h-11 rounded-lg border border-gray-300 bg-white py-2.5 pr-4 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 pl-10 pr-4 transition-colors"
                 />
               </div>
               <p className="text-xs text-gray-400 mt-1">
@@ -327,7 +327,7 @@ export const CreerCompteErpModal: React.FC<CreerCompteErpModalProps> = ({
                     value={customPassword}
                     onChange={(e) => setCustomPassword(e.target.value)}
                     placeholder="Saisissez un mot de passe robuste..."
-                    className="w-full rounded-xl border border-gray-300 px-3.5 py-2 text-xs dark:border-gray-700 dark:bg-gray-800 dark:text-white focus:ring-2 focus:ring-brand-500 outline-hidden"
+                    className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
                   />
                 </div>
               )}
@@ -338,13 +338,13 @@ export const CreerCompteErpModal: React.FC<CreerCompteErpModalProps> = ({
               <button
                 type="button"
                 onClick={onClose}
-                className="rounded-xl border border-gray-300 px-4 py-2 text-xs font-semibold text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800 transition-colors"
+                className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800 transition-colors shadow-theme-xs"
               >
                 Annuler
               </button>
               <button
                 type="submit"
-                className="inline-flex items-center gap-2 rounded-xl bg-brand-500 px-5 py-2 text-xs font-semibold text-white hover:bg-brand-600 shadow-xs transition-all active:scale-[0.98]"
+                className="inline-flex items-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-600 shadow-theme-xs transition-all active:scale-[0.98] justify-center"
               >
                 <UserIcon className="h-4 w-4" />
                 <span>Créer et Activer le Compte</span>

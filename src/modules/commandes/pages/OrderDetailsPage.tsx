@@ -159,7 +159,7 @@ export default function OrderDetailsPage({ id }: { id: string }) {
                   {canEditOrder(status) ? (
                     <Link
                       href={`/commandes/${order.id}/modifier`}
-                      className="rounded-lg border border-brand-300 px-4 py-2 text-sm font-medium text-brand-600 hover:bg-brand-50 dark:border-brand-500/40 dark:text-brand-400"
+                      className="inline-flex items-center justify-center gap-2 rounded-lg border border-brand-300 px-4 py-2.5 text-sm font-medium text-brand-600 hover:bg-brand-50 dark:border-brand-500/40 dark:text-brand-400 transition shadow-theme-xs"
                     >
                       Modifier
                     </Link>
@@ -189,7 +189,7 @@ export default function OrderDetailsPage({ id }: { id: string }) {
                           },
                         })
                       }
-                      className="rounded-lg bg-brand-500 px-4 py-2 text-sm font-medium text-white hover:bg-brand-600"
+                      className="inline-flex items-center justify-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-600 transition shadow-theme-xs"
                     >
                       Confirmer
                     </button>
@@ -223,7 +223,7 @@ export default function OrderDetailsPage({ id }: { id: string }) {
                           },
                         })
                       }
-                      className="rounded-lg border border-red-300 px-4 py-2 text-sm text-red-600 hover:bg-red-50"
+                      className="inline-flex items-center justify-center gap-2 rounded-lg border border-red-300 px-4 py-2.5 text-sm text-red-600 hover:bg-red-50 font-medium transition"
                     >
                       Annuler
                     </button>
@@ -250,7 +250,7 @@ export default function OrderDetailsPage({ id }: { id: string }) {
                           action: () => removeMutation.mutateAsync(order.id),
                         })
                       }
-                      className="rounded-lg border border-red-300 px-4 py-2 text-sm text-red-600 hover:bg-red-50"
+                      className="inline-flex items-center justify-center gap-2 rounded-lg border border-red-300 px-4 py-2.5 text-sm text-red-600 hover:bg-red-50 font-medium transition"
                     >
                       Supprimer
                     </button>

@@ -12,6 +12,7 @@ import { useSignupWorkspace } from "../context/SignupWorkspaceContext";
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
 import { ApiValidationError } from "@/shared/core/ApiValidationError";
+import { LoadingBlock, useActionFeedbackStore } from "@/shared/components/feedback";
 import { useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { AUTH_ROUTES } from "../constants/routes";
@@ -25,6 +26,8 @@ import {
 export default function SignUpForm() {
   const [showPassword, setShowPassword] = useState(false);
   const { register: registerUser, isLoading, error, clearError } = useAuth();
+  const isRedirecting = useActionFeedbackStore((state) => state.isRedirecting);
+  const redirectMessage = useActionFeedbackStore((state) => state.redirectMessage);
 
   const {
     register,
@@ -57,7 +60,7 @@ export default function SignUpForm() {
   const onSubmit = handleSubmit(async (values) => {
     clearError();
     try {
-      const redirectPath = await registerUser({
+      await registerUser({
         firstName: values.firstName,
         lastName: values.lastName,
         email: values.email,
@@ -65,9 +68,6 @@ export default function SignUpForm() {
         tenantName: values.tenantName,
         tenantType: values.tenantType,
       });
-      if (redirectPath) {
-        window.location.assign(redirectPath);
-      }
     } catch (err) {
       if (err instanceof ApiValidationError) {
         Object.entries(err.fieldErrors).forEach(([field, msg]) => {
@@ -89,6 +89,15 @@ export default function SignUpForm() {
       }
     }
   });
+
+  if (isRedirecting) {
+    return (
+      <LoadingBlock
+        fullScreen
+        label={redirectMessage ?? "Redirection vers votre espace de travail..."}
+      />
+    );
+  }
 
   return (
     <div className="flex flex-col flex-1 lg:w-1/2 w-full overflow-y-auto no-scrollbar">

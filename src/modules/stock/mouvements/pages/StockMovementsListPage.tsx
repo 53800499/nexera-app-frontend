@@ -41,8 +41,8 @@ function MovementsTable({ movements }: { movements: StockMovement[] }) {
             <th className="px-4 py-3 text-left font-medium text-gray-600">
               Statut
             </th>
-            <th className="px-4 py-3 text-right font-medium text-gray-600">
-              Action
+            <th className="px-4 py-3 text-right font-medium text-gray-600 whitespace-nowrap">
+              Actions
             </th>
           </tr>
         </thead>
@@ -72,10 +72,10 @@ function MovementsTable({ movements }: { movements: StockMovement[] }) {
                   {STOCK_MOVEMENT_STATUS_LABELS[m.status] ?? m.status}
                 </span>
               </td>
-              <td className="px-4 py-3 text-right">
+              <td className="px-4 py-3 text-right whitespace-nowrap">
                 <Link
                   href={`/stock/mouvements/${m.id}`}
-                  className="text-sm font-medium text-brand-600 hover:text-brand-700"
+                  className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-brand-200 bg-brand-50/70 px-3 py-1.5 text-xs font-medium text-brand-700 hover:bg-brand-100 disabled:opacity-50 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-300 dark:hover:bg-brand-500/20 transition shadow-theme-xs whitespace-nowrap"
                 >
                   Voir
                 </Link>
@@ -114,7 +114,7 @@ export default function StockMovementsListPage() {
           <div className="flex flex-wrap gap-2">
             <Link
               href="/stock/articles"
-              className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium hover:bg-gray-50 dark:border-gray-700 dark:hover:bg-gray-800"
+              className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium hover:bg-gray-50 dark:border-gray-700 dark:hover:bg-gray-800 transition shadow-theme-xs"
             >
               Articles
             </Link>
@@ -122,19 +122,19 @@ export default function StockMovementsListPage() {
               <>
                 <Link
                   href="/stock/mouvements/nouvelle-entree"
-                  className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium hover:bg-gray-50 dark:border-gray-700 dark:hover:bg-gray-800"
+                  className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium hover:bg-gray-50 dark:border-gray-700 dark:hover:bg-gray-800 transition shadow-theme-xs"
                 >
                   Nouvelle entrée
                 </Link>
                 <Link
                   href="/stock/mouvements/nouvelle-sortie"
-                  className="rounded-lg bg-brand-500 px-4 py-2 text-sm font-medium text-white hover:bg-brand-600"
+                  className="inline-flex items-center justify-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-600 transition shadow-theme-xs"
                 >
                   Nouvelle sortie
                 </Link>
                 <Link
                   href="/stock/transferts"
-                  className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium hover:bg-gray-50 dark:border-gray-700 dark:hover:bg-gray-800"
+                  className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium hover:bg-gray-50 dark:border-gray-700 dark:hover:bg-gray-800 transition shadow-theme-xs"
                 >
                   Transferts
                 </Link>
