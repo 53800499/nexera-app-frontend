@@ -9,7 +9,7 @@ import {
   View,
 } from "@react-pdf/renderer";
 import type { TaxContribuable, TaxLiasseFiscale } from "../types/fiscalite.types";
-import { formatPdfDate } from "./fiscalitePdfFormat";
+import { formatPdfDate, formatPdfNumber } from "./fiscalitePdfFormat";
 
 const PRIMARY_COLOR = "#047857"; // Emerald Green for Liasse Fiscale
 const DARK_COLOR = "#0f172a";
@@ -332,30 +332,30 @@ export const LiasseFiscalePdfDocument: React.FC<LiasseFiscalePdfDocumentProps> =
           <View style={styles.tableRow}>
             <Text style={styles.tableCellPoste}>IMMOBILISATIONS INCORPORELLES</Text>
             <Text style={styles.tableCellNote}>3</Text>
-            <Text style={styles.tableCellBrut}>—</Text>
-            <Text style={styles.tableCellAmort}>—</Text>
-            <Text style={styles.tableCellNet}>—</Text>
+            <Text style={styles.tableCellBrut}>{formatPdfNumber((liasse as any).chiffres?.bilanSynthese?.incorporelles?.brut)}</Text>
+            <Text style={styles.tableCellAmort}>{formatPdfNumber((liasse as any).chiffres?.bilanSynthese?.incorporelles?.amort)}</Text>
+            <Text style={styles.tableCellNet}>{formatPdfNumber((liasse as any).chiffres?.bilanSynthese?.incorporelles?.net)}</Text>
           </View>
           <View style={[styles.tableRow, styles.tableRowAlternate]}>
             <Text style={styles.tableCellPoste}>IMMOBILISATIONS CORPORELLES</Text>
             <Text style={styles.tableCellNote}>3</Text>
-            <Text style={styles.tableCellBrut}>—</Text>
-            <Text style={styles.tableCellAmort}>—</Text>
-            <Text style={styles.tableCellNet}>—</Text>
+            <Text style={styles.tableCellBrut}>{formatPdfNumber((liasse as any).chiffres?.bilanSynthese?.corporelles?.brut)}</Text>
+            <Text style={styles.tableCellAmort}>{formatPdfNumber((liasse as any).chiffres?.bilanSynthese?.corporelles?.amort)}</Text>
+            <Text style={styles.tableCellNet}>{formatPdfNumber((liasse as any).chiffres?.bilanSynthese?.corporelles?.net)}</Text>
           </View>
           <View style={styles.tableRow}>
-            <Text style={styles.tableCellPoste}>ACTIF CIRCULANT (Stocks & Créances)</Text>
+            <Text style={styles.tableCellPoste}>ACTIF CIRCULANT (Stocks &amp; Créances)</Text>
             <Text style={styles.tableCellNote}>5-7</Text>
-            <Text style={styles.tableCellBrut}>—</Text>
-            <Text style={styles.tableCellAmort}>—</Text>
-            <Text style={styles.tableCellNet}>—</Text>
+            <Text style={styles.tableCellBrut}>{formatPdfNumber((liasse as any).chiffres?.bilanSynthese?.actifCirculant?.brut)}</Text>
+            <Text style={styles.tableCellAmort}>{formatPdfNumber((liasse as any).chiffres?.bilanSynthese?.actifCirculant?.amort)}</Text>
+            <Text style={styles.tableCellNet}>{formatPdfNumber((liasse as any).chiffres?.bilanSynthese?.actifCirculant?.net)}</Text>
           </View>
           <View style={[styles.tableRow, styles.tableRowAlternate]}>
-            <Text style={styles.tableCellPoste}>TRÉSORERIE ACTIF (Banques & Caisses)</Text>
+            <Text style={styles.tableCellPoste}>TRÉSORERIE ACTIF (Banques &amp; Caisses)</Text>
             <Text style={styles.tableCellNote}>11</Text>
-            <Text style={styles.tableCellBrut}>—</Text>
-            <Text style={styles.tableCellAmort}>—</Text>
-            <Text style={styles.tableCellNet}>—</Text>
+            <Text style={styles.tableCellBrut}>{formatPdfNumber((liasse as any).chiffres?.bilanSynthese?.tresorerieActif?.brut)}</Text>
+            <Text style={styles.tableCellAmort}>{formatPdfNumber((liasse as any).chiffres?.bilanSynthese?.tresorerieActif?.amort)}</Text>
+            <Text style={styles.tableCellNet}>{formatPdfNumber((liasse as any).chiffres?.bilanSynthese?.tresorerieActif?.net)}</Text>
           </View>
         </View>
 

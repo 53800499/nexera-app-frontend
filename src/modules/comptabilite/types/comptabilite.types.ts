@@ -98,6 +98,8 @@ export interface ComptaExercice {
   dateDebut: string;
   dateFin: string;
   statut: ComptaStatutExercice;
+  systemeComptable?: ComptaSystemeComptable;
+  resultatNet?: number | null;
   dateCloture?: string | null;
   cloturePar?: string | null;
   periodes?: ComptaPeriode[];
@@ -238,10 +240,106 @@ export interface ComptaReleveBancaire {
   journal?: ComptaJournal;
 }
 
+export interface PosteBilanItem {
+  ref: string;
+  row?: number;
+  section: 'ACTIF' | 'PASSIF' | string;
+  libelle: string;
+  noteRef?: string;
+  isTotal?: boolean;
+  isSectionHeader?: boolean;
+  brutN: number;
+  amortProvN: number;
+  netN: number;
+  netN1: number;
+  // Rétrocompatibilité éventuelle
+  brut?: number;
+  amort?: number;
+  net?: number;
+}
+
+export interface PosteResultatItem {
+  code: string;
+  refExcel?: string;
+  ref?: string;
+  refOfficielle?: string;
+  row?: number;
+  libelle: string;
+  signe: string;
+  noteRef?: string;
+  isTotal?: boolean;
+  total?: boolean;
+  netN: number;
+  netN1: number;
+  montant?: number;
+}
+
+export interface PosteTftItem {
+  ref: string;
+  row?: number;
+  libelle: string;
+  isTotal?: boolean;
+  isHeader?: boolean;
+  montantN: number;
+  montantN1: number;
+}
+
+export interface NoteListeStatusItem {
+  numeroNote: string;
+  libelleNote: string;
+  row?: number;
+  applicable: boolean;
+}
+
+export interface SmtComputedData {
+  bilan: {
+    actif: Array<{ code: string; row: number; libelle: string; noteRef?: string; isTotal?: boolean; netN: number; netN1: number }>;
+    passif: Array<{ code: string; row: number; libelle: string; noteRef?: string; isTotal?: boolean; netN: number; netN1: number }>;
+    totalActifN: number;
+    totalActifN1: number;
+    totalPassifN: number;
+    totalPassifN1: number;
+  };
+  resultat: {
+    lignes: Array<{ code: string; row: number; libelle: string; noteRef?: string; isTotal?: boolean; montantN: number; montantN1: number }>;
+    totalRecettesN: number;
+    totalRecettesN1: number;
+    totalDepensesN: number;
+    totalDepensesN1: number;
+    soldeRecettesDepensesN: number;
+    soldeRecettesDepensesN1: number;
+    resultatExerciceN: number;
+    resultatExerciceN1: number;
+  };
+  note1Materiel: Array<{ date: string; designation: string; montant: number; dateSortie?: string; prixCession?: number }>;
+  note2Stocks: {
+    lignes: Array<{ reference: string; designation: string; quantite: number; prixUnitaire: number; montant: number }>;
+    stockFinal: number;
+    stockInitial: number;
+  };
+  note3CreancesDettes: {
+    creances: Array<{ date: string; nom: string; montantFin: number; montantDebut: number; variationPct: number | null }>;
+    dettes: Array<{ date: string; nom: string; montantFin: number; montantDebut: number; variationPct: number | null }>;
+    totalCreancesFin: number;
+    totalCreancesDebut: number;
+    totalDettesFin: number;
+    totalDettesDebut: number;
+  };
+  note4Tresorerie: {
+    reportANouveau: number;
+    lignes: Array<{ date: string; libelle: string; recette: number; depense: number; solde: number; ventilation: string }>;
+    soldeAReporter: number;
+  };
+  creancesImpayees: Array<{ date: string; numeroFacture: string; client: string; montant: number; datePaiement?: string }>;
+  dettesAPayer: Array<{ date: string; numeroFacture: string; fournisseur: string; montant: number; datePaiement?: string }>;
+}
+
 export interface EtatFinancierResponse {
   id?: string;
   exerciceId: string;
   annee: number;
+  anneeN1?: number;
+  hasExerciceN1?: boolean;
   systemeComptable: ComptaSystemeComptable;
   systemeSuggere?: ComptaSystemeComptable;
   caExercice?: number;
@@ -252,13 +350,22 @@ export interface EtatFinancierResponse {
     nom: string;
     ifu: string;
     rccm?: string;
+    adresse?: string;
+    paysCode?: string;
+    devise?: string;
+    exerciceClos?: string;
+    anneeN?: number;
+    anneeN1?: number;
+    dureeMois?: number;
   };
   modeleOfficielConfigure?: boolean;
+  feuillesOfficielCount?: number;
   bilan: {
     actif: {
       actifImmobilise: number;
       actifCirculant: number;
       tresorerieActif: number;
+      ecartsConversionActif?: number;
       totalActif: number;
     };
     passif: {
@@ -266,20 +373,18 @@ export interface EtatFinancierResponse {
       dettesFinancieres: number;
       passifCirculant: number;
       tresoreriePassif: number;
+      ecartsConversionPassif?: number;
       totalPassif: number;
     };
     equilibre: boolean;
     ecart: number;
   };
-  postesBilan?: Array<{
-    ref: string;
-    section: string;
-    libelle: string;
-    brut: number;
-    amort: number;
-    net: number;
-  }>;
+  postesBilan?: PosteBilanItem[];
   compteResultat: {
+    margeCommerciale?: number;
+    chiffreAffaires?: number;
+    valeurAjoutee?: number;
+    ebe?: number;
     produitsExploitation: number;
     chargesExploitation: number;
     resultatExploitation: number;
@@ -293,14 +398,7 @@ export interface EtatFinancierResponse {
     impotSurResultat: number;
     resultatNet: number;
   };
-  postesResultat?: Array<{
-    ref: string;
-    refOfficielle: string;
-    libelle: string;
-    signe: string;
-    montant: number;
-    total?: boolean;
-  }>;
+  postesResultat?: PosteResultatItem[];
   fluxTresorerie: {
     cafg?: number;
     variationBfr?: number;
@@ -311,12 +409,15 @@ export interface EtatFinancierResponse {
     variationTresorerie: number;
     tresorerieNetteFin: number;
   };
+  postesTft?: PosteTftItem[];
+  listeNotes?: NoteListeStatusItem[];
   notesAnnexes?: Array<{
     id?: string;
     numeroNote: string;
     libelleNote: string;
     contenuJson: any;
   }>;
+  smtData?: SmtComputedData;
 }
 
 export interface ComptaModeleSaisieLigne {

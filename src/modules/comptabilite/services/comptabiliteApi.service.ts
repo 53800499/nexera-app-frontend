@@ -1,4 +1,8 @@
 import { authorizedFetch } from "@/shared/http/authorizedFetch";
+import { env } from "@/shared/config/env";
+import { parseApiErrorBody } from "@/shared/http/parseApiError";
+import { refreshAccessToken } from "@/shared/http/refreshAccessToken";
+import { tokenStorage } from "@/modules/auth/services/tokenStorage.service";
 import type {
   BalanceGeneraleResponse,
   ComptaCompte,
@@ -639,6 +643,37 @@ export const comptabiliteApi = {
       method: "POST",
       body: JSON.stringify(data),
     }),
+
+  exportEtatsFinanciersExcel: async (data: {
+    exerciceId: string;
+    systemeRetenu?: "SN" | "SMT";
+    masquerRubriquesNulles?: boolean;
+  }): Promise<{ blob: Blob; fileName: string }> => {
+    const doFetch = async (): Promise<Response> => {
+      const token = tokenStorage.getAccessToken();
+      const headers: Record<string, string> = { "Content-Type": "application/json" };
+      if (token) headers.Authorization = `Bearer ${token}`;
+      return fetch(`${env.apiBaseUrl}/compta/etats-financiers/export-xlsx`, {
+        method: "POST",
+        headers,
+        body: JSON.stringify(data),
+      });
+    };
+    let response = await doFetch();
+    if (response.status === 401) {
+      const refreshed = await refreshAccessToken();
+      if (refreshed) response = await doFetch();
+    }
+    if (!response.ok) {
+      const body = (await response.json().catch(() => ({}))) as Parameters<typeof parseApiErrorBody>[0];
+      throw parseApiErrorBody(body, response.status);
+    }
+    const disposition = response.headers.get("content-disposition") || "";
+    const match = disposition.match(/filename="?([^"]+)"?/i);
+    const fileName = match?.[1] || `Etats_Financiers_${data.systemeRetenu || "SN"}_SYSCOHADA.xlsx`;
+    const blob = await response.blob();
+    return { blob, fileName };
+  },
 
   getHistoriqueEtatsFinanciers: async (exerciceId?: string) => {
     const query = exerciceId ? `?exerciceId=${exerciceId}` : "";

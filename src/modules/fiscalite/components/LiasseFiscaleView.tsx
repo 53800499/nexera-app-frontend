@@ -352,24 +352,24 @@ export const LiasseFiscaleView: React.FC = () => {
                 <div className="flex items-center justify-between py-1.5 border-b border-gray-100 dark:border-gray-700/50">
                   <span className="text-gray-600 dark:text-gray-300">Total Actif Immobilisé :</span>
                   <span className="font-bold text-gray-900 dark:text-white">
-                    {formatCurrency(liasseData.chiffres?.totalActifImmobilise || 120000000)}
+                    {formatCurrency(liasseData.chiffres?.totalActifImmobilise ?? liasseData.chiffres?.actifImmobilise ?? 0)}
                   </span>
                 </div>
                 <div className="flex items-center justify-between py-1.5 border-b border-gray-100 dark:border-gray-700/50">
                   <span className="text-gray-600 dark:text-gray-300">Total Actif Circulant (Stocks &amp; Créances) :</span>
                   <span className="font-bold text-gray-900 dark:text-white">
-                    {formatCurrency(liasseData.chiffres?.totalActifCirculant || 85000000)}
+                    {formatCurrency(liasseData.chiffres?.totalActifCirculant ?? liasseData.chiffres?.actifCirculant ?? 0)}
                   </span>
                 </div>
                 <div className="flex items-center justify-between py-1.5 border-b border-gray-100 dark:border-gray-700/50">
                   <span className="text-gray-600 dark:text-gray-300">Trésorerie-Actif (Banques &amp; Caisse) :</span>
                   <span className="font-bold text-gray-900 dark:text-white">
-                    {formatCurrency(liasseData.chiffres?.tresorerieActif || 34500000)}
+                    {formatCurrency(liasseData.chiffres?.tresorerieActif ?? 0)}
                   </span>
                 </div>
                 <div className="flex items-center justify-between py-2 pt-3 font-bold text-sm text-amber-800 dark:text-amber-300">
                   <span>TOTAL GÉNÉRAL DU BILAN :</span>
-                  <span>{formatCurrency(liasseData.chiffres?.totalBilan || 239500000)}</span>
+                  <span>{formatCurrency(liasseData.chiffres?.totalBilan ?? liasseData.chiffres?.totalActif ?? 0)}</span>
                 </div>
               </div>
             </div>
@@ -383,24 +383,24 @@ export const LiasseFiscaleView: React.FC = () => {
                 <div className="flex items-center justify-between py-1.5 border-b border-gray-100 dark:border-gray-700/50">
                   <span className="text-gray-600 dark:text-gray-300">Chiffre d&apos;Affaires Net :</span>
                   <span className="font-bold text-gray-900 dark:text-white">
-                    {formatCurrency(liasseData.chiffres?.chiffreAffaires || 280000000)}
+                    {formatCurrency(liasseData.chiffres?.chiffreAffaires ?? 0)}
                   </span>
                 </div>
                 <div className="flex items-center justify-between py-1.5 border-b border-gray-100 dark:border-gray-700/50">
                   <span className="text-gray-600 dark:text-gray-300">Résultat d&apos;Exploitation :</span>
                   <span className="font-bold text-gray-900 dark:text-white">
-                    {formatCurrency(liasseData.chiffres?.resultatExploitation || 42000000)}
+                    {formatCurrency(liasseData.chiffres?.resultatExploitation ?? 0)}
                   </span>
                 </div>
                 <div className="flex items-center justify-between py-1.5 border-b border-gray-100 dark:border-gray-700/50">
-                  <span className="text-gray-600 dark:text-gray-300">Résultat Comptable Net avant IS :</span>
+                  <span className="text-gray-600 dark:text-gray-300">Résultat Comptable Net :</span>
                   <span className="font-bold text-gray-900 dark:text-white">
-                    {formatCurrency(liasseData.chiffres?.resultatComptable || 35000000)}
+                    {formatCurrency(liasseData.chiffres?.resultatComptable ?? liasseData.chiffres?.resultatNet ?? 0)}
                   </span>
                 </div>
                 <div className="flex items-center justify-between py-2 pt-3 font-bold text-sm text-emerald-700 dark:text-emerald-300">
                   <span>IMPÔT SUR LES SOCIÉTÉS CALCULÉ :</span>
-                  <span>{formatCurrency(liasseData.chiffres?.isDu || 10500000)}</span>
+                  <span>{formatCurrency(liasseData.chiffres?.isDu ?? liasseData.chiffres?.impotIs ?? 0)}</span>
                 </div>
               </div>
             </div>
