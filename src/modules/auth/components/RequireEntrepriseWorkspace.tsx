@@ -37,19 +37,47 @@ export function RequireEntrepriseWorkspace({ children }: Props) {
       !isSharedAdminPath
     ) {
       router.replace("/cabinet");
+      return;
+    }
+    if (
+      user.workspace === WORKSPACE_TYPES.PLATFORM &&
+      !isSharedAdminPath
+    ) {
+      router.replace("/platform/dashboard");
+      return;
+    }
+    if (
+      user.isSuperAdmin &&
+      (!user.tenantId || user.tenantId === "platform") &&
+      !isSharedAdminPath
+    ) {
+      router.replace("/platform/assistance");
+      return;
     }
   }, [isSessionReady, isSharedAdminPath, router, user]);
 
   if (!isSessionReady) {
-    return <LoadingBlock label="Chargement..." />;
+    return <LoadingBlock fullScreen label="Chargement..." />;
   }
 
   if (!user) {
-    return <LoadingBlock label="Redirection vers la connexion..." />;
+    return <LoadingBlock fullScreen label="Redirection vers la connexion..." />;
   }
 
   if (user.workspace === WORKSPACE_TYPES.CABINET && !isSharedAdminPath) {
-    return <LoadingBlock label="Redirection vers l'espace cabinet..." />;
+    return <LoadingBlock fullScreen label="Redirection vers l'espace cabinet..." />;
+  }
+
+  if (user.workspace === WORKSPACE_TYPES.PLATFORM && !isSharedAdminPath) {
+    return <LoadingBlock fullScreen label="Redirection vers la console Super Admin..." />;
+  }
+
+  if (
+    user.isSuperAdmin &&
+    (!user.tenantId || user.tenantId === "platform") &&
+    !isSharedAdminPath
+  ) {
+    return <LoadingBlock fullScreen label="Redirection vers l'assistance JIT (sélection d'entreprise requise)..." />;
   }
 
   return <>{children}</>;

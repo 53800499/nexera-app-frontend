@@ -18,6 +18,7 @@ import { useWarehouses } from "../../hooks/useStock";
 import { StockSyncStatusBadge } from "../../offline";
 import { buildLocationCodePreview } from "../utils/locationCode";
 import type { Warehouse } from "../../types/stock.types";
+import { Select2 } from "@/components/ui/Select2";
 
 export default function WarehousesPage() {
   const { canManageStock } = useStockAccess();
@@ -265,7 +266,7 @@ export default function WarehousesPage() {
                               type="button"
                               onClick={() => handleSetDefault(warehouse)}
                               disabled={isBusy}
-                              className="rounded-lg border border-gray-300 px-3 py-1.5 text-xs font-medium hover:bg-gray-50 dark:border-gray-700 dark:hover:bg-gray-800"
+                              className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-3 py-1.5 text-xs font-medium hover:bg-gray-50 dark:border-gray-700 dark:hover:bg-gray-800 transition shadow-theme-xs text-gray-700 dark:text-gray-300"
                             >
                               Définir par défaut
                             </button>
@@ -275,7 +276,7 @@ export default function WarehousesPage() {
                               type="button"
                               onClick={() => handleArchive(warehouse)}
                               disabled={isBusy}
-                              className="rounded-lg border border-amber-300 px-3 py-1.5 text-xs font-medium text-amber-700 hover:bg-amber-50 dark:border-amber-700 dark:text-amber-400"
+                              className="inline-flex items-center justify-center gap-2 rounded-lg border border-amber-300 px-3 py-1.5 text-xs font-medium text-amber-700 hover:bg-amber-50 dark:border-amber-700 dark:text-amber-400 transition"
                             >
                               Archiver
                             </button>
@@ -285,7 +286,7 @@ export default function WarehousesPage() {
                               type="button"
                               onClick={() => handleReactivate(warehouse)}
                               disabled={isBusy}
-                              className="rounded-lg border border-gray-300 px-3 py-1.5 text-xs font-medium hover:bg-gray-50 dark:border-gray-700 dark:hover:bg-gray-800"
+                              className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-3 py-1.5 text-xs font-medium hover:bg-gray-50 dark:border-gray-700 dark:hover:bg-gray-800 transition shadow-theme-xs text-gray-700 dark:text-gray-300"
                             >
                               Réactiver
                             </button>
@@ -327,7 +328,7 @@ export default function WarehousesPage() {
                                   <td className="py-2 pr-3">
                                     {loc.capacity ?? "—"}
                                   </td>
-                                  <td className="py-2">
+                                  <td className="py-2 whitespace-nowrap text-right">
                                     {canManageStock && warehouse.isActive ? (
                                       <button
                                         type="button"
@@ -424,7 +425,7 @@ export default function WarehousesPage() {
               </h2>
               <div>
                 <Label>Entrepôt</Label>
-                <select
+                <Select2
                   value={locationWarehouseId}
                   onChange={(e) => setLocationWarehouseId(e.target.value)}
                   required
@@ -436,7 +437,7 @@ export default function WarehousesPage() {
                       {w.code} — {w.name}
                     </option>
                   ))}
-                </select>
+                </Select2>
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>

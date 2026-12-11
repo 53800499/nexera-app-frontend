@@ -11,6 +11,7 @@ import { NexeraLogo } from "@/components/brand/NexeraLogo";
 import { useSignupWorkspace } from "../context/SignupWorkspaceContext";
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { ApiValidationError } from "@/shared/core/ApiValidationError";
 import { useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
@@ -23,8 +24,14 @@ import {
 } from "../schemas/signUp.schema";
 
 export default function SignUpForm() {
+  const router = useRouter();
   const [showPassword, setShowPassword] = useState(false);
   const { register: registerUser, isLoading, error, clearError } = useAuth();
+
+  useEffect(() => {
+    router.prefetch(AUTH_ROUTES.dashboard);
+    router.prefetch(AUTH_ROUTES.cabinet);
+  }, [router]);
 
   const {
     register,
@@ -57,7 +64,7 @@ export default function SignUpForm() {
   const onSubmit = handleSubmit(async (values) => {
     clearError();
     try {
-      const redirectPath = await registerUser({
+      await registerUser({
         firstName: values.firstName,
         lastName: values.lastName,
         email: values.email,
@@ -65,9 +72,6 @@ export default function SignUpForm() {
         tenantName: values.tenantName,
         tenantType: values.tenantType,
       });
-      if (redirectPath) {
-        window.location.assign(redirectPath);
-      }
     } catch (err) {
       if (err instanceof ApiValidationError) {
         Object.entries(err.fieldErrors).forEach(([field, msg]) => {
@@ -89,6 +93,7 @@ export default function SignUpForm() {
       }
     }
   });
+
 
   return (
     <div className="flex flex-col flex-1 lg:w-1/2 w-full overflow-y-auto no-scrollbar">
@@ -121,8 +126,19 @@ export default function SignUpForm() {
           </div>
 
           {error && (
-            <div className="mb-4">
-              <Alert variant="error" title="Erreur d'inscription" message={error} />
+            <div className="mb-5 space-y-2">
+              <Alert variant="error" title="Erreur lors de l'inscription" message={error} />
+              {/déjà.*(compte|adresse|utilisée)|compte.*existe/i.test(error) && (
+                <div className="rounded-lg bg-brand-500/10 border border-brand-500/20 px-3.5 py-2 text-xs text-brand-700 dark:text-brand-300 flex items-center justify-between">
+                  <span>Vous possédez déjà un compte avec cette adresse ?</span>
+                  <Link
+                    href={AUTH_ROUTES.signIn}
+                    className="font-bold underline hover:text-brand-800 dark:hover:text-brand-200 shrink-0 ml-2"
+                  >
+                    Se connecter &rarr;
+                  </Link>
+                </div>
+              )}
             </div>
           )}
 
@@ -262,8 +278,14 @@ export default function SignUpForm() {
               )}
 
               <div>
-                <Button className="w-full" size="sm" disabled={isLoading}>
-                  {isLoading ? "Création..." : "Créer mon compte"}
+                <Button
+                  type="submit"
+                  className="w-full"
+                  size="sm"
+                  disabled={isLoading}
+                  loading={isLoading}
+                >
+                  {isLoading ? "Création du compte..." : "Créer mon compte"}
                 </Button>
               </div>
             </div>

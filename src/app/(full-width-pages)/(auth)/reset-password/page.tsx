@@ -11,11 +11,7 @@ export const metadata: Metadata = {
 export default function ResetPasswordPage() {
   return (
     <Suspense
-      fallback={
-        <div className="flex w-full flex-1 flex-col lg:w-1/2">
-          <LoadingBlock label="Chargement..." minHeight="min-h-[50vh]" />
-        </div>
-      }
+      fallback={<LoadingBlock fullScreen label="Chargement..." />}
     >
       <ResetPasswordForm />
     </Suspense>

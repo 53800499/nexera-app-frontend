@@ -6,8 +6,9 @@ import { fiscaliteApi } from "../services/fiscaliteApi.service";
 import type { TaxContribuable, TaxControleFiscal, TaxReclamationContentieuse } from "../types/fiscalite.types";
 import { ScaleJusticeIcon } from "./FiscaliteIcons";
 import { ChevronLeftIcon, PlusIcon } from "@/icons";
-import { useActionFeedback, useToast } from "@/shared/components/feedback";
+import { LoadingBlock, useActionFeedback, useToast } from "@/shared/components/feedback";
 import { FormErrorAlert, useFormError } from "./FormErrorAlert";
+import { Select2 } from "@/components/ui/Select2";
 
 export const ControlesContentieuxView: React.FC = () => {
   const { showResult } = useActionFeedback();
@@ -56,8 +57,10 @@ export const ControlesContentieuxView: React.FC = () => {
         setControles(ctrls);
         setReclamations(recls);
       }
-    } catch (err) {
-      console.error("Erreur chargement contrôles:", err);
+    } catch (err: any) {
+      const msg = err?.message || "Impossible de charger les données fiscales. Réessayez dans quelques instants.";
+      console.warn("Erreur chargement contrôles:", msg);
+      toast.error("Chargement impossible", msg);
     } finally {
       setIsLoading(false);
     }
@@ -144,7 +147,7 @@ export const ControlesContentieuxView: React.FC = () => {
       setPenResult(res);
     } catch (e: any) {
       capturePenError(e);
-      console.error(e);
+      console.warn(e instanceof Error ? e.message : String(e));
     }
   };
 
@@ -179,7 +182,7 @@ export const ControlesContentieuxView: React.FC = () => {
               clearControleError();
               setShowControleModal(true);
             }}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 shadow-sm transition"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 shadow-theme-xs transition justify-center"
           >
             <PlusIcon className="h-4 w-4 shrink-0" />
             <span>Notifier Contrôle</span>
@@ -190,7 +193,7 @@ export const ControlesContentieuxView: React.FC = () => {
               clearRecoursError();
               setShowRecoursModal(true);
             }}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-amber-600 px-3.5 py-2 text-sm font-medium text-white hover:bg-amber-700 shadow-sm transition"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-600 shadow-theme-xs transition justify-center"
           >
             <PlusIcon className="h-4 w-4 shrink-0" />
             <span>Introduire Recours</span>
@@ -220,7 +223,7 @@ export const ControlesContentieuxView: React.FC = () => {
                 handleCalculerPenalite(val, penMois, penMiseEnDemeure, penMauvaiseFoi);
               }}
               min={0}
-              className="w-full rounded-lg border border-gray-300 p-2 text-sm dark:border-gray-700 dark:bg-gray-900 dark:text-white font-semibold"
+              className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 font-semibold"
             />
           </div>
 
@@ -238,7 +241,7 @@ export const ControlesContentieuxView: React.FC = () => {
               }}
               min={1}
               max={48}
-              className="w-full rounded-lg border border-gray-300 p-2 text-sm dark:border-gray-700 dark:bg-gray-900 dark:text-white"
+              className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
             />
           </div>
 
@@ -315,9 +318,7 @@ export const ControlesContentieuxView: React.FC = () => {
             </div>
 
             {isLoading ? (
-              <div className="flex h-32 items-center justify-center">
-                <div className="h-6 w-6 animate-spin rounded-full border-4 border-amber-600 border-t-transparent" />
-              </div>
+              <LoadingBlock bare size="md" label="Chargement en cours" className="min-h-[128px]" />
             ) : controles.length === 0 ? (
               <div className="py-8 text-center text-xs text-gray-500 border border-dashed rounded-lg">
                 Aucune procédure de vérification ou de contrôle notifiée par l&apos;Administration.
@@ -408,7 +409,7 @@ export const ControlesContentieuxView: React.FC = () => {
                 <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">
                   Type de procédure
                 </label>
-                <select
+                <Select2
                   value={ctrlType}
                   onChange={(e) => setCtrlType(e.target.value as any)}
                   className="w-full rounded-lg border border-gray-300 p-2 text-sm dark:border-gray-700 dark:bg-gray-900 dark:text-white"
@@ -416,7 +417,7 @@ export const ControlesContentieuxView: React.FC = () => {
                   <option value="SUR_PIECES">Contrôle sur pièces (Vérification ponctuelle au bureau)</option>
                   <option value="SUR_PLACE">Vérification générale de comptabilité (Sur place en entreprise)</option>
                   <option value="PONCTUEL">Contrôle inopiné / Ponctuel</option>
-                </select>
+                </Select2>
               </div>
 
               <div>
@@ -428,7 +429,7 @@ export const ControlesContentieuxView: React.FC = () => {
                   value={ctrlDateAvis}
                   onChange={(e) => setCtrlDateAvis(e.target.value)}
                   required
-                  className="w-full rounded-lg border border-gray-300 p-2 text-sm dark:border-gray-700 dark:bg-gray-900 dark:text-white"
+                  className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
                 />
               </div>
 
@@ -442,7 +443,7 @@ export const ControlesContentieuxView: React.FC = () => {
                     value={ctrlDebut}
                     onChange={(e) => setCtrlDebut(e.target.value)}
                     required
-                    className="w-full rounded-lg border border-gray-300 p-2 text-sm dark:border-gray-700 dark:bg-gray-900 dark:text-white"
+                    className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
                   />
                 </div>
                 <div>
@@ -454,7 +455,7 @@ export const ControlesContentieuxView: React.FC = () => {
                     value={ctrlFin}
                     onChange={(e) => setCtrlFin(e.target.value)}
                     required
-                    className="w-full rounded-lg border border-gray-300 p-2 text-sm dark:border-gray-700 dark:bg-gray-900 dark:text-white"
+                    className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
                   />
                 </div>
               </div>
@@ -468,7 +469,7 @@ export const ControlesContentieuxView: React.FC = () => {
                   value={ctrlService}
                   onChange={(e) => setCtrlService(e.target.value)}
                   placeholder="ex: Direction des Grandes Entreprises - Brigade 3"
-                  className="w-full rounded-lg border border-gray-300 p-2 text-sm dark:border-gray-700 dark:bg-gray-900 dark:text-white"
+                  className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
                 />
               </div>
 
@@ -476,14 +477,14 @@ export const ControlesContentieuxView: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setShowControleModal(false)}
-                  className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300"
+                  className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 transition shadow-theme-xs"
                 >
                   Annuler
                 </button>
                 <button
                   type="submit"
                   disabled={actionLoading}
-                  className="rounded-lg bg-amber-600 px-4 py-2 text-sm font-medium text-white hover:bg-amber-700 shadow-sm transition disabled:opacity-50"
+                  className="inline-flex items-center justify-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-600 shadow-theme-xs transition disabled:opacity-50"
                 >
                   {actionLoading ? "Enregistrement..." : "Enregistrer la Procédure"}
                 </button>
@@ -516,7 +517,7 @@ export const ControlesContentieuxView: React.FC = () => {
                 <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">
                   Nature de la réclamation ou recours
                 </label>
-                <select
+                <Select2
                   value={recoursType}
                   onChange={(e) => setRecoursType(e.target.value as any)}
                   className="w-full rounded-lg border border-gray-300 p-2 text-sm dark:border-gray-700 dark:bg-gray-900 dark:text-white"
@@ -525,7 +526,7 @@ export const ControlesContentieuxView: React.FC = () => {
                   <option value="RECOURS_HIERARCHIQUE">Recours hiérarchique auprès du Ministre de l&apos;Économie et des Finances</option>
                   <option value="RECOURS_JURIDICTIONNEL">Recours juridictionnel devant la Chambre Administrative</option>
                   <option value="DEMANDE_GRACIEUSE">Demande gracieuse en remise / modération de pénalités</option>
-                </select>
+                </Select2>
               </div>
 
               <div>
@@ -537,7 +538,7 @@ export const ControlesContentieuxView: React.FC = () => {
                   value={recoursDateDepot}
                   onChange={(e) => setRecoursDateDepot(e.target.value)}
                   required
-                  className="w-full rounded-lg border border-gray-300 p-2 text-sm dark:border-gray-700 dark:bg-gray-900 dark:text-white"
+                  className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
                 />
               </div>
 
@@ -551,7 +552,7 @@ export const ControlesContentieuxView: React.FC = () => {
                   onChange={(e) => setRecoursObjet(e.target.value)}
                   required
                   placeholder="ex: Contestation de la remise en cause des amortissements dégressifs sur équipements industriels et demande d'abandon des majorations de mauvaise foi..."
-                  className="w-full rounded-lg border border-gray-300 p-2 text-sm dark:border-gray-700 dark:bg-gray-900 dark:text-white"
+                  className="w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
                 />
               </div>
 
@@ -559,14 +560,14 @@ export const ControlesContentieuxView: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setShowRecoursModal(false)}
-                  className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300"
+                  className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 transition shadow-theme-xs"
                 >
                   Annuler
                 </button>
                 <button
                   type="submit"
                   disabled={actionLoading}
-                  className="rounded-lg bg-amber-600 px-4 py-2 text-sm font-medium text-white hover:bg-amber-700 shadow-sm transition disabled:opacity-50"
+                  className="inline-flex items-center justify-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-600 shadow-theme-xs transition disabled:opacity-50"
                 >
                   {actionLoading ? "Transmission..." : "Introduire le Recours"}
                 </button>

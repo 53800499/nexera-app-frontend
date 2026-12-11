@@ -14,6 +14,7 @@ import { useQuotationAccess } from "../hooks/useQuotationAccess";
 import { useQuotations } from "../hooks/useQuotations";
 import { useQuotationsSyncStore } from "../offline/store/quotationsSyncStore";
 import { QUOTATION_STATUS_LABELS } from "../utils/quotationLabels";
+import { Select2 } from "@/components/ui/Select2";
 
 const STATUS_FILTERS: { value: string; label: string }[] = [
   { value: "", label: "Tous les statuts" },
@@ -47,14 +48,14 @@ export default function QuotationsListPage() {
               Devis
             </h1>
             <p className="text-sm text-gray-500">
-              Création, envoi et suivi des devis commerciaux (UC-03).
+              Création, envoi et suivi des devis commerciaux.
               {isOffline ? " — données locales (mode hors-ligne)." : ""}
             </p>
           </div>
           {canManageQuotations ? (
             <Link
               href="/devis/nouveau"
-              className="rounded-lg bg-brand-500 px-4 py-2 text-sm font-medium text-white hover:bg-brand-600"
+              className="inline-flex items-center justify-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-600 transition shadow-theme-xs"
             >
               Nouveau devis
             </Link>
@@ -77,7 +78,7 @@ export default function QuotationsListPage() {
             />
           </div>
           <div>
-            <select
+            <Select2
               value={status}
               onChange={(event) => {
                 setStatus(event.target.value);
@@ -90,11 +91,11 @@ export default function QuotationsListPage() {
                   {option.label}
                 </option>
               ))}
-            </select>
+            </Select2>
           </div>
           <button
             type="submit"
-            className="rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium hover:bg-gray-50 dark:border-gray-700 dark:hover:bg-gray-800"
+            className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium hover:bg-gray-50 dark:border-gray-700 dark:hover:bg-gray-800 transition shadow-theme-xs text-gray-700 dark:text-gray-300"
           >
             Rechercher
           </button>

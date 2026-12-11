@@ -21,8 +21,9 @@ import {
   CopyIcon,
   CloseIcon,
 } from "@/icons";
-import { useActionFeedback, useToast } from "@/shared/components/feedback";
+import { LoadingBlock, useActionFeedback, useActionFeedbackStore, useToast } from "@/shared/components/feedback";
 import { FormErrorAlert, useFormError } from "./FormErrorAlert";
+import { Select2 } from "@/components/ui/Select2";
 
 export const VeilleReferentielView: React.FC = () => {
   const { confirm, showResult } = useActionFeedback();
@@ -136,7 +137,7 @@ export const VeilleReferentielView: React.FC = () => {
       setRegimes(r);
       setTypes(t);
     } catch (err) {
-      console.error("Erreur chargement référentiel:", err);
+      console.warn("Erreur chargement référentiel:", err instanceof Error ? err.message : String(err));
       toast.error("Chargement référentiel", "Impossible de récupérer les données du référentiel fiscal.");
     } finally {
       setIsLoading(false);
@@ -333,7 +334,7 @@ export const VeilleReferentielView: React.FC = () => {
     const confirmed = await confirm({
       title: "Approuver et activer ce barème fiscal ?",
       message:
-        "Conformément à la règle de double validation EF-008, l'approbation de ce barème activera immédiatement les taux pour tous les calculs fiscaux du système.",
+        "Conformément au principe de double contrôle interne, l'approbation de ce barème activera immédiatement les taux pour tous les calculs fiscaux du système.",
       confirmLabel: "Approuver & Activer",
       cancelLabel: "Annuler",
       variant: "warning",
@@ -341,17 +342,22 @@ export const VeilleReferentielView: React.FC = () => {
     if (!confirmed) return;
 
     setActionLoading(true);
+    useActionFeedbackStore
+      .getState()
+      .startLoading("Approbation et activation du barème fiscal en cours...");
     try {
       await fiscaliteApi.validerBareme(id, false);
+      await loadData();
+      useActionFeedbackStore.getState().stopLoading();
       await showResult({
         variant: "success",
         title: "Barème Fiscal Activé ✓",
         message:
-          "Le barème a été approuvé conformément à la règle EF-008. Les nouveaux taux sont immédiatement effectifs.",
+          "Le barème a été approuvé avec succès. Les nouveaux taux sont immédiatement effectifs.",
         closeLabel: "Parfait",
       });
-      await loadData();
     } catch (err: any) {
+      useActionFeedbackStore.getState().stopLoading();
       toast.error("Validation barème", err.message || "Erreur validation barème");
     } finally {
       setActionLoading(false);
@@ -661,7 +667,7 @@ export const VeilleReferentielView: React.FC = () => {
                 Veille Réglementaire &amp; Référentiel Fiscal
               </h1>
               <p className="text-xs text-gray-500 dark:text-gray-400">
-                CGI Bénin 2026 • Gestion du changement légal (EF-002) • Double contrôle (EF-008) • Actions &amp; Gestion centralisée.
+                CGI Bénin 2026 • Gestion du changement légal • Double contrôle interne • Paramétrage centralisé.
               </p>
             </div>
           </div>
@@ -670,7 +676,7 @@ export const VeilleReferentielView: React.FC = () => {
         <div className="flex items-center gap-3 flex-wrap">
           <Link
             href="/fiscalite"
-            className="inline-flex items-center gap-1.5 rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 transition shadow-sm"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 transition shadow-theme-xs justify-center"
           >
             <ChevronLeftIcon className="h-4 w-4 shrink-0" />
             <span>Tableau de Bord</span>
@@ -680,7 +686,7 @@ export const VeilleReferentielView: React.FC = () => {
           {activeTab === "VEILLE" && (
             <button
               onClick={openCreateSourceModal}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-amber-600 px-4 py-2 text-sm font-semibold text-white hover:bg-amber-700 shadow-sm transition"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-600 shadow-theme-xs transition justify-center"
             >
               <PlusIcon className="h-4 w-4 shrink-0" />
               <span>+ Enregistrer une Circulaire / Texte</span>
@@ -690,7 +696,7 @@ export const VeilleReferentielView: React.FC = () => {
           {activeTab === "BAREMES" && (
             <button
               onClick={openCreateBaremeModal}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-amber-600 px-4 py-2 text-sm font-semibold text-white hover:bg-amber-700 shadow-sm transition"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-600 shadow-theme-xs transition justify-center"
             >
               <PlusIcon className="h-4 w-4 shrink-0" />
               <span>+ Nouveau Barème Fiscal</span>
@@ -700,7 +706,7 @@ export const VeilleReferentielView: React.FC = () => {
           {activeTab === "PARAMETRES" && (
             <button
               onClick={openCreateParametreModal}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-amber-600 px-4 py-2 text-sm font-semibold text-white hover:bg-amber-700 shadow-sm transition"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-600 shadow-theme-xs transition justify-center"
             >
               <PlusIcon className="h-4 w-4 shrink-0" />
               <span>+ Nouveau Paramètre Pays</span>
@@ -710,7 +716,7 @@ export const VeilleReferentielView: React.FC = () => {
           {activeTab === "REGIMES" && (
             <button
               onClick={openCreateRegimeModal}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-amber-600 px-4 py-2 text-sm font-semibold text-white hover:bg-amber-700 shadow-sm transition"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-600 shadow-theme-xs transition justify-center"
             >
               <PlusIcon className="h-4 w-4 shrink-0" />
               <span>+ Nouveau Régime d'Imposition</span>
@@ -786,14 +792,14 @@ export const VeilleReferentielView: React.FC = () => {
             placeholder="Rechercher par référence, titre, code, libellé..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-xs text-gray-900 placeholder-gray-400 focus:border-amber-500 focus:outline-none focus:ring-1 focus:ring-amber-500 dark:border-gray-700 dark:bg-gray-900 dark:text-white"
+            className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
           />
         </div>
 
         {/* Filtres contextuels selon l'onglet */}
         <div className="flex items-center gap-2 flex-wrap">
           {activeTab === "VEILLE" && (
-            <select
+            <Select2
               value={filterVeilleStatut}
               onChange={(e) => setFilterVeilleStatut(e.target.value)}
               className="rounded-lg border border-gray-300 bg-white px-2.5 py-1.5 text-xs font-medium text-gray-700 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300"
@@ -804,12 +810,12 @@ export const VeilleReferentielView: React.FC = () => {
               <option value="PARAMETRAGE_EN_COURS">Paramétrage en cours</option>
               <option value="APPLIQUEE">Appliquée</option>
               <option value="SANS_IMPACT_LOGICIEL">Sans impact logiciel</option>
-            </select>
+            </Select2>
           )}
 
           {activeTab === "BAREMES" && (
             <>
-              <select
+              <Select2
                 value={filterBaremeStatut}
                 onChange={(e) => setFilterBaremeStatut(e.target.value)}
                 className="rounded-lg border border-gray-300 bg-white px-2.5 py-1.5 text-xs font-medium text-gray-700 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300"
@@ -818,9 +824,9 @@ export const VeilleReferentielView: React.FC = () => {
                 <option value="ACTIF">Actif</option>
                 <option value="BROUILLON">Brouillon</option>
                 <option value="REMPLACE">Remplacé / Obsolète</option>
-              </select>
+              </Select2>
 
-              <select
+              <Select2
                 value={filterBaremeType}
                 onChange={(e) => setFilterBaremeType(e.target.value)}
                 className="rounded-lg border border-gray-300 bg-white px-2.5 py-1.5 text-xs font-medium text-gray-700 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300"
@@ -831,12 +837,12 @@ export const VeilleReferentielView: React.FC = () => {
                     {t.code} — {t.libelle}
                   </option>
                 ))}
-              </select>
+              </Select2>
             </>
           )}
 
           {activeTab === "PARAMETRES" && (
-            <select
+            <Select2
               value={filterParamType}
               onChange={(e) => setFilterParamType(e.target.value)}
               className="rounded-lg border border-gray-300 bg-white px-2.5 py-1.5 text-xs font-medium text-gray-700 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300"
@@ -846,16 +852,14 @@ export const VeilleReferentielView: React.FC = () => {
               <option value="POURCENTAGE">Pourcentage</option>
               <option value="TEXTE">Texte</option>
               <option value="BOOLEEN">Booléen</option>
-            </select>
+            </Select2>
           )}
         </div>
       </div>
 
       {/* CONTENU PRINCIPAL */}
       {isLoading ? (
-        <div className="flex h-64 items-center justify-center">
-          <div className="h-8 w-8 animate-spin rounded-full border-4 border-amber-600 border-t-transparent" />
-        </div>
+        <LoadingBlock label="Chargement en cours" minHeight="min-h-[256px]" />
       ) : (
         <>
           {/* ======================================================== */}
@@ -872,7 +876,7 @@ export const VeilleReferentielView: React.FC = () => {
                     <th className="px-4 py-3 text-left">Publication</th>
                     <th className="px-4 py-3 text-left">Vigueur</th>
                     <th className="px-4 py-3 text-center">Statut Veille</th>
-                    <th className="px-4 py-3 text-right">Action</th>
+                    <th className="px-4 py-3 text-right whitespace-nowrap">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-100 dark:divide-gray-700/60 bg-white dark:bg-gray-800/60">
@@ -925,25 +929,25 @@ export const VeilleReferentielView: React.FC = () => {
                           </span>
                         </td>
                         <td className="px-4 py-3 text-right whitespace-nowrap">
-                          <div className="flex items-center justify-end gap-1">
+                          <div className="inline-flex items-center justify-end gap-1.5">
                             <button
                               title="Consulter le texte"
                               onClick={() => setViewingSource(s)}
-                              className="rounded-lg p-1.5 text-gray-500 hover:bg-amber-50 hover:text-amber-600 dark:hover:bg-amber-950/40 dark:hover:text-amber-400 transition"
+                              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-600 hover:bg-gray-50 hover:text-gray-900 disabled:opacity-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700 transition shadow-theme-xs"
                             >
                               <EyeIcon className="h-4 w-4" />
                             </button>
                             <button
                               title="Qualifier la veille fiscale"
                               onClick={() => setQualifyingSource(s)}
-                              className="rounded-lg p-1.5 text-gray-500 hover:bg-purple-50 hover:text-purple-600 dark:hover:bg-purple-950/40 dark:hover:text-purple-400 transition"
+                              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-brand-200 bg-brand-50/70 text-brand-600 hover:bg-brand-100 disabled:opacity-50 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-400 dark:hover:bg-brand-500/20 transition shadow-theme-xs"
                             >
                               <ScrollLegalIcon className="h-4 w-4" />
                             </button>
                             <button
                               title="Modifier la source"
                               onClick={() => openEditSourceModal(s)}
-                              className="rounded-lg p-1.5 text-gray-500 hover:bg-blue-50 hover:text-blue-600 dark:hover:bg-blue-950/40 dark:hover:text-blue-400 transition"
+                              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-brand-200 bg-brand-50/70 text-brand-600 hover:bg-brand-100 disabled:opacity-50 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-400 dark:hover:bg-brand-500/20 transition shadow-theme-xs"
                             >
                               <PencilIcon className="h-4 w-4" />
                             </button>
@@ -951,7 +955,7 @@ export const VeilleReferentielView: React.FC = () => {
                               title="Supprimer la source"
                               onClick={() => handleDeleteSource(s)}
                               disabled={actionLoading}
-                              className="rounded-lg p-1.5 text-gray-500 hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/40 dark:hover:text-rose-400 transition"
+                              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-rose-200 bg-rose-50/70 text-rose-600 hover:bg-rose-100 disabled:opacity-50 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-400 dark:hover:bg-rose-500/20 transition shadow-theme-xs"
                             >
                               <TrashBinIcon className="h-4 w-4" />
                             </button>
@@ -979,7 +983,7 @@ export const VeilleReferentielView: React.FC = () => {
                     <th className="px-4 py-3 text-left">Source Légale</th>
                     <th className="px-4 py-3 text-left">Validité</th>
                     <th className="px-4 py-3 text-center">Statut</th>
-                    <th className="px-4 py-3 text-right">Action</th>
+                    <th className="px-4 py-3 text-right whitespace-nowrap">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-100 dark:divide-gray-700/60 bg-white dark:bg-gray-800/60">
@@ -1027,20 +1031,20 @@ export const VeilleReferentielView: React.FC = () => {
                           </span>
                         </td>
                         <td className="px-4 py-3 text-right whitespace-nowrap">
-                          <div className="flex items-center justify-end gap-1">
+                          <div className="inline-flex items-center justify-end gap-1.5">
                             <button
                               title="Consulter le barème & les tranches"
                               onClick={() => setViewingBareme(b)}
-                              className="rounded-lg p-1.5 text-gray-500 hover:bg-amber-50 hover:text-amber-600 dark:hover:bg-amber-950/40 dark:hover:text-amber-400 transition"
+                              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-amber-200 bg-amber-50/70 text-amber-600 hover:bg-amber-100 disabled:opacity-50 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-400 dark:hover:bg-amber-500/20 transition shadow-theme-xs"
                             >
                               <EyeIcon className="h-4 w-4" />
                             </button>
                             {b.statut === "BROUILLON" && (
                               <button
-                                title="Approuver & Activer (EF-008)"
+                                title="Approuver & Activer le barème"
                                 onClick={() => handleValiderBareme(b.id)}
                                 disabled={actionLoading}
-                                className="rounded-lg p-1.5 text-emerald-600 hover:bg-emerald-50 hover:text-emerald-700 dark:hover:bg-emerald-950/40 dark:hover:text-emerald-400 transition"
+                                className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-emerald-200 bg-emerald-50/70 text-emerald-600 hover:bg-emerald-100 disabled:opacity-50 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-400 dark:hover:bg-emerald-500/20 transition shadow-theme-xs"
                               >
                                 <CheckCircleIcon className="h-4 w-4" />
                               </button>
@@ -1049,14 +1053,14 @@ export const VeilleReferentielView: React.FC = () => {
                               title="Dupliquer le barème pour un nouvel exercice"
                               onClick={() => handleDuplicateBareme(b)}
                               disabled={actionLoading}
-                              className="rounded-lg p-1.5 text-gray-500 hover:bg-indigo-50 hover:text-indigo-600 dark:hover:bg-indigo-950/40 dark:hover:text-indigo-400 transition"
+                              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-brand-200 bg-brand-50/70 text-brand-600 hover:bg-brand-100 disabled:opacity-50 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-400 dark:hover:bg-brand-500/20 transition shadow-theme-xs"
                             >
                               <CopyIcon className="h-4 w-4" />
                             </button>
                             <button
                               title="Modifier le barème"
                               onClick={() => openEditBaremeModal(b)}
-                              className="rounded-lg p-1.5 text-gray-500 hover:bg-blue-50 hover:text-blue-600 dark:hover:bg-blue-950/40 dark:hover:text-blue-400 transition"
+                              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-brand-200 bg-brand-50/70 text-brand-600 hover:bg-brand-100 disabled:opacity-50 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-400 dark:hover:bg-brand-500/20 transition shadow-theme-xs"
                             >
                               <PencilIcon className="h-4 w-4" />
                             </button>
@@ -1064,7 +1068,7 @@ export const VeilleReferentielView: React.FC = () => {
                               title="Supprimer le barème"
                               onClick={() => handleDeleteBareme(b)}
                               disabled={actionLoading}
-                              className="rounded-lg p-1.5 text-gray-500 hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/40 dark:hover:text-rose-400 transition"
+                              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-rose-200 bg-rose-50/70 text-rose-600 hover:bg-rose-100 disabled:opacity-50 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-400 dark:hover:bg-rose-500/20 transition shadow-theme-xs"
                             >
                               <TrashBinIcon className="h-4 w-4" />
                             </button>
@@ -1091,7 +1095,7 @@ export const VeilleReferentielView: React.FC = () => {
                     <th className="px-4 py-3 text-center">Type</th>
                     <th className="px-4 py-3 text-right">Valeur Actuelle</th>
                     <th className="px-4 py-3 text-left">Source Légale</th>
-                    <th className="px-4 py-3 text-right">Action</th>
+                    <th className="px-4 py-3 text-right whitespace-nowrap">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-100 dark:divide-gray-700/60 bg-white dark:bg-gray-800/60">
@@ -1124,18 +1128,18 @@ export const VeilleReferentielView: React.FC = () => {
                           {p.sourceReglementaire?.reference || "CGI Bénin 2026"}
                         </td>
                         <td className="px-4 py-3 text-right whitespace-nowrap">
-                          <div className="flex items-center justify-end gap-1">
+                          <div className="inline-flex items-center justify-end gap-1.5">
                             <button
                               title="Consulter le paramètre"
                               onClick={() => setViewingParametre(p)}
-                              className="rounded-lg p-1.5 text-gray-500 hover:bg-amber-50 hover:text-amber-600 dark:hover:bg-amber-950/40 dark:hover:text-amber-400 transition"
+                              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-amber-200 bg-amber-50/70 text-amber-600 hover:bg-amber-100 disabled:opacity-50 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-400 dark:hover:bg-amber-500/20 transition shadow-theme-xs"
                             >
                               <EyeIcon className="h-4 w-4" />
                             </button>
                             <button
                               title="Modifier la valeur"
                               onClick={() => openEditParametreModal(p)}
-                              className="rounded-lg p-1.5 text-gray-500 hover:bg-blue-50 hover:text-blue-600 dark:hover:bg-blue-950/40 dark:hover:text-blue-400 transition"
+                              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-brand-200 bg-brand-50/70 text-brand-600 hover:bg-brand-100 disabled:opacity-50 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-400 dark:hover:bg-brand-500/20 transition shadow-theme-xs"
                             >
                               <PencilIcon className="h-4 w-4" />
                             </button>
@@ -1143,7 +1147,7 @@ export const VeilleReferentielView: React.FC = () => {
                               title="Supprimer le paramètre"
                               onClick={() => handleDeleteParametre(p)}
                               disabled={actionLoading}
-                              className="rounded-lg p-1.5 text-gray-500 hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/40 dark:hover:text-rose-400 transition"
+                              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-rose-200 bg-rose-50/70 text-rose-600 hover:bg-rose-100 disabled:opacity-50 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-400 dark:hover:bg-rose-500/20 transition shadow-theme-xs"
                             >
                               <TrashBinIcon className="h-4 w-4" />
                             </button>
@@ -1170,7 +1174,7 @@ export const VeilleReferentielView: React.FC = () => {
                     <th className="px-4 py-3 text-right">Seuil CA Max</th>
                     <th className="px-4 py-3 text-left">Obligation Comptable</th>
                     <th className="px-4 py-3 text-left">Validité</th>
-                    <th className="px-4 py-3 text-right">Action</th>
+                    <th className="px-4 py-3 text-right whitespace-nowrap">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-100 dark:divide-gray-700/60 bg-white dark:bg-gray-800/60">
@@ -1203,18 +1207,18 @@ export const VeilleReferentielView: React.FC = () => {
                           {r.dateDebutValidite ? new Date(r.dateDebutValidite).toLocaleDateString("fr-FR") : "—"}
                         </td>
                         <td className="px-4 py-3 text-right whitespace-nowrap">
-                          <div className="flex items-center justify-end gap-1">
+                          <div className="inline-flex items-center justify-end gap-1.5">
                             <button
                               title="Consulter le régime"
                               onClick={() => setViewingRegime(r)}
-                              className="rounded-lg p-1.5 text-gray-500 hover:bg-amber-50 hover:text-amber-600 dark:hover:bg-amber-950/40 dark:hover:text-amber-400 transition"
+                              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-amber-200 bg-amber-50/70 text-amber-600 hover:bg-amber-100 disabled:opacity-50 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-400 dark:hover:bg-amber-500/20 transition shadow-theme-xs"
                             >
                               <EyeIcon className="h-4 w-4" />
                             </button>
                             <button
                               title="Modifier le régime"
                               onClick={() => openEditRegimeModal(r)}
-                              className="rounded-lg p-1.5 text-gray-500 hover:bg-blue-50 hover:text-blue-600 dark:hover:bg-blue-950/40 dark:hover:text-blue-400 transition"
+                              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-brand-200 bg-brand-50/70 text-brand-600 hover:bg-brand-100 disabled:opacity-50 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-400 dark:hover:bg-brand-500/20 transition shadow-theme-xs"
                             >
                               <PencilIcon className="h-4 w-4" />
                             </button>
@@ -1222,7 +1226,7 @@ export const VeilleReferentielView: React.FC = () => {
                               title="Supprimer le régime"
                               onClick={() => handleDeleteRegime(r)}
                               disabled={actionLoading}
-                              className="rounded-lg p-1.5 text-gray-500 hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/40 dark:hover:text-rose-400 transition"
+                              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-rose-200 bg-rose-50/70 text-rose-600 hover:bg-rose-100 disabled:opacity-50 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-400 dark:hover:bg-rose-500/20 transition shadow-theme-xs"
                             >
                               <TrashBinIcon className="h-4 w-4" />
                             </button>
@@ -1267,7 +1271,7 @@ export const VeilleReferentielView: React.FC = () => {
                   <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">
                     Type de source *
                   </label>
-                  <select
+                  <Select2
                     value={sourceForm.typeSource}
                     onChange={(e) => setSourceForm({ ...sourceForm, typeSource: e.target.value })}
                     className="w-full rounded-lg border border-gray-300 p-2 text-xs dark:border-gray-700 dark:bg-gray-900 dark:text-white"
@@ -1279,7 +1283,7 @@ export const VeilleReferentielView: React.FC = () => {
                     <option value="CODE_GENERAL_IMPOTS">Code Général des Impôts</option>
                     <option value="DECISION_JUSTICE">Décision de justice</option>
                     <option value="AUTRE">Autre source légale</option>
-                  </select>
+                  </Select2>
                 </div>
 
                 <div>
@@ -1292,7 +1296,7 @@ export const VeilleReferentielView: React.FC = () => {
                     onChange={(e) => setSourceForm({ ...sourceForm, reference: e.target.value })}
                     placeholder="Ex: Circulaire N°008/2026/DGI"
                     required
-                    className="w-full rounded-lg border border-gray-300 p-2 text-xs dark:border-gray-700 dark:bg-gray-900 dark:text-white"
+                    className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
                   />
                 </div>
               </div>
@@ -1307,7 +1311,7 @@ export const VeilleReferentielView: React.FC = () => {
                   onChange={(e) => setSourceForm({ ...sourceForm, titre: e.target.value })}
                   placeholder="Intitulé officiel ou résumé thématique"
                   required
-                  className="w-full rounded-lg border border-gray-300 p-2 text-xs dark:border-gray-700 dark:bg-gray-900 dark:text-white"
+                  className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
                 />
               </div>
 
@@ -1321,7 +1325,7 @@ export const VeilleReferentielView: React.FC = () => {
                     value={sourceForm.datePublication}
                     onChange={(e) => setSourceForm({ ...sourceForm, datePublication: e.target.value })}
                     required
-                    className="w-full rounded-lg border border-gray-300 p-2 text-xs dark:border-gray-700 dark:bg-gray-900 dark:text-white"
+                    className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
                   />
                 </div>
                 <div>
@@ -1333,7 +1337,7 @@ export const VeilleReferentielView: React.FC = () => {
                     value={sourceForm.dateEntreeVigueur}
                     onChange={(e) => setSourceForm({ ...sourceForm, dateEntreeVigueur: e.target.value })}
                     required
-                    className="w-full rounded-lg border border-gray-300 p-2 text-xs dark:border-gray-700 dark:bg-gray-900 dark:text-white"
+                    className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
                   />
                 </div>
               </div>
@@ -1343,7 +1347,7 @@ export const VeilleReferentielView: React.FC = () => {
                   <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">
                     Statut de veille
                   </label>
-                  <select
+                  <Select2
                     value={sourceForm.statutVeille}
                     onChange={(e) => setSourceForm({ ...sourceForm, statutVeille: e.target.value })}
                     className="w-full rounded-lg border border-gray-300 p-2 text-xs dark:border-gray-700 dark:bg-gray-900 dark:text-white"
@@ -1353,7 +1357,7 @@ export const VeilleReferentielView: React.FC = () => {
                     <option value="PARAMETRAGE_EN_COURS">Paramétrage en cours</option>
                     <option value="APPLIQUEE">Appliquée</option>
                     <option value="SANS_IMPACT_LOGICIEL">Sans impact logiciel</option>
-                  </select>
+                  </Select2>
                 </div>
               )}
 
@@ -1366,7 +1370,7 @@ export const VeilleReferentielView: React.FC = () => {
                   onChange={(e) => setSourceForm({ ...sourceForm, resume: e.target.value })}
                   rows={3}
                   placeholder="Points clés, articles modifiés, impacts sur la TVA, retenues ou IS..."
-                  className="w-full rounded-lg border border-gray-300 p-2 text-xs dark:border-gray-700 dark:bg-gray-900 dark:text-white"
+                  className="w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
                 />
               </div>
 
@@ -1380,14 +1384,14 @@ export const VeilleReferentielView: React.FC = () => {
                     setEditingSource(null);
                     clearFormError();
                   }}
-                  className="rounded-lg border border-gray-300 px-4 py-2 text-xs font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300"
+                  className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 transition shadow-theme-xs"
                 >
                   Annuler
                 </button>
                 <button
                   type="submit"
                   disabled={actionLoading}
-                  className="rounded-lg bg-amber-600 px-4 py-2 text-xs font-semibold text-white hover:bg-amber-700 shadow-sm disabled:opacity-60"
+                  className="inline-flex items-center justify-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-600 shadow-theme-xs disabled:opacity-60 transition"
                 >
                   {actionLoading ? "Enregistrement..." : editingSource ? "Mettre à jour la source" : "Enregistrer la Source"}
                 </button>
@@ -1438,7 +1442,7 @@ export const VeilleReferentielView: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setQualifyingSource(null)}
-                className="rounded-lg border border-gray-300 px-4 py-2 text-xs font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300"
+                className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 transition shadow-theme-xs"
               >
                 Fermer
               </button>
@@ -1508,14 +1512,14 @@ export const VeilleReferentielView: React.FC = () => {
                   setViewingSource(null);
                   openEditSourceModal(s);
                 }}
-                className="rounded-lg bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-700 transition"
+                className="inline-flex items-center justify-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-600 transition shadow-theme-xs"
               >
                 Modifier
               </button>
               <button
                 type="button"
                 onClick={() => setViewingSource(null)}
-                className="rounded-lg border border-gray-300 px-4 py-2 text-xs font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300"
+                className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 transition shadow-theme-xs"
               >
                 Fermer
               </button>
@@ -1553,7 +1557,7 @@ export const VeilleReferentielView: React.FC = () => {
                     <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">
                       Type d'Impôt *
                     </label>
-                    <select
+                    <Select2
                       value={baremeForm.taxTypeId}
                       onChange={(e) => setBaremeForm({ ...baremeForm, taxTypeId: e.target.value })}
                       required
@@ -1565,14 +1569,14 @@ export const VeilleReferentielView: React.FC = () => {
                           {t.code} — {t.libelle}
                         </option>
                       ))}
-                    </select>
+                    </Select2>
                   </div>
 
                   <div>
                     <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">
                       Source Réglementaire *
                     </label>
-                    <select
+                    <Select2
                       value={baremeForm.sourceReglementaireId}
                       onChange={(e) => setBaremeForm({ ...baremeForm, sourceReglementaireId: e.target.value })}
                       required
@@ -1584,7 +1588,7 @@ export const VeilleReferentielView: React.FC = () => {
                           {s.reference}
                         </option>
                       ))}
-                    </select>
+                    </Select2>
                   </div>
                 </div>
               )}
@@ -1599,7 +1603,7 @@ export const VeilleReferentielView: React.FC = () => {
                   onChange={(e) => setBaremeForm({ ...baremeForm, libelle: e.target.value })}
                   placeholder="Ex: Barème IS Bénin 2026 — Secteur industriel"
                   required
-                  className="w-full rounded-lg border border-gray-300 p-2 text-xs dark:border-gray-700 dark:bg-gray-900 dark:text-white"
+                  className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
                 />
               </div>
 
@@ -1613,7 +1617,7 @@ export const VeilleReferentielView: React.FC = () => {
                     value={baremeForm.secteurActivite}
                     onChange={(e) => setBaremeForm({ ...baremeForm, secteurActivite: e.target.value })}
                     placeholder="industriel, commerce, services..."
-                    className="w-full rounded-lg border border-gray-300 p-2 text-xs dark:border-gray-700 dark:bg-gray-900 dark:text-white"
+                    className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
                   />
                 </div>
                 <div>
@@ -1626,7 +1630,7 @@ export const VeilleReferentielView: React.FC = () => {
                     value={baremeForm.tauxDefaut}
                     onChange={(e) => setBaremeForm({ ...baremeForm, tauxDefaut: Number(e.target.value) })}
                     required
-                    className="w-full rounded-lg border border-gray-300 p-2 text-xs dark:border-gray-700 dark:bg-gray-900 dark:text-white"
+                    className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
                   />
                 </div>
               </div>
@@ -1641,7 +1645,7 @@ export const VeilleReferentielView: React.FC = () => {
                     value={baremeForm.dateDebutValidite}
                     onChange={(e) => setBaremeForm({ ...baremeForm, dateDebutValidite: e.target.value })}
                     required
-                    className="w-full rounded-lg border border-gray-300 p-2 text-xs dark:border-gray-700 dark:bg-gray-900 dark:text-white"
+                    className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
                   />
                 </div>
                 <div>
@@ -1652,7 +1656,7 @@ export const VeilleReferentielView: React.FC = () => {
                     type="date"
                     value={baremeForm.dateFinValidite}
                     onChange={(e) => setBaremeForm({ ...baremeForm, dateFinValidite: e.target.value })}
-                    className="w-full rounded-lg border border-gray-300 p-2 text-xs dark:border-gray-700 dark:bg-gray-900 dark:text-white"
+                    className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
                   />
                 </div>
               </div>
@@ -1667,14 +1671,14 @@ export const VeilleReferentielView: React.FC = () => {
                     setEditingBareme(null);
                     clearFormError();
                   }}
-                  className="rounded-lg border border-gray-300 px-4 py-2 text-xs font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300"
+                  className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 transition shadow-theme-xs"
                 >
                   Annuler
                 </button>
                 <button
                   type="submit"
                   disabled={actionLoading}
-                  className="rounded-lg bg-amber-600 px-4 py-2 text-xs font-semibold text-white hover:bg-amber-700 shadow-sm disabled:opacity-60"
+                  className="inline-flex items-center justify-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-600 shadow-theme-xs disabled:opacity-60 transition"
                 >
                   {actionLoading ? "Enregistrement..." : editingBareme ? "Mettre à jour" : "Créer le Barème"}
                 </button>
@@ -1759,14 +1763,14 @@ export const VeilleReferentielView: React.FC = () => {
                   setViewingBareme(null);
                   openEditBaremeModal(b);
                 }}
-                className="rounded-lg bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-700 transition"
+                className="inline-flex items-center justify-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-600 transition shadow-theme-xs"
               >
                 Modifier
               </button>
               <button
                 type="button"
                 onClick={() => setViewingBareme(null)}
-                className="rounded-lg border border-gray-300 px-4 py-2 text-xs font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300"
+                className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 transition shadow-theme-xs"
               >
                 Fermer
               </button>
@@ -1809,7 +1813,7 @@ export const VeilleReferentielView: React.FC = () => {
                     onChange={(e) => setParametreForm({ ...parametreForm, codeParametre: e.target.value })}
                     placeholder="Ex: TAUX_PENALITE_RETARD_TVA"
                     required
-                    className="w-full rounded-lg border border-gray-300 p-2 text-xs uppercase font-mono dark:border-gray-700 dark:bg-gray-900 dark:text-white"
+                    className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 uppercase font-mono"
                   />
                 </div>
               )}
@@ -1824,7 +1828,7 @@ export const VeilleReferentielView: React.FC = () => {
                   onChange={(e) => setParametreForm({ ...parametreForm, libelle: e.target.value })}
                   placeholder="Ex: Taux mensuel des pénalités de retard"
                   required
-                  className="w-full rounded-lg border border-gray-300 p-2 text-xs dark:border-gray-700 dark:bg-gray-900 dark:text-white"
+                  className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
                 />
               </div>
 
@@ -1833,7 +1837,7 @@ export const VeilleReferentielView: React.FC = () => {
                   <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">
                     Type de valeur *
                   </label>
-                  <select
+                  <Select2
                     value={parametreForm.typeValeur}
                     onChange={(e) => setParametreForm({ ...parametreForm, typeValeur: e.target.value })}
                     className="w-full rounded-lg border border-gray-300 p-2 text-xs dark:border-gray-700 dark:bg-gray-900 dark:text-white"
@@ -1842,7 +1846,7 @@ export const VeilleReferentielView: React.FC = () => {
                     <option value="POURCENTAGE">Pourcentage</option>
                     <option value="TEXTE">Texte</option>
                     <option value="BOOLEEN">Booléen</option>
-                  </select>
+                  </Select2>
                 </div>
 
                 <div>
@@ -1855,7 +1859,7 @@ export const VeilleReferentielView: React.FC = () => {
                     onChange={(e) => setParametreForm({ ...parametreForm, valeur: e.target.value })}
                     placeholder="50000000 ou 18..."
                     required
-                    className="w-full rounded-lg border border-gray-300 p-2 text-xs dark:border-gray-700 dark:bg-gray-900 dark:text-white"
+                    className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
                   />
                 </div>
 
@@ -1868,7 +1872,7 @@ export const VeilleReferentielView: React.FC = () => {
                     value={parametreForm.unite}
                     onChange={(e) => setParametreForm({ ...parametreForm, unite: e.target.value })}
                     placeholder="FCFA, %, jours..."
-                    className="w-full rounded-lg border border-gray-300 p-2 text-xs dark:border-gray-700 dark:bg-gray-900 dark:text-white"
+                    className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
                   />
                 </div>
               </div>
@@ -1877,7 +1881,7 @@ export const VeilleReferentielView: React.FC = () => {
                 <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">
                   Source Réglementaire Rattachée
                 </label>
-                <select
+                <Select2
                   value={parametreForm.sourceReglementaireId}
                   onChange={(e) => setParametreForm({ ...parametreForm, sourceReglementaireId: e.target.value })}
                   className="w-full rounded-lg border border-gray-300 p-2 text-xs dark:border-gray-700 dark:bg-gray-900 dark:text-white"
@@ -1888,7 +1892,7 @@ export const VeilleReferentielView: React.FC = () => {
                       {s.reference} — {s.titre}
                     </option>
                   ))}
-                </select>
+                </Select2>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
@@ -1901,7 +1905,7 @@ export const VeilleReferentielView: React.FC = () => {
                     value={parametreForm.dateDebutValidite}
                     onChange={(e) => setParametreForm({ ...parametreForm, dateDebutValidite: e.target.value })}
                     required
-                    className="w-full rounded-lg border border-gray-300 p-2 text-xs dark:border-gray-700 dark:bg-gray-900 dark:text-white"
+                    className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
                   />
                 </div>
                 <div>
@@ -1912,7 +1916,7 @@ export const VeilleReferentielView: React.FC = () => {
                     type="date"
                     value={parametreForm.dateFinValidite}
                     onChange={(e) => setParametreForm({ ...parametreForm, dateFinValidite: e.target.value })}
-                    className="w-full rounded-lg border border-gray-300 p-2 text-xs dark:border-gray-700 dark:bg-gray-900 dark:text-white"
+                    className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
                   />
                 </div>
               </div>
@@ -1927,14 +1931,14 @@ export const VeilleReferentielView: React.FC = () => {
                     setEditingParametre(null);
                     clearFormError();
                   }}
-                  className="rounded-lg border border-gray-300 px-4 py-2 text-xs font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300"
+                  className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 transition shadow-theme-xs"
                 >
                   Annuler
                 </button>
                 <button
                   type="submit"
                   disabled={actionLoading}
-                  className="rounded-lg bg-amber-600 px-4 py-2 text-xs font-semibold text-white hover:bg-amber-700 shadow-sm disabled:opacity-60"
+                  className="inline-flex items-center justify-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-600 shadow-theme-xs disabled:opacity-60 transition"
                 >
                   {actionLoading ? "Enregistrement..." : editingParametre ? "Mettre à jour" : "Créer le Paramètre"}
                 </button>
@@ -1997,14 +2001,14 @@ export const VeilleReferentielView: React.FC = () => {
                   setViewingParametre(null);
                   openEditParametreModal(p);
                 }}
-                className="rounded-lg bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-700 transition"
+                className="inline-flex items-center justify-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-600 transition shadow-theme-xs"
               >
                 Modifier
               </button>
               <button
                 type="button"
                 onClick={() => setViewingParametre(null)}
-                className="rounded-lg border border-gray-300 px-4 py-2 text-xs font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300"
+                className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 transition shadow-theme-xs"
               >
                 Fermer
               </button>
@@ -2047,7 +2051,7 @@ export const VeilleReferentielView: React.FC = () => {
                     onChange={(e) => setRegimeForm({ ...regimeForm, code: e.target.value })}
                     placeholder="Ex: RSI, RNI, TPS..."
                     required
-                    className="w-full rounded-lg border border-gray-300 p-2 text-xs uppercase font-mono dark:border-gray-700 dark:bg-gray-900 dark:text-white"
+                    className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 uppercase font-mono"
                   />
                 </div>
               )}
@@ -2062,7 +2066,7 @@ export const VeilleReferentielView: React.FC = () => {
                   onChange={(e) => setRegimeForm({ ...regimeForm, libelle: e.target.value })}
                   placeholder="Ex: Régime Simplifié d'Imposition (RSI)"
                   required
-                  className="w-full rounded-lg border border-gray-300 p-2 text-xs dark:border-gray-700 dark:bg-gray-900 dark:text-white"
+                  className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
                 />
               </div>
 
@@ -2076,7 +2080,7 @@ export const VeilleReferentielView: React.FC = () => {
                     value={regimeForm.seuilChiffreAffairesMax}
                     onChange={(e) => setRegimeForm({ ...regimeForm, seuilChiffreAffairesMax: Number(e.target.value) })}
                     placeholder="50000000"
-                    className="w-full rounded-lg border border-gray-300 p-2 text-xs dark:border-gray-700 dark:bg-gray-900 dark:text-white"
+                    className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
                   />
                 </div>
 
@@ -2084,7 +2088,7 @@ export const VeilleReferentielView: React.FC = () => {
                   <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">
                     Obligation Comptable *
                   </label>
-                  <select
+                  <Select2
                     value={regimeForm.obligationComptable}
                     onChange={(e) => setRegimeForm({ ...regimeForm, obligationComptable: e.target.value })}
                     className="w-full rounded-lg border border-gray-300 p-2 text-xs dark:border-gray-700 dark:bg-gray-900 dark:text-white"
@@ -2092,7 +2096,7 @@ export const VeilleReferentielView: React.FC = () => {
                     <option value="COMPTABILITE_COMPLETE">Comptabilité Complète (Système Normal)</option>
                     <option value="COMPTABILITE_SIMPLIFIEE">Comptabilité Simplifiée (Système Allégé)</option>
                     <option value="DECLARATION_FORFAITAIRE">Déclaration Forfaitaire / TPS</option>
-                  </select>
+                  </Select2>
                 </div>
               </div>
 
@@ -2106,7 +2110,7 @@ export const VeilleReferentielView: React.FC = () => {
                     value={regimeForm.dateDebutValidite}
                     onChange={(e) => setRegimeForm({ ...regimeForm, dateDebutValidite: e.target.value })}
                     required
-                    className="w-full rounded-lg border border-gray-300 p-2 text-xs dark:border-gray-700 dark:bg-gray-900 dark:text-white"
+                    className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
                   />
                 </div>
                 <div>
@@ -2117,7 +2121,7 @@ export const VeilleReferentielView: React.FC = () => {
                     type="date"
                     value={regimeForm.dateFinValidite}
                     onChange={(e) => setRegimeForm({ ...regimeForm, dateFinValidite: e.target.value })}
-                    className="w-full rounded-lg border border-gray-300 p-2 text-xs dark:border-gray-700 dark:bg-gray-900 dark:text-white"
+                    className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
                   />
                 </div>
               </div>
@@ -2132,14 +2136,14 @@ export const VeilleReferentielView: React.FC = () => {
                     setEditingRegime(null);
                     clearFormError();
                   }}
-                  className="rounded-lg border border-gray-300 px-4 py-2 text-xs font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300"
+                  className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 transition shadow-theme-xs"
                 >
                   Annuler
                 </button>
                 <button
                   type="submit"
                   disabled={actionLoading}
-                  className="rounded-lg bg-amber-600 px-4 py-2 text-xs font-semibold text-white hover:bg-amber-700 shadow-sm disabled:opacity-60"
+                  className="inline-flex items-center justify-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-600 shadow-theme-xs disabled:opacity-60 transition"
                 >
                   {actionLoading ? "Enregistrement..." : editingRegime ? "Mettre à jour" : "Créer le Régime"}
                 </button>
@@ -2197,14 +2201,14 @@ export const VeilleReferentielView: React.FC = () => {
                   setViewingRegime(null);
                   openEditRegimeModal(r);
                 }}
-                className="rounded-lg bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-700 transition"
+                className="inline-flex items-center justify-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-600 transition shadow-theme-xs"
               >
                 Modifier
               </button>
               <button
                 type="button"
                 onClick={() => setViewingRegime(null)}
-                className="rounded-lg border border-gray-300 px-4 py-2 text-xs font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300"
+                className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 transition shadow-theme-xs"
               >
                 Fermer
               </button>

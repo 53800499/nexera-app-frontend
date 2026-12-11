@@ -18,6 +18,7 @@ import { useWarehouses } from "../../hooks/useStock";
 import { useInventories } from "../hooks/useInventory";
 import type { InventorySessionType } from "../types/inventory.types";
 import { INVENTORY_TYPE_LABELS } from "../utils/inventoryLabels";
+import { Select2 } from "@/components/ui/Select2";
 
 export default function CreateInventoryPage() {
   const router = useRouter();
@@ -103,7 +104,7 @@ export default function CreateInventoryPage() {
           <section className="grid gap-4 rounded-xl border border-gray-200 p-4 md:grid-cols-2 dark:border-gray-800">
             <div>
               <Label>Type</Label>
-              <select
+              <Select2
                 value={type}
                 onChange={(e) =>
                   setType(e.target.value as InventorySessionType)
@@ -115,11 +116,11 @@ export default function CreateInventoryPage() {
                     {label}
                   </option>
                 ))}
-              </select>
+              </Select2>
             </div>
             <div>
               <Label>Entrepôt</Label>
-              <select
+              <Select2
                 value={warehouseId}
                 onChange={(e) => setWarehouseId(e.target.value)}
                 required
@@ -131,7 +132,7 @@ export default function CreateInventoryPage() {
                     {w.code} — {w.name}
                   </option>
                 ))}
-              </select>
+              </Select2>
             </div>
             {type === "partial" ? (
               <div className="md:col-span-2">
@@ -182,7 +183,7 @@ export default function CreateInventoryPage() {
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
                 rows={2}
-                className="w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm dark:border-gray-700 dark:bg-gray-900"
+                className="w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
               />
             </div>
           </section>

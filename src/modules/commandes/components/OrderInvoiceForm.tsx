@@ -8,6 +8,7 @@ import { ApiValidationError } from "@/shared/core/ApiValidationError";
 import { scrollToFormField } from "@/shared/forms/formErrorFocus";
 import { resolveFormErrorMessage } from "@/shared/http/resolveFormErrorMessage";
 import type { CreateOrderInvoicePayload } from "../types/order.types";
+import { Select2 } from "@/components/ui/Select2";
 
 type Props = {
   currency: string;
@@ -119,7 +120,7 @@ export function OrderInvoiceForm({
 
       <div data-form-field="invoiceType">
         <Label>Type de facture</Label>
-        <select
+        <Select2
           value={invoiceType}
           onChange={(event) => {
             clearFieldError("invoiceType");
@@ -137,7 +138,7 @@ export function OrderInvoiceForm({
           <option value="deposit">Acompte</option>
           <option value="balance">Solde</option>
           <option value="proforma">Proforma</option>
-        </select>
+        </Select2>
         {fieldErrors.invoiceType ? (
           <p className="mt-1 text-xs text-red-600">{fieldErrors.invoiceType}</p>
         ) : null}
@@ -145,7 +146,7 @@ export function OrderInvoiceForm({
 
       <div>
         <Label>Mode de facturation</Label>
-        <select
+        <Select2
           value={mode}
           onChange={(event) => setMode(event.target.value as BillingMode)}
           className="h-11 w-full rounded-lg border border-gray-300 px-3 text-sm dark:border-gray-700 dark:bg-gray-900"
@@ -153,7 +154,7 @@ export function OrderInvoiceForm({
           <option value="full">Facturer le reste ({currency})</option>
           <option value="pct">Pourcentage du reste</option>
           <option value="amount">Montant TTC précis</option>
-        </select>
+        </Select2>
       </div>
 
       {mode === "pct" ? (
@@ -217,7 +218,7 @@ export function OrderInvoiceForm({
       <button
         type="submit"
         disabled={isSubmitting}
-        className="rounded-lg bg-brand-500 px-4 py-2 text-sm font-medium text-white hover:bg-brand-600 disabled:opacity-60"
+        className="inline-flex items-center justify-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-600 disabled:opacity-60 transition shadow-theme-xs"
       >
         {isSubmitting ? "Création..." : "Créer la facture"}
       </button>

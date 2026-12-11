@@ -25,8 +25,11 @@ export const searchApi = {
         `/search?q=${encodeURIComponent(trimmed)}`,
         { auth: true }
       );
-    } catch (error) {
-      console.error("Erreur lors de la recherche globale:", error);
+    } catch (error: any) {
+      console.warn(
+        "Erreur lors de la recherche globale:",
+        error?.message || String(error),
+      );
       return {
         query: trimmed,
         totalMatches: 0,

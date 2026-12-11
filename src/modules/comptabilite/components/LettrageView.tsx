@@ -1,13 +1,14 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { useActionFeedback } from "@/shared/components/feedback";
+import { LoadingBlock, useActionFeedback, useActionFeedbackStore } from "@/shared/components/feedback";
 import { comptabiliteApi } from "../services/comptabiliteApi.service";
 import type {
   ComptaCompte,
   ComptaCompteAuxiliaire,
 } from "../types/comptabilite.types";
 import { CheckStampIcon, PlusIcon, EyeIcon } from "./ComptaIcons";
+import { Select2 } from "@/components/ui/Select2";
 
 export const LettrageView: React.FC = () => {
   const { showResult } = useActionFeedback();
@@ -16,6 +17,8 @@ export const LettrageView: React.FC = () => {
   const [auxiliaires, setAuxiliaires] = useState<ComptaCompteAuxiliaire[]>([]);
   const [selectedAuxiliaire, setSelectedAuxiliaire] = useState<string>("");
   const [lignesNonLettrees, setLignesNonLettrees] = useState<any[]>([]);
+  const [lignesLettrees, setLignesLettrees] = useState<any[]>([]);
+  const [activeTab, setActiveTab] = useState<"NON_LETTREES" | "LETTREES">("NON_LETTREES");
   const [selectedLigneIds, setSelectedLigneIds] = useState<string[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
@@ -32,14 +35,31 @@ export const LettrageView: React.FC = () => {
 
   useEffect(() => {
     // Charger les comptes de tiers classe 4
-    comptabiliteApi.getPlanComptable({ classe: 4, actif: true }).then((data) => {
-      const collectifs = data.filter((c) => c.numero.startsWith("411") || c.numero.startsWith("401") || c.numero.startsWith("421"));
-      setComptesCollectifs(collectifs);
-      if (collectifs.length > 0) {
-        setSelectedCollectif(collectifs[0].id);
-        chargerAuxiliaires(collectifs[0].id);
-      }
-    });
+    comptabiliteApi
+      .getPlanComptable({ classe: 4, actif: true })
+      .then((data) => {
+        const collectifs = data.filter(
+          (c) =>
+            c.numero.startsWith("411") ||
+            c.numero.startsWith("401") ||
+            c.numero.startsWith("421"),
+        );
+        setComptesCollectifs(collectifs);
+        if (collectifs.length > 0) {
+          setSelectedCollectif(collectifs[0].id);
+          chargerAuxiliaires(collectifs[0].id);
+        }
+      })
+      .catch((err) => {
+        console.warn("Erreur chargement comptes de tiers:", err instanceof Error ? err.message : String(err));
+        showResult({
+          variant: "error",
+          title: "Chargement impossible",
+          message:
+            err?.message ||
+            "Impossible de charger les comptes de tiers.",
+        });
+      });
   }, []);
 
   const chargerAuxiliaires = async (collectifId: string) => {
@@ -53,8 +73,14 @@ export const LettrageView: React.FC = () => {
         setSelectedAuxiliaire("");
         setLignesNonLettrees([]);
       }
-    } catch (err) {
-      console.error(err);
+    } catch (err: any) {
+      const msg = err?.message || "Impossible de charger les comptes auxiliaires.";
+      console.warn("Erreur chargement auxiliaires lettrage:", msg);
+      showResult({
+        variant: "error",
+        title: "Chargement impossible",
+        message: msg,
+      });
     }
   };
 
@@ -62,6 +88,9 @@ export const LettrageView: React.FC = () => {
     e.preventDefault();
     if (!selectedCollectif || !newAuxCode.trim() || !newAuxIntitule.trim()) return;
     setIsSubmittingAux(true);
+    useActionFeedbackStore
+      .getState()
+      .startLoading("Création du compte tiers en cours...");
     try {
       await comptabiliteApi.createCompteAuxiliaire({
         compteCollectifId: selectedCollectif,
@@ -73,13 +102,15 @@ export const LettrageView: React.FC = () => {
       const code = newAuxCode.trim().toUpperCase();
       setNewAuxCode("");
       setNewAuxIntitule("");
+      await chargerAuxiliaires(selectedCollectif);
+      useActionFeedbackStore.getState().stopLoading();
       showResult({
         variant: "success",
         title: "Compte tiers créé",
         message: `Le compte tiers ${code} a été créé avec succès.`,
       });
-      await chargerAuxiliaires(selectedCollectif);
     } catch (err: any) {
+      useActionFeedbackStore.getState().stopLoading();
       showResult({
         variant: "error",
         title: "Erreur création compte tiers",
@@ -94,13 +125,51 @@ export const LettrageView: React.FC = () => {
     if (!auxId) return;
     setIsLoading(true);
     try {
-      const data = await comptabiliteApi.getLignesNonLettrees(auxId);
-      setLignesNonLettrees(data);
+      const [nonLettrees, lettrees] = await Promise.all([
+        comptabiliteApi.getLignesNonLettrees(auxId),
+        comptabiliteApi.getLignesLettrees(auxId),
+      ]);
+      setLignesNonLettrees(nonLettrees);
+      setLignesLettrees(lettrees);
+
       setSelectedLigneIds([]);
-    } catch (err) {
-      console.error(err);
+    } catch (err: any) {
+      const msg = err?.message || "Impossible de charger les écritures du tiers.";
+      console.warn("Erreur chargement lignes lettrage:", msg);
+      showResult({
+        variant: "error",
+        title: "Chargement impossible",
+        message: msg,
+      });
     } finally {
       setIsLoading(false);
+    }
+  };
+
+  const handleDelettrer = async (lettrageId: string) => {
+    if (!lettrageId) return;
+    setIsProcessing(true);
+    useActionFeedbackStore
+      .getState()
+      .startLoading("Annulation du lettrage en cours...");
+    try {
+      await comptabiliteApi.delettrer(lettrageId);
+      await chargerLignes(selectedAuxiliaire);
+      useActionFeedbackStore.getState().stopLoading();
+      showResult({
+        variant: "success",
+        title: "Délettrage effectué",
+        message: "Le code de lettrage a été annulé et les écritures sont à nouveau disponibles.",
+      });
+    } catch (err: any) {
+      useActionFeedbackStore.getState().stopLoading();
+      showResult({
+        variant: "error",
+        title: "Erreur délettrage",
+        message: err.message || "Impossible d'annuler ce lettrage.",
+      });
+    } finally {
+      setIsProcessing(false);
     }
   };
 
@@ -120,18 +189,23 @@ export const LettrageView: React.FC = () => {
   const handleLettrerManuel = async () => {
     if (!selectedAuxiliaire || selectedLigneIds.length < 2) return;
     setIsProcessing(true);
+    useActionFeedbackStore
+      .getState()
+      .startLoading("Lettrage des écritures sélectionnées...");
     try {
       await comptabiliteApi.lettrerManuel({
         compteAuxiliaireId: selectedAuxiliaire,
         ligneIds: selectedLigneIds,
       });
+      await chargerLignes(selectedAuxiliaire);
+      useActionFeedbackStore.getState().stopLoading();
       showResult({
         variant: "success",
         title: "Lettrage effectué",
         message: "Les lignes sélectionnées ont été lettrées avec succès.",
       });
-      chargerLignes(selectedAuxiliaire);
     } catch (err: any) {
+      useActionFeedbackStore.getState().stopLoading();
       showResult({
         variant: "error",
         title: "Erreur lettrage",
@@ -145,15 +219,20 @@ export const LettrageView: React.FC = () => {
   const handleLettrerAuto = async () => {
     if (!selectedAuxiliaire) return;
     setIsProcessing(true);
+    useActionFeedbackStore
+      .getState()
+      .startLoading("Lettrage automatique des écritures en cours...");
     try {
       const res = await comptabiliteApi.lettrerAutomatique(selectedAuxiliaire);
+      await chargerLignes(selectedAuxiliaire);
+      useActionFeedbackStore.getState().stopLoading();
       showResult({
         variant: "success",
         title: "Lettrage automatique terminé",
         message: `${res.nbRapprochements || 0} paire(s) rapprochée(s) automatiquement.`,
       });
-      chargerLignes(selectedAuxiliaire);
     } catch (err: any) {
+      useActionFeedbackStore.getState().stopLoading();
       showResult({
         variant: "error",
         title: "Erreur lettrage automatique",
@@ -180,24 +259,24 @@ export const LettrageView: React.FC = () => {
             Lettrage des Comptes de Tiers
           </h1>
           <p className="mt-1 text-sm text-gray-500">
-            Rapprochement des factures et règlements sur comptes clients (411) et fournisseurs (401) (EF-038).
+            Rapprochement des factures et règlements sur comptes clients (411) et fournisseurs (401).
           </p>
         </div>
         <div className="flex items-center gap-3">
           <button
             onClick={handleLettrerAuto}
             disabled={isProcessing || !selectedAuxiliaire || lignesNonLettrees.length === 0}
-            className="inline-flex items-center gap-2 rounded-lg border border-blue-600 bg-blue-50 px-4 py-2 text-xs font-semibold text-blue-700 hover:bg-blue-100 dark:border-blue-500 dark:bg-blue-950/40 dark:text-blue-300 disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-lg border border-brand-500 bg-blue-50 px-4 py-2.5 text-sm font-medium text-blue-700 hover:bg-blue-100 dark:border-blue-500 dark:bg-blue-950/40 dark:text-brand-400 disabled:opacity-50 justify-center transition"
           >
             <CheckStampIcon className="w-4 h-4" />
-            Lettrage Automatique (1-Clic)
+            {isProcessing ? "Lettrage en cours..." : "Lettrage Automatique (1-Clic)"}
           </button>
           <button
             onClick={handleLettrerManuel}
             disabled={!estEquilibre || isProcessing}
-            className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-xs font-semibold text-white shadow hover:bg-emerald-500 disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-medium text-white shadow-theme-xs hover:bg-emerald-500 disabled:opacity-50 justify-center transition"
           >
-            Lettrer la Sélection ({selectedLigneIds.length})
+            {isProcessing ? "Traitement..." : `Lettrer la Sélection (${selectedLigneIds.length})`}
           </button>
         </div>
       </div>
@@ -208,7 +287,7 @@ export const LettrageView: React.FC = () => {
           <label className="text-xs font-medium text-gray-700 dark:text-gray-300">
             Compte Collectif de Tiers
           </label>
-          <select
+          <Select2
             value={selectedCollectif}
             onChange={(e) => {
               setSelectedCollectif(e.target.value);
@@ -221,7 +300,7 @@ export const LettrageView: React.FC = () => {
                 {c.numero} — {c.intitule}
               </option>
             ))}
-          </select>
+          </Select2>
         </div>
 
         <div>
@@ -240,7 +319,7 @@ export const LettrageView: React.FC = () => {
               </button>
             )}
           </div>
-          <select
+          <Select2
             value={selectedAuxiliaire}
             onChange={(e) => {
               setSelectedAuxiliaire(e.target.value);
@@ -257,7 +336,7 @@ export const LettrageView: React.FC = () => {
                 </option>
               ))
             )}
-          </select>
+          </Select2>
         </div>
       </div>
 
@@ -300,7 +379,88 @@ export const LettrageView: React.FC = () => {
         </div>
       </div>
 
+      {/* Onglets Non lettrées / Lettrées (Délettrage) */}
+      <div className="flex gap-4 border-b border-gray-200 dark:border-gray-800">
+        <button
+          type="button"
+          onClick={() => setActiveTab("NON_LETTREES")}
+          className={`pb-2.5 text-xs font-semibold border-b-2 transition ${
+            activeTab === "NON_LETTREES"
+              ? "border-blue-600 text-blue-600 dark:border-blue-400 dark:text-blue-400"
+              : "border-transparent text-gray-500 hover:text-gray-700"
+          }`}
+        >
+          Écritures à lettrer ({lignesNonLettrees.length})
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveTab("LETTREES")}
+          className={`pb-2.5 text-xs font-semibold border-b-2 transition ${
+            activeTab === "LETTREES"
+              ? "border-blue-600 text-blue-600 dark:border-blue-400 dark:text-blue-400"
+              : "border-transparent text-gray-500 hover:text-gray-700"
+          }`}
+        >
+          Écritures déjà lettrées / Délettrage ({lignesLettrees.length})
+        </button>
+      </div>
+
+      {activeTab === "LETTREES" && (
+        <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900">
+          <table className="w-full text-left text-xs">
+            <thead>
+              <tr className="border-b border-gray-200 bg-gray-50/75 font-semibold uppercase tracking-wider text-gray-600 dark:border-gray-800 dark:bg-gray-800/50 dark:text-gray-400">
+                <th className="py-3 px-4">Code Lettre</th>
+                <th className="py-3 px-4">Date</th>
+                <th className="py-3 px-4">N° Écriture</th>
+                <th className="py-3 px-4">Libellé</th>
+                <th className="py-3 px-4 text-right">Débit</th>
+                <th className="py-3 px-4 text-right">Crédit</th>
+                <th className="py-3 px-4 text-right whitespace-nowrap">Actions</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
+              {lignesLettrees.length === 0 ? (
+                <tr>
+                  <td colSpan={7} className="py-10 text-center text-gray-400">
+                    Aucune écriture lettrée sur ce compte auxiliaire.
+                  </td>
+                </tr>
+              ) : (
+                lignesLettrees.map((l) => (
+                  <tr key={l.id} className="hover:bg-gray-50/50 dark:hover:bg-gray-800/30">
+                    <td className="py-2.5 px-4">
+                      <span className="rounded bg-indigo-100 px-2 py-0.5 font-mono font-bold text-indigo-800 dark:bg-indigo-950 dark:text-indigo-300">
+                        {l.lettrage?.codeLettre || "?"}
+                      </span>
+                    </td>
+                    <td className="py-2.5 px-4">{new Date(l.ecriture?.dateEcriture).toLocaleDateString("fr-FR")}</td>
+                    <td className="py-2.5 px-4 font-mono">{l.ecriture?.numEcriture}</td>
+                    <td className="py-2.5 px-4">{l.libelleLigne || l.ecriture?.libelle}</td>
+                    <td className="py-2.5 px-4 text-right font-mono">{Number(l.montantDebit) > 0 ? formatCurrency(Number(l.montantDebit)) : "—"}</td>
+                    <td className="py-2.5 px-4 text-right font-mono">{Number(l.montantCredit) > 0 ? formatCurrency(Number(l.montantCredit)) : "—"}</td>
+                    <td className="py-2.5 px-4 text-right whitespace-nowrap">
+                      {l.lettrageId && (
+                        <button
+                          type="button"
+                          disabled={isProcessing}
+                          onClick={() => handleDelettrer(l.lettrageId)}
+                          className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50/70 px-3 py-1.5 text-xs font-medium text-rose-700 hover:bg-rose-100 disabled:opacity-50 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300 dark:hover:bg-rose-500/20 transition shadow-theme-xs whitespace-nowrap"
+                        >
+                          Délettrer ({l.lettrage?.codeLettre})
+                        </button>
+                      )}
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
+      )}
+
       {/* Unlettered Lines Table */}
+      {activeTab === "NON_LETTREES" && (
       <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900">
         <table className="w-full text-left text-xs">
           <thead>
@@ -313,14 +473,14 @@ export const LettrageView: React.FC = () => {
               <th className="py-3 px-4">Libellé</th>
               <th className="py-3 px-4 text-right">Débit (Facture)</th>
               <th className="py-3 px-4 text-right">Crédit (Règlement)</th>
-              <th className="py-3 px-4 text-right">Actions</th>
+              <th className="py-3 px-4 text-right whitespace-nowrap">Actions</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
             {isLoading ? (
               <tr>
-                <td colSpan={9} className="py-12 text-center">
-                  <div className="inline-block h-6 w-6 animate-spin rounded-full border-2 border-blue-600 border-t-transparent" />
+                <td colSpan={9} className="py-6 text-center">
+                  <LoadingBlock bare size="md" label="Chargement en cours" />
                 </td>
               </tr>
             ) : lignesNonLettrees.length === 0 ? (
@@ -372,7 +532,7 @@ export const LettrageView: React.FC = () => {
                       {Number(l.montantCredit) > 0 ? formatCurrency(Number(l.montantCredit)) : "—"}
                     </td>
                     <td
-                      className="py-3 px-4 text-right"
+                      className="py-3 px-4 text-right whitespace-nowrap"
                       onClick={(e) => e.stopPropagation()}
                     >
                       <button
@@ -380,7 +540,7 @@ export const LettrageView: React.FC = () => {
                         onClick={() => setDetailLigne(l)}
                         title="Consulter le détail de la ligne"
                         aria-label="Détail"
-                        className="inline-flex items-center justify-center rounded-lg border border-gray-300 p-1.5 text-gray-700 hover:bg-gray-100 hover:text-gray-900 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800 transition shadow-xs"
+                        className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-600 hover:bg-gray-50 hover:text-gray-900 disabled:opacity-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700 transition shadow-theme-xs"
                       >
                         <EyeIcon className="w-3.5 h-3.5" />
                       </button>
@@ -392,6 +552,8 @@ export const LettrageView: React.FC = () => {
           </tbody>
         </table>
       </div>
+
+      )}
 
       {/* Modal Créer Nouveau Tiers */}
       {showAddAuxModal && (
@@ -415,7 +577,7 @@ export const LettrageView: React.FC = () => {
                   value={newAuxCode}
                   onChange={(e) => setNewAuxCode(e.target.value)}
                   placeholder="Ex: CL-001"
-                  className="mt-1 w-full rounded-lg border border-gray-300 p-2 font-mono text-xs uppercase dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                  className="mt-1 w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 font-mono uppercase"
                 />
               </div>
 
@@ -429,7 +591,7 @@ export const LettrageView: React.FC = () => {
                   value={newAuxIntitule}
                   onChange={(e) => setNewAuxIntitule(e.target.value)}
                   placeholder="Ex: Cabinet Audit Bénin"
-                  className="mt-1 w-full rounded-lg border border-gray-300 p-2 text-xs dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                  className="mt-1 w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
                 />
               </div>
 
@@ -437,7 +599,7 @@ export const LettrageView: React.FC = () => {
                 <label className="block text-xs font-medium text-gray-700 dark:text-gray-300">
                   Type de Tiers
                 </label>
-                <select
+                <Select2
                   value={newAuxType}
                   onChange={(e: any) => setNewAuxType(e.target.value)}
                   className="mt-1 w-full rounded-lg border border-gray-300 p-2 text-xs dark:border-gray-700 dark:bg-gray-800 dark:text-white"
@@ -446,21 +608,21 @@ export const LettrageView: React.FC = () => {
                   <option value="FOURNISSEUR">Fournisseur</option>
                   <option value="SALARIE">Salarié</option>
                   <option value="AUTRE">Autre tiers</option>
-                </select>
+                </Select2>
               </div>
 
               <div className="mt-6 flex justify-end gap-3">
                 <button
                   type="button"
                   onClick={() => setShowAddAuxModal(false)}
-                  className="rounded-lg border border-gray-300 px-4 py-2 text-xs font-semibold text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300"
+                  className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 transition shadow-theme-xs"
                 >
                   Annuler
                 </button>
                 <button
                   type="submit"
                   disabled={isSubmittingAux}
-                  className="rounded-lg bg-blue-600 px-4 py-2 text-xs font-semibold text-white shadow hover:bg-blue-500 disabled:opacity-50"
+                  className="inline-flex items-center justify-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white shadow-theme-xs hover:bg-brand-600 disabled:opacity-50 transition"
                 >
                   {isSubmittingAux ? "Création..." : "Créer le Tiers"}
                 </button>
@@ -527,7 +689,7 @@ export const LettrageView: React.FC = () => {
             <div className="mt-6 flex justify-end">
               <button
                 onClick={() => setDetailLigne(null)}
-                className="rounded-lg bg-gray-100 px-4 py-2 text-xs font-semibold text-gray-700 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-300"
+                className="inline-flex items-center justify-center gap-2 rounded-lg bg-gray-100 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-300 transition"
               >
                 Fermer
               </button>

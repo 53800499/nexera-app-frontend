@@ -11,6 +11,7 @@ import {
   type CatalogCategoryFormValues,
 } from "../schemas/catalogItemForm.schema";
 import type { CatalogCategory } from "../types/catalogue.types";
+import { Select2 } from "@/components/ui/Select2";
 
 type Props = {
   categories: CatalogCategory[];
@@ -77,7 +78,7 @@ export function CatalogCategoryForm({
         </div>
         <div>
           <Label>Catégorie parente</Label>
-          <select
+          <Select2
             {...register("parentId")}
             className="h-11 w-full rounded-lg border border-gray-300 bg-white px-4 text-sm dark:border-gray-700 dark:bg-gray-900"
           >
@@ -87,7 +88,7 @@ export function CatalogCategoryForm({
                 {category.name}
               </option>
             ))}
-          </select>
+          </Select2>
         </div>
       </div>
 
@@ -96,7 +97,7 @@ export function CatalogCategoryForm({
           <button
             type="button"
             onClick={onCancel}
-            className="rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium hover:bg-gray-50 dark:border-gray-700"
+            className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium hover:bg-gray-50 dark:border-gray-700 transition shadow-theme-xs text-gray-700 dark:text-gray-300"
           >
             Annuler
           </button>

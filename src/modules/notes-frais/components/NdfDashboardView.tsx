@@ -10,6 +10,7 @@ import {
   FileIcon,
   GroupIcon,
 } from "@/icons";
+import { LoadingBlock } from "@/shared/components/feedback";
 import { IconShieldAlert, IconAlertTriangle } from "./NdfIcons";
 
 export const NdfDashboardView: React.FC = () => {
@@ -25,11 +26,7 @@ export const NdfDashboardView: React.FC = () => {
     }).format(val || 0);
 
   if (isLoading) {
-    return (
-      <div className="flex h-64 items-center justify-center">
-        <div className="h-8 w-8 animate-spin rounded-full border-4 border-brand-500 border-t-transparent" />
-      </div>
-    );
+    return <LoadingBlock label="Chargement en cours" minHeight="min-h-[256px]" />;
   }
 
   return (
@@ -38,7 +35,7 @@ export const NdfDashboardView: React.FC = () => {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
-            Notes de Frais & Déplacements (M5)
+            Notes de Frais & Déplacements
           </h1>
           <p className="text-sm text-gray-500 dark:text-gray-400">
             Gestion intelligente des dépenses, barèmes fiscaux Bénin 2026, détection IA et intégration SYSCOHADA / Paie
@@ -47,19 +44,19 @@ export const NdfDashboardView: React.FC = () => {
         <div className="flex flex-wrap items-center gap-2">
           <Link
             href="/notes-frais/mes-depenses"
-            className="inline-flex items-center gap-2 rounded-lg bg-brand-500 px-4 py-2 text-sm font-medium text-white shadow hover:bg-brand-600 transition"
+            className="inline-flex items-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white shadow-theme-xs hover:bg-brand-600 transition justify-center"
           >
             <span>+ Saisir une dépense</span>
           </Link>
           <Link
             href="/notes-frais/rapports"
-            className="inline-flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700 transition"
+            className="inline-flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700 transition justify-center shadow-theme-xs"
           >
             <span>Mes Rapports</span>
           </Link>
           <Link
             href="/notes-frais/validation"
-            className="inline-flex items-center gap-2 rounded-lg border border-amber-300 bg-amber-50 px-4 py-2 text-sm font-medium text-amber-800 hover:bg-amber-100 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-300 transition"
+            className="inline-flex items-center gap-2 rounded-lg border border-amber-300 bg-amber-50 px-4 py-2.5 text-sm font-medium text-amber-800 hover:bg-amber-100 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-300 transition justify-center shadow-theme-xs"
           >
             <span>À Valider ({stats?.nombreRapportsEnAttenteValidation || 0})</span>
           </Link>
@@ -189,7 +186,7 @@ export const NdfDashboardView: React.FC = () => {
                         })
                       }
                       disabled={isResolvingAnomalie}
-                      className="rounded border border-gray-300 px-2.5 py-1 text-xs font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
+                      className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800 transition shadow-theme-xs"
                     >
                       Écarter
                     </button>
@@ -202,7 +199,7 @@ export const NdfDashboardView: React.FC = () => {
                         })
                       }
                       disabled={isResolvingAnomalie}
-                      className="rounded bg-rose-600 px-2.5 py-1 text-xs font-medium text-white hover:bg-rose-700"
+                      className="inline-flex items-center justify-center gap-2 rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-rose-700 transition"
                     >
                       Confirmer le blocage
                     </button>

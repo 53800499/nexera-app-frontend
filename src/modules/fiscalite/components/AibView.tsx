@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { LoadingBlock, useToast } from "@/shared/components/feedback";
 import Link from "next/link";
 import { fiscaliteApi } from "../services/fiscaliteApi.service";
 import type { TaxContribuable, TaxRetenueAib } from "../types/fiscalite.types";
@@ -9,8 +10,10 @@ import { useFiscalitePdf } from "../pdf";
 import { FiscalitePdfPreviewModal } from "./FiscalitePdfPreviewModal";
 import { FormErrorAlert, useFormError } from "./FormErrorAlert";
 import { DocsIcon } from "@/icons";
+import { Select2 } from "@/components/ui/Select2";
 
 export const AibView: React.FC = () => {
+  const toast = useToast();
   const {
     isExporting,
     preview,
@@ -48,8 +51,10 @@ export const AibView: React.FC = () => {
         setRetenues(list);
         setRecap(rec);
       }
-    } catch (err) {
-      console.error("Erreur chargement AIB:", err);
+    } catch (err: any) {
+      const msg = err?.message || "Impossible de charger les données fiscales. Réessayez dans quelques instants.";
+      console.warn("Erreur chargement AIB:", msg);
+      toast.error("Chargement impossible", msg);
     } finally {
       setIsLoading(false);
     }
@@ -71,7 +76,7 @@ export const AibView: React.FC = () => {
       setSimResult(res);
     } catch (e: any) {
       captureSimError(e);
-      console.error(e);
+      console.warn(e instanceof Error ? e.message : String(e));
     }
   };
 
@@ -121,7 +126,7 @@ export const AibView: React.FC = () => {
             type="button"
             onClick={() => previewAibRecap(retenues, recap, contribuable)}
             disabled={isExporting || retenues.length === 0}
-            className="inline-flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 transition shadow-sm disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 transition shadow-theme-xs disabled:opacity-50 justify-center"
             title="Aperçu avant impression du récapitulatif fiscal"
           >
             <DocsIcon className="h-4 w-4 shrink-0 text-amber-600" />
@@ -131,7 +136,7 @@ export const AibView: React.FC = () => {
             type="button"
             onClick={() => downloadAibRecap(retenues, recap, contribuable)}
             disabled={isExporting || retenues.length === 0}
-            className="inline-flex items-center gap-2 rounded-lg border border-amber-300 bg-amber-50 px-3.5 py-2 text-sm font-medium text-amber-800 hover:bg-amber-100 dark:border-amber-700 dark:bg-amber-950/40 dark:text-amber-300 transition shadow-sm disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-lg border border-amber-300 bg-amber-50 px-4 py-2.5 text-sm font-medium text-amber-800 hover:bg-amber-100 dark:border-amber-700 dark:bg-amber-950/40 dark:text-amber-300 transition shadow-theme-xs disabled:opacity-50 justify-center"
             title="Télécharger le registre officiel AIB en PDF paysage"
           >
             <PrinterIcon className="h-4 w-4 shrink-0" />
@@ -193,7 +198,7 @@ export const AibView: React.FC = () => {
             <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">
               Nature de l&apos;opération
             </label>
-            <select
+            <Select2
               value={simNature}
               onChange={(e) => {
                 setSimNature(e.target.value);
@@ -205,7 +210,7 @@ export const AibView: React.FC = () => {
               <option value="ACHAT_COMMERCIAL_IFU">Achat de marchandises – Fournisseur IFU (1%)</option>
               <option value="ACHAT_NON_IMMATRICULE">Fournisseur non-immatriculé (5%)</option>
               <option value="IMPORTATION">Importation (1%)</option>
-            </select>
+            </Select2>
           </div>
 
           <div>
@@ -221,7 +226,7 @@ export const AibView: React.FC = () => {
                 handleSimulate(val, simNature);
               }}
               min={0}
-              className="w-full rounded-lg border border-gray-300 p-2 text-sm dark:border-gray-700 dark:bg-gray-900 dark:text-white font-semibold"
+              className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 font-semibold"
             />
           </div>
 
@@ -307,7 +312,7 @@ export const AibView: React.FC = () => {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Rechercher par Tiers, IFU, ou nature d'opération..."
-              className="w-full rounded-lg border border-gray-200 bg-gray-50 px-3 py-1.5 text-xs placeholder-gray-400 focus:bg-white dark:border-gray-700 dark:bg-gray-900 dark:text-white"
+              className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
             />
             {searchQuery && (
               <button
@@ -321,9 +326,7 @@ export const AibView: React.FC = () => {
           </div>
 
           {isLoading ? (
-            <div className="flex h-48 items-center justify-center">
-              <div className="h-8 w-8 animate-spin rounded-full border-4 border-amber-600 border-t-transparent" />
-            </div>
+            <LoadingBlock bare size="md" label="Chargement en cours" className="min-h-[192px]" />
           ) : filteredRetenues.length === 0 ? (
             <div className="py-12 text-center text-sm text-gray-500 dark:text-gray-400 border border-dashed rounded-xl">
               {searchQuery || filterSens !== "ALL"
@@ -388,13 +391,13 @@ export const AibView: React.FC = () => {
                             {r.statut || r.periodeDeclarative || "VALIDE"}
                           </span>
                         </td>
-                        <td className="px-3 py-2.5 text-center">
-                          <div className="flex items-center justify-center gap-1.5">
+                        <td className="px-3 py-2.5 text-right whitespace-nowrap">
+                          <div className="inline-flex items-center justify-end gap-1.5">
                             <button
                               type="button"
                               onClick={() => downloadAib(r, contribuable)}
                               disabled={isExporting}
-                              className="inline-flex items-center gap-1 rounded border border-gray-200 bg-white px-2 py-1 text-[11px] font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 shadow-sm"
+                              className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700 transition shadow-theme-xs whitespace-nowrap"
                               title="Télécharger l'attestation de retenue AIB en PDF"
                             >
                               <DocsIcon className="h-3 w-3 text-amber-600" />
@@ -404,7 +407,7 @@ export const AibView: React.FC = () => {
                               type="button"
                               onClick={() => previewAib(r, contribuable)}
                               disabled={isExporting}
-                              className="inline-flex items-center rounded border border-gray-200 bg-white px-1.5 py-1 text-[11px] font-medium text-gray-600 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300"
+                              className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700 transition shadow-theme-xs whitespace-nowrap"
                               title="Aperçu avant impression"
                             >
                               <span>Aperçu</span>

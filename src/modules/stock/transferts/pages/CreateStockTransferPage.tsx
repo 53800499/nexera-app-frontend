@@ -26,6 +26,7 @@ import type {
   StockArticleRow,
   Warehouse,
 } from "../../types/stock.types";
+import { Select2 } from "@/components/ui/Select2";
 
 type LineDraft = {
   key: string;
@@ -213,7 +214,7 @@ function TransferLineFields({
       <div className="grid gap-4 md:grid-cols-2">
         <div className="md:col-span-2">
           <Label>Article à transférer</Label>
-          <select
+          <Select2
             value={line.stockItemId}
             onChange={(e) =>
               onChange({
@@ -232,7 +233,7 @@ function TransferLineFields({
                 {a.reference} — {a.name}
               </option>
             ))}
-          </select>
+          </Select2>
 
           {/* Indicateur de stock en temps réel dans l'entrepôt source */}
           {line.stockItemId ? (
@@ -333,7 +334,7 @@ function TransferLineFields({
         {item?.trackLots ? (
           <div>
             <Label>Lot source (obligatoire)</Label>
-            <select
+            <Select2
               value={line.lotId}
               onChange={(e) => onChange({ lotId: e.target.value })}
               required
@@ -348,13 +349,13 @@ function TransferLineFields({
                     {l.locationCode ? ` @ ${l.locationCode}` : ""}
                   </option>
                 ))}
-            </select>
+            </Select2>
           </div>
         ) : null}
 
         <div>
           <Label>Emplacement source</Label>
-          <select
+          <Select2
             value={line.sourceLocationId}
             onChange={(e) => onChange({ sourceLocationId: e.target.value })}
             className="h-11 w-full rounded-lg border border-gray-300 bg-white px-4 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100"
@@ -365,12 +366,12 @@ function TransferLineFields({
                 {l.code}
               </option>
             ))}
-          </select>
+          </Select2>
         </div>
 
         <div>
           <Label>Emplacement destination</Label>
-          <select
+          <Select2
             value={line.destLocationId}
             onChange={(e) => onChange({ destLocationId: e.target.value })}
             className="h-11 w-full rounded-lg border border-gray-300 bg-white px-4 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100"
@@ -381,7 +382,7 @@ function TransferLineFields({
                 {l.code}
               </option>
             ))}
-          </select>
+          </Select2>
         </div>
 
         {item?.trackSerials ? (
@@ -438,7 +439,7 @@ function TransferLineFields({
               onChange={(e) => onChange({ serialNumbers: e.target.value })}
               rows={2}
               required
-              className="w-full rounded-lg border border-gray-300 bg-white px-4 py-2 font-mono text-sm dark:border-gray-700 dark:bg-gray-900"
+              className="w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 font-mono"
               placeholder="Numéros de série (un par ligne ou séparés par virgule)"
             />
 
@@ -624,7 +625,7 @@ export default function CreateStockTransferPage() {
             action={
               <Link
                 href="/stock/articles"
-                className="rounded-lg border border-gray-300 px-4 py-2 text-sm"
+                className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium transition shadow-theme-xs"
               >
                 Aller aux articles
               </Link>
@@ -637,7 +638,7 @@ export default function CreateStockTransferPage() {
             <section className="grid gap-4 rounded-xl border border-gray-200 bg-white p-4 shadow-sm md:grid-cols-2 dark:border-gray-800 dark:bg-gray-900/40">
               <div>
                 <Label>Entrepôt source (départ)</Label>
-                <select
+                <Select2
                   value={sourceWarehouseId}
                   onChange={(e) => {
                     const newSource = e.target.value;
@@ -657,12 +658,12 @@ export default function CreateStockTransferPage() {
                       {w.isDefault ? " (défaut)" : ""}
                     </option>
                   ))}
-                </select>
+                </Select2>
               </div>
 
               <div>
                 <Label>Entrepôt destination (arrivée)</Label>
-                <select
+                <Select2
                   value={destWarehouseId}
                   onChange={(e) => setDestWarehouseId(e.target.value)}
                   required
@@ -676,7 +677,7 @@ export default function CreateStockTransferPage() {
                         {w.code} — {w.name}
                       </option>
                     ))}
-                </select>
+                </Select2>
               </div>
 
               {isSameWarehouse ? (
@@ -700,7 +701,7 @@ export default function CreateStockTransferPage() {
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
                   rows={2}
-                  className="w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 dark:border-gray-700 dark:bg-gray-900"
+                  className="w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
                   placeholder="Motif du transfert, références de transport…"
                 />
               </div>
@@ -766,7 +767,7 @@ export default function CreateStockTransferPage() {
             <div className="flex items-center justify-end gap-3 pt-2">
               <Link
                 href="/stock/transferts"
-                className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
+                className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800 transition shadow-theme-xs"
               >
                 Annuler
               </Link>

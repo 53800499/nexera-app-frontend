@@ -7,6 +7,7 @@ import type { RhContrat, RhAmendmentType } from "../types/rh.types";
 import { useActionFeedback, useToast } from "@/shared/components/feedback";
 
 import { formatContractType } from "../utils/rhFormatters";
+import { Select2 } from "@/components/ui/Select2";
 
 interface Props {
   isOpen: boolean;
@@ -160,7 +161,7 @@ export const ContratAvenantModal: React.FC<Props> = ({
               onChange={(e) =>
                 setFormData((prev) => ({ ...prev, numeroAvenant: e.target.value }))
               }
-              className="w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2 text-sm font-mono text-gray-900 shadow-2xs focus:border-brand-500 focus:outline-hidden dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+              className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 font-mono"
               required
             />
           </div>
@@ -169,7 +170,7 @@ export const ContratAvenantModal: React.FC<Props> = ({
             <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wider mb-1.5">
               Objet Principal de l'Avenant
             </label>
-            <select
+            <Select2
               value={formData.typeModification}
               onChange={(e) =>
                 setFormData((prev) => ({
@@ -185,7 +186,7 @@ export const ContratAvenantModal: React.FC<Props> = ({
               <option value="LIEU_TRAVAIL">Mutation / Lieu de Travail</option>
               <option value="STATUT">Évolution de Statut / Catégorie</option>
               <option value="AUTRE">Autre Modification Contractuelle</option>
-            </select>
+            </Select2>
           </div>
         </div>
 
@@ -201,7 +202,7 @@ export const ContratAvenantModal: React.FC<Props> = ({
               onChange={(e) =>
                 setFormData((prev) => ({ ...prev, dateEffet: e.target.value }))
               }
-              className="w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2 text-sm text-gray-900 shadow-2xs focus:border-brand-500 focus:outline-hidden dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+              className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
               required
             />
           </div>
@@ -216,7 +217,7 @@ export const ContratAvenantModal: React.FC<Props> = ({
               onChange={(e) =>
                 setFormData((prev) => ({ ...prev, dateNotification: e.target.value }))
               }
-              className="w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2 text-sm text-gray-900 shadow-2xs focus:border-brand-500 focus:outline-hidden dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+              className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
             />
           </div>
         </div>
@@ -238,7 +239,7 @@ export const ContratAvenantModal: React.FC<Props> = ({
                   salaireBaseApres: Number(e.target.value),
                 }))
               }
-              className="w-full rounded-xl border border-brand-200 bg-white px-3.5 py-2 text-base font-bold font-mono text-gray-900 shadow-2xs focus:border-brand-500 focus:outline-hidden dark:border-brand-800 dark:bg-gray-800 dark:text-white"
+              className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 border-brand-200 font-bold font-mono dark:border-brand-800"
             />
           </div>
 
@@ -277,7 +278,7 @@ export const ContratAvenantModal: React.FC<Props> = ({
                   tempsTravailApres: Number(e.target.value),
                 }))
               }
-              className="w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2 text-sm text-gray-900 shadow-2xs focus:border-brand-500 focus:outline-hidden dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+              className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
             />
           </div>
         )}
@@ -294,7 +295,7 @@ export const ContratAvenantModal: React.FC<Props> = ({
               setFormData((prev) => ({ ...prev, motifAvenant: e.target.value }))
             }
             placeholder="Ex : Promotion au poste de Chef d'équipe suite à l'entretien d'évaluation annuel..."
-            className="w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2 text-sm text-gray-900 shadow-2xs focus:border-brand-500 focus:outline-hidden dark:border-gray-700 dark:bg-gray-800 dark:text-white resize-none"
+            className="w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 resize-none"
           />
         </div>
 
@@ -303,14 +304,14 @@ export const ContratAvenantModal: React.FC<Props> = ({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 shadow-2xs hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-750"
+            className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 shadow-theme-xs hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-750 transition"
           >
             Annuler
           </button>
           <button
             type="submit"
             disabled={loading}
-            className="rounded-xl bg-brand-500 px-5 py-2.5 text-sm font-medium text-white shadow-xs hover:bg-brand-600 focus:outline-hidden transition-all active:scale-[0.98] disabled:opacity-50"
+            className="inline-flex items-center justify-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white shadow-theme-xs hover:bg-brand-600 focus:outline-hidden transition-all active:scale-[0.98] disabled:opacity-50"
           >
             {loading ? "Enregistrement..." : "Appliquer l'Avenant"}
           </button>

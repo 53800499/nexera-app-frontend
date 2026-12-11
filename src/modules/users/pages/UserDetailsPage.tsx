@@ -39,7 +39,7 @@ export default function UserDetailsPage({ id }: { id: string }) {
         action={
           <Link
             href="/utilisateurs"
-            className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
+            className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800 transition shadow-theme-xs"
           >
             Retour à la liste
           </Link>
@@ -56,7 +56,7 @@ export default function UserDetailsPage({ id }: { id: string }) {
         action={
           <Link
             href="/utilisateurs"
-            className="rounded-lg bg-brand-500 px-4 py-2 text-sm font-medium text-white hover:bg-brand-600"
+            className="inline-flex items-center justify-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-600 transition shadow-theme-xs"
           >
             Retour à la liste
           </Link>
@@ -145,7 +145,7 @@ export default function UserDetailsPage({ id }: { id: string }) {
             <div className="flex flex-wrap gap-2">
               <Link
                 href={`/utilisateurs/${user.id}/modifier`}
-                className="rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-600"
+                className="inline-flex items-center justify-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-600 transition shadow-theme-xs"
               >
                 Modifier
               </Link>
@@ -153,7 +153,7 @@ export default function UserDetailsPage({ id }: { id: string }) {
                 type="button"
                 disabled={isBusy}
                 onClick={handleToggleStatus}
-                className="rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium hover:bg-gray-50 disabled:opacity-60 dark:border-gray-700 dark:hover:bg-gray-800"
+                className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium hover:bg-gray-50 disabled:opacity-60 dark:border-gray-700 dark:hover:bg-gray-800 transition shadow-theme-xs text-gray-700 dark:text-gray-300"
               >
                 {user.isActive ? "Désactiver" : "Activer"}
               </button>
@@ -161,7 +161,7 @@ export default function UserDetailsPage({ id }: { id: string }) {
                 type="button"
                 disabled={isBusy}
                 onClick={handleRemove}
-                className="rounded-lg border border-red-200 px-4 py-2.5 text-sm font-medium text-red-600 hover:bg-red-50 disabled:opacity-60 dark:border-red-500/30 dark:hover:bg-red-500/10"
+                className="inline-flex items-center justify-center gap-2 rounded-lg border border-red-200 px-4 py-2.5 text-sm font-medium text-red-600 hover:bg-red-50 disabled:opacity-60 dark:border-red-500/30 dark:hover:bg-red-500/10 transition"
               >
                 Supprimer
               </button>

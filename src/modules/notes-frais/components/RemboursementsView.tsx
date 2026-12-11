@@ -9,9 +9,10 @@ import {
   useActionFeedbackStore,
 } from "@/shared/components/feedback";
 import { IconCash, IconCreditCard, IconClose } from "./NdfIcons";
+import { Select2 } from "@/components/ui/Select2";
 
 export const RemboursementsView: React.FC = () => {
-  const { runAction } = useActionFeedback();
+  const { runAction, showResult } = useActionFeedback();
   const isBusy = useActionFeedbackStore(
     (state) => state.loadingCount > 0 || state.isRedirecting,
   );
@@ -44,8 +45,10 @@ export const RemboursementsView: React.FC = () => {
     try {
       const res = await ndfApi.listCartesAffaires();
       setCartes(res);
-    } catch (err) {
-      console.error(err);
+    } catch (err: any) {
+      const msg = err?.message || "Impossible de charger les cartes d'affaires.";
+      console.warn("Erreur fetchCartes:", msg);
+      showResult({ variant: "error", title: "Erreur", message: msg });
     }
   };
 
@@ -161,7 +164,7 @@ export const RemboursementsView: React.FC = () => {
             Remboursements & Cartes Affaires
           </h1>
           <p className="text-sm text-gray-500 dark:text-gray-400">
-            Exécution des règlements, intégration paie M4 et rapprochement bancaire des cartes d'entreprise
+            Exécution des règlements, intégration en paie et rapprochement bancaire des cartes d'entreprise
           </p>
         </div>
       </div>
@@ -206,7 +209,7 @@ export const RemboursementsView: React.FC = () => {
                   <th className="px-4 py-3 font-semibold">Date Règlement</th>
                   <th className="px-4 py-3 font-semibold">Réf. Virement / Cycle</th>
                   <th className="px-4 py-3 font-semibold text-center">Statut</th>
-                  <th className="px-4 py-3 font-semibold text-right">Actions</th>
+                  <th className="px-4 py-3 font-semibold text-right whitespace-nowrap">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
@@ -235,7 +238,7 @@ export const RemboursementsView: React.FC = () => {
                       </td>
                       <td className="px-4 py-3 text-xs text-gray-600 dark:text-gray-300">
                         {remb.modeRemboursement === "INTEGRE_BULLETIN_PAIE"
-                          ? "Intégration Bulletin Paie M4"
+                          ? "Intégration au bulletin de paie"
                           : "Virement Bancaire Séparé"}
                       </td>
                       <td className="px-4 py-3 text-right font-bold text-gray-900 dark:text-white">
@@ -262,15 +265,15 @@ export const RemboursementsView: React.FC = () => {
                           {remb.statut}
                         </span>
                       </td>
-                      <td className="px-4 py-3 text-right">
+                      <td className="px-4 py-3 text-right whitespace-nowrap">
                         {remb.statut === "A_PAYER" && (
-                          <div className="flex items-center justify-end gap-2">
+                          <div className="inline-flex items-center justify-end gap-1.5">
                             <button
                               onClick={() => {
                                 setSelectedRemboursement(remb);
                                 setIsModalPayOpen(true);
                               }}
-                              className="rounded bg-emerald-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-emerald-700"
+                              className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50/70 px-3 py-1.5 text-xs font-medium text-emerald-700 hover:bg-emerald-100 disabled:opacity-50 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300 dark:hover:bg-emerald-500/20 transition shadow-theme-xs whitespace-nowrap"
                             >
                               Payer par virement
                             </button>
@@ -279,9 +282,9 @@ export const RemboursementsView: React.FC = () => {
                                 setSelectedRemboursement(remb);
                                 setIsModalPaieOpen(true);
                               }}
-                              className="rounded border border-gray-300 bg-white px-2 py-1 text-xs font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
+                              className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700 transition shadow-theme-xs whitespace-nowrap"
                             >
-                              Bascule Paie M4
+                              Bascule en paie
                             </button>
                           </div>
                         )}
@@ -304,7 +307,7 @@ export const RemboursementsView: React.FC = () => {
                 if (employes.length > 0 && !carteEmployeId) setCarteEmployeId(employes[0].id);
                 setIsModalCarteOpen(true);
               }}
-              className="inline-flex items-center gap-2 rounded-lg bg-brand-500 px-4 py-2 text-sm font-medium text-white shadow hover:bg-brand-600"
+              className="inline-flex items-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white shadow-theme-xs hover:bg-brand-600 justify-center transition"
             >
               <span>+ Enregistrer une Carte Affaire</span>
             </button>
@@ -365,7 +368,7 @@ export const RemboursementsView: React.FC = () => {
                   required
                   value={datePaiement}
                   onChange={(e) => setDatePaiement(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-gray-300 bg-white p-2 text-sm text-gray-900 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                  className="mt-1 w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
                 />
               </div>
               <div>
@@ -377,21 +380,21 @@ export const RemboursementsView: React.FC = () => {
                   required
                   value={refBancaire}
                   onChange={(e) => setRefBancaire(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-gray-300 bg-white p-2 text-sm font-mono text-gray-900 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                  className="mt-1 w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 font-mono"
                 />
               </div>
               <div className="flex justify-end gap-2 pt-2 border-t border-gray-100 dark:border-gray-800">
                 <button
                   type="button"
                   onClick={() => setIsModalPayOpen(false)}
-                  className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300"
+                  className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 transition shadow-theme-xs"
                 >
                   Annuler
                 </button>
                 <button
                   type="submit"
                   disabled={isPaying}
-                  className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white shadow hover:bg-emerald-700"
+                  className="inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-medium text-white shadow-theme-xs hover:bg-emerald-700 transition"
                 >
                   Confirmer le paiement
                 </button>
@@ -406,7 +409,7 @@ export const RemboursementsView: React.FC = () => {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm">
           <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl dark:bg-gray-900">
             <h3 className="text-lg font-bold text-gray-900 dark:text-white">
-              Basculer sur le Bulletin de Paie M4
+              Basculer sur le bulletin de paie
             </h3>
             <p className="mt-1 text-xs text-gray-500">
               Le montant de <strong>{formatCurrency(selectedRemboursement.montant)}</strong> sera ajouté comme indemnité non imposable sur le bulletin.
@@ -421,20 +424,20 @@ export const RemboursementsView: React.FC = () => {
                   required
                   value={cyclePaie}
                   onChange={(e) => setCyclePaie(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-gray-300 bg-white p-2 text-sm text-gray-900 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                  className="mt-1 w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
                 />
               </div>
               <div className="flex justify-end gap-2 pt-2 border-t border-gray-100 dark:border-gray-800">
                 <button
                   type="button"
                   onClick={() => setIsModalPaieOpen(false)}
-                  className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300"
+                  className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 transition shadow-theme-xs"
                 >
                   Annuler
                 </button>
                 <button
                   type="submit"
-                  className="rounded-lg bg-brand-500 px-4 py-2 text-sm font-semibold text-white shadow hover:bg-brand-600"
+                  className="inline-flex items-center justify-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white shadow-theme-xs hover:bg-brand-600 transition"
                 >
                   Transmettre à la Paie
                 </button>
@@ -456,7 +459,7 @@ export const RemboursementsView: React.FC = () => {
                 <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300">
                   Collaborateur Porteur *
                 </label>
-                <select
+                <Select2
                   required
                   value={carteEmployeId}
                   onChange={(e) => setCarteEmployeId(e.target.value)}
@@ -468,7 +471,7 @@ export const RemboursementsView: React.FC = () => {
                       {e.matricule} - {e.nom} {e.prenoms}
                     </option>
                   ))}
-                </select>
+                </Select2>
               </div>
               <div>
                 <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300">
@@ -480,7 +483,7 @@ export const RemboursementsView: React.FC = () => {
                   required
                   value={carteNumero}
                   onChange={(e) => setCarteNumero(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-gray-300 bg-white p-2 text-sm font-mono text-gray-900 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                  className="mt-1 w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 font-mono"
                 />
               </div>
               <div>
@@ -491,7 +494,7 @@ export const RemboursementsView: React.FC = () => {
                   type="text"
                   value={carteEmetteur}
                   onChange={(e) => setCarteEmetteur(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-gray-300 bg-white p-2 text-sm text-gray-900 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                  className="mt-1 w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
                 />
               </div>
               <div>
@@ -502,20 +505,20 @@ export const RemboursementsView: React.FC = () => {
                   type="number"
                   value={cartePlafond}
                   onChange={(e) => setCartePlafond(Number(e.target.value))}
-                  className="mt-1 w-full rounded-lg border border-gray-300 bg-white p-2 text-sm font-bold text-gray-900 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                  className="mt-1 w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 font-bold"
                 />
               </div>
               <div className="flex justify-end gap-2 pt-2 border-t border-gray-100 dark:border-gray-800">
                 <button
                   type="button"
                   onClick={() => setIsModalCarteOpen(false)}
-                  className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300"
+                  className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 transition shadow-theme-xs"
                 >
                   Annuler
                 </button>
                 <button
                   type="submit"
-                  className="rounded-lg bg-brand-500 px-4 py-2 text-sm font-semibold text-white shadow hover:bg-brand-600"
+                  className="inline-flex items-center justify-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white shadow-theme-xs hover:bg-brand-600 transition"
                 >
                   Enregistrer la carte
                 </button>

@@ -10,7 +10,7 @@ import type {
 } from "../types/rh.types";
 import { formatRubricType, formatRubricSens } from "../utils/rhFormatters";
 import { Modal } from "@/components/ui/modal";
-import { useActionFeedback, useToast } from "@/shared/components/feedback";
+import { LoadingBlock, Spinner, useActionFeedback, useToast } from "@/shared/components/feedback";
 import { BaremesFiscauxParamView } from "./BaremesFiscauxParamView";
 import {
   EyeIcon,
@@ -26,6 +26,7 @@ import {
   DollarLineIcon,
   UserCircleIcon,
 } from "@/icons";
+import { Select2 } from "@/components/ui/Select2";
 
 export const ParametresRhView: React.FC = () => {
   const { runAction } = useActionFeedback();
@@ -645,7 +646,7 @@ export const ParametresRhView: React.FC = () => {
           <div className="flex justify-end">
             <button
               onClick={openCreateEtabModal}
-              className="inline-flex items-center gap-2 rounded-xl bg-brand-500 px-4 py-2 text-xs font-semibold text-white shadow-xs hover:bg-brand-600 focus:outline-hidden focus:ring-2 focus:ring-brand-500 transition-all active:scale-[0.98]"
+              className="inline-flex items-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white shadow-theme-xs hover:bg-brand-600 focus:outline-hidden transition-all active:scale-[0.98] justify-center"
             >
               <PlusIcon className="h-4 w-4 shrink-0 stroke-2" />
               <span>Nouvel Établissement</span>
@@ -663,15 +664,14 @@ export const ParametresRhView: React.FC = () => {
                     <th className="px-6 py-4">N° Employeur CNSS</th>
                     <th className="px-6 py-4">Localisation</th>
                     <th className="px-6 py-4">Type</th>
-                    <th className="px-6 py-4 text-right">Actions</th>
+                    <th className="px-6 py-4 text-right whitespace-nowrap">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
                   {loading ? (
                     <tr>
-                      <td colSpan={7} className="py-12 text-center text-gray-500">
-                        <div className="inline-block h-6 w-6 animate-spin rounded-full border-2 border-brand-500 border-t-transparent" />
-                        <p className="mt-2 text-xs text-gray-400">Chargement des établissements...</p>
+                      <td colSpan={7} className="py-6 text-center text-gray-500">
+                        <LoadingBlock bare size="md" label="Chargement en cours" />
                       </td>
                     </tr>
                   ) : safeEtablissements.length === 0 ? (
@@ -683,7 +683,7 @@ export const ParametresRhView: React.FC = () => {
                         <p className="font-semibold text-gray-700 dark:text-gray-300">Aucun établissement configuré</p>
                         <button
                           onClick={openCreateEtabModal}
-                          className="mt-3 inline-flex items-center gap-1.5 rounded-xl bg-brand-500 px-3.5 py-1.5 text-xs font-medium text-white hover:bg-brand-600"
+                          className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-brand-500 px-3.5 py-1.5 text-xs font-medium text-white hover:bg-brand-600 justify-center transition shadow-theme-xs"
                         >
                           <PlusIcon className="h-3.5 w-3.5 shrink-0" />
                           <span>Nouvel Établissement</span>
@@ -731,25 +731,25 @@ export const ParametresRhView: React.FC = () => {
                             </span>
                           )}
                         </td>
-                        <td className="px-6 py-4 text-right">
-                          <div className="flex items-center justify-end gap-1">
+                        <td className="px-6 py-4 text-right whitespace-nowrap">
+                          <div className="inline-flex items-center justify-end gap-1.5">
                             <button
                               onClick={() => openDetails("etablissement", etab)}
-                              className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-brand-500 hover:bg-gray-200 hover:text-brand-600 dark:text-gray-400 dark:hover:bg-gray-800 transition-colors"
+                              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-brand-200 bg-brand-50/70 text-brand-600 hover:bg-brand-100 disabled:opacity-50 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-400 dark:hover:bg-brand-500/20 transition shadow-theme-xs"
                               title="Voir les détails 360°"
                             >
                               <EyeIcon className="h-5 w-5 shrink-0" />
                             </button>
                             <button
                               onClick={() => openEditEtabModal(etab)}
-                              className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-purple-500 hover:bg-purple-200 hover:text-purple-600 dark:text-gray-400 dark:hover:bg-gray-800 transition-colors"
+                              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-brand-200 bg-brand-50/70 text-brand-600 hover:bg-brand-100 disabled:opacity-50 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-400 dark:hover:bg-brand-500/20 transition shadow-theme-xs"
                               title="Modifier"
                             >
                               <PencilIcon className="h-5 w-5 shrink-0" />
                             </button>
                             <button
                               onClick={() => handleDeleteEtab(etab)}
-                              className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-red-500 hover:bg-red-100 hover:text-red-600 dark:text-gray-400 dark:hover:bg-red-950/30 transition-colors"
+                              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-rose-200 bg-rose-50/70 text-rose-600 hover:bg-rose-100 disabled:opacity-50 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-400 dark:hover:bg-rose-500/20 transition shadow-theme-xs"
                               title="Supprimer"
                             >
                               <TrashBinIcon className="h-5 w-5 shrink-0" />
@@ -772,7 +772,7 @@ export const ParametresRhView: React.FC = () => {
           <div className="flex justify-end">
             <button
               onClick={openCreateDeptModal}
-              className="inline-flex items-center gap-2 rounded-xl bg-brand-500 px-4 py-2 text-xs font-semibold text-white shadow-xs hover:bg-brand-600 focus:outline-hidden focus:ring-2 focus:ring-brand-500 transition-all active:scale-[0.98]"
+              className="inline-flex items-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white shadow-theme-xs hover:bg-brand-600 focus:outline-hidden transition-all active:scale-[0.98] justify-center"
             >
               <PlusIcon className="h-4 w-4 shrink-0 stroke-2" />
               <span>Nouveau Département</span>
@@ -788,15 +788,14 @@ export const ParametresRhView: React.FC = () => {
                     <th className="px-6 py-4">Libellé</th>
                     <th className="px-6 py-4">Département Parent</th>
                     <th className="px-6 py-4">Statut</th>
-                    <th className="px-6 py-4 text-right">Actions</th>
+                    <th className="px-6 py-4 text-right whitespace-nowrap">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
                   {loading ? (
                     <tr>
-                      <td colSpan={5} className="py-12 text-center text-gray-500">
-                        <div className="inline-block h-6 w-6 animate-spin rounded-full border-2 border-brand-500 border-t-transparent" />
-                        <p className="mt-2 text-xs text-gray-400">Chargement des départements...</p>
+                      <td colSpan={5} className="py-6 text-center text-gray-500">
+                        <LoadingBlock bare size="md" label="Chargement en cours" />
                       </td>
                     </tr>
                   ) : safeDepartements.length === 0 ? (
@@ -808,7 +807,7 @@ export const ParametresRhView: React.FC = () => {
                         <p className="font-semibold text-gray-700 dark:text-gray-300">Aucun département configuré</p>
                         <button
                           onClick={openCreateDeptModal}
-                          className="mt-3 inline-flex items-center gap-1.5 rounded-xl bg-brand-500 px-3.5 py-1.5 text-xs font-medium text-white hover:bg-brand-600"
+                          className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-brand-500 px-3.5 py-1.5 text-xs font-medium text-white hover:bg-brand-600 justify-center transition shadow-theme-xs"
                         >
                           <PlusIcon className="h-3.5 w-3.5 shrink-0" />
                           <span>Nouveau Département</span>
@@ -832,25 +831,25 @@ export const ParametresRhView: React.FC = () => {
                             Actif
                           </span>
                         </td>
-                        <td className="px-6 py-4 text-right">
-                          <div className="flex items-center justify-end gap-1">
+                        <td className="px-6 py-4 text-right whitespace-nowrap">
+                          <div className="inline-flex items-center justify-end gap-1.5">
                             <button
                               onClick={() => openDetails("departement", dept)}
-                              className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-brand-500 hover:bg-gray-200 hover:text-brand-600 dark:text-gray-400 dark:hover:bg-gray-800 transition-colors"
+                              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-brand-200 bg-brand-50/70 text-brand-600 hover:bg-brand-100 disabled:opacity-50 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-400 dark:hover:bg-brand-500/20 transition shadow-theme-xs"
                               title="Voir les détails"
                             >
                               <EyeIcon className="h-5 w-5 shrink-0" />
                             </button>
                             <button
                               onClick={() => openEditDeptModal(dept)}
-                              className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-purple-500 hover:bg-purple-200 hover:text-purple-600 dark:text-gray-400 dark:hover:bg-gray-800 transition-colors"
+                              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-brand-200 bg-brand-50/70 text-brand-600 hover:bg-brand-100 disabled:opacity-50 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-400 dark:hover:bg-brand-500/20 transition shadow-theme-xs"
                               title="Modifier"
                             >
                               <PencilIcon className="h-5 w-5 shrink-0" />
                             </button>
                             <button
                               onClick={() => handleDeleteDept(dept)}
-                              className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-red-500 hover:bg-red-100 hover:text-red-600 dark:text-gray-400 dark:hover:bg-red-950/30 transition-colors"
+                              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-rose-200 bg-rose-50/70 text-rose-600 hover:bg-rose-100 disabled:opacity-50 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-400 dark:hover:bg-rose-500/20 transition shadow-theme-xs"
                               title="Supprimer"
                             >
                               <TrashBinIcon className="h-5 w-5 shrink-0" />
@@ -873,7 +872,7 @@ export const ParametresRhView: React.FC = () => {
           <div className="flex justify-end">
             <button
               onClick={openCreatePosteModal}
-              className="inline-flex items-center gap-2 rounded-xl bg-brand-500 px-4 py-2 text-xs font-semibold text-white shadow-xs hover:bg-brand-600 focus:outline-hidden focus:ring-2 focus:ring-brand-500 transition-all active:scale-[0.98]"
+              className="inline-flex items-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white shadow-theme-xs hover:bg-brand-600 focus:outline-hidden transition-all active:scale-[0.98] justify-center"
             >
               <PlusIcon className="h-4 w-4 shrink-0 stroke-2" />
               <span>Nouveau Poste</span>
@@ -890,15 +889,14 @@ export const ParametresRhView: React.FC = () => {
                     <th className="px-6 py-4">Département</th>
                     <th className="px-6 py-4 text-right">Fourchette Salariale Conseillée</th>
                     <th className="px-6 py-4">Statut</th>
-                    <th className="px-6 py-4 text-right">Actions</th>
+                    <th className="px-6 py-4 text-right whitespace-nowrap">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
                   {loading ? (
                     <tr>
-                      <td colSpan={6} className="py-12 text-center text-gray-500">
-                        <div className="inline-block h-6 w-6 animate-spin rounded-full border-2 border-brand-500 border-t-transparent" />
-                        <p className="mt-2 text-xs text-gray-400">Chargement des postes...</p>
+                      <td colSpan={6} className="py-6 text-center text-gray-500">
+                        <LoadingBlock bare size="md" label="Chargement en cours" />
                       </td>
                     </tr>
                   ) : safePostes.length === 0 ? (
@@ -910,7 +908,7 @@ export const ParametresRhView: React.FC = () => {
                         <p className="font-semibold text-gray-700 dark:text-gray-300">Aucun poste configuré</p>
                         <button
                           onClick={openCreatePosteModal}
-                          className="mt-3 inline-flex items-center gap-1.5 rounded-xl bg-brand-500 px-3.5 py-1.5 text-xs font-medium text-white hover:bg-brand-600"
+                          className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-brand-500 px-3.5 py-1.5 text-xs font-medium text-white hover:bg-brand-600 justify-center transition shadow-theme-xs"
                         >
                           <PlusIcon className="h-3.5 w-3.5 shrink-0" />
                           <span>Nouveau Poste</span>
@@ -949,25 +947,25 @@ export const ParametresRhView: React.FC = () => {
                             Actif
                           </span>
                         </td>
-                        <td className="px-6 py-4 text-right">
-                          <div className="flex items-center justify-end gap-1">
+                        <td className="px-6 py-4 text-right whitespace-nowrap">
+                          <div className="inline-flex items-center justify-end gap-1.5">
                             <button
                               onClick={() => openDetails("poste", p)}
-                              className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-brand-500 hover:bg-gray-200 hover:text-brand-600 dark:text-gray-400 dark:hover:bg-gray-800 transition-colors"
+                              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-brand-200 bg-brand-50/70 text-brand-600 hover:bg-brand-100 disabled:opacity-50 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-400 dark:hover:bg-brand-500/20 transition shadow-theme-xs"
                               title="Voir les détails"
                             >
                               <EyeIcon className="h-5 w-5 shrink-0" />
                             </button>
                             <button
                               onClick={() => openEditPosteModal(p)}
-                              className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-purple-500 hover:bg-purple-200 hover:text-purple-600 dark:text-gray-400 dark:hover:bg-gray-800 transition-colors"
+                              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-brand-200 bg-brand-50/70 text-brand-600 hover:bg-brand-100 disabled:opacity-50 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-400 dark:hover:bg-brand-500/20 transition shadow-theme-xs"
                               title="Modifier"
                             >
                               <PencilIcon className="h-5 w-5 shrink-0" />
                             </button>
                             <button
                               onClick={() => handleDeletePoste(p)}
-                              className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-red-500 hover:bg-red-100 hover:text-red-600 dark:text-gray-400 dark:hover:bg-red-950/30 transition-colors"
+                              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-rose-200 bg-rose-50/70 text-rose-600 hover:bg-rose-100 disabled:opacity-50 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-400 dark:hover:bg-rose-500/20 transition shadow-theme-xs"
                               title="Supprimer"
                             >
                               <TrashBinIcon className="h-5 w-5 shrink-0" />
@@ -995,7 +993,7 @@ export const ParametresRhView: React.FC = () => {
           <div className="flex justify-end">
             <button
               onClick={openCreateRubriqueModal}
-              className="inline-flex items-center gap-2 rounded-xl bg-brand-500 px-4 py-2 text-xs font-semibold text-white shadow-xs hover:bg-brand-600 focus:outline-hidden focus:ring-2 focus:ring-brand-500 transition-all active:scale-[0.98]"
+              className="inline-flex items-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white shadow-theme-xs hover:bg-brand-600 focus:outline-hidden transition-all active:scale-[0.98] justify-center"
             >
               <PlusIcon className="h-4 w-4 shrink-0 stroke-2" />
               <span>Nouvelle Rubrique</span>
@@ -1013,15 +1011,14 @@ export const ParametresRhView: React.FC = () => {
                     <th className="px-6 py-4">Sens</th>
                     <th className="px-6 py-4">Assujettissements</th>
                     <th className="px-6 py-4">Compte SYSCOHADA</th>
-                    <th className="px-6 py-4 text-right">Actions</th>
+                    <th className="px-6 py-4 text-right whitespace-nowrap">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-100 dark:divide-gray-800 text-xs">
                   {loading ? (
                     <tr>
-                      <td colSpan={7} className="py-12 text-center text-gray-500">
-                        <div className="inline-block h-6 w-6 animate-spin rounded-full border-2 border-brand-500 border-t-transparent" />
-                        <p className="mt-2 text-xs text-gray-400">Chargement des rubriques...</p>
+                      <td colSpan={7} className="py-6 text-center text-gray-500">
+                        <LoadingBlock bare size="md" label="Chargement en cours" />
                       </td>
                     </tr>
                   ) : safeRubriques.length === 0 ? (
@@ -1033,7 +1030,7 @@ export const ParametresRhView: React.FC = () => {
                         <p className="font-semibold text-gray-700 dark:text-gray-300">Aucune rubrique configurée</p>
                         <button
                           onClick={openCreateRubriqueModal}
-                          className="mt-3 inline-flex items-center gap-1.5 rounded-xl bg-brand-500 px-3.5 py-1.5 text-xs font-medium text-white hover:bg-brand-600"
+                          className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-brand-500 px-3.5 py-1.5 text-xs font-medium text-white hover:bg-brand-600 justify-center transition shadow-theme-xs"
                         >
                           <PlusIcon className="h-3.5 w-3.5 shrink-0" />
                           <span>Nouvelle Rubrique</span>
@@ -1070,25 +1067,25 @@ export const ParametresRhView: React.FC = () => {
                         <td className="px-6 py-3 font-mono font-semibold">
                           {r.compteComptableCharge || r.compteComptableTiers || "-"}
                         </td>
-                        <td className="px-6 py-3 text-right">
-                          <div className="flex items-center justify-end gap-1">
+                        <td className="px-6 py-3 text-right whitespace-nowrap">
+                          <div className="inline-flex items-center justify-end gap-1.5">
                             <button
                               onClick={() => openDetails("rubrique", r)}
-                              className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-brand-500 hover:bg-gray-200 hover:text-brand-600 dark:text-gray-400 dark:hover:bg-gray-800 transition-colors"
+                              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-brand-200 bg-brand-50/70 text-brand-600 hover:bg-brand-100 disabled:opacity-50 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-400 dark:hover:bg-brand-500/20 transition shadow-theme-xs"
                               title="Voir les détails"
                             >
                               <EyeIcon className="h-5 w-5 shrink-0" />
                             </button>
                             <button
                               onClick={() => openEditRubriqueModal(r)}
-                              className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-brand-500 hover:bg-gray-200 hover:text-brand-600 dark:text-gray-400 dark:hover:bg-gray-800 transition-colors"
+                              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-brand-200 bg-brand-50/70 text-brand-600 hover:bg-brand-100 disabled:opacity-50 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-400 dark:hover:bg-brand-500/20 transition shadow-theme-xs"
                               title="Modifier"
                             >
                               <PencilIcon className="h-5 w-5 shrink-0" />
                             </button>
                             <button
                               onClick={() => handleDeleteRubrique(r)}
-                              className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-red-500 hover:bg-red-100 hover:text-red-600 dark:text-gray-400 dark:hover:bg-red-950/30 transition-colors"
+                              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-rose-200 bg-rose-50/70 text-rose-600 hover:bg-rose-100 disabled:opacity-50 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-400 dark:hover:bg-rose-500/20 transition shadow-theme-xs"
                               title="Désactiver"
                             >
                               <TrashBinIcon className="h-5 w-5 shrink-0" />
@@ -1286,7 +1283,7 @@ export const ParametresRhView: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setIsDetailsModalOpen(false)}
-                className="rounded-xl bg-gray-100 px-5 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700 transition-colors"
+                className="inline-flex items-center justify-center gap-2 rounded-lg bg-gray-100 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700 transition-colors"
               >
                 Fermer
               </button>
@@ -1313,7 +1310,7 @@ export const ParametresRhView: React.FC = () => {
               required
               value={etabForm.code}
               onChange={(e) => setEtabForm({ ...etabForm, code: e.target.value })}
-              className="w-full rounded-xl border border-gray-300 p-2.5 text-sm dark:bg-gray-800 dark:border-gray-700 dark:text-white focus:ring-2 focus:ring-brand-500 outline-hidden"
+              className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
               placeholder="Ex: SIEGE"
             />
           </div>
@@ -1324,7 +1321,7 @@ export const ParametresRhView: React.FC = () => {
               required
               value={etabForm.raisonSociale}
               onChange={(e) => setEtabForm({ ...etabForm, raisonSociale: e.target.value })}
-              className="w-full rounded-xl border border-gray-300 p-2.5 text-sm dark:bg-gray-800 dark:border-gray-700 dark:text-white focus:ring-2 focus:ring-brand-500 outline-hidden"
+              className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
               placeholder="Ex: NEXERA BENIN SARL"
             />
           </div>
@@ -1335,7 +1332,7 @@ export const ParametresRhView: React.FC = () => {
                 type="text"
                 value={etabForm.identifiantFiscal}
                 onChange={(e) => setEtabForm({ ...etabForm, identifiantFiscal: e.target.value })}
-                className="w-full rounded-xl border border-gray-300 p-2.5 text-sm dark:bg-gray-800 dark:border-gray-700 dark:text-white focus:ring-2 focus:ring-brand-500 outline-hidden font-mono"
+                className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 font-mono"
                 placeholder="0202612345678"
               />
             </div>
@@ -1345,7 +1342,7 @@ export const ParametresRhView: React.FC = () => {
                 type="text"
                 value={etabForm.numeroEmployeurSecuSociale}
                 onChange={(e) => setEtabForm({ ...etabForm, numeroEmployeurSecuSociale: e.target.value })}
-                className="w-full rounded-xl border border-gray-300 p-2.5 text-sm dark:bg-gray-800 dark:border-gray-700 dark:text-white focus:ring-2 focus:ring-brand-500 outline-hidden font-mono"
+                className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 font-mono"
                 placeholder="CNSS-100234"
               />
             </div>
@@ -1357,13 +1354,13 @@ export const ParametresRhView: React.FC = () => {
                 type="text"
                 value={etabForm.ville}
                 onChange={(e) => setEtabForm({ ...etabForm, ville: e.target.value })}
-                className="w-full rounded-xl border border-gray-300 p-2.5 text-sm dark:bg-gray-800 dark:border-gray-700 dark:text-white focus:ring-2 focus:ring-brand-500 outline-hidden"
+                className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
                 placeholder="Cotonou"
               />
             </div>
             <div>
               <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Pays</label>
-              <select
+              <Select2
                 value={etabForm.paysCode}
                 onChange={(e) => setEtabForm({ ...etabForm, paysCode: e.target.value })}
                 className="w-full rounded-xl border border-gray-300 p-2.5 text-sm dark:bg-gray-800 dark:border-gray-700 dark:text-white focus:ring-2 focus:ring-brand-500 outline-hidden"
@@ -1372,7 +1369,7 @@ export const ParametresRhView: React.FC = () => {
                 <option value="CI">Côte d'Ivoire (CI)</option>
                 <option value="SN">Sénégal (SN)</option>
                 <option value="TG">Togo (TG)</option>
-              </select>
+              </Select2>
             </div>
           </div>
           <div>
@@ -1381,7 +1378,7 @@ export const ParametresRhView: React.FC = () => {
               type="text"
               value={etabForm.adresse}
               onChange={(e) => setEtabForm({ ...etabForm, adresse: e.target.value })}
-              className="w-full rounded-xl border border-gray-300 p-2.5 text-sm dark:bg-gray-800 dark:border-gray-700 dark:text-white focus:ring-2 focus:ring-brand-500 outline-hidden"
+              className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
               placeholder="Ex: Boulevard de la Marina, Cotonou"
             />
           </div>
@@ -1402,17 +1399,17 @@ export const ParametresRhView: React.FC = () => {
               type="button"
               disabled={isSubmitting}
               onClick={() => setIsEtabModalOpen(false)}
-              className="rounded-xl border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800 transition-colors"
+              className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800 transition-colors shadow-theme-xs"
             >
               Annuler
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="inline-flex items-center gap-2 rounded-xl bg-brand-500 px-5 py-2 text-sm font-semibold text-white hover:bg-brand-600 shadow-xs disabled:opacity-50 transition-all active:scale-[0.98]"
+              className="inline-flex items-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-600 shadow-theme-xs disabled:opacity-50 transition-all active:scale-[0.98] justify-center"
             >
               {isSubmitting && (
-                <div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
+                <Spinner size="xs" variant="white" />
               )}
               <span>{isSubmitting ? "Enregistrement..." : editingEtabId ? "Enregistrer" : "Créer"}</span>
             </button>
@@ -1433,7 +1430,7 @@ export const ParametresRhView: React.FC = () => {
           </div>
           <div>
             <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Établissement de rattachement *</label>
-            <select
+            <Select2
               required
               value={deptForm.etablissementId}
               onChange={(e) => setDeptForm({ ...deptForm, etablissementId: e.target.value })}
@@ -1444,7 +1441,7 @@ export const ParametresRhView: React.FC = () => {
                   {e.raisonSociale} ({e.code})
                 </option>
               ))}
-            </select>
+            </Select2>
           </div>
           <div>
             <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Code *</label>
@@ -1453,7 +1450,7 @@ export const ParametresRhView: React.FC = () => {
               required
               value={deptForm.code}
               onChange={(e) => setDeptForm({ ...deptForm, code: e.target.value })}
-              className="w-full rounded-xl border border-gray-300 p-2.5 text-sm dark:bg-gray-800 dark:border-gray-700 dark:text-white focus:ring-2 focus:ring-brand-500 outline-hidden"
+              className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
               placeholder="Ex: DSI"
             />
           </div>
@@ -1464,13 +1461,13 @@ export const ParametresRhView: React.FC = () => {
               required
               value={deptForm.libelle}
               onChange={(e) => setDeptForm({ ...deptForm, libelle: e.target.value })}
-              className="w-full rounded-xl border border-gray-300 p-2.5 text-sm dark:bg-gray-800 dark:border-gray-700 dark:text-white focus:ring-2 focus:ring-brand-500 outline-hidden"
+              className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
               placeholder="Ex: Direction des Systèmes d'Information"
             />
           </div>
           <div>
             <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Département Parent (Optionnel)</label>
-            <select
+            <Select2
               value={deptForm.departementParentId}
               onChange={(e) => setDeptForm({ ...deptForm, departementParentId: e.target.value })}
               className="w-full rounded-xl border border-gray-300 p-2.5 text-sm dark:bg-gray-800 dark:border-gray-700 dark:text-white focus:ring-2 focus:ring-brand-500 outline-hidden"
@@ -1483,24 +1480,24 @@ export const ParametresRhView: React.FC = () => {
                     {d.libelle} ({d.code})
                   </option>
                 ))}
-            </select>
+            </Select2>
           </div>
           <div className="flex justify-end gap-3 pt-4 border-t dark:border-gray-800">
             <button
               type="button"
               disabled={isSubmitting}
               onClick={() => setIsDeptModalOpen(false)}
-              className="rounded-xl border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800 transition-colors"
+              className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800 transition-colors shadow-theme-xs"
             >
               Annuler
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="inline-flex items-center gap-2 rounded-xl bg-brand-500 px-5 py-2 text-sm font-semibold text-white hover:bg-brand-600 shadow-xs disabled:opacity-50 transition-all active:scale-[0.98]"
+              className="inline-flex items-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-600 shadow-theme-xs disabled:opacity-50 transition-all active:scale-[0.98] justify-center"
             >
               {isSubmitting && (
-                <div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
+                <Spinner size="xs" variant="white" />
               )}
               <span>{isSubmitting ? "Enregistrement..." : editingDeptId ? "Enregistrer" : "Créer"}</span>
             </button>
@@ -1521,7 +1518,7 @@ export const ParametresRhView: React.FC = () => {
           </div>
           <div>
             <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Département *</label>
-            <select
+            <Select2
               required
               value={posteForm.departementId}
               onChange={(e) => setPosteForm({ ...posteForm, departementId: e.target.value })}
@@ -1532,7 +1529,7 @@ export const ParametresRhView: React.FC = () => {
                   {d.libelle}
                 </option>
               ))}
-            </select>
+            </Select2>
           </div>
           <div>
             <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Code *</label>
@@ -1541,7 +1538,7 @@ export const ParametresRhView: React.FC = () => {
               required
               value={posteForm.code}
               onChange={(e) => setPosteForm({ ...posteForm, code: e.target.value })}
-              className="w-full rounded-xl border border-gray-300 p-2.5 text-sm dark:bg-gray-800 dark:border-gray-700 dark:text-white focus:ring-2 focus:ring-brand-500 outline-hidden"
+              className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
               placeholder="Ex: DEV-FS"
             />
           </div>
@@ -1552,7 +1549,7 @@ export const ParametresRhView: React.FC = () => {
               required
               value={posteForm.intitule}
               onChange={(e) => setPosteForm({ ...posteForm, intitule: e.target.value })}
-              className="w-full rounded-xl border border-gray-300 p-2.5 text-sm dark:bg-gray-800 dark:border-gray-700 dark:text-white focus:ring-2 focus:ring-brand-500 outline-hidden"
+              className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
               placeholder="Ex: Développeur Full Stack"
             />
           </div>
@@ -1562,7 +1559,7 @@ export const ParametresRhView: React.FC = () => {
               rows={2}
               value={posteForm.description}
               onChange={(e) => setPosteForm({ ...posteForm, description: e.target.value })}
-              className="w-full rounded-xl border border-gray-300 p-2.5 text-sm dark:bg-gray-800 dark:border-gray-700 dark:text-white focus:ring-2 focus:ring-brand-500 outline-hidden resize-none"
+              className="w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 resize-none"
               placeholder="Responsabilités et missions principales du poste..."
             />
           </div>
@@ -1575,7 +1572,7 @@ export const ParametresRhView: React.FC = () => {
                 step={5000}
                 value={posteForm.salaireMinConseille}
                 onChange={(e) => setPosteForm({ ...posteForm, salaireMinConseille: parseFloat(e.target.value) || 0 })}
-                className="w-full rounded-xl border border-gray-300 p-2.5 text-sm dark:bg-gray-800 dark:border-gray-700 dark:text-white font-mono font-semibold"
+                className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 font-mono font-semibold"
               />
             </div>
             <div>
@@ -1586,7 +1583,7 @@ export const ParametresRhView: React.FC = () => {
                 step={5000}
                 value={posteForm.salaireMaxConseille}
                 onChange={(e) => setPosteForm({ ...posteForm, salaireMaxConseille: parseFloat(e.target.value) || 0 })}
-                className="w-full rounded-xl border border-gray-300 p-2.5 text-sm dark:bg-gray-800 dark:border-gray-700 dark:text-white font-mono font-semibold"
+                className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 font-mono font-semibold"
               />
             </div>
           </div>
@@ -1595,17 +1592,17 @@ export const ParametresRhView: React.FC = () => {
               type="button"
               disabled={isSubmitting}
               onClick={() => setIsPosteModalOpen(false)}
-              className="rounded-xl border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800 transition-colors"
+              className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800 transition-colors shadow-theme-xs"
             >
               Annuler
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="inline-flex items-center gap-2 rounded-xl bg-brand-500 px-5 py-2 text-sm font-semibold text-white hover:bg-brand-600 shadow-xs disabled:opacity-50 transition-all active:scale-[0.98]"
+              className="inline-flex items-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-600 shadow-theme-xs disabled:opacity-50 transition-all active:scale-[0.98] justify-center"
             >
               {isSubmitting && (
-                <div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
+                <Spinner size="xs" variant="white" />
               )}
               <span>{isSubmitting ? "Enregistrement..." : editingPosteId ? "Enregistrer" : "Créer"}</span>
             </button>
@@ -1632,13 +1629,13 @@ export const ParametresRhView: React.FC = () => {
                 required
                 value={rubriqueForm.code}
                 onChange={(e) => setRubriqueForm({ ...rubriqueForm, code: e.target.value.toUpperCase() })}
-                className="w-full rounded-xl border border-gray-300 p-2.5 text-sm dark:bg-gray-800 dark:border-gray-700 dark:text-white focus:ring-2 focus:ring-brand-500 outline-hidden font-mono"
+                className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 font-mono"
                 placeholder="Ex: PRIME_RESP"
               />
             </div>
             <div>
               <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Type de Rubrique *</label>
-              <select
+              <Select2
                 value={rubriqueForm.typeRubrique}
                 onChange={(e) => setRubriqueForm({ ...rubriqueForm, typeRubrique: e.target.value })}
                 className="w-full rounded-xl border border-gray-300 p-2.5 text-sm dark:bg-gray-800 dark:border-gray-700 dark:text-white focus:ring-2 focus:ring-brand-500 outline-hidden"
@@ -1650,7 +1647,7 @@ export const ParametresRhView: React.FC = () => {
                 <option value="AVANTAGE_NATURE">Avantage en nature</option>
                 <option value="RETENUE">Retenue Diverse</option>
                 <option value="ACOMPTE">Acompte / Prêt</option>
-              </select>
+              </Select2>
             </div>
           </div>
           <div>
@@ -1660,14 +1657,14 @@ export const ParametresRhView: React.FC = () => {
               required
               value={rubriqueForm.libelle}
               onChange={(e) => setRubriqueForm({ ...rubriqueForm, libelle: e.target.value })}
-              className="w-full rounded-xl border border-gray-300 p-2.5 text-sm dark:bg-gray-800 dark:border-gray-700 dark:text-white focus:ring-2 focus:ring-brand-500 outline-hidden"
+              className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
               placeholder="Ex: Prime de Responsabilité & Suivi Projet"
             />
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Sens par Défaut</label>
-              <select
+              <Select2
                 value={rubriqueForm.sensDefaut}
                 onChange={(e) => setRubriqueForm({ ...rubriqueForm, sensDefaut: e.target.value })}
                 className="w-full rounded-xl border border-gray-300 p-2.5 text-sm dark:bg-gray-800 dark:border-gray-700 dark:text-white focus:ring-2 focus:ring-brand-500 outline-hidden"
@@ -1675,7 +1672,7 @@ export const ParametresRhView: React.FC = () => {
                 <option value="GAIN">GAIN (Ajout au Brut)</option>
                 <option value="RETENUE">RETENUE (Déduction du Net)</option>
                 <option value="NEUTRE">NEUTRE (Information)</option>
-              </select>
+              </Select2>
             </div>
             <div>
               <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Ordre d'affichage</label>
@@ -1683,7 +1680,7 @@ export const ParametresRhView: React.FC = () => {
                 type="number"
                 value={rubriqueForm.ordreAffichage}
                 onChange={(e) => setRubriqueForm({ ...rubriqueForm, ordreAffichage: parseInt(e.target.value, 10) || 100 })}
-                className="w-full rounded-xl border border-gray-300 p-2.5 text-sm dark:bg-gray-800 dark:border-gray-700 dark:text-white font-mono"
+                className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 font-mono"
               />
             </div>
           </div>
@@ -1726,7 +1723,7 @@ export const ParametresRhView: React.FC = () => {
                 type="text"
                 value={rubriqueForm.compteComptableCharge}
                 onChange={(e) => setRubriqueForm({ ...rubriqueForm, compteComptableCharge: e.target.value })}
-                className="w-full rounded-xl border border-gray-300 p-2.5 text-sm dark:bg-gray-800 dark:border-gray-700 dark:text-white font-mono"
+                className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 font-mono"
                 placeholder="641100"
               />
             </div>
@@ -1736,7 +1733,7 @@ export const ParametresRhView: React.FC = () => {
                 type="text"
                 value={rubriqueForm.compteComptableTiers}
                 onChange={(e) => setRubriqueForm({ ...rubriqueForm, compteComptableTiers: e.target.value })}
-                className="w-full rounded-xl border border-gray-300 p-2.5 text-sm dark:bg-gray-800 dark:border-gray-700 dark:text-white font-mono"
+                className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 font-mono"
                 placeholder="422000"
               />
             </div>
@@ -1746,17 +1743,17 @@ export const ParametresRhView: React.FC = () => {
               type="button"
               disabled={isSubmitting}
               onClick={() => setIsRubriqueModalOpen(false)}
-              className="rounded-xl border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800 transition-colors"
+              className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800 transition-colors shadow-theme-xs"
             >
               Annuler
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="inline-flex items-center gap-2 rounded-xl bg-brand-500 px-5 py-2 text-sm font-semibold text-white hover:bg-brand-600 shadow-xs disabled:opacity-50 transition-all active:scale-[0.98]"
+              className="inline-flex items-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-600 shadow-theme-xs disabled:opacity-50 transition-all active:scale-[0.98] justify-center"
             >
               {isSubmitting && (
-                <div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
+                <Spinner size="xs" variant="white" />
               )}
               <span>{isSubmitting ? "Enregistrement..." : editingRubriqueId ? "Enregistrer" : "Créer"}</span>
             </button>

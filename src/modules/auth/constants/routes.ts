@@ -5,6 +5,8 @@ export const AUTH_ROUTES = {
   resetPassword: "/reset-password",
   dashboard: "/",
   cabinet: "/cabinet",
+  platformLogin: "/platform/login",
+  platformDashboard: "/platform/dashboard",
 } as const;
 
 export const PUBLIC_ROUTES = [
@@ -12,6 +14,7 @@ export const PUBLIC_ROUTES = [
   AUTH_ROUTES.signUp,
   AUTH_ROUTES.forgotPassword,
   AUTH_ROUTES.resetPassword,
+  AUTH_ROUTES.platformLogin,
 ] as const;
 
 export const AUTH_QUERY_KEYS = {

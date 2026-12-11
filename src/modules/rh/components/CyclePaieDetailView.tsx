@@ -6,10 +6,11 @@ import { rhApi } from "../services/rhApi.service";
 import type { RhCyclePaie, RhRubriquePaie } from "../types/rh.types";
 import { BulletinPaieDetailModal } from "./BulletinPaieDetailModal";
 import { Modal } from "@/components/ui/modal";
-import { useActionFeedback, useToast, ErrorState } from "@/shared/components/feedback";
+import { useActionFeedback, useToast, ErrorState, LoadingBlock, Spinner } from "@/shared/components/feedback";
 import { BoltIcon, LockIcon, FileIcon, DocsIcon, DownloadIcon, EyeIcon, CheckCircleIcon, CloseIcon } from "@/icons";
 import { useBulletinPdf } from "../pdf/useBulletinPdf";
 import { getPayrollCycleStatusBadge } from "../utils/rhFormatters";
+import { Select2 } from "@/components/ui/Select2";
 
 interface Props {
   cycleId: string;
@@ -182,7 +183,7 @@ export const CyclePaieDetailView: React.FC<Props> = ({ cycleId }) => {
     try {
       await runAction({
         confirm: {
-          title: "Générer les déclarations officielles M7 ?",
+          title: "Générer les déclarations fiscales et sociales officielles ?",
           message: "Compile les bordereaux déclaratifs mensuels ITS, VPS (DGI) et cotisations CNSS pour ce cycle.",
           confirmLabel: "Générer les déclarations",
           variant: "default",
@@ -246,11 +247,7 @@ export const CyclePaieDetailView: React.FC<Props> = ({ cycleId }) => {
     }).format(Number(val) || 0);
 
   if (loading && !cycle) {
-    return (
-      <div className="flex h-64 items-center justify-center">
-        <div className="h-8 w-8 animate-spin rounded-full border-4 border-brand-500 border-t-transparent" />
-      </div>
-    );
+    return <LoadingBlock label="Chargement en cours" minHeight="min-h-[256px]" />;
   }
 
   if (error && !cycle) {
@@ -328,10 +325,10 @@ export const CyclePaieDetailView: React.FC<Props> = ({ cycleId }) => {
           <button
             onClick={handleCalculate}
             disabled={calculating || isOperating || cycle.statut === "VALIDE"}
-            className="inline-flex items-center gap-2 rounded-xl bg-brand-500 px-4 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-brand-600 focus:outline-hidden focus:ring-2 focus:ring-brand-500 disabled:opacity-50 transition-all active:scale-[0.98]"
+            className="inline-flex items-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white shadow-theme-xs hover:bg-brand-600 focus:outline-hidden disabled:opacity-50 transition-all active:scale-[0.98] justify-center"
           >
             {calculating ? (
-              <div className="h-4 w-4 shrink-0 animate-spin rounded-full border-2 border-white border-t-transparent" />
+              <Spinner size="xs" variant="white" />
             ) : (
               <BoltIcon className="h-6 w-6 shrink-0" />
             )}
@@ -341,10 +338,10 @@ export const CyclePaieDetailView: React.FC<Props> = ({ cycleId }) => {
           <button
             onClick={handleValidate}
             disabled={calculating || isOperating || cycle.statut !== "CALCULE"}
-            className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-emerald-700 disabled:opacity-50 transition-all active:scale-[0.98]"
+            className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-medium text-white shadow-theme-xs hover:bg-emerald-700 disabled:opacity-50 transition-all active:scale-[0.98] justify-center"
           >
             {isOperating ? (
-              <div className="h-4 w-4 shrink-0 animate-spin rounded-full border-2 border-white border-t-transparent" />
+              <Spinner size="xs" variant="white" />
             ) : (
               <LockIcon className="h-6 w-6 shrink-0" />
             )}
@@ -354,7 +351,7 @@ export const CyclePaieDetailView: React.FC<Props> = ({ cycleId }) => {
           <button
             onClick={handleGenerateOd}
             disabled={calculating || isOperating}
-            className="inline-flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-750 transition-colors shadow-xs"
+            className="inline-flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-750 transition-colors shadow-theme-xs justify-center"
           >
             <FileIcon className="h-6 w-6 shrink-0" />
             <span>Générer OD Paie</span>
@@ -363,10 +360,10 @@ export const CyclePaieDetailView: React.FC<Props> = ({ cycleId }) => {
           <button
             onClick={handleGenerateDeclarations}
             disabled={calculating || isOperating}
-            className="inline-flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-750 transition-colors shadow-xs"
+            className="inline-flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-750 transition-colors shadow-theme-xs justify-center"
           >
             <DocsIcon className="h-6 w-6 shrink-0" />
-            <span>Déclarations M7</span>
+            <span>Déclarations fiscales & sociales</span>
           </button>
         </div>
       </div>
@@ -441,7 +438,7 @@ export const CyclePaieDetailView: React.FC<Props> = ({ cycleId }) => {
                 <th className="px-6 py-4 text-right">CNSS Salariale (3.6%)</th>
                 <th className="px-6 py-4 text-right">ITS Bénin 2026</th>
                 <th className="px-6 py-4 text-right">Net à Payer</th>
-                <th className="px-6 py-4 text-right">Action</th>
+                <th className="px-6 py-4 text-right whitespace-nowrap">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
@@ -469,15 +466,15 @@ export const CyclePaieDetailView: React.FC<Props> = ({ cycleId }) => {
                     <td className="px-6 py-4 text-right font-mono font-bold text-emerald-600 dark:text-emerald-400">
                       {formatCurrency(b.netAPayer)}
                     </td>
-                    <td className="px-6 py-4 text-right">
-                      <div className="flex items-center justify-end gap-1.5">
+                    <td className="px-6 py-4 text-right whitespace-nowrap">
+                      <div className="inline-flex items-center justify-end gap-1.5">
                         <button
                           type="button"
                           onClick={() => {
                             setSelectedBulletinId(b.id);
                             setIsBulletinModalOpen(true);
                           }}
-                          className="inline-flex items-center gap-1 rounded-lg bg-brand-50 px-2.5 py-1.5 text-xs font-semibold text-brand-600 hover:bg-brand-100 dark:bg-brand-950/50 dark:text-brand-400 shadow-2xs transition-colors"
+                          className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-brand-200 bg-brand-50/70 px-3 py-1.5 text-xs font-medium text-brand-700 hover:bg-brand-100 disabled:opacity-50 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-300 dark:hover:bg-brand-500/20 transition shadow-theme-xs whitespace-nowrap"
                         >
                           <EyeIcon className="h-3.5 w-3.5" />
                           <span>Voir</span>
@@ -487,7 +484,7 @@ export const CyclePaieDetailView: React.FC<Props> = ({ cycleId }) => {
                           onClick={() => downloadPdf({ ...b, cyclePaie: cycle })}
                           disabled={isExportingPdf}
                           title="Télécharger le bulletin PDF"
-                          className="inline-flex items-center gap-1 rounded-lg border border-gray-200 bg-white px-2 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-750 shadow-2xs transition-colors"
+                          className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700 transition shadow-theme-xs whitespace-nowrap"
                         >
                           <DownloadIcon className="h-3.5 w-3.5 text-brand-600" />
                           <span>PDF</span>
@@ -514,7 +511,7 @@ export const CyclePaieDetailView: React.FC<Props> = ({ cycleId }) => {
           <div className="flex justify-end">
             <button
               onClick={() => setIsVarModalOpen(true)}
-              className="rounded-lg bg-brand-500 px-4 py-2 text-xs font-medium text-white shadow-xs hover:bg-brand-600"
+              className="inline-flex items-center justify-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white shadow-theme-xs hover:bg-brand-600 transition"
             >
               + Ajouter une Prime / Retenue Variable
             </button>
@@ -637,7 +634,7 @@ export const CyclePaieDetailView: React.FC<Props> = ({ cycleId }) => {
               <p>Aucune écriture comptable générée pour ce cycle.</p>
               <button
                 onClick={handleGenerateOd}
-                className="mt-3 rounded-lg bg-brand-500 px-4 py-2 text-xs font-semibold text-white hover:bg-brand-600"
+                className="inline-flex items-center justify-center gap-2 mt-3 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-600 transition shadow-theme-xs"
               >
                 Générer l'OD de Paie SYSCOHADA
               </button>
@@ -664,7 +661,7 @@ export const CyclePaieDetailView: React.FC<Props> = ({ cycleId }) => {
           </h2>
           <div>
             <label className="block text-xs font-medium mb-1">Salarié *</label>
-            <select
+            <Select2
               required
               value={varForm.employeId}
               onChange={(e) => setVarForm({ ...varForm, employeId: e.target.value })}
@@ -676,11 +673,11 @@ export const CyclePaieDetailView: React.FC<Props> = ({ cycleId }) => {
                   {b.employe?.matricule} - {b.employe?.nom} {b.employe?.prenoms}
                 </option>
               ))}
-            </select>
+            </Select2>
           </div>
           <div>
             <label className="block text-xs font-medium mb-1">Rubrique de Paie *</label>
-            <select
+            <Select2
               required
               value={varForm.rubriquePaieId}
               onChange={(e) => setVarForm({ ...varForm, rubriquePaieId: e.target.value })}
@@ -692,7 +689,7 @@ export const CyclePaieDetailView: React.FC<Props> = ({ cycleId }) => {
                   {r.code} - {r.libelle} ({r.typeRubrique})
                 </option>
               ))}
-            </select>
+            </Select2>
           </div>
           <div>
             <label className="block text-xs font-medium mb-1">Montant (FCFA) *</label>
@@ -702,7 +699,7 @@ export const CyclePaieDetailView: React.FC<Props> = ({ cycleId }) => {
               required
               value={varForm.montant}
               onChange={(e) => setVarForm({ ...varForm, montant: parseFloat(e.target.value) || 0 })}
-              className="w-full rounded-lg border border-gray-300 p-2 text-sm dark:bg-gray-800 dark:border-gray-700 font-bold"
+              className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 font-bold"
             />
           </div>
           <div>
@@ -711,7 +708,7 @@ export const CyclePaieDetailView: React.FC<Props> = ({ cycleId }) => {
               type="text"
               value={varForm.commentaire}
               onChange={(e) => setVarForm({ ...varForm, commentaire: e.target.value })}
-              className="w-full rounded-lg border border-gray-300 p-2 text-sm dark:bg-gray-800 dark:border-gray-700"
+              className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
               placeholder="Ex: Prime de performance projet"
             />
           </div>
@@ -720,17 +717,17 @@ export const CyclePaieDetailView: React.FC<Props> = ({ cycleId }) => {
               type="button"
               disabled={isOperating}
               onClick={() => setIsVarModalOpen(false)}
-              className="rounded-xl border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800 transition-colors"
+              className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800 transition-colors shadow-theme-xs"
             >
               Annuler
             </button>
             <button
               type="submit"
               disabled={isOperating}
-              className="inline-flex items-center gap-2 rounded-xl bg-brand-500 px-5 py-2 text-sm font-semibold text-white hover:bg-brand-600 shadow-xs disabled:opacity-50 transition-all active:scale-[0.98]"
+              className="inline-flex items-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-600 shadow-theme-xs disabled:opacity-50 transition-all active:scale-[0.98] justify-center"
             >
               {isOperating && (
-                <div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
+                <Spinner size="xs" variant="white" />
               )}
               <span>{isOperating ? "Enregistrement..." : "Enregistrer"}</span>
             </button>

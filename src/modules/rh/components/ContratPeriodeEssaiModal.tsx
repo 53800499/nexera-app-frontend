@@ -7,6 +7,7 @@ import type { RhContrat, RhProbationStatus } from "../types/rh.types";
 import { useActionFeedback, useToast } from "@/shared/components/feedback";
 import { formatContractType, formatProbationStatus } from "../utils/rhFormatters";
 import { CheckCircleIcon, TimeIcon, CloseIcon } from "@/icons";
+import { Select2 } from "@/components/ui/Select2";
 
 interface Props {
   isOpen: boolean;
@@ -248,7 +249,7 @@ export const ContratPeriodeEssaiModal: React.FC<Props> = ({
               <button
                 type="button"
                 onClick={onClose}
-                className="rounded-xl border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-gray-700 shadow-2xs hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300"
+                className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 shadow-theme-xs hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 transition"
               >
                 Annuler
               </button>
@@ -256,7 +257,7 @@ export const ContratPeriodeEssaiModal: React.FC<Props> = ({
                 type="button"
                 onClick={handleValider}
                 disabled={loading}
-                className="rounded-xl bg-emerald-600 px-5 py-2 text-sm font-semibold text-white shadow-xs hover:bg-emerald-700 transition-all disabled:opacity-50"
+                className="inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-medium text-white shadow-theme-xs hover:bg-emerald-700 transition-all disabled:opacity-50"
               >
                 {loading ? "Confirmation..." : "Confirmer l'Embauche Définitive"}
               </button>
@@ -280,7 +281,7 @@ export const ContratPeriodeEssaiModal: React.FC<Props> = ({
                   type="date"
                   value={dateDebutRenouv}
                   onChange={(e) => setDateDebutRenouv(e.target.value)}
-                  className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm text-gray-900 shadow-2xs dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                  className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
                   required
                 />
               </div>
@@ -292,7 +293,7 @@ export const ContratPeriodeEssaiModal: React.FC<Props> = ({
                   type="date"
                   value={dateFinRenouv}
                   onChange={(e) => setDateFinRenouv(e.target.value)}
-                  className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm text-gray-900 shadow-2xs dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                  className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
                   required
                 />
               </div>
@@ -306,7 +307,7 @@ export const ContratPeriodeEssaiModal: React.FC<Props> = ({
                 rows={2}
                 value={motifRenouv}
                 onChange={(e) => setMotifRenouv(e.target.value)}
-                className="w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2 text-sm text-gray-900 shadow-2xs dark:border-gray-700 dark:bg-gray-800 dark:text-white resize-none"
+                className="w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 resize-none"
               />
             </div>
 
@@ -314,14 +315,14 @@ export const ContratPeriodeEssaiModal: React.FC<Props> = ({
               <button
                 type="button"
                 onClick={onClose}
-                className="rounded-xl border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-gray-700 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300"
+                className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 transition shadow-theme-xs"
               >
                 Annuler
               </button>
               <button
                 type="submit"
                 disabled={loading}
-                className="rounded-xl bg-brand-500 px-5 py-2 text-sm font-semibold text-white shadow-xs hover:bg-brand-600 transition-all disabled:opacity-50"
+                className="inline-flex items-center justify-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white shadow-theme-xs hover:bg-brand-600 transition-all disabled:opacity-50"
               >
                 {loading ? "Prolongation..." : "Enregistrer le Renouvellement"}
               </button>
@@ -341,7 +342,7 @@ export const ContratPeriodeEssaiModal: React.FC<Props> = ({
                 <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5">
                   Initiative de la Rupture
                 </label>
-                <select
+                <Select2
                   value={statutRupture}
                   onChange={(e) =>
                     setStatutRupture(
@@ -352,7 +353,7 @@ export const ContratPeriodeEssaiModal: React.FC<Props> = ({
                 >
                   <option value="ROMPUE_EMPLOYEUR">Décision Employeur</option>
                   <option value="ROMPUE_SALARIE">Initiative Salarié (Démission essai)</option>
-                </select>
+                </Select2>
               </div>
               <div>
                 <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5">
@@ -362,7 +363,7 @@ export const ContratPeriodeEssaiModal: React.FC<Props> = ({
                   type="date"
                   value={dateNotificationRupture}
                   onChange={(e) => setDateNotificationRupture(e.target.value)}
-                  className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm text-gray-900 shadow-2xs dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                  className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
                   required
                 />
               </div>
@@ -377,7 +378,7 @@ export const ContratPeriodeEssaiModal: React.FC<Props> = ({
                 value={motifRupture}
                 onChange={(e) => setMotifRupture(e.target.value)}
                 placeholder="Ex : Compétences techniques insuffisantes par rapport aux exigences du poste..."
-                className="w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2 text-sm text-gray-900 shadow-2xs dark:border-gray-700 dark:bg-gray-800 dark:text-white resize-none"
+                className="w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 resize-none"
                 required
               />
             </div>
@@ -386,14 +387,14 @@ export const ContratPeriodeEssaiModal: React.FC<Props> = ({
               <button
                 type="button"
                 onClick={onClose}
-                className="rounded-xl border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-gray-700 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300"
+                className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 transition shadow-theme-xs"
               >
                 Annuler
               </button>
               <button
                 type="submit"
                 disabled={loading}
-                className="rounded-xl bg-rose-600 px-5 py-2 text-sm font-semibold text-white shadow-xs hover:bg-rose-700 transition-all disabled:opacity-50"
+                className="inline-flex items-center justify-center gap-2 rounded-lg bg-rose-600 px-4 py-2.5 text-sm font-medium text-white shadow-theme-xs hover:bg-rose-700 transition-all disabled:opacity-50"
               >
                 {loading ? "Traitement..." : "Confirmer la Rupture de l'Essai"}
               </button>

@@ -1,13 +1,15 @@
 "use client";
 
+import { RefreshCw } from "lucide-react";
 import React, { useEffect, useState, useMemo } from "react";
 import { rhApi } from "../services/rhApi.service";
 import type { RhAbsence, RhEmploye, RhReleveTemps, RhSoldeConge } from "../types/rh.types";
 import { Modal } from "@/components/ui/modal";
-import { useActionFeedback, useToast } from "@/shared/components/feedback";
+import { LoadingBlock, Spinner, useActionFeedback, useToast } from "@/shared/components/feedback";
 import { TimeIcon, CalenderIcon, PieChartIcon, PlusIcon, CheckCircleIcon, CloseIcon, PencilIcon } from "@/icons";
 import { AjusterSoldeCongeModal } from "./AjusterSoldeCongeModal";
 import { formatTimeRecordStatus, getAbsenceStatusBadge } from "../utils/rhFormatters";
+import { Select2 } from "@/components/ui/Select2";
 
 export const TempsAbsencesView: React.FC = () => {
   const { runAction } = useActionFeedback();
@@ -273,14 +275,14 @@ export const TempsAbsencesView: React.FC = () => {
         <div className="flex gap-3">
           <button
             onClick={() => setIsReleveModalOpen(true)}
-            className="inline-flex items-center gap-2 rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 transition-colors"
+            className="inline-flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 transition-colors justify-center shadow-theme-xs"
           >
             <TimeIcon className="h-5 w-5 shrink-0" />
             <span>Saisir Relevé d'Heures</span>
           </button>
           <button
             onClick={() => setIsAbsenceModalOpen(true)}
-            className="inline-flex items-center gap-2 rounded-xl bg-brand-500 px-4 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-brand-600 transition-colors"
+            className="inline-flex items-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white shadow-theme-xs hover:bg-brand-600 transition-colors justify-center"
           >
             <CalenderIcon className="h-5 w-5 shrink-0" />
             <span>Poser un Congé</span>
@@ -339,9 +341,8 @@ export const TempsAbsencesView: React.FC = () => {
               <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
                 {loading ? (
                   <tr>
-                    <td colSpan={7} className="py-12 text-center text-gray-500">
-                      <div className="inline-block h-6 w-6 animate-spin rounded-full border-2 border-brand-500 border-t-transparent" />
-                      <p className="mt-2 text-xs text-gray-400">Chargement des relevés d'heures...</p>
+                    <td colSpan={7} className="py-6 text-center text-gray-500">
+                      <LoadingBlock bare size="md" label="Chargement en cours" />
                     </td>
                   </tr>
                 ) : safeReleves.length === 0 ? (
@@ -354,7 +355,7 @@ export const TempsAbsencesView: React.FC = () => {
                       <p className="mt-1 text-xs text-gray-400">Saisissez les pointages et heures supplémentaires des collaborateurs.</p>
                       <button
                         onClick={() => setIsReleveModalOpen(true)}
-                        className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-brand-500 px-3.5 py-1.5 text-xs font-medium text-white hover:bg-brand-600 shadow-2xs"
+                        className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-brand-500 px-3.5 py-1.5 text-xs font-medium text-white hover:bg-brand-600 shadow-theme-xs justify-center transition"
                       >
                         <PlusIcon className="h-3.5 w-3.5 shrink-0" />
                         <span>Saisir un Relevé</span>
@@ -406,15 +407,14 @@ export const TempsAbsencesView: React.FC = () => {
                   <th className="px-6 py-4">Période</th>
                   <th className="px-6 py-4">Jours Ouvrables</th>
                   <th className="px-6 py-4">Statut</th>
-                  <th className="px-6 py-4 text-right">Actions</th>
+                  <th className="px-6 py-4 text-right whitespace-nowrap">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
                 {loading ? (
                   <tr>
-                    <td colSpan={6} className="py-12 text-center text-gray-500">
-                      <div className="inline-block h-6 w-6 animate-spin rounded-full border-2 border-brand-500 border-t-transparent" />
-                      <p className="mt-2 text-xs text-gray-400">Chargement des demandes...</p>
+                    <td colSpan={6} className="py-6 text-center text-gray-500">
+                      <LoadingBlock bare size="md" label="Chargement en cours" />
                     </td>
                   </tr>
                 ) : safeAbsences.length === 0 ? (
@@ -427,7 +427,7 @@ export const TempsAbsencesView: React.FC = () => {
                       <p className="mt-1 text-xs text-gray-400">Posez une demande pour validation hiérarchique et RH.</p>
                       <button
                         onClick={() => setIsAbsenceModalOpen(true)}
-                        className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-brand-500 px-3.5 py-1.5 text-xs font-medium text-white hover:bg-brand-600 shadow-2xs"
+                        className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-brand-500 px-3.5 py-1.5 text-xs font-medium text-white hover:bg-brand-600 shadow-theme-xs justify-center transition"
                       >
                         <PlusIcon className="h-3.5 w-3.5 shrink-0" />
                         <span>Poser un Congé</span>
@@ -462,19 +462,19 @@ export const TempsAbsencesView: React.FC = () => {
                           );
                         })()}
                       </td>
-                      <td className="px-6 py-4 text-right">
+                      <td className="px-6 py-4 text-right whitespace-nowrap">
                         {a.statut === "SOUMIS" ? (
-                          <div className="flex items-center justify-end gap-2">
+                          <div className="inline-flex items-center justify-end gap-1.5">
                             <button
                               onClick={() => handleValidateAbsence(a.id, "VALIDE_RH")}
-                              className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-50 px-2.5 py-1.5 text-xs font-semibold text-emerald-700 hover:bg-emerald-100 dark:bg-emerald-950/60 dark:text-emerald-300 transition-colors"
+                              className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50/70 px-3 py-1.5 text-xs font-medium text-emerald-700 hover:bg-emerald-100 disabled:opacity-50 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300 dark:hover:bg-emerald-500/20 transition shadow-theme-xs whitespace-nowrap"
                             >
                               <CheckCircleIcon className="h-3.5 w-3.5 shrink-0" />
                               <span>Approuver</span>
                             </button>
                             <button
                               onClick={() => handleValidateAbsence(a.id, "REJETE")}
-                              className="inline-flex items-center gap-1.5 rounded-lg bg-rose-50 px-2.5 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-100 dark:bg-rose-950/60 dark:text-rose-300 transition-colors"
+                              className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50/70 px-3 py-1.5 text-xs font-medium text-rose-700 hover:bg-rose-100 disabled:opacity-50 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300 dark:hover:bg-rose-500/20 transition shadow-theme-xs whitespace-nowrap"
                             >
                               <CloseIcon className="h-3.5 w-3.5 shrink-0" />
                               <span>Rejeter</span>
@@ -502,7 +502,7 @@ export const TempsAbsencesView: React.FC = () => {
                 <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider block mb-1">
                   Exercice / Année
                 </span>
-                <select
+                <Select2
                   value={selectedAnnee}
                   onChange={(e) => setSelectedAnnee(Number(e.target.value))}
                   className="rounded-xl border border-gray-300 bg-white px-3 py-2 text-sm font-semibold text-gray-900 dark:bg-gray-800 dark:border-gray-700 dark:text-white focus:ring-2 focus:ring-brand-500 outline-hidden"
@@ -511,7 +511,7 @@ export const TempsAbsencesView: React.FC = () => {
                   <option value={2025}>2025</option>
                   <option value={2026}>2026 (En cours)</option>
                   <option value={2027}>2027</option>
-                </select>
+                </Select2>
               </div>
 
               <div className="flex-1 sm:w-64">
@@ -523,7 +523,7 @@ export const TempsAbsencesView: React.FC = () => {
                   placeholder="Nom, prénom, matricule..."
                   value={searchSoldes}
                   onChange={(e) => setSearchSoldes(e.target.value)}
-                  className="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm dark:bg-gray-800 dark:border-gray-700 dark:text-white focus:ring-2 focus:ring-brand-500 outline-hidden"
+                  className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
                 />
               </div>
             </div>
@@ -533,14 +533,12 @@ export const TempsAbsencesView: React.FC = () => {
                 type="button"
                 onClick={handleRecalculerSoldes}
                 disabled={isRecalculating || loading}
-                className="inline-flex items-center gap-2 rounded-xl bg-brand-50 px-4 py-2 text-xs font-bold text-brand-700 hover:bg-brand-100 dark:bg-brand-950/60 dark:text-brand-300 dark:hover:bg-brand-900/80 transition-colors disabled:opacity-50"
+                className="inline-flex items-center gap-2 rounded-lg bg-brand-50 px-4 py-2.5 text-sm font-bold text-brand-700 hover:bg-brand-100 dark:bg-brand-950/60 dark:text-brand-300 dark:hover:bg-brand-900/80 transition-colors disabled:opacity-50 justify-center"
               >
                 {isRecalculating ? (
-                  <div className="h-4 w-4 animate-spin rounded-full border-2 border-brand-600 border-t-transparent" />
+                  <Spinner size="xs" variant="primary" />
                 ) : (
-                  <svg className="h-4 w-4 shrink-0 text-brand-600 dark:text-brand-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-                  </svg>
+                  <RefreshCw className="h-4 w-4 shrink-0 text-brand-600 dark:text-brand-400" strokeWidth={2} aria-hidden="true" />
                 )}
                 <span>Recalculer les droits légaux</span>
               </button>
@@ -590,15 +588,14 @@ export const TempsAbsencesView: React.FC = () => {
                     <th className="px-6 py-4 text-center">Report N-1</th>
                     <th className="px-6 py-4 text-center">Consommés</th>
                     <th className="px-6 py-4 text-center">Solde Restant Net</th>
-                    <th className="px-6 py-4 text-right">Actions</th>
+                    <th className="px-6 py-4 text-right whitespace-nowrap">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
                   {loading ? (
                     <tr>
-                      <td colSpan={8} className="py-12 text-center text-gray-500">
-                        <div className="inline-block h-6 w-6 animate-spin rounded-full border-2 border-brand-500 border-t-transparent" />
-                        <p className="mt-2 text-xs text-gray-400">Chargement et synchronisation des compteurs...</p>
+                      <td colSpan={8} className="py-6 text-center text-gray-500">
+                        <LoadingBlock bare size="md" label="Chargement en cours" />
                       </td>
                     </tr>
                   ) : filteredSoldes.length === 0 ? (
@@ -667,11 +664,11 @@ export const TempsAbsencesView: React.FC = () => {
                               {formatNumber(restants)} jours
                             </span>
                           </td>
-                          <td className="px-6 py-4 text-right">
+                          <td className="px-6 py-4 text-right whitespace-nowrap">
                             <button
                               type="button"
                               onClick={() => handleOpenAjuster(s)}
-                              className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 px-3 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-100 hover:text-gray-900 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800 transition-colors"
+                              className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700 transition shadow-theme-xs whitespace-nowrap"
                               title="Ajuster ou régulariser ce solde"
                             >
                               <PencilIcon className="h-3.5 w-3.5 text-gray-500" />
@@ -702,7 +699,7 @@ export const TempsAbsencesView: React.FC = () => {
           </div>
           <div>
             <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Salarié *</label>
-            <select
+            <Select2
               required
               value={releveForm.employeId}
               onChange={(e) => setReleveForm({ ...releveForm, employeId: e.target.value })}
@@ -714,7 +711,7 @@ export const TempsAbsencesView: React.FC = () => {
                   {e.matricule} - {e.nom} {e.prenoms}
                 </option>
               ))}
-            </select>
+            </Select2>
           </div>
           <div>
             <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Date *</label>
@@ -723,7 +720,7 @@ export const TempsAbsencesView: React.FC = () => {
               required
               value={releveForm.dateJour}
               onChange={(e) => setReleveForm({ ...releveForm, dateJour: e.target.value })}
-              className="w-full rounded-xl border border-gray-300 p-2.5 text-sm dark:bg-gray-800 dark:border-gray-700 dark:text-white focus:ring-2 focus:ring-brand-500 outline-hidden"
+              className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
             />
           </div>
           <div className="grid grid-cols-2 gap-3 text-xs">
@@ -735,7 +732,7 @@ export const TempsAbsencesView: React.FC = () => {
                 max={24}
                 value={releveForm.heuresNormales}
                 onChange={(e) => setReleveForm({ ...releveForm, heuresNormales: parseFloat(e.target.value) || 0 })}
-                className="w-full rounded-xl border border-gray-300 p-2.5 dark:bg-gray-800 dark:border-gray-700 dark:text-white font-mono font-semibold"
+                className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 font-mono font-semibold"
               />
             </div>
             <div>
@@ -745,7 +742,7 @@ export const TempsAbsencesView: React.FC = () => {
                 min={0}
                 value={releveForm.heuresSup15}
                 onChange={(e) => setReleveForm({ ...releveForm, heuresSup15: parseFloat(e.target.value) || 0 })}
-                className="w-full rounded-xl border border-gray-300 p-2.5 dark:bg-gray-800 dark:border-gray-700 dark:text-white font-mono font-semibold"
+                className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 font-mono font-semibold"
               />
             </div>
             <div>
@@ -755,7 +752,7 @@ export const TempsAbsencesView: React.FC = () => {
                 min={0}
                 value={releveForm.heuresSup50}
                 onChange={(e) => setReleveForm({ ...releveForm, heuresSup50: parseFloat(e.target.value) || 0 })}
-                className="w-full rounded-xl border border-gray-300 p-2.5 dark:bg-gray-800 dark:border-gray-700 dark:text-white font-mono font-semibold"
+                className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 font-mono font-semibold"
               />
             </div>
             <div>
@@ -765,7 +762,7 @@ export const TempsAbsencesView: React.FC = () => {
                 min={0}
                 value={releveForm.heuresSupNuit}
                 onChange={(e) => setReleveForm({ ...releveForm, heuresSupNuit: parseFloat(e.target.value) || 0 })}
-                className="w-full rounded-xl border border-gray-300 p-2.5 dark:bg-gray-800 dark:border-gray-700 dark:text-white font-mono font-semibold"
+                className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 font-mono font-semibold"
               />
             </div>
           </div>
@@ -774,17 +771,17 @@ export const TempsAbsencesView: React.FC = () => {
               type="button"
               disabled={isSubmitting}
               onClick={() => setIsReleveModalOpen(false)}
-              className="rounded-xl border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800 transition-colors"
+              className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800 transition-colors shadow-theme-xs"
             >
               Annuler
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="inline-flex items-center gap-2 rounded-xl bg-brand-500 px-5 py-2 text-sm font-semibold text-white hover:bg-brand-600 shadow-xs disabled:opacity-50 transition-all active:scale-[0.98]"
+              className="inline-flex items-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-600 shadow-theme-xs disabled:opacity-50 transition-all active:scale-[0.98] justify-center"
             >
               {isSubmitting && (
-                <div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
+                <Spinner size="xs" variant="white" />
               )}
               <span>{isSubmitting ? "Enregistrement..." : "Enregistrer Relevé"}</span>
             </button>
@@ -805,7 +802,7 @@ export const TempsAbsencesView: React.FC = () => {
           </div>
           <div>
             <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Salarié *</label>
-            <select
+            <Select2
               required
               value={absenceForm.employeId}
               onChange={(e) => setAbsenceForm({ ...absenceForm, employeId: e.target.value })}
@@ -817,11 +814,11 @@ export const TempsAbsencesView: React.FC = () => {
                   {e.matricule} - {e.nom} {e.prenoms}
                 </option>
               ))}
-            </select>
+            </Select2>
           </div>
           <div>
             <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Type d'Absence *</label>
-            <select
+            <Select2
               required
               value={absenceForm.typeAbsenceId}
               onChange={(e) => setAbsenceForm({ ...absenceForm, typeAbsenceId: e.target.value })}
@@ -833,7 +830,7 @@ export const TempsAbsencesView: React.FC = () => {
                   {t.libelle} {t.estPaye ? "(Rémunéré)" : "(Non rémunéré)"}
                 </option>
               ))}
-            </select>
+            </Select2>
           </div>
           <div className="grid grid-cols-2 gap-3 text-xs">
             <div>
@@ -843,7 +840,7 @@ export const TempsAbsencesView: React.FC = () => {
                 required
                 value={absenceForm.dateDebut}
                 onChange={(e) => setAbsenceForm({ ...absenceForm, dateDebut: e.target.value })}
-                className="w-full rounded-xl border border-gray-300 p-2.5 dark:bg-gray-800 dark:border-gray-700 dark:text-white focus:ring-2 focus:ring-brand-500 outline-hidden"
+                className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
               />
             </div>
             <div>
@@ -853,7 +850,7 @@ export const TempsAbsencesView: React.FC = () => {
                 required
                 value={absenceForm.dateFin}
                 onChange={(e) => setAbsenceForm({ ...absenceForm, dateFin: e.target.value })}
-                className="w-full rounded-xl border border-gray-300 p-2.5 dark:bg-gray-800 dark:border-gray-700 dark:text-white focus:ring-2 focus:ring-brand-500 outline-hidden"
+                className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
               />
             </div>
           </div>
@@ -866,7 +863,7 @@ export const TempsAbsencesView: React.FC = () => {
               required
               value={absenceForm.nombreJoursOuvrables}
               onChange={(e) => setAbsenceForm({ ...absenceForm, nombreJoursOuvrables: parseFloat(e.target.value) || 0 })}
-              className="w-full rounded-xl border border-gray-300 p-2.5 text-sm dark:bg-gray-800 dark:border-gray-700 dark:text-white font-mono font-semibold"
+              className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 font-mono font-semibold"
             />
           </div>
           <div>
@@ -874,7 +871,7 @@ export const TempsAbsencesView: React.FC = () => {
             <textarea
               value={absenceForm.motif}
               onChange={(e) => setAbsenceForm({ ...absenceForm, motif: e.target.value })}
-              className="w-full rounded-xl border border-gray-300 p-2.5 text-sm dark:bg-gray-800 dark:border-gray-700 dark:text-white focus:ring-2 focus:ring-brand-500 outline-hidden"
+              className="w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
               rows={2}
             />
           </div>
@@ -883,17 +880,17 @@ export const TempsAbsencesView: React.FC = () => {
               type="button"
               disabled={isSubmitting}
               onClick={() => setIsAbsenceModalOpen(false)}
-              className="rounded-xl border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800 transition-colors"
+              className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800 transition-colors shadow-theme-xs"
             >
               Annuler
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="inline-flex items-center gap-2 rounded-xl bg-brand-500 px-5 py-2 text-sm font-semibold text-white hover:bg-brand-600 shadow-xs disabled:opacity-50 transition-all active:scale-[0.98]"
+              className="inline-flex items-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-600 shadow-theme-xs disabled:opacity-50 transition-all active:scale-[0.98] justify-center"
             >
               {isSubmitting && (
-                <div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
+                <Spinner size="xs" variant="white" />
               )}
               <span>{isSubmitting ? "Soumission..." : "Soumettre la Demande"}</span>
             </button>

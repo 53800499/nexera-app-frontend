@@ -75,12 +75,18 @@ export function formatStatutEcheance(statut?: string | null, isLate?: boolean): 
 export function formatModuleSource(module?: string | null): string {
   if (!module) return "—";
   const map: Record<string, string> = {
-    M1_STOCK: "Stocks & Achats (M1)",
-    M2_GESTION_COMMERCIALE: "Facturation & Ventes (M2)",
-    M3_COMPTABILITE: "Comptabilité SYSCOHADA (M3)",
-    M4_RH_PAIE: "Ressources Humaines & Paie (M4)",
-    M5_NOTES_FRAIS: "Notes de Frais (M5)",
-    M7_FISCALITE: "Fiscalité & Déclarations (M7)",
+    M1_STOCK: "Stocks & Achats",
+    M2_GESTION_COMMERCIALE: "Facturation & Ventes",
+    M3_COMPTABILITE: "Comptabilité Générale",
+    M4_RH_PAIE: "Ressources Humaines & Paie",
+    M5_NOTES_FRAIS: "Notes de Frais",
+    M7_FISCALITE: "Fiscalité & Déclarations",
+    M1: "Stocks & Achats",
+    M2: "Facturation & Ventes",
+    M3: "Comptabilité Générale",
+    M4: "Ressources Humaines & Paie",
+    M5: "Notes de Frais",
+    M7: "Fiscalité & Déclarations",
   };
   return map[module] || module;
 }

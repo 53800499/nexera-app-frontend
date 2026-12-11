@@ -20,6 +20,7 @@ import { WORKSPACE_TYPES } from "../types/user.types";
 import { tokenStorage } from "./tokenStorage.service";
 
 const ACCESS_TOKEN_TTL_MS = 15 * 60 * 1000;
+const SUPER_ADMIN_ROLES = new Set(["SUPER_ADMIN", "SUPERADMIN", "PLATFORM_ADMIN"]);
 
 function haveSamePermissions(a: string[], b: string[]): boolean {
   if (a.length !== b.length) return false;
@@ -30,7 +31,31 @@ function haveSamePermissions(a: string[], b: string[]): boolean {
 function resolveWorkspace(
   tenantType: AuthApiResponse["user"]["tenantType"] | undefined,
   roles: string[],
+  isSuperAdmin?: boolean,
+  targetSpace?: "platform" | "cabinet" | "entreprise",
+  currentWorkspace?: AuthUser["workspace"],
 ): AuthUser["workspace"] {
+  if (targetSpace === "platform") {
+    return WORKSPACE_TYPES.PLATFORM;
+  }
+  if (targetSpace === "entreprise") {
+    return tenantType === "cabinet" ? WORKSPACE_TYPES.CABINET : WORKSPACE_TYPES.ENTREPRISE;
+  }
+  if (targetSpace === "cabinet") {
+    return WORKSPACE_TYPES.CABINET;
+  }
+  if (currentWorkspace === WORKSPACE_TYPES.ENTREPRISE) {
+    return WORKSPACE_TYPES.ENTREPRISE;
+  }
+  if (currentWorkspace === WORKSPACE_TYPES.CABINET) {
+    return WORKSPACE_TYPES.CABINET;
+  }
+  if (currentWorkspace === WORKSPACE_TYPES.PLATFORM) {
+    return WORKSPACE_TYPES.PLATFORM;
+  }
+  if (isSuperAdmin && (!tenantType || (tenantType as string) === "platform")) {
+    return WORKSPACE_TYPES.PLATFORM;
+  }
   if (tenantType === "cabinet") {
     return WORKSPACE_TYPES.CABINET;
   }
@@ -41,11 +66,23 @@ function resolveWorkspace(
   return isCabinet ? WORKSPACE_TYPES.CABINET : WORKSPACE_TYPES.ENTREPRISE;
 }
 
-function mapApiResponse(response: AuthApiResponse): AuthSession {
+function mapApiResponse(
+  response: AuthApiResponse,
+  targetSpace?: "platform" | "cabinet" | "entreprise",
+): AuthSession {
   const primaryAppRole = response.user.roles[0] ?? "CEO";
   const role = APP_ROLE_TO_USER_ROLE[primaryAppRole] ?? USER_ROLES.DIRIGEANT;
   const tenantType = response.user.tenantType ?? "company";
-  const workspace = resolveWorkspace(response.user.tenantType, response.user.roles);
+  const isSuperAdmin = Boolean(
+    (response.user as any).isSuperAdmin ||
+      response.user.roles?.some((r) => SUPER_ADMIN_ROLES.has(r.toUpperCase())),
+  );
+  const workspace = resolveWorkspace(
+    response.user.tenantType,
+    response.user.roles,
+    isSuperAdmin,
+    targetSpace,
+  );
 
   const user: AuthUser = {
     id: response.user.id,
@@ -58,6 +95,7 @@ function mapApiResponse(response: AuthApiResponse): AuthSession {
     roles: response.user.roles,
     permissions: response.user.permissions,
     workspace,
+    isSuperAdmin,
   };
 
   return {
@@ -96,7 +134,10 @@ function getCachedSession(): AuthSession | null {
 }
 
 export class AuthApiService {
-  async login(credentials: LoginCredentials): Promise<AuthSession> {
+  async login(
+    credentials: LoginCredentials,
+    targetSpace?: "platform" | "cabinet" | "entreprise",
+  ): Promise<AuthSession> {
     const response = await apiClient<AuthApiResponse>("/auth/login", {
       method: "POST",
       body: {
@@ -105,7 +146,20 @@ export class AuthApiService {
       },
     });
 
-    const session = mapApiResponse(response);
+    const isSuperAdmin = Boolean(
+      (response.user as any).isSuperAdmin ||
+        response.user.roles?.some((r) => SUPER_ADMIN_ROLES.has(r.toUpperCase())),
+    );
+
+    if (targetSpace === "platform" && !isSuperAdmin) {
+      throw new AppError(
+        "Accès refusé : Ce compte ne dispose pas des privilèges Super Administrateur de la plateforme.",
+        "FORBIDDEN",
+        403,
+      );
+    }
+
+    const session = mapApiResponse(response, targetSpace);
     persistSession(session, credentials.rememberMe);
     return session;
   }
@@ -172,15 +226,32 @@ export class AuthApiService {
       const tenantType =
         profile.tenant.type === "cabinet" ? "cabinet" : "company";
       const primaryAppRole = profile.roles[0] ?? activeSession.user.roles[0];
+      const isSuperAdmin = Boolean(
+        profile.isSuperAdmin ||
+          activeSession.user.isSuperAdmin ||
+          profile.roles?.some((r) => SUPER_ADMIN_ROLES.has(r.toUpperCase())),
+      );
+      const currentWorkspace = activeSession.user.workspace;
+      const workspace =
+        currentWorkspace === WORKSPACE_TYPES.PLATFORM
+          ? WORKSPACE_TYPES.PLATFORM
+          : currentWorkspace === WORKSPACE_TYPES.ENTREPRISE
+          ? WORKSPACE_TYPES.ENTREPRISE
+          : currentWorkspace === WORKSPACE_TYPES.CABINET
+          ? WORKSPACE_TYPES.CABINET
+          : resolveWorkspace(tenantType, profile.roles, isSuperAdmin);
+
       const updatedUser: AuthUser = {
         ...activeSession.user,
+        tenantId: profile.tenantId ?? activeSession.user.tenantId,
         permissions: profile.permissions,
         roles: profile.roles,
         tenantType,
+        isSuperAdmin,
         role:
           APP_ROLE_TO_USER_ROLE[primaryAppRole ?? ""] ??
           activeSession.user.role,
-        workspace: resolveWorkspace(tenantType, profile.roles),
+        workspace,
       };
       tokenStorage.setStoredUser(updatedUser);
       return { ...activeSession, user: updatedUser };
@@ -210,8 +281,26 @@ export class AuthApiService {
     tokenStorage.clearTokens();
   }
 
-  getRedirectPath(session: AuthSession): string {
-    return session.user.workspace === WORKSPACE_TYPES.CABINET ? "/cabinet" : "/";
+  getRedirectPath(
+    session: AuthSession,
+    targetSpace?: "platform" | "cabinet" | "entreprise",
+  ): string {
+    if (targetSpace === "platform") {
+      return "/platform/dashboard";
+    }
+    if (targetSpace === "cabinet") {
+      return "/cabinet";
+    }
+    if (targetSpace === "entreprise") {
+      return session.user.workspace === WORKSPACE_TYPES.CABINET ? "/cabinet" : "/";
+    }
+    if (session.user.workspace === WORKSPACE_TYPES.PLATFORM) {
+      return "/platform/dashboard";
+    }
+    if (session.user.workspace === WORKSPACE_TYPES.CABINET) {
+      return "/cabinet";
+    }
+    return "/";
   }
 }
 

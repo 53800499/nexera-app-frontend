@@ -8,8 +8,11 @@ export function ActionLoadingOverlay() {
   const loadingMessage = useActionFeedbackStore((state) => state.loadingMessage);
   const isRedirecting = useActionFeedbackStore((state) => state.isRedirecting);
   const redirectMessage = useActionFeedbackStore((state) => state.redirectMessage);
+  const isResultOpen = useActionFeedbackStore((state) =>
+    Boolean(state.resultDialog?.isOpen),
+  );
 
-  const isVisible = loadingCount > 0 || isRedirecting;
+  const isVisible = !isResultOpen && (loadingCount > 0 || isRedirecting);
   if (!isVisible) return null;
 
   const message = isRedirecting

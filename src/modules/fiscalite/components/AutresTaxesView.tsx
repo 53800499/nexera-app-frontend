@@ -6,8 +6,9 @@ import { fiscaliteApi } from "../services/fiscaliteApi.service";
 import type { TaxContribuable, TaxDeclarationGenerique, TaxType } from "../types/fiscalite.types";
 import { LandmarkIcon } from "./FiscaliteIcons";
 import { ChevronLeftIcon, PlusIcon, CheckCircleIcon, EyeIcon, TrashBinIcon, DollarLineIcon, CloseIcon, PaperPlaneIcon } from "@/icons";
-import { useActionFeedback, useToast } from "@/shared/components/feedback";
+import { LoadingBlock, useActionFeedback, useToast } from "@/shared/components/feedback";
 import { FormErrorAlert, useFormError } from "./FormErrorAlert";
+import { Select2 } from "@/components/ui/Select2";
 
 export const AutresTaxesView: React.FC = () => {
   const { confirm, showResult } = useActionFeedback();
@@ -51,8 +52,10 @@ export const AutresTaxesView: React.FC = () => {
         const list = await fiscaliteApi.listDeclarationsGeneriques(p.id);
         setDeclarations(list);
       }
-    } catch (err) {
-      console.error("Erreur chargement autres taxes:", err);
+    } catch (err: any) {
+      const msg = err?.message || "Impossible de charger les données fiscales. Réessayez dans quelques instants.";
+      console.warn("Erreur chargement autres taxes:", msg);
+      toast.error("Chargement impossible", msg);
     } finally {
       setIsLoading(false);
     }
@@ -73,7 +76,7 @@ export const AutresTaxesView: React.FC = () => {
       setPatenteSimResult(res);
     } catch (e: any) {
       captureSimError(e);
-      console.error(e);
+      console.warn(e instanceof Error ? e.message : String(e));
     }
   };
 
@@ -240,7 +243,7 @@ export const AutresTaxesView: React.FC = () => {
             </h1>
           </div>
           <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-            Moteur fiscal générique (EF-001) • Contribution des Patentes (CGI Bénin Art. 202) • Taxe Professionnelle Synthétique (TPS) • Taxes locales.
+            Moteur fiscal certifié • Contribution des Patentes (CGI Bénin Art. 202) • Taxe Professionnelle Synthétique (TPS) • Taxes locales.
           </p>
         </div>
         <div className="flex items-center gap-3">
@@ -250,7 +253,7 @@ export const AutresTaxesView: React.FC = () => {
               clearFormError();
               setShowCreateModal(true);
             }}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-amber-600 px-4 py-2 text-sm font-medium text-white hover:bg-amber-700 shadow-sm transition"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-600 shadow-theme-xs transition justify-center"
           >
             <PlusIcon className="h-4 w-4 shrink-0" />
             <span>Déclarer une Taxe</span>
@@ -280,7 +283,7 @@ export const AutresTaxesView: React.FC = () => {
                 handleSimulatePatente(val, patenteZone);
               }}
               min={0}
-              className="w-full rounded-lg border border-gray-300 p-2 text-sm dark:border-gray-700 dark:bg-gray-900 dark:text-white font-semibold"
+              className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 font-semibold"
             />
           </div>
 
@@ -288,7 +291,7 @@ export const AutresTaxesView: React.FC = () => {
             <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">
               Zone administrative de l&apos;établissement (CGI Art. 202)
             </label>
-            <select
+            <Select2
               value={patenteZone}
               onChange={(e) => {
                 const z = e.target.value as any;
@@ -299,7 +302,7 @@ export const AutresTaxesView: React.FC = () => {
             >
               <option value="ZONE_1">1ère Zone (Cotonou, Porto-Novo, Parakou, Abomey-Calavi)</option>
               <option value="ZONE_2">2ème Zone (Autres communes du Bénin)</option>
-            </select>
+            </Select2>
           </div>
 
           {patenteSimResult && (
@@ -324,7 +327,7 @@ export const AutresTaxesView: React.FC = () => {
               <button
                 type="button"
                 onClick={handlePreFillPatente}
-                className="w-full mt-2 inline-flex items-center justify-center gap-2 rounded-lg bg-amber-600 px-3 py-2 text-xs font-semibold text-white hover:bg-amber-700 shadow-sm transition"
+                className="w-full mt-2 inline-flex items-center justify-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-600 shadow-theme-xs transition"
               >
                 <CheckCircleIcon className="h-4 w-4 shrink-0" />
                 <span>Enregistrer cette Patente en Déclaration</span>
@@ -345,9 +348,7 @@ export const AutresTaxesView: React.FC = () => {
           </div>
 
           {isLoading ? (
-            <div className="flex h-48 items-center justify-center">
-              <div className="h-8 w-8 animate-spin rounded-full border-4 border-amber-600 border-t-transparent" />
-            </div>
+            <LoadingBlock bare size="md" label="Chargement en cours" className="min-h-[192px]" />
           ) : declarations.length === 0 ? (
             <div className="py-12 text-center text-sm text-gray-500 dark:text-gray-400 border border-dashed rounded-xl">
               Aucune déclaration de taxe générique enregistrée. Les déclarations de taxe foncière, droits d&apos;enregistrement et redevances s&apos;afficheront ici.
@@ -362,7 +363,7 @@ export const AutresTaxesView: React.FC = () => {
                     <th className="px-3 py-2.5 text-right">Base Imposable</th>
                     <th className="px-3 py-2.5 text-right">Montant Dû</th>
                     <th className="px-3 py-2.5 text-center">Statut</th>
-                    <th className="px-3 py-2.5 text-right">Action</th>
+                    <th className="px-3 py-2.5 text-right whitespace-nowrap">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-100 dark:divide-gray-700/60 bg-white dark:bg-gray-800/60">
@@ -398,11 +399,11 @@ export const AutresTaxesView: React.FC = () => {
                         </span>
                       </td>
                       <td className="px-3 py-2.5 text-right whitespace-nowrap">
-                        <div className="flex items-center justify-end gap-1">
+                        <div className="inline-flex items-center justify-end gap-1.5">
                           <button
                             title="Consulter les détails"
                             onClick={() => setViewingDeclaration(d)}
-                            className="rounded-lg p-1 text-gray-500 hover:bg-amber-50 hover:text-amber-600 dark:hover:bg-amber-950/40 dark:hover:text-amber-400 transition"
+                            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-amber-200 bg-amber-50/70 text-amber-600 hover:bg-amber-100 disabled:opacity-50 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-400 dark:hover:bg-amber-500/20 transition shadow-theme-xs"
                           >
                             <EyeIcon className="h-4 w-4" />
                           </button>
@@ -411,7 +412,7 @@ export const AutresTaxesView: React.FC = () => {
                               title="Valider la déclaration"
                               onClick={() => handleValiderDeclaration(d)}
                               disabled={actionLoading}
-                              className="rounded-lg p-1 text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950/40 transition"
+                              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-emerald-200 bg-emerald-50/70 text-emerald-600 hover:bg-emerald-100 disabled:opacity-50 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-400 dark:hover:bg-emerald-500/20 transition shadow-theme-xs"
                             >
                               <CheckCircleIcon className="h-4 w-4" />
                             </button>
@@ -421,7 +422,7 @@ export const AutresTaxesView: React.FC = () => {
                               title="Télétransmettre / Marquer déclarée"
                               onClick={() => handleDeclarerDeclaration(d)}
                               disabled={actionLoading}
-                              className="rounded-lg p-1 text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 transition"
+                              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-brand-200 bg-brand-50/70 text-brand-600 hover:bg-brand-100 disabled:opacity-50 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-400 dark:hover:bg-brand-500/20 transition shadow-theme-xs"
                             >
                               <PaperPlaneIcon className="h-4 w-4" />
                             </button>
@@ -431,7 +432,7 @@ export const AutresTaxesView: React.FC = () => {
                               title="Marquer comme payée"
                               onClick={() => handlePayerDeclaration(d)}
                               disabled={actionLoading}
-                              className="rounded-lg p-1 text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 transition"
+                              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-emerald-200 bg-emerald-50/70 text-emerald-600 hover:bg-emerald-100 disabled:opacity-50 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-400 dark:hover:bg-emerald-500/20 transition shadow-theme-xs"
                             >
                               <DollarLineIcon className="h-4 w-4" />
                             </button>
@@ -440,7 +441,7 @@ export const AutresTaxesView: React.FC = () => {
                             title="Supprimer la déclaration"
                             onClick={() => handleSupprimerDeclaration(d)}
                             disabled={actionLoading}
-                            className="rounded-lg p-1 text-rose-500 hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/40 dark:hover:text-rose-400 transition"
+                            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-rose-200 bg-rose-50/70 text-rose-600 hover:bg-rose-100 disabled:opacity-50 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-400 dark:hover:bg-rose-500/20 transition shadow-theme-xs"
                           >
                             <TrashBinIcon className="h-4 w-4" />
                           </button>
@@ -478,7 +479,7 @@ export const AutresTaxesView: React.FC = () => {
                 <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">
                   Type d&apos;impôt ou taxe
                 </label>
-                <select
+                <Select2
                   value={formTaxTypeId}
                   onChange={(e) => setFormTaxTypeId(e.target.value)}
                   required
@@ -489,7 +490,7 @@ export const AutresTaxesView: React.FC = () => {
                       {t.libelle} ({t.code})
                     </option>
                   ))}
-                </select>
+                </Select2>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
@@ -503,7 +504,7 @@ export const AutresTaxesView: React.FC = () => {
                     onChange={(e) => setFormPeriode(e.target.value)}
                     required
                     placeholder="ex: 2026 ou 2026-T1"
-                    className="w-full rounded-lg border border-gray-300 p-2 text-sm dark:border-gray-700 dark:bg-gray-900 dark:text-white"
+                    className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
                   />
                 </div>
                 <div>
@@ -515,7 +516,7 @@ export const AutresTaxesView: React.FC = () => {
                     value={formDateLimite}
                     onChange={(e) => setFormDateLimite(e.target.value)}
                     required
-                    className="w-full rounded-lg border border-gray-300 p-2 text-sm dark:border-gray-700 dark:bg-gray-900 dark:text-white"
+                    className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
                   />
                 </div>
               </div>
@@ -530,7 +531,7 @@ export const AutresTaxesView: React.FC = () => {
                     value={formBase}
                     onChange={(e) => setFormBase(Number(e.target.value))}
                     min={0}
-                    className="w-full rounded-lg border border-gray-300 p-2 text-sm dark:border-gray-700 dark:bg-gray-900 dark:text-white"
+                    className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
                   />
                 </div>
                 <div>
@@ -543,7 +544,7 @@ export const AutresTaxesView: React.FC = () => {
                     onChange={(e) => setFormMontant(Number(e.target.value))}
                     required
                     min={0}
-                    className="w-full rounded-lg border border-gray-300 p-2 text-sm font-bold dark:border-gray-700 dark:bg-gray-900 dark:text-white"
+                    className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 font-bold"
                   />
                 </div>
               </div>
@@ -557,7 +558,7 @@ export const AutresTaxesView: React.FC = () => {
                   value={formLibelle}
                   onChange={(e) => setFormLibelle(e.target.value)}
                   placeholder="ex: Contribution des Patentes Établissement Principal Cotonou"
-                  className="w-full rounded-lg border border-gray-300 p-2 text-sm dark:border-gray-700 dark:bg-gray-900 dark:text-white"
+                  className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
                 />
               </div>
 
@@ -565,14 +566,14 @@ export const AutresTaxesView: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setShowCreateModal(false)}
-                  className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300"
+                  className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 transition shadow-theme-xs"
                 >
                   Annuler
                 </button>
                 <button
                   type="submit"
                   disabled={actionLoading}
-                  className="rounded-lg bg-amber-600 px-4 py-2 text-sm font-medium text-white hover:bg-amber-700 shadow-sm transition disabled:opacity-50"
+                  className="inline-flex items-center justify-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-600 shadow-theme-xs transition disabled:opacity-50"
                 >
                   {actionLoading ? "Enregistrement..." : "Enregistrer la Déclaration"}
                 </button>
@@ -688,7 +689,7 @@ export const AutresTaxesView: React.FC = () => {
                 type="button"
                 onClick={() => handleSupprimerDeclaration(viewingDeclaration)}
                 disabled={actionLoading}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-rose-200 px-3 py-1.5 text-xs font-semibold text-rose-600 hover:bg-rose-50 dark:border-rose-900/50 dark:hover:bg-rose-950/30 transition"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-rose-200 px-3 py-1.5 text-xs font-medium text-rose-600 hover:bg-rose-50 dark:border-rose-900/50 dark:hover:bg-rose-950/30 transition justify-center"
               >
                 <TrashBinIcon className="h-3.5 w-3.5" />
                 <span>Supprimer</span>
@@ -700,7 +701,7 @@ export const AutresTaxesView: React.FC = () => {
                     type="button"
                     onClick={() => handleValiderDeclaration(viewingDeclaration)}
                     disabled={actionLoading}
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-700 shadow-sm transition"
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-brand-500 px-3 py-1.5 text-xs font-medium text-white hover:bg-brand-600 shadow-theme-xs transition justify-center"
                   >
                     <CheckCircleIcon className="h-3.5 w-3.5" />
                     <span>Valider</span>
@@ -712,7 +713,7 @@ export const AutresTaxesView: React.FC = () => {
                     type="button"
                     onClick={() => handleDeclarerDeclaration(viewingDeclaration)}
                     disabled={actionLoading}
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700 shadow-sm transition"
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-indigo-700 shadow-theme-xs transition justify-center"
                   >
                     <PaperPlaneIcon className="h-3.5 w-3.5" />
                     <span>Déclarer DGI</span>
@@ -724,7 +725,7 @@ export const AutresTaxesView: React.FC = () => {
                     type="button"
                     onClick={() => handlePayerDeclaration(viewingDeclaration)}
                     disabled={actionLoading}
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 shadow-sm transition"
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-emerald-700 shadow-theme-xs transition justify-center"
                   >
                     <DollarLineIcon className="h-3.5 w-3.5" />
                     <span>Marquer Payée</span>
@@ -734,7 +735,7 @@ export const AutresTaxesView: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setViewingDeclaration(null)}
-                  className="rounded-lg border border-gray-300 px-3 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300"
+                  className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 transition shadow-theme-xs"
                 >
                   Fermer
                 </button>

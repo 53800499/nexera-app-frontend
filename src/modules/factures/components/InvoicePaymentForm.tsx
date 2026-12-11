@@ -8,6 +8,7 @@ import { ApiValidationError } from "@/shared/core/ApiValidationError";
 import { scrollToFormField } from "@/shared/forms/formErrorFocus";
 import { resolveFormErrorMessage } from "@/shared/http/resolveFormErrorMessage";
 import type { PaymentMethod } from "../types/invoice.types";
+import { Select2 } from "@/components/ui/Select2";
 
 type Props = {
   amountDue: number;
@@ -177,7 +178,7 @@ export function InvoicePaymentForm({
       </div>
       <div data-form-field="paymentMethod">
         <Label>Mode de paiement</Label>
-        <select
+        <Select2
           value={paymentMethod}
           onChange={(event) => {
             clearFieldError("paymentMethod");
@@ -194,7 +195,7 @@ export function InvoicePaymentForm({
               {option.label}
             </option>
           ))}
-        </select>
+        </Select2>
         {fieldErrors.paymentMethod ? (
           <p className="mt-1 text-xs text-red-600">{fieldErrors.paymentMethod}</p>
         ) : null}
@@ -246,7 +247,7 @@ export function InvoicePaymentForm({
       <button
         type="submit"
         disabled={isSubmitting}
-        className="rounded-lg bg-brand-500 px-4 py-2 text-sm font-medium text-white hover:bg-brand-600 disabled:opacity-60"
+        className="inline-flex items-center justify-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-600 disabled:opacity-60 transition shadow-theme-xs"
       >
         {isSubmitting ? "Enregistrement..." : "Enregistrer le paiement"}
       </button>

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { LoadingBlock, useToast } from "@/shared/components/feedback";
 import Link from "next/link";
 import { fiscaliteApi } from "../services/fiscaliteApi.service";
 import type { FiscaliteDashboardKpis } from "../types/fiscalite.types";
@@ -19,6 +20,7 @@ import {
 } from "./FiscaliteIcons";
 
 export const FiscaliteDashboardView: React.FC = () => {
+  const toast = useToast();
   const [data, setData] = useState<FiscaliteDashboardKpis | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
@@ -26,7 +28,11 @@ export const FiscaliteDashboardView: React.FC = () => {
     fiscaliteApi
       .getDashboardKpis()
       .then((res) => setData(res))
-      .catch((err) => console.error("Erreur chargement dashboard fiscal:", err))
+      .catch((err: any) => {
+        const msg = err?.message || "Impossible de charger le tableau de bord fiscal.";
+        console.warn("Erreur chargement dashboard fiscal:", msg);
+        toast.error("Chargement impossible", msg);
+      })
       .finally(() => setIsLoading(false));
   }, []);
 
@@ -38,11 +44,7 @@ export const FiscaliteDashboardView: React.FC = () => {
     }).format(val || 0);
 
   if (isLoading) {
-    return (
-      <div className="flex h-64 items-center justify-center">
-        <div className="h-8 w-8 animate-spin rounded-full border-4 border-amber-600 border-t-transparent" />
-      </div>
-    );
+    return <LoadingBlock label="Chargement en cours" minHeight="min-h-[256px]" />;
   }
 
   const kpis = data?.kpis || {
@@ -77,27 +79,27 @@ export const FiscaliteDashboardView: React.FC = () => {
         <div className="flex flex-wrap items-center gap-2">
           <Link
             href="/fiscalite/calendrier"
-            className="inline-flex items-center gap-2 rounded-lg bg-amber-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-amber-700 transition"
+            className="inline-flex items-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white shadow-theme-xs hover:bg-brand-600 transition justify-center"
           >
             <CalendarIcon className="h-4 w-4 shrink-0" />
             <span>Calendrier & Échéances</span>
           </Link>
           <Link
             href="/fiscalite/tva"
-            className="inline-flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700 transition"
+            className="inline-flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700 transition justify-center shadow-theme-xs"
           >
             <span>Déclarer la TVA</span>
           </Link>
           <Link
             href="/fiscalite/fec"
-            className="inline-flex items-center gap-2 rounded-lg border border-amber-300 bg-amber-50 px-4 py-2 text-sm font-medium text-amber-800 hover:bg-amber-100 dark:border-amber-700 dark:bg-amber-950/40 dark:text-amber-300 transition"
+            className="inline-flex items-center gap-2 rounded-lg border border-amber-300 bg-amber-50 px-4 py-2.5 text-sm font-medium text-amber-800 hover:bg-amber-100 dark:border-amber-700 dark:bg-amber-950/40 dark:text-amber-300 transition justify-center shadow-theme-xs"
           >
             <FileAuditIcon className="h-4 w-4 shrink-0" />
             <span>Exporter FEC</span>
           </Link>
           <Link
             href="/aide"
-            className="inline-flex items-center gap-1.5 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm font-medium text-blue-700 hover:bg-blue-100 dark:border-blue-800 dark:bg-blue-950/40 dark:text-blue-300 transition"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-blue-200 bg-blue-50 px-4 py-2.5 text-sm font-medium text-blue-700 hover:bg-blue-100 dark:border-blue-800 dark:bg-blue-950/40 dark:text-blue-300 transition justify-center shadow-theme-xs"
             title="Consulter les guides pratiques et la réglementation fiscale"
           >
             <span>📖 Centre d&apos;Aide</span>
@@ -272,7 +274,7 @@ export const FiscaliteDashboardView: React.FC = () => {
               Impôt sur les Sociétés (IS)
             </h3>
             <p className="mt-1 text-xs text-gray-500 dark:text-gray-400 line-clamp-2">
-              Retraitements extra-comptables, acomptes 1-2-3, transmission M3 et liquidation annuelle.
+              Retraitements extra-comptables, acomptes 1-2-3, comptabilisation automatique et liquidation annuelle.
             </p>
           </Link>
 
@@ -356,7 +358,7 @@ export const FiscaliteDashboardView: React.FC = () => {
               Liasse Fiscale SYSCOHADA
             </h3>
             <p className="mt-1 text-xs text-gray-500 dark:text-gray-400 line-clamp-2">
-              États financiers Système Normal/SMT, visa expert-comptable (M6) et télédéclaration DGI.
+              États financiers Système Normal/SMT, visa de l'expert-comptable et télédéclaration DGI.
             </p>
           </Link>
 
@@ -419,7 +421,7 @@ export const FiscaliteDashboardView: React.FC = () => {
               Veille &amp; Référentiel Légal
             </h3>
             <p className="mt-1 text-xs text-gray-500 dark:text-gray-400 line-clamp-2">
-              Sources réglementaires, double validation EF-008 des barèmes et taux CGI applicables.
+              Sources réglementaires, double contrôle interne des barèmes et taux CGI applicables.
             </p>
           </Link>
         </div>

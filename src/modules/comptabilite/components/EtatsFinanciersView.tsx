@@ -7,84 +7,372 @@ import type {
   ComptaExercice,
   EtatFinancierResponse,
 } from "../types/comptabilite.types";
-import { ChartBarIcon, DocumentArrowDownIcon } from "./ComptaIcons";
+import { Select2 } from "@/components/ui/Select2";
 
 export const EtatsFinanciersView: React.FC = () => {
   const { showResult } = useActionFeedback();
   const [exercices, setExercices] = useState<ComptaExercice[]>([]);
   const [selectedExercice, setSelectedExercice] = useState<string>("");
   const [systeme, setSysteme] = useState<"SN" | "SMT">("SN");
+  const [masquerNulles, setMasquerNulles] = useState<boolean>(false);
   const [etat, setEtat] = useState<EtatFinancierResponse | null>(null);
-  const [activeTab, setActiveTab] = useState<"BILAN" | "RESULTAT" | "FLUX">("BILAN");
-  const [isLoading, setIsLoading] = useState(false);
+  const [historique, setHistorique] = useState<any[]>([]);
+  const [selectedNoteKey, setSelectedNoteKey] = useState<string>("Note 34");
+  const [activeTab, setActiveTab] = useState<
+    "BILAN" | "RESULTAT" | "FLUX" | "NOTES" | "HISTORIQUE"
+  >("BILAN");
   const [isGenerating, setIsGenerating] = useState(false);
+  const [isExportingExcel, setIsExportingExcel] = useState(false);
 
   useEffect(() => {
-    comptabiliteApi.getExercices().then((exs) => {
-      setExercices(exs);
-      const courant = exs.find((e) => e.statut === "OUVERT") || exs[0];
-      if (courant) {
-        setSelectedExercice(courant.id);
-        genererEtat(courant.id, "PROVISOIRE");
-      }
-    });
+    comptabiliteApi
+      .getExercices()
+      .then((exs) => {
+        setExercices(exs);
+        const courant = exs.find((e) => e.statut === "OUVERT") || exs[0];
+        if (courant) {
+          setSelectedExercice(courant.id);
+          const initSys = (courant.systemeComptable === "SMT" ? "SMT" : "SN") as "SN" | "SMT";
+          setSysteme(initSys);
+          genererEtat(courant.id, "PROVISOIRE", initSys);
+        }
+      })
+      .catch((err) => {
+        showResult({
+          variant: "error",
+          title: "Chargement impossible",
+          message: err?.message || "Impossible de charger les exercices comptables.",
+        });
+      });
   }, []);
 
-  const genererEtat = async (exId: string, typeEdition: "PROVISOIRE" | "DEFINITIF") => {
+  const genererEtat = async (
+    exId: string,
+    typeEdition: "PROVISOIRE" | "DEFINITIF",
+    sysOverride?: "SN" | "SMT",
+  ) => {
+    const sysToUse = sysOverride ?? systeme;
     setIsGenerating(true);
     try {
       const res = await comptabiliteApi.genererEtatsFinanciers({
         exerciceId: exId,
-        systemeRetenu: systeme,
+        systemeRetenu: sysToUse,
         typeEdition,
       });
       setEtat(res);
+      if (sysToUse === "SMT") {
+        setSelectedNoteKey("Note 1");
+      } else if (selectedNoteKey === "Note 1" || !res.notesAnnexes?.some((n) => n.numeroNote === selectedNoteKey)) {
+        setSelectedNoteKey("Note 34");
+      }
+      const hist = await comptabiliteApi.getHistoriqueEtatsFinanciers(exId).catch(() => []);
+      setHistorique(hist);
     } catch (err: any) {
       showResult({
         variant: "error",
         title: "Erreur calcul états financiers",
-        message: err.message || "Erreur lors du calcul des états financiers.",
+        message: err?.message || "Erreur lors du calcul des états financiers.",
       });
     } finally {
       setIsGenerating(false);
     }
   };
 
-  const formatCurrency = (val?: number) =>
+  const handleExportExcelOfficiel = async () => {
+    if (!selectedExercice || !etat) return;
+    setIsExportingExcel(true);
+    try {
+      const { blob, fileName } = await comptabiliteApi.exportEtatsFinanciersExcel({
+        exerciceId: selectedExercice,
+        systemeRetenu: systeme,
+        masquerRubriquesNulles: masquerNulles,
+      });
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = fileName;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.URL.revokeObjectURL(url);
+      showResult({
+        variant: "success",
+        title: "Classeur officiel exporté",
+        message:
+          systeme === "SMT"
+            ? "Le classeur officiel SMT (9 feuilles SYSCOHADA) a été téléchargé."
+            : "Le classeur officiel Système Normal (55 feuilles SYSCOHADA) a été téléchargé.",
+      });
+    } catch (err: any) {
+      showResult({
+        variant: "error",
+        title: "Erreur export Excel",
+        message: err?.message || "Impossible de générer le classeur Excel officiel.",
+      });
+    } finally {
+      setIsExportingExcel(false);
+    }
+  };
+
+  const formatAmount = (val?: number | null) => {
+    const n = Number(val || 0);
+    return new Intl.NumberFormat("fr-FR", {
+      maximumFractionDigits: 0,
+    }).format(Math.round(n));
+  };
+
+  const formatCurrency = (val?: number | null) =>
     new Intl.NumberFormat("fr-FR", {
       style: "currency",
-      currency: "XOF",
+      currency: etat?.entite?.devise || "XOF",
       maximumFractionDigits: 0,
     }).format(val || 0);
 
+  const actifPostes = (etat?.postesBilan || []).filter((p) => {
+    if (p.section !== "ACTIF") return false;
+    if (!masquerNulles || p.isTotal || p.isSectionHeader) return true;
+    return (p.brutN || 0) !== 0 || (p.amortProvN || 0) !== 0 || (p.netN || 0) !== 0 || (p.netN1 || 0) !== 0;
+  });
+
+  const passifPostes = (etat?.postesBilan || []).filter((p) => {
+    if (p.section !== "PASSIF") return false;
+    if (!masquerNulles || p.isTotal) return true;
+    return (p.netN || 0) !== 0 || (p.netN1 || 0) !== 0;
+  });
+
+  const resultatPostes = (etat?.postesResultat || []).filter((r) => {
+    if (!masquerNulles || r.isTotal) return true;
+    return (r.netN || 0) !== 0 || (r.netN1 || 0) !== 0;
+  });
+
+  const selectedNote = (etat?.notesAnnexes || []).find(
+    (n) => n.numeroNote === selectedNoteKey,
+  );
+
+  const renderNoteContent = (note: { numeroNote: string; libelleNote: string; contenuJson: any }) => {
+    const c = note.contenuJson || {};
+    if (Array.isArray(c.lignes)) {
+      return (
+        <div className="space-y-3">
+          {c.inventaireStock?.dateInventaire && (
+            <div className="rounded-lg bg-emerald-50 dark:bg-emerald-900/20 px-3 py-2 text-xs text-emerald-800 dark:text-emerald-200">
+              Inventaire physique validé (Module Stock) : <strong>{c.inventaireStock.dateInventaire}</strong> — Session{" "}
+              <span className="font-mono">{c.inventaireStock.numeroSession}</span>
+              {c.inventaireStock.entrepot ? ` (${c.inventaireStock.entrepot})` : ""}
+            </div>
+          )}
+          {c.echeances && (
+            <div className="rounded-lg bg-blue-50 dark:bg-blue-900/20 px-3 py-2 text-xs text-blue-800 dark:text-blue-200 flex flex-wrap gap-4">
+              <span>Échéances Factures Clients :</span>
+              <span>≤ 1 an : <strong>{formatAmount(c.echeances.unAnAuPlus)}</strong></span>
+              <span>1 à 2 ans : <strong>{formatAmount(c.echeances.unADeuxAns)}</strong></span>
+              <span>&gt; 2 ans : <strong>{formatAmount(c.echeances.plusDeDeuxAns)}</strong></span>
+            </div>
+          )}
+          {c.rapprochementBancaire?.dateDernierReleve && (
+            <div className="rounded-lg bg-indigo-50 dark:bg-indigo-900/20 px-3 py-2 text-xs text-indigo-800 dark:text-indigo-200">
+              Dernier relevé bancaire rapproché : <strong>{c.rapprochementBancaire.dateDernierReleve}</strong>
+              {c.rapprochementBancaire.journalLibelle ? ` (${c.rapprochementBancaire.journalLibelle})` : ""}
+            </div>
+          )}
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs">
+              <thead>
+                <tr className="border-b border-gray-200 dark:border-gray-700 text-gray-500 uppercase">
+                  <th className="py-2 pr-3">Libellé / Rubrique</th>
+                  {c.lignes[0]?.ouverture !== undefined ? (
+                    <>
+                      <th className="py-2 px-3 text-right">Ouverture</th>
+                      <th className="py-2 px-3 text-right">Augmentations</th>
+                      <th className="py-2 px-3 text-right">Diminutions</th>
+                      <th className="py-2 pl-3 text-right">Clôture N</th>
+                    </>
+                  ) : (
+                    <>
+                      <th className="py-2 px-3 text-right">Année N</th>
+                      <th className="py-2 px-3 text-right">Année N-1</th>
+                      {c.lignes[0]?.n2 !== undefined && (
+                        <>
+                          <th className="py-2 px-2 text-right">N-2</th>
+                          <th className="py-2 px-2 text-right">N-3</th>
+                          <th className="py-2 px-2 text-right">N-4</th>
+                        </>
+                      )}
+                      {c.lignes[0]?.variationPct !== undefined && (
+                        <th className="py-2 pl-3 text-right">Var. %</th>
+                      )}
+                    </>
+                  )}
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
+                {c.lignes.map((l: any, i: number) => (
+                  <tr key={i}>
+                    <td className="py-2 pr-3 font-medium text-gray-800 dark:text-gray-200">
+                      {l.libelle || l.designation || l.nom || l.ref}
+                    </td>
+                    {l.ouverture !== undefined ? (
+                      <>
+                        <td className="py-2 px-3 text-right font-mono">{formatAmount(l.ouverture)}</td>
+                        <td className="py-2 px-3 text-right font-mono">
+                          {formatAmount(l.acquisitions ?? l.dotations ?? 0)}
+                        </td>
+                        <td className="py-2 px-3 text-right font-mono">
+                          {formatAmount(l.cessions ?? l.diminutions ?? 0)}
+                        </td>
+                        <td className="py-2 pl-3 text-right font-mono font-semibold">{formatAmount(l.cloture)}</td>
+                      </>
+                    ) : (
+                      <>
+                        <td className="py-2 px-3 text-right font-mono font-semibold">
+                          {formatAmount(l.anneeN ?? l.montant ?? l.prixCession ?? 0)}
+                        </td>
+                        <td className="py-2 px-3 text-right font-mono text-gray-500">
+                          {formatAmount(l.anneeN1 ?? l.vnc ?? 0)}
+                        </td>
+                        {l.n2 !== undefined && (
+                          <>
+                            <td className="py-2 px-2 text-right font-mono text-gray-500">{formatAmount(l.n2)}</td>
+                            <td className="py-2 px-2 text-right font-mono text-gray-500">{formatAmount(l.n3)}</td>
+                            <td className="py-2 px-2 text-right font-mono text-gray-500">{formatAmount(l.n4)}</td>
+                          </>
+                        )}
+                        {l.variationPct !== undefined && (
+                          <td className="py-2 pl-3 text-right font-mono text-gray-500">
+                            {l.variationPct !== null ? `${l.variationPct}%` : "—"}
+                          </td>
+                        )}
+                      </>
+                    )}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      );
+    }
+
+    if (Array.isArray(c.indicateurs)) {
+      return (
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-xs">
+            <thead>
+              <tr className="border-b border-gray-200 dark:border-gray-700 text-gray-500 uppercase">
+                <th className="py-2 pr-3">Indicateur Financier (Note 34)</th>
+                <th className="py-2 px-3 text-right">Exercice N</th>
+                <th className="py-2 px-3 text-right">Exercice N-1</th>
+                <th className="py-2 pl-3 text-right">Var. %</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
+              {c.indicateurs.map((ind: any, idx: number) => (
+                <tr key={idx}>
+                  <td className="py-2 pr-3 font-medium text-gray-800 dark:text-gray-200">{ind.libelle}</td>
+                  <td className="py-2 px-3 text-right font-mono font-semibold">{formatAmount(ind.anneeN)}</td>
+                  <td className="py-2 px-3 text-right font-mono text-gray-500">{formatAmount(ind.anneeN1)}</td>
+                  <td className="py-2 pl-3 text-right font-mono text-gray-500">
+                    {ind.variationPct !== null ? `${ind.variationPct}%` : "—"}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      );
+    }
+
+    if (note.numeroNote === "Note 2") {
+      return (
+        <div className="space-y-3 text-xs text-gray-700 dark:text-gray-300">
+          <div className="rounded-lg bg-gray-50 dark:bg-gray-900/50 p-3">
+            <div className="font-semibold text-gray-900 dark:text-white mb-1">A - Déclaration de conformité au SYSCOHADA</div>
+            <p>{c.declarationConformite}</p>
+          </div>
+          <div className="rounded-lg bg-gray-50 dark:bg-gray-900/50 p-3">
+            <div className="font-semibold text-gray-900 dark:text-white mb-1">B - Règles et méthodes comptables</div>
+            <p>{c.reglesMethodes}</p>
+          </div>
+          <div className="rounded-lg bg-gray-50 dark:bg-gray-900/50 p-3">
+            <div className="font-semibold text-gray-900 dark:text-white mb-1">C - Dérogations aux postulats</div>
+            <p>{c.derogations}</p>
+          </div>
+        </div>
+      );
+    }
+
+    return (
+      <pre className="whitespace-pre-wrap rounded-lg bg-gray-50 p-3 text-xs text-gray-700 dark:bg-gray-900/60 dark:text-gray-300">
+        {JSON.stringify(c, null, 2)}
+      </pre>
+    );
+  };
+
   return (
     <div className="space-y-6">
-      {/* Title & Actions */}
+      {/* En-tête et contrôles */}
       <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-gray-900 dark:text-white">
-            États Financiers Annuels SYSCOHADA
+            États Financiers Annuels SYSCOHADA Révisé
           </h1>
           <p className="mt-1 text-sm text-gray-500">
-            Bilan, Compte de Résultat et Tableau des Flux de Trésorerie (AUDCIF / Bénin) (UC-17).
+            Conformité officielle AUDCIF : Système Normal (55 feuilles) &amp; Système Minimal de Trésorerie (9 feuilles).
           </p>
         </div>
-        <div className="flex items-center gap-3">
-          <select
+
+        <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+          <label className="inline-flex items-center gap-1.5 rounded-lg border border-gray-300 bg-white px-3 py-2 text-xs font-medium text-gray-700 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={masquerNulles}
+              onChange={(e) => setMasquerNulles(e.target.checked)}
+              className="rounded border-gray-300 text-brand-600 focus:ring-brand-500"
+            />
+            <span>Masquer lignes à 0</span>
+          </label>
+
+          <button
+            type="button"
+            onClick={handleExportExcelOfficiel}
+            disabled={!etat || isExportingExcel}
+            className="inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-medium text-white shadow-theme-xs hover:bg-emerald-500 disabled:opacity-50 transition"
+          >
+            {isExportingExcel
+              ? "Génération Excel..."
+              : `Exporter Excel officiel (${systeme === "SMT" ? "9 feuilles" : "55 feuilles"})`}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => selectedExercice && genererEtat(selectedExercice, "DEFINITIF")}
+            disabled={
+              !selectedExercice ||
+              isGenerating ||
+              exercices.find((e) => e.id === selectedExercice)?.statut === "OUVERT"
+            }
+            title="Disponible uniquement sur exercice CLÔTURÉ ou ARCHIVÉ (EF-067)"
+            className="inline-flex items-center justify-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white shadow-theme-xs hover:bg-brand-600 disabled:opacity-50 transition"
+          >
+            Édition Définitive
+          </button>
+
+          <Select2
             value={systeme}
             onChange={(e: any) => {
-              setSysteme(e.target.value);
-              if (selectedExercice) genererEtat(selectedExercice, "PROVISOIRE");
+              const nextSys = e.target.value as "SN" | "SMT";
+              setSysteme(nextSys);
+              if (selectedExercice) genererEtat(selectedExercice, "PROVISOIRE", nextSys);
             }}
             className="rounded-lg border border-gray-300 bg-white p-2 text-xs font-semibold text-gray-700 shadow-sm dark:border-gray-700 dark:bg-gray-800 dark:text-white"
           >
-            <option value="SN">Système Normal (SN)</option>
-            <option value="SMT">Système Minimal de Trésorerie (SMT)</option>
-          </select>
+            <option value="SN">Système Normal (SN - 55 feuilles)</option>
+            <option value="SMT">Système Minimal de Trésorerie (SMT - 9 feuilles)</option>
+          </Select2>
 
-          <select
+          <Select2
             value={selectedExercice}
-            onChange={(e) => {
+            onChange={(e: any) => {
               setSelectedExercice(e.target.value);
               genererEtat(e.target.value, "PROVISOIRE");
             }}
@@ -95,275 +383,502 @@ export const EtatsFinanciersView: React.FC = () => {
                 Exercice {ex.annee} ({ex.statut})
               </option>
             ))}
-          </select>
+          </Select2>
 
           <button
+            type="button"
             onClick={() => window.print()}
-            className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-xs font-semibold text-gray-700 shadow-sm hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300"
+            className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 shadow-theme-xs hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 transition"
           >
             Imprimer
           </button>
         </div>
       </div>
 
-      {/* Tabs (Bilan / Compte de Résultat / TFT) */}
+      {/* Fiche Identification Entité & Contrôles (EF-060 / EF-061 / EF-066) */}
+      {etat && (
+        <div className="grid grid-cols-1 gap-4 rounded-xl border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-800 dark:bg-gray-900/50 md:grid-cols-4">
+          <div>
+            <div className="text-[11px] uppercase tracking-wide text-gray-500">Désignation entité</div>
+            <div className="font-semibold text-sm text-gray-900 dark:text-white">{etat.entite?.nom || "—"}</div>
+            <div className="text-xs text-gray-500">
+              IFU: {etat.entite?.ifu || "Non renseigné"} {etat.entite?.rccm ? `• RCCM: ${etat.entite.rccm}` : ""}
+            </div>
+          </div>
+          <div>
+            <div className="text-[11px] uppercase tracking-wide text-gray-500">Exercice &amp; Durée</div>
+            <div className="font-semibold text-sm text-gray-900 dark:text-white">
+              Clos le {etat.entite?.exerciceClos || `31-12-${etat.annee}`}
+            </div>
+            <div className="text-xs text-gray-500">
+              Durée : {etat.entite?.dureeMois ?? 12} mois • Comparatif N-1 ({etat.anneeN1 ?? etat.annee - 1})
+            </div>
+          </div>
+          <div>
+            <div className="text-[11px] uppercase tracking-wide text-gray-500">Régime / Seuil CA</div>
+            <div className="font-semibold text-sm text-gray-900 dark:text-white">
+              {etat.systemeComptable} ({etat.feuillesOfficielCount ?? (etat.systemeComptable === "SMT" ? 9 : 55)} feuilles)
+            </div>
+            <div className="text-xs text-gray-500">
+              CA: {formatCurrency(etat.caExercice)} • Suggéré: <strong>{etat.systemeSuggere}</strong>
+            </div>
+          </div>
+          <div>
+            <div className="text-[11px] uppercase tracking-wide text-gray-500">Contrôle Bilan (EF-062)</div>
+            <div
+              className={`font-semibold text-sm ${
+                etat.bilan.equilibre ? "text-emerald-600 dark:text-emerald-400" : "text-rose-600"
+              }`}
+            >
+              {etat.bilan.equilibre
+                ? "Équilibré (Actif = Passif)"
+                : `Déséquilibre : ${formatCurrency(etat.bilan.ecart)}`}
+            </div>
+            <div className="text-xs text-gray-500">
+              Édition : <strong>{etat.typeEdition}</strong> • Modèle : {etat.modeleOfficielConfigure ? "Actif" : "Standard"}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Onglets */}
       <div className="border-b border-gray-200 dark:border-gray-800">
-        <nav className="flex space-x-6">
-          <button
-            onClick={() => setActiveTab("BILAN")}
-            className={`pb-3 text-sm font-semibold transition border-b-2 ${
-              activeTab === "BILAN"
-                ? "border-blue-600 text-blue-600 dark:border-blue-400 dark:text-blue-400"
-                : "border-transparent text-gray-500 hover:text-gray-700 dark:text-gray-400"
-            }`}
-          >
-            Bilan Synthétique (Actif & Passif)
-          </button>
-          <button
-            onClick={() => setActiveTab("RESULTAT")}
-            className={`pb-3 text-sm font-semibold transition border-b-2 ${
-              activeTab === "RESULTAT"
-                ? "border-blue-600 text-blue-600 dark:border-blue-400 dark:text-blue-400"
-                : "border-transparent text-gray-500 hover:text-gray-700 dark:text-gray-400"
-            }`}
-          >
-            Compte de Résultat (En Niveaux)
-          </button>
-          <button
-            onClick={() => setActiveTab("FLUX")}
-            className={`pb-3 text-sm font-semibold transition border-b-2 ${
-              activeTab === "FLUX"
-                ? "border-blue-600 text-blue-600 dark:border-blue-400 dark:text-blue-400"
-                : "border-transparent text-gray-500 hover:text-gray-700 dark:text-gray-400"
-            }`}
-          >
-            Tableau des Flux de Trésorerie (TFT)
-          </button>
+        <nav className="flex flex-wrap gap-6">
+          {[
+            { id: "BILAN", label: etat?.systemeComptable === "SMT" ? "Bilan SMT" : "Bilan SYSCOHADA (Actif / Passif)" },
+            { id: "RESULTAT", label: etat?.systemeComptable === "SMT" ? "Compte de Résultat SMT" : "Compte de Résultat (TA..XI)" },
+            { id: "FLUX", label: etat?.systemeComptable === "SMT" ? "Trésorerie, Créances & Dettes (SMT)" : "Tableau des Flux (TFT)" },
+            { id: "NOTES", label: `Notes Annexes (${etat?.notesAnnexes?.length ?? 0})` },
+            { id: "HISTORIQUE", label: `Historique (${historique.length})` },
+          ].map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setActiveTab(tab.id as any)}
+              className={`border-b-2 pb-3 text-sm font-medium transition ${
+                activeTab === tab.id
+                  ? "border-brand-600 text-brand-600 dark:border-brand-400 dark:text-brand-400"
+                  : "border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700"
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
         </nav>
       </div>
 
-      {/* Content */}
-      {isGenerating ? (
-        <div className="py-20 text-center">
-          <div className="inline-block h-8 w-8 animate-spin rounded-full border-4 border-blue-600 border-t-transparent" />
-          <p className="mt-2 text-xs text-gray-500">Agrégation des comptes SYSCOHADA...</p>
+      {isGenerating && (
+        <div className="rounded-xl border border-gray-200 bg-white p-10 text-center text-sm text-gray-500 dark:border-gray-800 dark:bg-gray-900">
+          Calcul SYSCOHADA des exercices N et N-1 en cours...
         </div>
-      ) : !etat ? (
-        <div className="rounded-xl border border-gray-200 bg-white p-12 text-center text-gray-400 dark:border-gray-800 dark:bg-gray-900">
-          Sélectionnez un exercice pour calculer les états financiers.
+      )}
+
+      {!isGenerating && etat && activeTab === "BILAN" && (
+        <>
+          {etat.systemeComptable === "SMT" && etat.smtData ? (
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+              <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900">
+                <h3 className="mb-3 text-sm font-bold text-gray-900 dark:text-white">BILAN SMT — ACTIF</h3>
+                <table className="w-full text-xs">
+                  <thead>
+                    <tr className="border-b border-gray-200 dark:border-gray-700 text-gray-500">
+                      <th className="py-2 text-left">Rubrique</th>
+                      <th className="py-2 text-center">Note</th>
+                      <th className="py-2 text-right">Exercice N</th>
+                      <th className="py-2 text-right">Exercice N-1</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
+                    {etat.smtData.bilan.actif.map((row) => (
+                      <tr key={row.code} className={row.isTotal ? "bg-gray-50 dark:bg-gray-800/70 font-bold" : ""}>
+                        <td className="py-2 pr-2">{row.libelle}</td>
+                        <td className="py-2 text-center text-gray-400">{row.noteRef || ""}</td>
+                        <td className="py-2 text-right font-mono">{formatAmount(row.netN)}</td>
+                        <td className="py-2 text-right font-mono text-gray-500">{formatAmount(row.netN1)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+
+              <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900">
+                <h3 className="mb-3 text-sm font-bold text-gray-900 dark:text-white">BILAN SMT — PASSIF</h3>
+                <table className="w-full text-xs">
+                  <thead>
+                    <tr className="border-b border-gray-200 dark:border-gray-700 text-gray-500">
+                      <th className="py-2 text-left">Rubrique</th>
+                      <th className="py-2 text-center">Note</th>
+                      <th className="py-2 text-right">Exercice N</th>
+                      <th className="py-2 text-right">Exercice N-1</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
+                    {etat.smtData.bilan.passif.map((row) => (
+                      <tr key={row.code} className={row.isTotal ? "bg-gray-50 dark:bg-gray-800/70 font-bold" : ""}>
+                        <td className="py-2 pr-2">{row.libelle}</td>
+                        <td className="py-2 text-center text-gray-400">{row.noteRef || ""}</td>
+                        <td className="py-2 text-right font-mono">{formatAmount(row.netN)}</td>
+                        <td className="py-2 text-right font-mono text-gray-500">{formatAmount(row.netN1)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
+              {/* ACTIF SN */}
+              <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900 overflow-x-auto">
+                <h3 className="mb-3 text-sm font-bold text-gray-900 dark:text-white">
+                  BILAN ACTIF ({etat.annee} / {etat.anneeN1 ?? etat.annee - 1})
+                </h3>
+                <table className="w-full text-xs">
+                  <thead>
+                    <tr className="border-b border-gray-200 dark:border-gray-700 text-gray-500">
+                      <th className="py-2 pr-2 text-left">Réf.</th>
+                      <th className="py-2 pr-2 text-left">ACTIF</th>
+                      <th className="py-2 px-1 text-center">Note</th>
+                      <th className="py-2 px-2 text-right">Brut N</th>
+                      <th className="py-2 px-2 text-right">Amort/Prov</th>
+                      <th className="py-2 px-2 text-right">Net N</th>
+                      <th className="py-2 pl-2 text-right">Net N-1</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
+                    {actifPostes.map((p) => (
+                      <tr
+                        key={p.ref}
+                        className={
+                          p.isTotal
+                            ? "bg-brand-50/70 dark:bg-brand-900/20 font-bold text-gray-900 dark:text-white"
+                            : p.isSectionHeader
+                              ? "bg-gray-50 dark:bg-gray-800/50 font-semibold"
+                              : ""
+                        }
+                      >
+                        <td className="py-1.5 pr-2 font-mono text-gray-500">{p.ref}</td>
+                        <td className="py-1.5 pr-2">{p.libelle}</td>
+                        <td className="py-1.5 px-1 text-center text-gray-400">{p.noteRef || ""}</td>
+                        <td className="py-1.5 px-2 text-right font-mono">{formatAmount(p.brutN)}</td>
+                        <td className="py-1.5 px-2 text-right font-mono text-gray-500">{formatAmount(p.amortProvN)}</td>
+                        <td className="py-1.5 px-2 text-right font-mono font-semibold">{formatAmount(p.netN)}</td>
+                        <td className="py-1.5 pl-2 text-right font-mono text-gray-500">{formatAmount(p.netN1)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+
+              {/* PASSIF SN */}
+              <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900 overflow-x-auto">
+                <h3 className="mb-3 text-sm font-bold text-gray-900 dark:text-white">
+                  BILAN PASSIF ({etat.annee} / {etat.anneeN1 ?? etat.annee - 1})
+                </h3>
+                <table className="w-full text-xs">
+                  <thead>
+                    <tr className="border-b border-gray-200 dark:border-gray-700 text-gray-500">
+                      <th className="py-2 pr-2 text-left">Réf.</th>
+                      <th className="py-2 pr-2 text-left">PASSIF</th>
+                      <th className="py-2 px-1 text-center">Note</th>
+                      <th className="py-2 px-2 text-right">Net N</th>
+                      <th className="py-2 pl-2 text-right">Net N-1</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
+                    {passifPostes.map((p) => (
+                      <tr
+                        key={p.ref}
+                        className={
+                          p.isTotal
+                            ? "bg-brand-50/70 dark:bg-brand-900/20 font-bold text-gray-900 dark:text-white"
+                            : ""
+                        }
+                      >
+                        <td className="py-1.5 pr-2 font-mono text-gray-500">{p.ref}</td>
+                        <td className="py-1.5 pr-2">{p.libelle}</td>
+                        <td className="py-1.5 px-1 text-center text-gray-400">{p.noteRef || ""}</td>
+                        <td className="py-1.5 px-2 text-right font-mono font-semibold">{formatAmount(p.netN)}</td>
+                        <td className="py-1.5 pl-2 text-right font-mono text-gray-500">{formatAmount(p.netN1)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+        </>
+      )}
+
+      {!isGenerating && etat && activeTab === "RESULTAT" && (
+        <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900 overflow-x-auto">
+          {etat.systemeComptable === "SMT" && etat.smtData ? (
+            <>
+              <h3 className="mb-3 text-sm font-bold text-gray-900 dark:text-white">
+                COMPTE DE RÉSULTAT SMT (Recettes / Dépenses &amp; Résultat G)
+              </h3>
+              <table className="w-full text-xs">
+                <thead>
+                  <tr className="border-b border-gray-200 dark:border-gray-700 text-gray-500">
+                    <th className="py-2 text-left">Rubriques</th>
+                    <th className="py-2 px-2 text-center">Réf / Note</th>
+                    <th className="py-2 px-3 text-right">Exercice N</th>
+                    <th className="py-2 pl-3 text-right">Exercice N-1</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
+                  {etat.smtData.resultat.lignes.map((r) => (
+                    <tr key={r.code} className={r.isTotal ? "bg-brand-50/60 dark:bg-brand-900/20 font-bold" : ""}>
+                      <td className="py-2 pr-3">{r.libelle}</td>
+                      <td className="py-2 px-2 text-center text-gray-500">{r.noteRef || ""}</td>
+                      <td className="py-2 px-3 text-right font-mono">{formatAmount(r.montantN)}</td>
+                      <td className="py-2 pl-3 text-right font-mono text-gray-500">{formatAmount(r.montantN1)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </>
+          ) : (
+            <>
+              <h3 className="mb-3 text-sm font-bold text-gray-900 dark:text-white">
+                COMPTE DE RÉSULTAT SYSCOHADA RÉVISÉ (TA → XI)
+              </h3>
+              <table className="w-full text-xs">
+                <thead>
+                  <tr className="border-b border-gray-200 dark:border-gray-700 text-gray-500">
+                    <th className="py-2 pr-2 text-left">Réf.</th>
+                    <th className="py-2 pr-2 text-left">LIBELLÉS</th>
+                    <th className="py-2 px-2 text-center">Signe</th>
+                    <th className="py-2 px-2 text-center">Note</th>
+                    <th className="py-2 px-3 text-right">Net N ({etat.annee})</th>
+                    <th className="py-2 pl-3 text-right">Net N-1 ({etat.anneeN1 ?? etat.annee - 1})</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
+                  {resultatPostes.map((r) => (
+                    <tr
+                      key={r.code}
+                      className={
+                        r.isTotal
+                          ? "bg-brand-50/70 dark:bg-brand-900/20 font-bold text-gray-900 dark:text-white"
+                          : ""
+                      }
+                    >
+                      <td className="py-1.5 pr-2 font-mono text-gray-500">{r.refExcel || r.code}</td>
+                      <td className="py-1.5 pr-2">{r.libelle}</td>
+                      <td className="py-1.5 px-2 text-center font-mono text-gray-500">{r.signe}</td>
+                      <td className="py-1.5 px-2 text-center text-gray-400">{r.noteRef || ""}</td>
+                      <td className="py-1.5 px-3 text-right font-mono">{formatAmount(r.netN)}</td>
+                      <td className="py-1.5 pl-3 text-right font-mono text-gray-500">{formatAmount(r.netN1)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </>
+          )}
         </div>
-      ) : (
+      )}
+
+      {!isGenerating && etat && activeTab === "FLUX" && (
         <div className="space-y-6">
-          {/* TAB 1: BILAN */}
-          {activeTab === "BILAN" && (
-            <div className="space-y-4">
-              {/* Equilibrium check banner */}
-              <div
-                className={`flex items-center justify-between rounded-xl border p-4 text-xs font-semibold ${
-                  etat.bilan.equilibre
-                    ? "border-emerald-200 bg-emerald-50 text-emerald-900 dark:border-emerald-900/60 dark:bg-emerald-950/30 dark:text-emerald-300"
-                    : "border-rose-200 bg-rose-50 text-rose-900 dark:border-rose-900/60 dark:bg-rose-950/30 dark:text-rose-300"
-                }`}
-              >
-                <span>
-                  {etat.bilan.equilibre
-                    ? "✓ Règle EF-062 respectée : Équilibre parfait du bilan (Total Actif = Total Passif)."
-                    : `⚠ Alerte déséquilibre du bilan : Écart de ${formatCurrency(etat.bilan.ecart)}`}
-                </span>
-                <span className="font-mono">
-                  Total Bilan : {formatCurrency(etat.bilan.actif.totalActif)}
-                </span>
+          {etat.systemeComptable === "SMT" && etat.smtData ? (
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+              <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900 overflow-x-auto">
+                <h3 className="mb-3 text-sm font-bold text-gray-900 dark:text-white">
+                  Journal de Trésorerie SMT (Note 4)
+                </h3>
+                <div className="mb-3 flex justify-between text-xs text-gray-600 dark:text-gray-300">
+                  <span>Report à nouveau : <strong>{formatCurrency(etat.smtData.note4Tresorerie.reportANouveau)}</strong></span>
+                  <span>Solde à reporter : <strong>{formatCurrency(etat.smtData.note4Tresorerie.soldeAReporter)}</strong></span>
+                </div>
+                <table className="w-full text-xs">
+                  <thead>
+                    <tr className="border-b border-gray-200 dark:border-gray-700 text-gray-500">
+                      <th className="py-1.5 text-left">Date</th>
+                      <th className="py-1.5 text-left">Libellé</th>
+                      <th className="py-1.5 text-right">Recettes</th>
+                      <th className="py-1.5 text-right">Dépenses</th>
+                      <th className="py-1.5 text-right">Solde</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
+                    {etat.smtData.note4Tresorerie.lignes.length === 0 ? (
+                      <tr><td colSpan={5} className="py-4 text-center text-gray-400">Aucun mouvement de trésorerie saisi</td></tr>
+                    ) : (
+                      etat.smtData.note4Tresorerie.lignes.map((l, idx) => (
+                        <tr key={idx}>
+                          <td className="py-1.5">{l.date}</td>
+                          <td className="py-1.5">{l.libelle}</td>
+                          <td className="py-1.5 text-right font-mono text-emerald-600">{formatAmount(l.recette)}</td>
+                          <td className="py-1.5 text-right font-mono text-rose-600">{formatAmount(l.depense)}</td>
+                          <td className="py-1.5 text-right font-mono font-semibold">{formatAmount(l.solde)}</td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
               </div>
 
-              {/* Bilan 2 colonnes Actif / Passif */}
-              <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-                {/* ACTIF */}
-                <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900">
-                  <div className="border-b border-gray-200 bg-blue-50/70 p-4 font-bold text-blue-950 dark:border-gray-800 dark:bg-blue-950/40 dark:text-blue-300">
-                    ACTIF (Emplois)
-                  </div>
-                  <div className="p-4 space-y-3 font-mono text-xs">
-                    <div className="flex justify-between py-2 border-b border-gray-100 dark:border-gray-800">
-                      <span className="text-gray-700 dark:text-gray-300 font-sans">
-                        Actif Immobilisé (Classe 2 nette)
-                      </span>
-                      <span className="font-bold text-gray-900 dark:text-white">
-                        {formatCurrency(etat.bilan.actif.actifImmobilise)}
-                      </span>
-                    </div>
-                    <div className="flex justify-between py-2 border-b border-gray-100 dark:border-gray-800">
-                      <span className="text-gray-700 dark:text-gray-300 font-sans">
-                        Actif Circulant (Stocks 3 + Créances 4)
-                      </span>
-                      <span className="font-bold text-gray-900 dark:text-white">
-                        {formatCurrency(etat.bilan.actif.actifCirculant)}
-                      </span>
-                    </div>
-                    <div className="flex justify-between py-2 border-b border-gray-100 dark:border-gray-800">
-                      <span className="text-gray-700 dark:text-gray-300 font-sans">
-                        Trésorerie Actif (Banque 521 + Caisse 531)
-                      </span>
-                      <span className="font-bold text-gray-900 dark:text-white">
-                        {formatCurrency(etat.bilan.actif.tresorerieActif)}
-                      </span>
-                    </div>
-                    <div className="flex justify-between pt-3 text-sm font-bold text-blue-600 dark:text-blue-400">
-                      <span className="font-sans">TOTAL ACTIF</span>
-                      <span>{formatCurrency(etat.bilan.actif.totalActif)}</span>
-                    </div>
-                  </div>
-                </div>
-
-                {/* PASSIF */}
-                <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900">
-                  <div className="border-b border-gray-200 bg-purple-50/70 p-4 font-bold text-purple-950 dark:border-gray-800 dark:bg-purple-950/40 dark:text-purple-300">
-                    PASSIF (Ressources)
-                  </div>
-                  <div className="p-4 space-y-3 font-mono text-xs">
-                    <div className="flex justify-between py-2 border-b border-gray-100 dark:border-gray-800">
-                      <span className="text-gray-700 dark:text-gray-300 font-sans">
-                        Capitaux Propres & Résultat Net (10 à 14)
-                      </span>
-                      <span className="font-bold text-gray-900 dark:text-white">
-                        {formatCurrency(etat.bilan.passif.capitauxPropres)}
-                      </span>
-                    </div>
-                    <div className="flex justify-between py-2 border-b border-gray-100 dark:border-gray-800">
-                      <span className="text-gray-700 dark:text-gray-300 font-sans">
-                        Dettes Financières (Emprunts 16 à 18)
-                      </span>
-                      <span className="font-bold text-gray-900 dark:text-white">
-                        {formatCurrency(etat.bilan.passif.dettesFinancieres)}
-                      </span>
-                    </div>
-                    <div className="flex justify-between py-2 border-b border-gray-100 dark:border-gray-800">
-                      <span className="text-gray-700 dark:text-gray-300 font-sans">
-                        Passif Circulant (Dettes Fournisseurs & Fiscales 4)
-                      </span>
-                      <span className="font-bold text-gray-900 dark:text-white">
-                        {formatCurrency(etat.bilan.passif.passifCirculant)}
-                      </span>
-                    </div>
-                    <div className="flex justify-between py-2 border-b border-gray-100 dark:border-gray-800">
-                      <span className="text-gray-700 dark:text-gray-300 font-sans">
-                        Trésorerie Passif (Découverts bancaires 56)
-                      </span>
-                      <span className="font-bold text-gray-900 dark:text-white">
-                        {formatCurrency(etat.bilan.passif.tresoreriePassif)}
-                      </span>
-                    </div>
-                    <div className="flex justify-between pt-3 text-sm font-bold text-purple-600 dark:text-purple-400">
-                      <span className="font-sans">TOTAL PASSIF</span>
-                      <span>{formatCurrency(etat.bilan.passif.totalPassif)}</span>
-                    </div>
-                  </div>
-                </div>
+              <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900 overflow-x-auto">
+                <h3 className="mb-3 text-sm font-bold text-gray-900 dark:text-white">
+                  Suivi des Créances Impayées (SMT)
+                </h3>
+                <table className="w-full text-xs">
+                  <thead>
+                    <tr className="border-b border-gray-200 dark:border-gray-700 text-gray-500">
+                      <th className="py-1.5 text-left">Date</th>
+                      <th className="py-1.5 text-left">N° Facture</th>
+                      <th className="py-1.5 text-left">Client</th>
+                      <th className="py-1.5 text-right">Montant</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
+                    {etat.smtData.creancesImpayees.length === 0 ? (
+                      <tr><td colSpan={4} className="py-4 text-center text-gray-400">Aucune créance impayée</td></tr>
+                    ) : (
+                      etat.smtData.creancesImpayees.map((c, idx) => (
+                        <tr key={idx}>
+                          <td className="py-1.5">{c.date}</td>
+                          <td className="py-1.5 font-mono">{c.numeroFacture}</td>
+                          <td className="py-1.5">{c.client}</td>
+                          <td className="py-1.5 text-right font-mono font-semibold">{formatAmount(c.montant)}</td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
               </div>
             </div>
-          )}
-
-          {/* TAB 2: COMPTE DE RÉSULTAT */}
-          {activeTab === "RESULTAT" && (
-            <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900">
-              <div className="border-b border-gray-200 bg-gray-50/80 p-4 font-bold text-gray-900 dark:border-gray-800 dark:bg-gray-800/60 dark:text-white">
-                Compte de Résultat SYSCOHADA en Niveaux d'Activité
-              </div>
-              <div className="p-5 space-y-4 font-mono text-xs">
-                {/* Exploitation */}
-                <div className="rounded-lg bg-gray-50 p-4 dark:bg-gray-800/40 space-y-2">
-                  <div className="flex justify-between font-semibold text-gray-800 dark:text-gray-200">
-                    <span className="font-sans">Produits d'Exploitation (Classe 70 à 75)</span>
-                    <span className="text-blue-600 dark:text-blue-400 font-bold">
-                      {formatCurrency(etat.compteResultat.produitsExploitation)}
-                    </span>
-                  </div>
-                  <div className="flex justify-between text-gray-600 dark:text-gray-400">
-                    <span className="font-sans">Charges d'Exploitation (Classe 60 à 65)</span>
-                    <span>{formatCurrency(etat.compteResultat.chargesExploitation)}</span>
-                  </div>
-                  <div className="flex justify-between pt-2 border-t border-gray-200 dark:border-gray-700 font-bold text-sm">
-                    <span className="font-sans">Résultat d'Exploitation</span>
-                    <span className={etat.compteResultat.resultatExploitation >= 0 ? "text-emerald-600" : "text-rose-600"}>
-                      {formatCurrency(etat.compteResultat.resultatExploitation)}
-                    </span>
-                  </div>
-                </div>
-
-                {/* Financier */}
-                <div className="rounded-lg bg-gray-50 p-4 dark:bg-gray-800/40 space-y-2">
-                  <div className="flex justify-between text-gray-700 dark:text-gray-300">
-                    <span className="font-sans">Produits Financiers (77)</span>
-                    <span>{formatCurrency(etat.compteResultat.produitsFinanciers)}</span>
-                  </div>
-                  <div className="flex justify-between text-gray-600 dark:text-gray-400">
-                    <span className="font-sans">Charges Financières (67)</span>
-                    <span>{formatCurrency(etat.compteResultat.chargesFinancieres)}</span>
-                  </div>
-                  <div className="flex justify-between pt-2 border-t border-gray-200 dark:border-gray-700 font-bold text-sm">
-                    <span className="font-sans">Résultat Financier</span>
-                    <span className={etat.compteResultat.resultatFinancier >= 0 ? "text-emerald-600" : "text-rose-600"}>
-                      {formatCurrency(etat.compteResultat.resultatFinancier)}
-                    </span>
-                  </div>
-                </div>
-
-                {/* Activités Ordinaires */}
-                <div className="flex justify-between px-4 py-3 rounded-lg bg-blue-50/50 font-bold text-sm text-blue-950 dark:bg-blue-950/30 dark:text-blue-300">
-                  <span className="font-sans">Résultat des Activités Ordinaires (RAO)</span>
-                  <span>{formatCurrency(etat.compteResultat.resultatActivitesOrdinaires)}</span>
-                </div>
-
-                {/* HAO & Impôts */}
-                <div className="rounded-lg bg-gray-50 p-4 dark:bg-gray-800/40 space-y-2">
-                  <div className="flex justify-between text-gray-600 dark:text-gray-400">
-                    <span className="font-sans">Résultat Hors Activités Ordinaires (HAO 8)</span>
-                    <span>{formatCurrency(etat.compteResultat.resultatHao)}</span>
-                  </div>
-                  <div className="flex justify-between text-rose-600 dark:text-rose-400">
-                    <span className="font-sans">Impôts sur le Résultat (Compte 695 / M7)</span>
-                    <span>- {formatCurrency(etat.compteResultat.impotSurResultat)}</span>
-                  </div>
-                </div>
-
-                {/* RÉSULTAT NET DÉFINITIF */}
-                <div className="flex justify-between p-4 rounded-xl bg-gradient-to-r from-blue-900 to-indigo-900 text-white font-bold text-base shadow-md">
-                  <span className="font-sans">RÉSULTAT NET DE L'EXERCICE</span>
-                  <span>{formatCurrency(etat.compteResultat.resultatNet)}</span>
-                </div>
-              </div>
+          ) : (
+            <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900 overflow-x-auto">
+              <h3 className="mb-3 text-sm font-bold text-gray-900 dark:text-white">
+                TABLEAU DES FLUX DE TRÉSORERIE SYSCOHADA (ZA → ZH)
+              </h3>
+              <table className="w-full text-xs">
+                <thead>
+                  <tr className="border-b border-gray-200 dark:border-gray-700 text-gray-500">
+                    <th className="py-2 pr-2 text-left">Réf.</th>
+                    <th className="py-2 pr-2 text-left">LIBELLÉS</th>
+                    <th className="py-2 px-3 text-right">Exercice N</th>
+                    <th className="py-2 pl-3 text-right">Exercice N-1</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
+                  {(etat.postesTft || []).map((t) => (
+                    <tr
+                      key={t.ref}
+                      className={
+                        t.isTotal
+                          ? "bg-brand-50/70 dark:bg-brand-900/20 font-bold"
+                          : t.isHeader
+                            ? "bg-gray-50 dark:bg-gray-800/50 font-semibold"
+                            : ""
+                      }
+                    >
+                      <td className="py-1.5 pr-2 font-mono text-gray-500">{t.ref}</td>
+                      <td className="py-1.5 pr-2">{t.libelle}</td>
+                      <td className="py-1.5 px-3 text-right font-mono">{formatAmount(t.montantN)}</td>
+                      <td className="py-1.5 pl-3 text-right font-mono text-gray-500">{formatAmount(t.montantN1)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
           )}
+        </div>
+      )}
 
-          {/* TAB 3: TFT */}
-          {activeTab === "FLUX" && (
-            <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900 p-5">
-              <h2 className="text-base font-bold text-gray-900 dark:text-white pb-3 border-b border-gray-200 dark:border-gray-800">
-                Tableau des Flux de Trésorerie SYSCOHADA (TFT)
-              </h2>
-              <div className="mt-4 space-y-3 font-mono text-xs">
-                <div className="flex justify-between py-2 border-b border-gray-100 dark:border-gray-800">
-                  <span className="font-sans text-gray-700 dark:text-gray-300">
-                    Trésorerie Nette au 1er Janvier (Début d'exercice)
-                  </span>
-                  <span className="font-bold text-gray-900 dark:text-white">
-                    {formatCurrency(etat.fluxTresorerie.tresorerieNetteDebut)}
-                  </span>
-                </div>
-                <div className="flex justify-between py-2 border-b border-gray-100 dark:border-gray-800">
-                  <span className="font-sans text-gray-700 dark:text-gray-300">
-                    Flux Net de Trésorerie généré par l'activité
-                  </span>
-                  <span className="font-bold text-blue-600 dark:text-blue-400">
-                    {formatCurrency(etat.fluxTresorerie.variationTresorerie)}
-                  </span>
-                </div>
-                <div className="flex justify-between pt-3 text-sm font-bold text-emerald-600 dark:text-emerald-400">
-                  <span className="font-sans">Trésorerie Nette au 31 Décembre (Fin d'exercice)</span>
-                  <span>{formatCurrency(etat.fluxTresorerie.tresorerieNetteFin)}</span>
-                </div>
-              </div>
+      {!isGenerating && etat && activeTab === "NOTES" && (
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+          {/* Sommaire des Notes (Liste des notes A / N/A) */}
+          <div className="lg:col-span-5 rounded-xl border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-800 dark:bg-gray-900 max-h-[620px] overflow-y-auto">
+            <h3 className="mb-3 text-sm font-bold text-gray-900 dark:text-white">
+              Liste officielle des Notes ({etat.listeNotes?.length ?? etat.notesAnnexes?.length ?? 0})
+            </h3>
+            <div className="divide-y divide-gray-100 dark:divide-gray-800">
+              {(etat.listeNotes || []).map((n) => {
+                const active = selectedNoteKey === n.numeroNote;
+                return (
+                  <button
+                    key={n.numeroNote}
+                    type="button"
+                    onClick={() => setSelectedNoteKey(n.numeroNote)}
+                    className={`flex w-full items-center justify-between gap-2 px-2 py-2 text-left text-xs rounded transition ${
+                      active
+                        ? "bg-brand-50 text-brand-700 font-semibold dark:bg-brand-900/30 dark:text-brand-300"
+                        : "hover:bg-gray-50 dark:hover:bg-gray-800/50"
+                    }`}
+                  >
+                    <span className="truncate">
+                      <span className="font-mono font-semibold mr-2">{n.numeroNote}</span>
+                      {n.libelleNote}
+                    </span>
+                    <span
+                      className={`shrink-0 rounded px-2 py-0.5 text-[10px] font-bold ${
+                        n.applicable
+                          ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300"
+                          : "bg-gray-100 text-gray-500 dark:bg-gray-800 dark:text-gray-400"
+                      }`}
+                    >
+                      {n.applicable ? "A" : "N/A"}
+                    </span>
+                  </button>
+                );
+              })}
             </div>
-          )}
+          </div>
+
+          {/* Détail de la Note sélectionnée */}
+          <div className="lg:col-span-7 rounded-xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900">
+            {selectedNote ? (
+              <div className="space-y-4">
+                <div className="border-b border-gray-100 dark:border-gray-800 pb-3">
+                  <div className="text-xs font-mono uppercase text-brand-600">{selectedNote.numeroNote}</div>
+                  <h3 className="text-base font-bold text-gray-900 dark:text-white">{selectedNote.libelleNote}</h3>
+                </div>
+                {renderNoteContent(selectedNote)}
+              </div>
+            ) : (
+              <div className="py-12 text-center text-sm text-gray-500">
+                Sélectionnez une note annexe dans la liste pour afficher son détail.
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {!isGenerating && activeTab === "HISTORIQUE" && (
+        <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900 overflow-x-auto">
+          <h3 className="mb-3 text-sm font-bold text-gray-900 dark:text-white">
+            Historique des éditions conservées (EF-065)
+          </h3>
+          <table className="w-full text-xs">
+            <thead>
+              <tr className="border-b border-gray-200 dark:border-gray-700 text-gray-500">
+                <th className="py-2 text-left">Date génération</th>
+                <th className="py-2 text-left">Système</th>
+                <th className="py-2 text-left">Édition</th>
+                <th className="py-2 text-right">Total Actif</th>
+                <th className="py-2 text-right">Total Passif</th>
+                <th className="py-2 text-right">Notes</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
+              {historique.length === 0 ? (
+                <tr><td colSpan={6} className="py-6 text-center text-gray-400">Aucune édition archivée pour cet exercice</td></tr>
+              ) : (
+                historique.map((h) => (
+                  <tr key={h.id}>
+                    <td className="py-2">{new Date(h.genereLe).toLocaleString("fr-FR")}</td>
+                    <td className="py-2 font-semibold">{h.systemeComptable}</td>
+                    <td className="py-2">{h.typeEdition}</td>
+                    <td className="py-2 text-right font-mono">{formatCurrency(Number(h.totalActif))}</td>
+                    <td className="py-2 text-right font-mono">{formatCurrency(Number(h.totalPassif))}</td>
+                    <td className="py-2 text-right">{h.notesAnnexes?.length ?? 0}</td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
         </div>
       )}
     </div>

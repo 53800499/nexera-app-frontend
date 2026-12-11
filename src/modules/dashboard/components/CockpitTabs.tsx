@@ -1,5 +1,6 @@
 "use client";
 
+import { Layers, LayoutGrid, Scale, TrendingUp } from "lucide-react";
 import React from "react";
 
 export type CockpitTabKey = "overview" | "commercial" | "finance" | "operations";
@@ -32,14 +33,7 @@ export function CockpitTabs({
       label: "Vue 360° Exécutive",
       description: "Synthèse générale et signaux vitaux",
       icon: (
-        <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth={2}
-            d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"
-          />
-        </svg>
+        <LayoutGrid className="h-4 w-4" aria-hidden="true" />
       ),
     },
     {
@@ -47,14 +41,7 @@ export function CockpitTabs({
       label: "Commercial & Ventes",
       description: "Chiffre d'affaires, devis & clients",
       icon: (
-        <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth={2}
-            d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"
-          />
-        </svg>
+        <TrendingUp className="h-4 w-4" aria-hidden="true" />
       ),
       badge: badgeCounts?.overdueInvoices,
       badgeColor: "bg-red-500 text-white",
@@ -64,14 +51,7 @@ export function CockpitTabs({
       label: "Finance & SYSCOHADA",
       description: "Comptabilité, TVA & Réglementation",
       icon: (
-        <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth={2}
-            d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3"
-          />
-        </svg>
+        <Scale className="h-4 w-4" aria-hidden="true" />
       ),
       badge: badgeCounts?.pendingEcritures,
       badgeColor: "bg-indigo-500 text-white",
@@ -81,14 +61,7 @@ export function CockpitTabs({
       label: "Opérations, Stock & Équipe",
       description: "Niveaux de stocks, Paie RH & Frais",
       icon: (
-        <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth={2}
-            d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"
-          />
-        </svg>
+        <Layers className="h-4 w-4" aria-hidden="true" />
       ),
       badge: badgeCounts?.stockAlerts,
       badgeColor: "bg-amber-500 text-white",

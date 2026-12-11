@@ -14,6 +14,7 @@ import {
   TaskIcon,
   UserIcon,
 } from "@/icons";
+import { Activity, Building2, Server, Shield } from "lucide-react";
 import { TaxBadgeIcon } from "@/modules/fiscalite";
 import type { NavIconKey } from "./types";
 
@@ -31,4 +32,8 @@ export const NAV_ICONS: Record<NavIconKey, React.ReactNode> = {
   user: <UserIcon />,
   lock: <LockIcon />,
   tax: <TaxBadgeIcon />,
+  shield: <Shield className="size-5" />,
+  server: <Server className="size-5" />,
+  building: <Building2 className="size-5" />,
+  activity: <Activity className="size-5" />,
 };

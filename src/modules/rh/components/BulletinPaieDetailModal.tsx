@@ -7,7 +7,7 @@ import type { RhBulletinPaie } from "../types/rh.types";
 import { useBulletinPdf } from "../pdf/useBulletinPdf";
 import { DownloadIcon, EyeIcon } from "@/icons";
 import { formatPayslipStatus, formatPaymentMethod } from "../utils/rhFormatters";
-import { ErrorState } from "@/shared/components/feedback";
+import { ErrorState, LoadingBlock, Spinner } from "@/shared/components/feedback";
 
 interface Props {
   bulletinId: string | null;
@@ -91,9 +91,7 @@ export const BulletinPaieDetailModal: React.FC<Props> = ({
       className="max-w-4xl p-6 print:p-0 print:max-w-none"
     >
       {loading ? (
-        <div className="flex h-64 items-center justify-center">
-          <div className="h-8 w-8 animate-spin rounded-full border-4 border-brand-500 border-t-transparent" />
-        </div>
+        <LoadingBlock bare size="md" label="Chargement en cours" className="min-h-[256px]" />
       ) : error ? (
         <div className="py-6 space-y-4">
           <ErrorState
@@ -105,7 +103,7 @@ export const BulletinPaieDetailModal: React.FC<Props> = ({
             <button
               type="button"
               onClick={onClose}
-              className="rounded-xl border border-gray-300 px-4 py-2 text-xs font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
+              className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800 transition shadow-theme-xs"
             >
               Fermer
             </button>
@@ -139,7 +137,7 @@ export const BulletinPaieDetailModal: React.FC<Props> = ({
                 type="button"
                 onClick={handleOpenPdf}
                 disabled={isExporting}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-gray-200 bg-white px-3.5 py-2 text-xs font-semibold text-gray-700 shadow-2xs hover:bg-gray-50 disabled:opacity-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-750 transition-all active:scale-[0.98]"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 shadow-theme-xs hover:bg-gray-50 disabled:opacity-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-750 transition-all active:scale-[0.98] justify-center"
               >
                 <EyeIcon className="h-5 w-5 shrink-0" />
                 <span>Aperçu PDF</span>
@@ -149,10 +147,10 @@ export const BulletinPaieDetailModal: React.FC<Props> = ({
                 type="button"
                 onClick={handleDownloadPdf}
                 disabled={isExporting}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-brand-500 px-4 py-2 text-xs font-semibold text-white shadow-xs hover:bg-brand-600 disabled:opacity-50 transition-all active:scale-[0.98]"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white shadow-theme-xs hover:bg-brand-600 disabled:opacity-50 transition-all active:scale-[0.98] justify-center"
               >
                 {isExporting ? (
-                  <div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
+                  <Spinner size="xs" variant="white" />
                 ) : (
                   <DownloadIcon className="h-6 w-6 shrink-0" />
                 )}
@@ -162,7 +160,7 @@ export const BulletinPaieDetailModal: React.FC<Props> = ({
               <button
                 type="button"
                 onClick={onClose}
-                className="rounded-xl border border-gray-300 px-3 py-2 text-xs font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800 transition-colors"
+                className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800 transition-colors shadow-theme-xs"
               >
                 Fermer
               </button>

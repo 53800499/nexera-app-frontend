@@ -13,7 +13,11 @@ export type NavIconKey =
   | "plug"
   | "user"
   | "lock"
-  | "tax";
+  | "tax"
+  | "shield"
+  | "server"
+  | "building"
+  | "activity";
 
 export type NavItemConfig<T = NavPermissions> = {
   id: string;
@@ -21,6 +25,7 @@ export type NavItemConfig<T = NavPermissions> = {
   iconKey: NavIconKey;
   path: string;
   canAccess: (permissions: T) => boolean;
+  badge?: string;
   subItems?: Array<{
     name: string;
     path: string;
@@ -67,6 +72,7 @@ export type ResolvedNavItem = {
   name: string;
   icon: ReactNode;
   path: string;
+  badge?: string;
   subItems?: Array<{ name: string; path: string }>;
 };
 

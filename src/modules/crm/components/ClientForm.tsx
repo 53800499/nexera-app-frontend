@@ -16,6 +16,7 @@ import {
   type ClientFormValues,
 } from "../schemas/clientForm.schema";
 import { ClientDuplicateChecker } from "./ClientDuplicateChecker";
+import { Select2 } from "@/components/ui/Select2";
 
 type Props = {
   isSubmitting: boolean;
@@ -94,13 +95,13 @@ export function ClientForm({
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <div>
             <Label>Type</Label>
-            <select
+            <Select2
               {...register("clientType")}
               className="h-11 w-full rounded-lg border border-gray-300 bg-white px-4 text-sm dark:border-gray-700 dark:bg-gray-900"
             >
               <option value="company">Entreprise</option>
               <option value="individual">Particulier</option>
-            </select>
+            </Select2>
           </div>
           <div>
             <Label>

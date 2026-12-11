@@ -1,5 +1,6 @@
 "use client";
 
+import { Calculator, Paperclip } from "lucide-react";
 import React, { useEffect, useState } from "react";
 import { Modal } from "@/components/ui/modal";
 import { rhApi } from "../services/rhApi.service";
@@ -141,7 +142,7 @@ export const ContratDetailModal: React.FC<Props> = ({
           <div className="flex justify-end">
             <button
               onClick={onClose}
-              className="rounded-xl border border-gray-300 px-4 py-2 text-sm text-gray-700 dark:border-gray-700 dark:text-gray-300"
+              className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-4 py-2.5 text-sm text-gray-700 dark:border-gray-700 dark:text-gray-300 font-medium transition shadow-theme-xs"
             >
               Fermer
             </button>
@@ -152,7 +153,7 @@ export const ContratDetailModal: React.FC<Props> = ({
           <p className="font-medium text-gray-700 dark:text-gray-300">Contrat introuvable</p>
           <button
             onClick={onClose}
-            className="mt-4 rounded-xl border border-gray-300 px-4 py-2 text-sm text-gray-700 dark:border-gray-700 dark:text-gray-300"
+            className="inline-flex items-center justify-center gap-2 mt-4 rounded-lg border border-gray-300 px-4 py-2.5 text-sm text-gray-700 dark:border-gray-700 dark:text-gray-300 font-medium transition shadow-theme-xs"
           >
             Fermer
           </button>
@@ -206,7 +207,7 @@ export const ContratDetailModal: React.FC<Props> = ({
                 {onEdit && contrat.statut !== "ROMPU" && (
                   <button
                     onClick={() => onEdit(contrat)}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-gray-200 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 shadow-2xs hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-750"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 shadow-theme-xs hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-750 justify-center transition"
                   >
                     <PencilIcon className="h-3.5 w-3.5 shrink-0 text-gray-500" />
                     <span>Modifier</span>
@@ -215,7 +216,7 @@ export const ContratDetailModal: React.FC<Props> = ({
                 {onNewAvenant && contrat.statut === "ACTIF" && (
                   <button
                     onClick={() => onNewAvenant(contrat)}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-brand-500 px-3 py-1.5 text-xs font-medium text-white shadow-xs hover:bg-brand-600 transition-colors"
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-brand-500 px-3 py-1.5 text-xs font-medium text-white shadow-theme-xs hover:bg-brand-600 transition-colors justify-center"
                   >
                     <DocsIcon className="h-3.5 w-3.5 shrink-0 text-white" />
                     <span>Nouvel Avenant</span>
@@ -224,7 +225,7 @@ export const ContratDetailModal: React.FC<Props> = ({
                 {onManageEssai && essai && essai.statutIssue === "EN_COURS" && (
                   <button
                     onClick={() => onManageEssai(contrat)}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-amber-500 px-3 py-1.5 text-xs font-medium text-white shadow-xs hover:bg-amber-600 transition-colors"
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-amber-500 px-3 py-1.5 text-xs font-medium text-white shadow-theme-xs hover:bg-amber-600 transition-colors justify-center"
                   >
                     <TimeIcon className="h-3.5 w-3.5 shrink-0 text-white" />
                     <span>Gérer l'Essai</span>
@@ -233,7 +234,7 @@ export const ContratDetailModal: React.FC<Props> = ({
                 {onRupture && contrat.statut === "ACTIF" && (
                   <button
                     onClick={() => onRupture(contrat)}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-medium text-rose-700 hover:bg-rose-100 dark:border-rose-800 dark:bg-rose-950/40 dark:text-rose-300"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-medium text-rose-700 hover:bg-rose-100 dark:border-rose-800 dark:bg-rose-950/40 dark:text-rose-300 justify-center transition"
                   >
                     <AlertIcon className="h-3.5 w-3.5 shrink-0 text-rose-700 dark:text-rose-300" />
                     <span>Rupture</span>
@@ -428,9 +429,7 @@ export const ContratDetailModal: React.FC<Props> = ({
                         rel="noreferrer"
                         className="inline-flex items-center gap-2 text-xs font-semibold text-brand-600 hover:text-brand-700 underline"
                       >
-                        <svg className="h-3.5 w-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                          <path strokeLinecap="round" strokeLinejoin="round" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13" />
-                        </svg>
+                        <Paperclip className="h-3.5 w-3.5 shrink-0" strokeWidth={2} aria-hidden="true" />
                         <span>Consulter le contrat signé numérisé (PDF)</span>
                       </a>
                     </div>
@@ -450,14 +449,9 @@ export const ContratDetailModal: React.FC<Props> = ({
                     </div>
                     <button
                       onClick={() => onSimulate(contrat)}
-                      className="inline-flex items-center gap-1.5 rounded-xl bg-brand-600 px-3.5 py-2 text-xs font-semibold text-white shadow-xs hover:bg-brand-700 transition-colors"
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white shadow-theme-xs hover:bg-brand-600 transition-colors justify-center"
                     >
-                      <svg className="h-3.5 w-3.5 shrink-0 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                        <rect x="4" y="2" width="16" height="20" rx="2" />
-                        <line x1="8" y1="6" x2="16" y2="6" />
-                        <line x1="16" y1="14" x2="16" y2="18" />
-                        <path d="M16 10h.01M12 10h.01M8 10h.01M12 14h.01M8 14h.01M12 18h.01M8 18h.01" strokeWidth={3} strokeLinecap="round" />
-                      </svg>
+                      <Calculator className="h-3.5 w-3.5 shrink-0 text-white" strokeWidth={2} aria-hidden="true" />
                       <span>Simuler CCGT</span>
                     </button>
                   </div>
@@ -530,7 +524,7 @@ export const ContratDetailModal: React.FC<Props> = ({
                         <div className="mt-6 flex justify-end">
                           <button
                             onClick={() => onManageEssai(contrat)}
-                            className="inline-flex items-center gap-2 rounded-xl bg-amber-500 px-4 py-2 text-sm font-semibold text-white hover:bg-amber-600 shadow-xs transition-all"
+                            className="inline-flex items-center gap-2 rounded-lg bg-amber-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-amber-600 shadow-theme-xs transition-all justify-center"
                           >
                             <TimeIcon className="h-4 w-4 shrink-0 text-white" />
                             <span>Actionner l'Essai (Valider / Renouveler / Rompre)</span>
@@ -553,7 +547,7 @@ export const ContratDetailModal: React.FC<Props> = ({
                   {onNewAvenant && contrat.statut === "ACTIF" && (
                     <button
                       onClick={() => onNewAvenant(contrat)}
-                      className="inline-flex items-center gap-1.5 rounded-xl bg-brand-500 px-3 py-1.5 text-xs font-semibold text-white hover:bg-brand-600 shadow-2xs"
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-brand-500 px-3 py-1.5 text-xs font-medium text-white hover:bg-brand-600 shadow-theme-xs justify-center transition"
                     >
                       + Créer un Avenant
                     </button>
@@ -717,7 +711,7 @@ export const ContratDetailModal: React.FC<Props> = ({
           <div className="border-t border-gray-100 bg-gray-50/50 p-4 dark:border-gray-800 dark:bg-gray-850 flex justify-end">
             <button
               onClick={onClose}
-              className="rounded-xl border border-gray-200 bg-white px-5 py-2.5 text-sm font-medium text-gray-700 shadow-2xs hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-750"
+              className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 shadow-theme-xs hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-750 transition"
             >
               Fermer
             </button>

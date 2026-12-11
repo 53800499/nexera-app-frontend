@@ -9,7 +9,8 @@ import { ChevronLeftIcon, EyeCloseIcon, EyeIcon } from "@/icons";
 import { NexeraLogo } from "@/components/brand/NexeraLogo";
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
-import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 import { ApiValidationError } from "@/shared/core/ApiValidationError";
 import { Controller, useForm } from "react-hook-form";
 import { AUTH_ROUTES } from "../constants/routes";
@@ -20,8 +21,14 @@ import {
 } from "../schemas/signIn.schema";
 
 export default function SignInForm() {
+  const router = useRouter();
   const [showPassword, setShowPassword] = useState(false);
   const { login, isLoading, error, clearError } = useAuth();
+
+  useEffect(() => {
+    router.prefetch(AUTH_ROUTES.dashboard);
+    router.prefetch(AUTH_ROUTES.cabinet);
+  }, [router]);
   const {
     register,
     control,
@@ -40,17 +47,23 @@ export default function SignInForm() {
   const onSubmit = handleSubmit(async (values) => {
     clearError();
     try {
-      await login(values);
-    } catch (err) {
+      await login(values, "entreprise");
+    } catch (err: any) {
       if (err instanceof ApiValidationError) {
         Object.entries(err.fieldErrors).forEach(([field, msg]) => {
           if (field === "email" || field === "password") {
             setFieldError(field, { type: "server", message: msg });
           }
         });
+      } else if (err?.statusCode === 401) {
+        setFieldError("password", {
+          type: "server",
+          message: "Vérifiez votre adresse email et votre mot de passe",
+        });
       }
     }
   });
+
 
   return (
     <div className="flex flex-col flex-1 lg:w-1/2 w-full">
@@ -78,8 +91,19 @@ export default function SignInForm() {
           </div>
 
           {error && (
-            <div className="mb-4">
+            <div className="mb-5 space-y-2">
               <Alert variant="error" title="Erreur de connexion" message={error} />
+              {/mot de passe|identifiants/i.test(error) && (
+                <div className="rounded-lg bg-brand-500/10 border border-brand-500/20 px-3.5 py-2 text-xs text-brand-700 dark:text-brand-300 flex items-center justify-between">
+                  <span>Vous ne vous souvenez plus de votre mot de passe ?</span>
+                  <Link
+                    href={AUTH_ROUTES.forgotPassword}
+                    className="font-bold underline hover:text-brand-800 dark:hover:text-brand-200 shrink-0 ml-2"
+                  >
+                    Réinitialiser &rarr;
+                  </Link>
+                </div>
+              )}
             </div>
           )}
 
@@ -149,19 +173,25 @@ export default function SignInForm() {
               </div>
 
               <div>
-                <Button className="w-full" size="sm" disabled={isLoading}>
+                <Button
+                  type="submit"
+                  className="w-full"
+                  size="sm"
+                  disabled={isLoading}
+                  loading={isLoading}
+                >
                   {isLoading ? "Connexion..." : "Se connecter"}
                 </Button>
               </div>
             </div>
           </form>
 
-          <div className="mt-5">
+          <div className="mt-5 space-y-3">
             <p className="text-sm font-normal text-center text-gray-700 dark:text-gray-400 sm:text-start">
               Pas encore de compte ?{" "}
               <Link
                 href={AUTH_ROUTES.signUp}
-                className="text-brand-500 hover:text-brand-600 dark:text-brand-400"
+                className="text-brand-500 hover:text-brand-600 dark:text-brand-400 font-medium"
               >
                 Créer un compte
               </Link>

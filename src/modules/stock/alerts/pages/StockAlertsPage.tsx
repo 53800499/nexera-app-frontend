@@ -19,6 +19,7 @@ import {
   REPLENISHMENT_STATUS_LABELS,
   alertBadgeClass,
 } from "../utils/alertsLabels";
+import { Select2 } from "@/components/ui/Select2";
 
 type Tab = "alerts" | "replenishments";
 
@@ -129,7 +130,7 @@ export default function StockAlertsPage() {
         {tab === "alerts" ? (
           <div className="space-y-4">
             <div className="flex flex-wrap gap-2">
-              <select
+              <Select2
                 value={alertType}
                 onChange={(e) =>
                   setAlertType(e.target.value as StockAlertType | "")
@@ -141,8 +142,8 @@ export default function StockAlertsPage() {
                     {f.label}
                   </option>
                 ))}
-              </select>
-              <select
+              </Select2>
+              <Select2
                 value={statusFilter}
                 onChange={(e) =>
                   setStatusFilter(e.target.value as "open" | "")
@@ -151,7 +152,7 @@ export default function StockAlertsPage() {
               >
                 <option value="open">Ouvertes / actives</option>
                 <option value="">Tous les statuts</option>
-              </select>
+              </Select2>
             </div>
 
             {alertsQuery.isLoading && (
@@ -307,7 +308,7 @@ function AlertsTable({
             <th className="px-4 py-3 text-left font-medium text-gray-600">
               Suggestion
             </th>
-            <th className="px-4 py-3 text-right font-medium text-gray-600">
+            <th className="px-4 py-3 text-right font-medium text-gray-600 whitespace-nowrap">
               Actions
             </th>
           </tr>
@@ -350,15 +351,15 @@ function AlertsTable({
                   </div>
                 ) : null}
               </td>
-              <td className="px-4 py-3 text-right">
+              <td className="px-4 py-3 text-right whitespace-nowrap">
                 {canManage &&
                 (a.status === "open" || a.status === "acknowledged") ? (
-                  <div className="flex flex-wrap justify-end gap-2">
+                  <div className="inline-flex flex-wrap justify-end gap-1.5 items-center">
                     {a.alertType === "shortage" && !a.replenishment ? (
                       <button
                         type="button"
                         disabled={isBusy}
-                        className="text-xs font-medium text-brand-600"
+                        className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-brand-200 bg-brand-50/70 px-3 py-1.5 text-xs font-medium text-brand-700 hover:bg-brand-100 disabled:opacity-50 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-300 dark:hover:bg-brand-500/20 transition shadow-theme-xs whitespace-nowrap"
                         onClick={() => onReplenish(a)}
                       >
                         Demande d&apos;achat
@@ -373,7 +374,7 @@ function AlertsTable({
                       <button
                         type="button"
                         disabled={isBusy}
-                        className="text-xs font-medium text-gray-600"
+                        className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700 transition shadow-theme-xs whitespace-nowrap"
                         onClick={() => onAcknowledge(a.id)}
                       >
                         Acquitter
@@ -382,7 +383,7 @@ function AlertsTable({
                     <button
                       type="button"
                       disabled={isBusy}
-                      className="text-xs text-red-600"
+                      className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50/70 px-3 py-1.5 text-xs font-medium text-rose-700 hover:bg-rose-100 disabled:opacity-50 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300 dark:hover:bg-rose-500/20 transition shadow-theme-xs whitespace-nowrap"
                       onClick={() => onDismiss(a.id)}
                     >
                       Ignorer
@@ -456,7 +457,7 @@ function ReplenishmentsTable({
             <th className="px-4 py-3 text-left font-medium text-gray-600">
               Statut
             </th>
-            <th className="px-4 py-3 text-right font-medium text-gray-600">
+            <th className="px-4 py-3 text-right font-medium text-gray-600 whitespace-nowrap">
               Actions
             </th>
           </tr>
@@ -495,13 +496,13 @@ function ReplenishmentsTable({
               <td className="px-4 py-3">
                 {REPLENISHMENT_STATUS_LABELS[p.status] ?? p.status}
               </td>
-              <td className="px-4 py-3 text-right">
+              <td className="px-4 py-3 text-right whitespace-nowrap">
                 {canManage && p.status === "pending" ? (
-                  <div className="flex justify-end gap-2">
+                  <div className="inline-flex justify-end gap-1.5 items-center">
                     <button
                       type="button"
                       disabled={isBusy}
-                      className="text-xs font-medium text-emerald-700"
+                      className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50/70 px-3 py-1.5 text-xs font-medium text-emerald-700 hover:bg-emerald-100 disabled:opacity-50 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300 dark:hover:bg-emerald-500/20 transition shadow-theme-xs whitespace-nowrap"
                       onClick={() => onApprove(p.id)}
                     >
                       Approuver
@@ -509,7 +510,7 @@ function ReplenishmentsTable({
                     <button
                       type="button"
                       disabled={isBusy}
-                      className="text-xs text-red-600"
+                      className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50/70 px-3 py-1.5 text-xs font-medium text-rose-700 hover:bg-rose-100 disabled:opacity-50 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300 dark:hover:bg-rose-500/20 transition shadow-theme-xs whitespace-nowrap"
                       onClick={() => onReject(p.id)}
                     >
                       Rejeter

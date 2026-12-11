@@ -8,6 +8,7 @@ import { ErrorState, LoadingBlock } from "@/shared/components/feedback";
 import { RequireCabinetAccess } from "./RequireCabinetAccess";
 import type { CabinetStatutEcheance } from "../types/cabinet.types";
 import { formatTypeMandat, formatStatutEcheance, formatMandatSelectOption } from "../utils/cabinetLabels";
+import { Select2 } from "@/components/ui/Select2";
 
 export function CalendrierView() {
   const [filterMandat, setFilterMandat] = useState("");
@@ -67,13 +68,13 @@ export function CalendrierView() {
               Calendrier Consolidé du Cabinet
             </h1>
             <p className="text-sm text-gray-500 dark:text-gray-400">
-              Vue transversale multi-dossiers des échéances fiscales (M7), sociales et clôtures
+              Vue transversale multi-dossiers des échéances fiscales, sociales et clôtures
             </p>
           </div>
           <button
             type="button"
             onClick={() => setIsModalOpen(true)}
-            className="inline-flex items-center justify-center rounded-lg bg-brand-500 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-500"
+            className="inline-flex items-center justify-center rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white shadow-theme-xs hover:bg-brand-600 focus:outline-hidden transition"
           >
             + Ajouter une Échéance
           </button>
@@ -82,7 +83,7 @@ export function CalendrierView() {
         {/* FILTRES */}
         <div className="flex flex-wrap items-center gap-3 rounded-xl border border-gray-200 bg-white p-4 shadow-xs dark:border-gray-800 dark:bg-gray-900">
           <div className="w-full sm:w-72">
-            <select
+            <Select2
               value={filterMandat}
               onChange={(e) => setFilterMandat(e.target.value)}
               className="w-full rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs text-gray-900 focus:border-brand-500 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-white"
@@ -93,11 +94,11 @@ export function CalendrierView() {
                   {formatMandatSelectOption(m, getClientName(m.clientTenantId))}
                 </option>
               ))}
-            </select>
+            </Select2>
           </div>
 
           <div className="w-full sm:w-56">
-            <select
+            <Select2
               value={filterStatut}
               onChange={(e) => setFilterStatut(e.target.value)}
               className="w-full rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs text-gray-900 focus:border-brand-500 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-white"
@@ -107,7 +108,7 @@ export function CalendrierView() {
               <option value="DUE">Échue (À traiter)</option>
               <option value="TRAITEE">Traitée (Validée)</option>
               <option value="EN_RETARD">En retard (Action requise)</option>
-            </select>
+            </Select2>
           </div>
         </div>
 
@@ -134,7 +135,7 @@ export function CalendrierView() {
                   <th className="py-3.5 px-4">Dossier Client</th>
                   <th className="py-3.5 px-4">Référence Module</th>
                   <th className="py-3.5 px-4">Statut</th>
-                  <th className="py-3.5 pr-4 text-right">Action</th>
+                  <th className="py-3.5 pr-4 text-right whitespace-nowrap">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
@@ -171,7 +172,7 @@ export function CalendrierView() {
                       <td className="py-4 px-4">
                         {ech.referenceEcheanceM7 ? (
                           <span className="inline-flex rounded-md bg-purple-50 px-2 py-0.5 text-xs font-mono font-medium text-purple-700 dark:bg-purple-950 dark:text-purple-300">
-                            M7: {ech.referenceEcheanceM7}
+                            Réf. fiscale : {ech.referenceEcheanceM7}
                           </span>
                         ) : (
                           <span className="text-xs text-gray-400">Interne</span>
@@ -190,12 +191,12 @@ export function CalendrierView() {
                           {formatStatutEcheance(ech.statut, isLate)}
                         </span>
                       </td>
-                      <td className="py-4 pr-4 text-right">
+                      <td className="py-4 pr-4 text-right whitespace-nowrap">
                         {ech.statut !== "TRAITEE" ? (
                           <button
                             type="button"
                             onClick={() => handleStatusUpdate(ech.id, "TRAITEE")}
-                            className="rounded-md bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-700 hover:bg-emerald-100 dark:bg-emerald-950 dark:text-emerald-300"
+                            className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50/70 px-3 py-1.5 text-xs font-medium text-emerald-700 hover:bg-emerald-100 disabled:opacity-50 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300 dark:hover:bg-emerald-500/20 transition shadow-theme-xs whitespace-nowrap"
                           >
                             Marquer Traitée ✓
                           </button>
@@ -224,7 +225,7 @@ export function CalendrierView() {
                   <label className="block text-xs font-medium text-gray-700 dark:text-gray-300">
                     Dossier Client associé *
                   </label>
-                  <select
+                  <Select2
                     value={mandatId}
                     onChange={(e) => setMandatId(e.target.value)}
                     required
@@ -236,7 +237,7 @@ export function CalendrierView() {
                         {formatMandatSelectOption(m, getClientName(m.clientTenantId))}
                       </option>
                     ))}
-                  </select>
+                  </Select2>
                 </div>
 
                 <div>
@@ -249,7 +250,7 @@ export function CalendrierView() {
                     onChange={(e) => setLibelle(e.target.value)}
                     placeholder="Ex: Déclaration mensuelle de TVA (CA3)"
                     required
-                    className="mt-1 block w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-brand-500 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                    className="mt-1 w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 block"
                   />
                 </div>
 
@@ -262,20 +263,20 @@ export function CalendrierView() {
                     value={dateLimite}
                     onChange={(e) => setDateLimite(e.target.value)}
                     required
-                    className="mt-1 block w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-brand-500 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                    className="mt-1 w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 block"
                   />
                 </div>
 
                 <div>
                   <label className="block text-xs font-medium text-gray-700 dark:text-gray-300">
-                    Référence Module Fiscalité M7 (Optionnel)
+                    Référence Fiscalité (Optionnel)
                   </label>
                   <input
                     type="text"
                     value={refM7}
                     onChange={(e) => setRefM7(e.target.value)}
                     placeholder="Ex: TVA-2026-02"
-                    className="mt-1 block w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-brand-500 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                    className="mt-1 w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 block"
                   />
                 </div>
 
@@ -283,14 +284,14 @@ export function CalendrierView() {
                   <button
                     type="button"
                     onClick={() => setIsModalOpen(false)}
-                    className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300"
+                    className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 transition shadow-theme-xs"
                   >
                     Annuler
                   </button>
                   <button
                     type="submit"
                     disabled={createEcheanceMutation.isPending}
-                    className="rounded-lg bg-brand-500 px-4 py-2 text-sm font-medium text-white hover:bg-brand-600 disabled:opacity-50"
+                    className="inline-flex items-center justify-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-600 disabled:opacity-50 transition shadow-theme-xs"
                   >
                     {createEcheanceMutation.isPending ? "Ajout..." : "Enregistrer"}
                   </button>

@@ -147,7 +147,7 @@ function ContactRow({
           <Button size="sm">Enregistrer</Button>
           <button
             type="button"
-            className="rounded-lg border border-gray-300 px-3 py-2 text-sm hover:bg-gray-50 dark:border-gray-700 dark:hover:bg-gray-800"
+            className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-4 py-2.5 text-sm hover:bg-gray-50 dark:border-gray-700 dark:hover:bg-gray-800 font-medium transition shadow-theme-xs text-gray-700 dark:text-gray-300"
             onClick={() => {
               reset();
               setIsEditing(false);
@@ -180,7 +180,7 @@ function ContactRow({
         <div className="flex items-center gap-2">
           <button
             type="button"
-            className="rounded border border-gray-300 px-2 py-1 text-xs hover:bg-gray-50 dark:border-gray-700 dark:hover:bg-gray-800"
+            className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-3 py-1.5 text-xs hover:bg-gray-50 dark:border-gray-700 dark:hover:bg-gray-800 font-medium transition shadow-theme-xs text-gray-700 dark:text-gray-300"
             onClick={() => setIsEditing(true)}
           >
             Modifier
@@ -188,7 +188,7 @@ function ContactRow({
           {canDelete ? (
             <button
               type="button"
-              className="rounded border border-error-300 px-2 py-1 text-xs text-error-600 hover:bg-error-50 dark:border-error-500/40 dark:text-error-400"
+              className="inline-flex items-center justify-center gap-2 rounded-lg border border-error-300 px-3 py-1.5 text-xs text-error-600 hover:bg-error-50 dark:border-error-500/40 dark:text-error-400 font-medium transition"
               onClick={handleDelete}
             >
               Supprimer

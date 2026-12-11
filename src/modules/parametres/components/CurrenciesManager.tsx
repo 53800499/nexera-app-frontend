@@ -166,7 +166,7 @@ export function CurrenciesManager({
               <th className="px-4 py-3">Taux manuel</th>
               <th className="px-4 py-3">Principale</th>
               <th className="px-4 py-3">Active</th>
-              {canManage ? <th className="px-4 py-3">Actions</th> : null}
+              {canManage ? <th className="px-4 py-3 text-right whitespace-nowrap">Actions</th> : null}
             </tr>
           </thead>
           <tbody>
@@ -182,11 +182,11 @@ export function CurrenciesManager({
                 <td className="px-4 py-3">{currency.isPrimary ? "Oui" : "—"}</td>
                 <td className="px-4 py-3">{currency.isActive ? "Oui" : "Non"}</td>
                 {canManage ? (
-                  <td className="px-4 py-3">
-                    <div className="flex gap-2">
+                  <td className="px-4 py-3 whitespace-nowrap text-right">
+                    <div className="inline-flex gap-1.5 justify-end items-center">
                       <button
                         type="button"
-                        className="text-brand-500 hover:underline"
+                        className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-brand-200 bg-brand-50/70 px-3 py-1.5 text-xs font-medium text-brand-700 hover:bg-brand-100 disabled:opacity-50 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-300 dark:hover:bg-brand-500/20 transition shadow-theme-xs whitespace-nowrap"
                         onClick={() => startEdit(currency)}
                       >
                         Modifier
@@ -194,7 +194,7 @@ export function CurrenciesManager({
                       {!currency.isPrimary ? (
                         <button
                           type="button"
-                          className="text-red-500 hover:underline"
+                          className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50/70 px-3 py-1.5 text-xs font-medium text-rose-700 hover:bg-rose-100 disabled:opacity-50 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300 dark:hover:bg-rose-500/20 transition shadow-theme-xs whitespace-nowrap"
                           onClick={() => handleDelete(currency)}
                         >
                           Supprimer
@@ -263,7 +263,7 @@ export function CurrenciesManager({
               {editingId ? (
                 <button
                   type="button"
-                  className="rounded-lg border border-gray-300 px-4 py-2 text-sm dark:border-gray-700"
+                  className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-4 py-2.5 text-sm dark:border-gray-700 font-medium transition shadow-theme-xs text-gray-700 dark:text-gray-300"
                   onClick={cancelEdit}
                 >
                   Annuler

@@ -20,6 +20,7 @@ import {
   IconBike,
   IconPin,
 } from "./NdfIcons";
+import { Select2 } from "@/components/ui/Select2";
 
 export const ParametresNdfView: React.FC = () => {
   const { runAction } = useActionFeedback();
@@ -516,7 +517,7 @@ export const ParametresNdfView: React.FC = () => {
                   type="button"
                   disabled={isBusy}
                   onClick={handleSeedDefaultCategories}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-brand-300 bg-brand-50 px-3 py-2 text-xs font-semibold text-brand-700 hover:bg-brand-100 dark:border-brand-800 dark:bg-brand-900/30 dark:text-brand-300"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-brand-300 bg-brand-50 px-4 py-2.5 text-sm font-medium text-brand-700 hover:bg-brand-100 dark:border-brand-800 dark:bg-brand-900/30 dark:text-brand-300 justify-center transition"
                 >
                   <IconBolt className="size-3.5" />
                   <span>Initialiser Catégories Standard</span>
@@ -525,7 +526,7 @@ export const ParametresNdfView: React.FC = () => {
               <button
                 type="button"
                 onClick={openCreateCategorie}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-brand-500 px-4 py-2 text-sm font-semibold text-white shadow hover:bg-brand-600"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white shadow-theme-xs hover:bg-brand-600 justify-center transition"
               >
                 <span>+ Nouvelle Catégorie</span>
               </button>
@@ -542,7 +543,7 @@ export const ParametresNdfView: React.FC = () => {
                   <th className="p-3 font-semibold text-center">Taux TVA Défaut</th>
                   <th className="p-3 font-semibold text-center">TVA Récupérable / Déductibilité</th>
                   <th className="p-3 font-semibold text-center">Justificatif</th>
-                  <th className="p-3 font-semibold text-right">Actions</th>
+                  <th className="p-3 font-semibold text-right whitespace-nowrap">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
@@ -589,19 +590,19 @@ export const ParametresNdfView: React.FC = () => {
                           <span className="text-gray-400">Optionnel</span>
                         )}
                       </td>
-                      <td className="p-3 text-right">
-                        <div className="inline-flex items-center gap-2">
+                      <td className="p-3 text-right whitespace-nowrap">
+                        <div className="inline-flex items-center gap-1.5 justify-end">
                           <button
                             type="button"
                             onClick={() => openEditCategorie(cat)}
-                            className="text-xs font-semibold text-brand-600 hover:text-brand-700 dark:text-brand-400"
+                            className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-brand-200 bg-brand-50/70 px-3 py-1.5 text-xs font-medium text-brand-700 hover:bg-brand-100 disabled:opacity-50 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-300 dark:hover:bg-brand-500/20 transition shadow-theme-xs whitespace-nowrap"
                           >
                             Modifier
                           </button>
                           <button
                             type="button"
                             onClick={() => handleDeleteCategorie(cat.id, cat.libelle)}
-                            className="text-xs font-semibold text-red-600 hover:text-red-700 dark:text-red-400"
+                            className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50/70 px-3 py-1.5 text-xs font-medium text-rose-700 hover:bg-rose-100 disabled:opacity-50 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300 dark:hover:bg-rose-500/20 transition shadow-theme-xs whitespace-nowrap"
                           >
                             Supprimer
                           </button>
@@ -633,7 +634,7 @@ export const ParametresNdfView: React.FC = () => {
                 type="button"
                 onClick={handleSeedBaremesKm}
                 disabled={isBusy}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-brand-200 bg-brand-50/50 px-3 py-1.5 text-xs font-semibold text-brand-700 hover:bg-brand-100 dark:border-brand-800 dark:bg-brand-950/30 dark:text-brand-300 transition"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-brand-200 bg-brand-50/50 px-3 py-1.5 text-xs font-medium text-brand-700 hover:bg-brand-100 dark:border-brand-800 dark:bg-brand-950/30 dark:text-brand-300 transition justify-center"
               >
                 <IconBolt className="size-3.5" />
                 <span>Rétablir Barèmes Officiels Bénin (2026)</span>
@@ -642,7 +643,7 @@ export const ParametresNdfView: React.FC = () => {
                 type="button"
                 onClick={openCreateBaremeKm}
                 disabled={isBusy}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-brand-500 px-3.5 py-1.5 text-xs font-semibold text-white shadow hover:bg-brand-600 transition"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-brand-500 px-3.5 py-1.5 text-xs font-medium text-white shadow-theme-xs hover:bg-brand-600 transition justify-center"
               >
                 <span>+ Nouveau Barème Kilométrique</span>
               </button>
@@ -658,7 +659,7 @@ export const ParametresNdfView: React.FC = () => {
                   <th className="p-3 font-semibold text-right">Indemnité / Km</th>
                   <th className="p-3 font-semibold">Date d'effet</th>
                   <th className="p-3 font-semibold">Texte Légal de Référence</th>
-                  <th className="p-3 font-semibold text-right">Actions</th>
+                  <th className="p-3 font-semibold text-right whitespace-nowrap">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
@@ -702,12 +703,12 @@ export const ParametresNdfView: React.FC = () => {
                       <td className="p-3 text-xs text-gray-600 dark:text-gray-400">
                         {b.texteReference || "CGI Bénin 2026"}
                       </td>
-                      <td className="p-3 text-right">
-                        <div className="inline-flex items-center gap-2">
+                      <td className="p-3 text-right whitespace-nowrap">
+                        <div className="inline-flex items-center gap-1.5 justify-end">
                           <button
                             type="button"
                             onClick={() => openEditBaremeKm(b)}
-                            className="text-xs font-semibold text-brand-600 hover:text-brand-700 dark:text-brand-400"
+                            className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-brand-200 bg-brand-50/70 px-3 py-1.5 text-xs font-medium text-brand-700 hover:bg-brand-100 disabled:opacity-50 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-300 dark:hover:bg-brand-500/20 transition shadow-theme-xs whitespace-nowrap"
                           >
                             Modifier
                           </button>
@@ -719,7 +720,7 @@ export const ParametresNdfView: React.FC = () => {
                                 `${b.tauxParKm} FCFA/km (${b.typeVehicule})`
                               )
                             }
-                            className="text-xs font-semibold text-red-600 hover:text-red-700 dark:text-red-400"
+                            className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50/70 px-3 py-1.5 text-xs font-medium text-rose-700 hover:bg-rose-100 disabled:opacity-50 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300 dark:hover:bg-rose-500/20 transition shadow-theme-xs whitespace-nowrap"
                           >
                             Supprimer
                           </button>
@@ -764,7 +765,7 @@ export const ParametresNdfView: React.FC = () => {
                 type="button"
                 onClick={handleSeedBaremesPerDiem}
                 disabled={isBusy}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-brand-200 bg-brand-50/50 px-3 py-1.5 text-xs font-semibold text-brand-700 hover:bg-brand-100 dark:border-brand-800 dark:bg-brand-950/30 dark:text-brand-300 transition"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-brand-200 bg-brand-50/50 px-3 py-1.5 text-xs font-medium text-brand-700 hover:bg-brand-100 dark:border-brand-800 dark:bg-brand-950/30 dark:text-brand-300 transition justify-center"
               >
                 <IconBolt className="size-3.5" />
                 <span>Rétablir Barèmes Officiels Bénin (2026)</span>
@@ -773,7 +774,7 @@ export const ParametresNdfView: React.FC = () => {
                 type="button"
                 onClick={openCreateBaremePerDiem}
                 disabled={isBusy}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-brand-500 px-3.5 py-1.5 text-xs font-semibold text-white shadow hover:bg-brand-600 transition"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-brand-500 px-3.5 py-1.5 text-xs font-medium text-white shadow-theme-xs hover:bg-brand-600 transition justify-center"
               >
                 <span>+ Nouveau Barème Per Diem</span>
               </button>
@@ -790,7 +791,7 @@ export const ParametresNdfView: React.FC = () => {
                   <th className="p-3 font-semibold text-center">Hébergement</th>
                   <th className="p-3 font-semibold text-center">Restauration</th>
                   <th className="p-3 font-semibold">Date d'effet</th>
-                  <th className="p-3 font-semibold text-right">Actions</th>
+                  <th className="p-3 font-semibold text-right whitespace-nowrap">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
@@ -844,12 +845,12 @@ export const ParametresNdfView: React.FC = () => {
                       <td className="p-3 text-xs text-gray-500">
                         {new Date(b.dateDebutValidite).toLocaleDateString("fr-FR")}
                       </td>
-                      <td className="p-3 text-right">
-                        <div className="inline-flex items-center gap-2">
+                      <td className="p-3 text-right whitespace-nowrap">
+                        <div className="inline-flex items-center gap-1.5 justify-end">
                           <button
                             type="button"
                             onClick={() => openEditBaremePerDiem(b)}
-                            className="text-xs font-semibold text-brand-600 hover:text-brand-700 dark:text-brand-400"
+                            className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-brand-200 bg-brand-50/70 px-3 py-1.5 text-xs font-medium text-brand-700 hover:bg-brand-100 disabled:opacity-50 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-300 dark:hover:bg-brand-500/20 transition shadow-theme-xs whitespace-nowrap"
                           >
                             Modifier
                           </button>
@@ -861,7 +862,7 @@ export const ParametresNdfView: React.FC = () => {
                                 `${b.zoneGeographique} (${formatCurrency(b.montantJour)}/j)`
                               )
                             }
-                            className="text-xs font-semibold text-red-600 hover:text-red-700 dark:text-red-400"
+                            className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50/70 px-3 py-1.5 text-xs font-medium text-rose-700 hover:bg-rose-100 disabled:opacity-50 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300 dark:hover:bg-rose-500/20 transition shadow-theme-xs whitespace-nowrap"
                           >
                             Supprimer
                           </button>
@@ -881,7 +882,7 @@ export const ParametresNdfView: React.FC = () => {
             </h4>
             <p className="leading-relaxed">
               Les indemnités forfaitaires de mission (Per Diem) allouées aux salariés pour couvrir les frais de nourriture et de
-              logement sont affranchies de toute retenue à la source au titre de l'IPTS et des cotisations CNSS, à condition
+              logement sont affranchies de toute retenue à la source au titre de l'ITS et des cotisations CNSS, à condition
               d'être justifiées par un ordre de mission préalable visé par la direction et de ne pas excéder les barèmes d'entreprise
               ou conventionnels approuvés (CGI Bénin 2026 Art. 22).
             </p>
@@ -898,7 +899,7 @@ export const ParametresNdfView: React.FC = () => {
                 if (categories.length > 0 && !polCatId) setPolCatId(categories[0].id);
                 setIsModalPolitiqueOpen(true);
               }}
-              className="inline-flex items-center gap-2 rounded-lg bg-brand-500 px-4 py-2 text-sm font-medium text-white shadow hover:bg-brand-600"
+              className="inline-flex items-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white shadow-theme-xs hover:bg-brand-600 justify-center transition"
             >
               <span>+ Définir un Plafond de Dépense</span>
             </button>
@@ -993,7 +994,7 @@ export const ParametresNdfView: React.FC = () => {
                     value={catCode}
                     onChange={(e) => setCatCode(e.target.value)}
                     placeholder="HOTEL"
-                    className="mt-1 w-full rounded-lg border border-gray-300 bg-white p-2 text-sm font-mono uppercase text-gray-900 disabled:bg-gray-100 dark:border-gray-700 dark:bg-gray-800 dark:text-white dark:disabled:bg-gray-800/50"
+                    className="mt-1 w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 font-mono uppercase disabled:bg-gray-100 dark:disabled:bg-gray-800/50"
                   />
                 </div>
                 <div>
@@ -1006,7 +1007,7 @@ export const ParametresNdfView: React.FC = () => {
                     value={catCompte}
                     onChange={(e) => setCatCompte(e.target.value)}
                     placeholder="6251"
-                    className="mt-1 w-full rounded-lg border border-gray-300 bg-white p-2 text-sm font-mono text-gray-900 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                    className="mt-1 w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 font-mono"
                   />
                 </div>
               </div>
@@ -1021,7 +1022,7 @@ export const ParametresNdfView: React.FC = () => {
                   value={catLibelle}
                   onChange={(e) => setCatLibelle(e.target.value)}
                   placeholder="Hôtel & Hébergement"
-                  className="mt-1 w-full rounded-lg border border-gray-300 bg-white p-2 text-sm text-gray-900 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                  className="mt-1 w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
                 />
               </div>
 
@@ -1038,7 +1039,7 @@ export const ParametresNdfView: React.FC = () => {
                     step={0.1}
                     value={catTauxTva}
                     onChange={(e) => setCatTauxTva(Number(e.target.value))}
-                    className="mt-1 w-full rounded-lg border border-gray-300 bg-white p-2 text-sm text-gray-900 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                    className="mt-1 w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
                   />
                 </div>
                 <div className="flex flex-col justify-center pt-4">
@@ -1075,14 +1076,14 @@ export const ParametresNdfView: React.FC = () => {
                   type="button"
                   disabled={isBusy}
                   onClick={() => setIsModalCategorieOpen(false)}
-                  className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300"
+                  className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 transition shadow-theme-xs"
                 >
                   Annuler
                 </button>
                 <button
                   type="submit"
                   disabled={isBusy}
-                  className="rounded-lg bg-brand-500 px-4 py-2 text-sm font-semibold text-white shadow hover:bg-brand-600 disabled:opacity-50"
+                  className="inline-flex items-center justify-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white shadow-theme-xs hover:bg-brand-600 disabled:opacity-50 transition"
                 >
                   {isBusy ? "Enregistrement..." : editingCategorie ? "Mettre à jour" : "Créer la catégorie"}
                 </button>
@@ -1104,7 +1105,7 @@ export const ParametresNdfView: React.FC = () => {
                 <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300">
                   Catégorie de Dépense *
                 </label>
-                <select
+                <Select2
                   required
                   value={polCatId}
                   onChange={(e) => setPolCatId(e.target.value)}
@@ -1116,13 +1117,13 @@ export const ParametresNdfView: React.FC = () => {
                       {c.libelle}
                     </option>
                   ))}
-                </select>
+                </Select2>
               </div>
               <div>
                 <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300">
                   Niveau Hiérarchique Cible
                 </label>
-                <select
+                <Select2
                   value={polNiveau}
                   onChange={(e) => setPolNiveau(e.target.value)}
                   className="mt-1 w-full rounded-lg border border-gray-300 bg-white p-2 text-sm text-gray-900 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
@@ -1131,7 +1132,7 @@ export const ParametresNdfView: React.FC = () => {
                   <option value="EMPLOYE">Employé / Agent de maîtrise</option>
                   <option value="CADRE">Cadre / Responsable</option>
                   <option value="DIRECTION">Direction Générale / Exécutif</option>
-                </select>
+                </Select2>
               </div>
               <div>
                 <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300">
@@ -1142,7 +1143,7 @@ export const ParametresNdfView: React.FC = () => {
                   required
                   value={polPlafond}
                   onChange={(e) => setPolPlafond(Number(e.target.value))}
-                  className="mt-1 w-full rounded-lg border border-gray-300 bg-white p-2 text-sm font-bold text-gray-900 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                  className="mt-1 w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 font-bold"
                 />
               </div>
               <div>
@@ -1154,21 +1155,21 @@ export const ParametresNdfView: React.FC = () => {
                   required
                   value={polDateDebut}
                   onChange={(e) => setPolDateDebut(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-gray-300 bg-white p-2 text-sm text-gray-900 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                  className="mt-1 w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
                 />
               </div>
               <div className="flex justify-end gap-2 pt-2 border-t border-gray-100 dark:border-gray-800">
                 <button
                   type="button"
                   onClick={() => setIsModalPolitiqueOpen(false)}
-                  className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300"
+                  className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 transition shadow-theme-xs"
                 >
                   Annuler
                 </button>
                 <button
                   type="submit"
                   disabled={isBusy}
-                  className="rounded-lg bg-brand-500 px-4 py-2 text-sm font-semibold text-white shadow hover:bg-brand-600 disabled:opacity-50"
+                  className="inline-flex items-center justify-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white shadow-theme-xs hover:bg-brand-600 disabled:opacity-50 transition"
                 >
                   Enregistrer le plafond
                 </button>
@@ -1193,7 +1194,7 @@ export const ParametresNdfView: React.FC = () => {
                 <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300">
                   Type de Véhicule *
                 </label>
-                <select
+                <Select2
                   value={kmTypeVehicule}
                   onChange={(e: any) => setKmTypeVehicule(e.target.value)}
                   className="mt-1 w-full rounded-lg border border-gray-300 bg-white p-2 text-sm text-gray-900 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
@@ -1201,7 +1202,7 @@ export const ParametresNdfView: React.FC = () => {
                   <option value="VOITURE">Voiture Particulière</option>
                   <option value="MOTO">Moto / 2 Roues</option>
                   <option value="AUTRE">Autre véhicule</option>
-                </select>
+                </Select2>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
@@ -1215,7 +1216,7 @@ export const ParametresNdfView: React.FC = () => {
                     required
                     value={kmPuissanceMin}
                     onChange={(e) => setKmPuissanceMin(Number(e.target.value))}
-                    className="mt-1 w-full rounded-lg border border-gray-300 bg-white p-2 text-sm text-gray-900 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                    className="mt-1 w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
                   />
                 </div>
                 <div>
@@ -1227,7 +1228,7 @@ export const ParametresNdfView: React.FC = () => {
                     placeholder="Illimité"
                     value={kmPuissanceMax ?? ""}
                     onChange={(e) => setKmPuissanceMax(e.target.value ? Number(e.target.value) : null)}
-                    className="mt-1 w-full rounded-lg border border-gray-300 bg-white p-2 text-sm text-gray-900 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                    className="mt-1 w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
                   />
                 </div>
               </div>
@@ -1242,7 +1243,7 @@ export const ParametresNdfView: React.FC = () => {
                   required
                   value={kmTauxParKm}
                   onChange={(e) => setKmTauxParKm(Number(e.target.value))}
-                  className="mt-1 w-full rounded-lg border border-gray-300 bg-white p-2 text-sm font-bold text-brand-600 dark:border-gray-700 dark:bg-gray-800 dark:text-brand-400"
+                  className="mt-1 w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 font-bold dark:text-brand-400 text-brand-600"
                 />
               </div>
 
@@ -1255,7 +1256,7 @@ export const ParametresNdfView: React.FC = () => {
                   required
                   value={kmDateDebut}
                   onChange={(e) => setKmDateDebut(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-gray-300 bg-white p-2 text-sm text-gray-900 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                  className="mt-1 w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
                 />
               </div>
 
@@ -1268,7 +1269,7 @@ export const ParametresNdfView: React.FC = () => {
                   value={kmTexteRef}
                   onChange={(e) => setKmTexteRef(e.target.value)}
                   placeholder="Ex: CGI Bénin 2026 Art. 22"
-                  className="mt-1 w-full rounded-lg border border-gray-300 bg-white p-2 text-sm text-gray-900 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                  className="mt-1 w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
                 />
               </div>
 
@@ -1276,14 +1277,14 @@ export const ParametresNdfView: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setIsModalKmOpen(false)}
-                  className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300"
+                  className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 transition shadow-theme-xs"
                 >
                   Annuler
                 </button>
                 <button
                   type="submit"
                   disabled={isBusy}
-                  className="rounded-lg bg-brand-500 px-4 py-2 text-sm font-semibold text-white shadow hover:bg-brand-600 disabled:opacity-50"
+                  className="inline-flex items-center justify-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white shadow-theme-xs hover:bg-brand-600 disabled:opacity-50 transition"
                 >
                   {isBusy ? "Enregistrement..." : editingBaremeKm ? "Mettre à jour" : "Créer le barème"}
                 </button>
@@ -1315,7 +1316,7 @@ export const ParametresNdfView: React.FC = () => {
                   value={pdZone}
                   onChange={(e) => setPdZone(e.target.value)}
                   placeholder="Ex: Cotonou, Parakou, Abidjan, Paris..."
-                  className="mt-1 w-full rounded-lg border border-gray-300 bg-white p-2 text-sm text-gray-900 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                  className="mt-1 w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
                 />
               </div>
 
@@ -1328,7 +1329,7 @@ export const ParametresNdfView: React.FC = () => {
                   value={pdCategorie}
                   onChange={(e) => setPdCategorie(e.target.value)}
                   placeholder="TOUTES, CADRE, EXÉCUTIF..."
-                  className="mt-1 w-full rounded-lg border border-gray-300 bg-white p-2 text-sm text-gray-900 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                  className="mt-1 w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
                 />
               </div>
 
@@ -1342,7 +1343,7 @@ export const ParametresNdfView: React.FC = () => {
                   required
                   value={pdMontantJour}
                   onChange={(e) => setPdMontantJour(Number(e.target.value))}
-                  className="mt-1 w-full rounded-lg border border-gray-300 bg-white p-2 text-sm font-bold text-emerald-600 dark:border-gray-700 dark:bg-gray-800 dark:text-emerald-400"
+                  className="mt-1 w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 font-bold dark:text-emerald-400 text-emerald-600"
                 />
               </div>
 
@@ -1379,7 +1380,7 @@ export const ParametresNdfView: React.FC = () => {
                   required
                   value={pdDateDebut}
                   onChange={(e) => setPdDateDebut(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-gray-300 bg-white p-2 text-sm text-gray-900 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                  className="mt-1 w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
                 />
               </div>
 
@@ -1387,14 +1388,14 @@ export const ParametresNdfView: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setIsModalPerDiemOpen(false)}
-                  className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300"
+                  className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 transition shadow-theme-xs"
                 >
                   Annuler
                 </button>
                 <button
                   type="submit"
                   disabled={isBusy}
-                  className="rounded-lg bg-brand-500 px-4 py-2 text-sm font-semibold text-white shadow hover:bg-brand-600 disabled:opacity-50"
+                  className="inline-flex items-center justify-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white shadow-theme-xs hover:bg-brand-600 disabled:opacity-50 transition"
                 >
                   {isBusy ? "Enregistrement..." : editingBaremePerDiem ? "Mettre à jour" : "Créer le barème"}
                 </button>

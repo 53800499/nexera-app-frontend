@@ -56,8 +56,8 @@ function TransfersTable({ transfers }: { transfers: StockTransfer[] }) {
             <th className="px-4 py-3 text-left font-medium text-gray-600">
               Statut
             </th>
-            <th className="px-4 py-3 text-right font-medium text-gray-600">
-              Action
+            <th className="px-4 py-3 text-right font-medium text-gray-600 whitespace-nowrap">
+              Actions
             </th>
           </tr>
         </thead>
@@ -85,10 +85,10 @@ function TransfersTable({ transfers }: { transfers: StockTransfer[] }) {
                   {STOCK_TRANSFER_STATUS_LABELS[t.status] ?? t.status}
                 </span>
               </td>
-              <td className="px-4 py-3 text-right">
+              <td className="px-4 py-3 text-right whitespace-nowrap">
                 <Link
                   href={`/stock/transferts/${t.id}`}
-                  className="text-sm font-medium text-brand-600 hover:text-brand-700"
+                  className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-brand-200 bg-brand-50/70 px-3 py-1.5 text-xs font-medium text-brand-700 hover:bg-brand-100 disabled:opacity-50 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-300 dark:hover:bg-brand-500/20 transition shadow-theme-xs whitespace-nowrap"
                 >
                   Voir
                 </Link>
@@ -124,14 +124,14 @@ export default function StockTransfersListPage() {
           <div className="flex flex-wrap gap-2">
             <Link
               href="/stock/mouvements"
-              className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium hover:bg-gray-50 dark:border-gray-700 dark:hover:bg-gray-800"
+              className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium hover:bg-gray-50 dark:border-gray-700 dark:hover:bg-gray-800 transition shadow-theme-xs"
             >
               Mouvements
             </Link>
             {canManageStock ? (
               <Link
                 href="/stock/transferts/nouveau"
-                className="rounded-lg bg-brand-500 px-4 py-2 text-sm font-medium text-white hover:bg-brand-600"
+                className="inline-flex items-center justify-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-600 transition shadow-theme-xs"
               >
                 Nouveau transfert
               </Link>

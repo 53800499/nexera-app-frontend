@@ -17,6 +17,7 @@ import {
   INVOICE_STATUS_LABELS,
   INVOICE_TYPE_LABELS,
 } from "../utils/invoiceLabels";
+import { Select2 } from "@/components/ui/Select2";
 
 const STATUS_FILTERS: { value: string; label: string }[] = [
   { value: "", label: "Tous les statuts" },
@@ -60,14 +61,14 @@ export default function InvoicesListPage() {
               Factures
             </h1>
             <p className="text-sm text-gray-500">
-              Émission, envoi et suivi des factures commerciales (UC-05).
+              Émission, envoi et suivi des factures commerciales.
               {isOffline ? " — données locales (mode hors-ligne)." : ""}
             </p>
           </div>
           {canManageInvoices ? (
             <Link
               href="/factures/nouvelle"
-              className="rounded-lg bg-brand-500 px-4 py-2 text-sm font-medium text-white hover:bg-brand-600"
+              className="inline-flex items-center justify-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-600 transition shadow-theme-xs"
             >
               Nouvelle facture
             </Link>
@@ -90,7 +91,7 @@ export default function InvoicesListPage() {
             />
           </div>
           <div>
-            <select
+            <Select2
               value={status}
               onChange={(event) => {
                 setStatus(event.target.value);
@@ -103,10 +104,10 @@ export default function InvoicesListPage() {
                   {option.label}
                 </option>
               ))}
-            </select>
+            </Select2>
           </div>
           <div>
-            <select
+            <Select2
               value={invoiceType}
               onChange={(event) => {
                 setInvoiceType(event.target.value);
@@ -119,11 +120,11 @@ export default function InvoicesListPage() {
                   {option.label}
                 </option>
               ))}
-            </select>
+            </Select2>
           </div>
           <button
             type="submit"
-            className="rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium hover:bg-gray-50 dark:border-gray-700 dark:hover:bg-gray-800"
+            className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium hover:bg-gray-50 dark:border-gray-700 dark:hover:bg-gray-800 transition shadow-theme-xs text-gray-700 dark:text-gray-300"
           >
             Rechercher
           </button>

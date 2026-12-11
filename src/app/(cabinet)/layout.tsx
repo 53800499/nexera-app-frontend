@@ -6,6 +6,7 @@ import AppSidebar from "@/layout/AppSidebar";
 import Backdrop from "@/layout/Backdrop";
 import { RequireCabinetWorkspace } from "@/modules/cabinet";
 import { ErrorBoundary } from "@/shared/components/feedback";
+import { HelpDrawerProvider, ContextualHelpDrawer } from "@/modules/help-center";
 import React from "react";
 
 export default function CabinetLayout({
@@ -23,18 +24,21 @@ export default function CabinetLayout({
 
   return (
     <RequireCabinetWorkspace>
-      <div className="min-h-screen xl:flex">
-        <AppSidebar />
-        <Backdrop />
-        <div
-          className={`flex-1 transition-all duration-300 ease-in-out ${mainContentMargin}`}
-        >
-          <AppHeader />
-          <div className="mx-auto max-w-(--breakpoint-2xl) p-4 md:p-6">
-            <ErrorBoundary>{children}</ErrorBoundary>
+      <HelpDrawerProvider>
+        <div className="min-h-screen xl:flex">
+          <AppSidebar />
+          <Backdrop />
+          <div
+            className={`flex-1 transition-all duration-300 ease-in-out ${mainContentMargin}`}
+          >
+            <AppHeader />
+            <div className="mx-auto max-w-(--breakpoint-2xl) p-4 md:p-6">
+              <ErrorBoundary>{children}</ErrorBoundary>
+            </div>
           </div>
         </div>
-      </div>
+        <ContextualHelpDrawer />
+      </HelpDrawerProvider>
     </RequireCabinetWorkspace>
   );
 }

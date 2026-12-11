@@ -1,5 +1,6 @@
 "use client";
 
+import { Download } from "lucide-react";
 import React, { useRef } from "react";
 import { Modal } from "@/components/ui/modal";
 import { downloadPdfBlob } from "@/shared/pdf/pdfBlob";
@@ -58,7 +59,7 @@ export const FiscalitePdfPreviewModal: React.FC<Props> = ({
             <button
               type="button"
               onClick={handlePrint}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 transition"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 transition justify-center shadow-theme-xs"
               title="Lancer l'impression directe du document"
             >
               <PrinterIcon className="h-3.5 w-3.5 text-gray-500 dark:text-gray-400" />
@@ -67,22 +68,10 @@ export const FiscalitePdfPreviewModal: React.FC<Props> = ({
             <button
               type="button"
               onClick={() => downloadPdfBlob(preview.blob, preview.fileName)}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-brand-600 px-3.5 py-1.5 text-xs font-medium text-white hover:bg-brand-700 transition shadow-sm"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-brand-500 px-3.5 py-1.5 text-xs font-medium text-white hover:bg-brand-600 transition shadow-theme-xs justify-center"
               title="Télécharger le fichier PDF sur votre ordinateur"
             >
-              <svg
-                className="h-3.5 w-3.5"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-                strokeWidth="2"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"
-                />
-              </svg>
+              <Download className="h-3.5 w-3.5" strokeWidth="2" aria-hidden="true" />
               <span>Télécharger le PDF</span>
             </button>
           </div>

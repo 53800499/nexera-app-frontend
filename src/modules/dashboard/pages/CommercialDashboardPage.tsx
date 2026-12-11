@@ -1,5 +1,6 @@
 "use client";
 
+import { AlertTriangle, BarChart3, BookOpen, CalendarDays, CheckCircle2, CircleDollarSign, ClipboardList, FileText, Package, ReceiptText, Scale, ShoppingBag, Users } from "lucide-react";
 import React, { useState } from "react";
 import Link from "next/link";
 import { ErrorState, LoadingBlock } from "@/shared/components/feedback";
@@ -77,7 +78,7 @@ export default function CommercialDashboardPage() {
         {/* Loading & Error States */}
         {dashboardQuery.isPending && !dashboardQuery.data && (
           <div className="py-12">
-            <LoadingBlock label="Chargement des indicateurs du tableau de bord exécutif..." />
+            <LoadingBlock label="Chargement en cours" />
           </div>
         )}
 
@@ -107,14 +108,7 @@ export default function CommercialDashboardPage() {
                     comparisonText: "vs N-1",
                   }}
                   icon={
-                    <svg className="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-                      />
-                    </svg>
+                    <CircleDollarSign className="h-6 w-6" aria-hidden="true" />
                   }
                 />
 
@@ -131,14 +125,7 @@ export default function CommercialDashboardPage() {
                       : { text: "Aucun Retard", variant: "success" }
                   }
                   icon={
-                    <svg className="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
-                      />
-                    </svg>
+                    <AlertTriangle className="h-6 w-6" aria-hidden="true" />
                   }
                 />
 
@@ -151,14 +138,7 @@ export default function CommercialDashboardPage() {
                   href="/factures"
                   badge={{ text: "Conforme e-MECeF", variant: "info" }}
                   icon={
-                    <svg className="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-                      />
-                    </svg>
+                    <FileText className="h-6 w-6" aria-hidden="true" />
                   }
                 />
 
@@ -182,21 +162,15 @@ export default function CommercialDashboardPage() {
                       : undefined
                   }
                   icon={
-                    <svg className="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"
-                      />
-                    </svg>
+                    <BarChart3 className="h-6 w-6" aria-hidden="true" />
                   }
                 />
               </div>
             )}
 
             {/* Supplementary Cross-Module KPI Grid for Overview & Finance & Operations */}
-            {activeTab === "overview" && (
+            {activeTab === "overview" && isAuxLoading && <LoadingBlock label="Chargement en cours" minHeight="min-h-[140px]" />}
+            {activeTab === "overview" && !isAuxLoading && (
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 {/* KPI 5 : Alertes Stocks & Ruptures */}
                 <ExecutiveKpiCard
@@ -219,14 +193,7 @@ export default function CommercialDashboardPage() {
                       : { text: "Conforme", variant: "success" }
                   }
                   icon={
-                    <svg className="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"
-                      />
-                    </svg>
+                    <Package className="h-6 w-6" aria-hidden="true" />
                   }
                 />
 
@@ -249,18 +216,11 @@ export default function CommercialDashboardPage() {
                   href="/fiscalite/tva"
                   badge={{ text: "DGI Bénin", variant: "neutral" }}
                   icon={
-                    <svg className="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3"
-                      />
-                    </svg>
+                    <Scale className="h-6 w-6" aria-hidden="true" />
                   }
                 />
 
-                {/* KPI 7 : Contrôle Interne SYSCOHADA (Visa EF-008) */}
+                {/* KPI 7 : Contrôle Interne SYSCOHADA (Double Visa) */}
                 <ExecutiveKpiCard
                   label="Comptabilité SYSCOHADA"
                   value={
@@ -281,14 +241,7 @@ export default function CommercialDashboardPage() {
                       : { text: "Équilibré", variant: "success" }
                   }
                   icon={
-                    <svg className="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"
-                      />
-                    </svg>
+                    <BookOpen className="h-6 w-6" aria-hidden="true" />
                   }
                 />
 
@@ -311,21 +264,15 @@ export default function CommercialDashboardPage() {
                   href="/rh"
                   badge={{ text: "Paie & Frais", variant: "neutral" }}
                   icon={
-                    <svg className="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"
-                      />
-                    </svg>
+                    <Users className="h-6 w-6" aria-hidden="true" />
                   }
                 />
               </div>
             )}
 
             {/* Finance Tab Specific KPIs */}
-            {activeTab === "finance" && (
+            {activeTab === "finance" && isAuxLoading && <LoadingBlock label="Chargement en cours" minHeight="min-h-[140px]" />}
+            {activeTab === "finance" && !isAuxLoading && (
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 <ExecutiveKpiCard
                   label="TVA Nette du Mois"
@@ -335,9 +282,7 @@ export default function CommercialDashboardPage() {
                   href="/fiscalite/tva"
                   badge={{ text: "e-MECeF DGI", variant: "info" }}
                   icon={
-                    <svg className="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
+                    <CircleDollarSign className="h-6 w-6" aria-hidden="true" />
                   }
                 />
                 <ExecutiveKpiCard
@@ -347,22 +292,18 @@ export default function CommercialDashboardPage() {
                   theme="emerald"
                   href="/fiscalite/tva"
                   icon={
-                    <svg className="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
+                    <CheckCircle2 className="h-6 w-6" aria-hidden="true" />
                   }
                 />
                 <ExecutiveKpiCard
                   label="Écritures en Attente de Visa"
                   value={`${metrics.comptabilite.ecrituresEnAttenteCount} écriture(s)`}
-                  subtitle="Ségrégation des tâches EF-008"
+                  subtitle="Ségrégation des tâches et double validation"
                   theme="indigo"
                   href="/comptabilite/validation"
                   badge={metrics.comptabilite.ecrituresEnAttenteCount > 0 ? { text: "Action", variant: "warning" } : undefined}
                   icon={
-                    <svg className="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
-                    </svg>
+                    <ClipboardList className="h-6 w-6" aria-hidden="true" />
                   }
                 />
                 <ExecutiveKpiCard
@@ -372,16 +313,15 @@ export default function CommercialDashboardPage() {
                   theme="amber"
                   href="/fiscalite/calendrier"
                   icon={
-                    <svg className="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                    </svg>
+                    <CalendarDays className="h-6 w-6" aria-hidden="true" />
                   }
                 />
               </div>
             )}
 
             {/* Operations Tab Specific KPIs */}
-            {activeTab === "operations" && (
+            {activeTab === "operations" && isAuxLoading && <LoadingBlock label="Chargement en cours" minHeight="min-h-[140px]" />}
+            {activeTab === "operations" && !isAuxLoading && (
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 <ExecutiveKpiCard
                   label="Alertes Rupture & Stock"
@@ -391,9 +331,7 @@ export default function CommercialDashboardPage() {
                   href="/stock/alertes"
                   badge={metrics.stock.openAlertsCount > 0 ? { text: "Critique", variant: "danger" } : undefined}
                   icon={
-                    <svg className="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-                    </svg>
+                    <AlertTriangle className="h-6 w-6" aria-hidden="true" />
                   }
                 />
                 <ExecutiveKpiCard
@@ -403,9 +341,7 @@ export default function CommercialDashboardPage() {
                   theme="amber"
                   href="/stock/alertes"
                   icon={
-                    <svg className="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
-                    </svg>
+                    <ShoppingBag className="h-6 w-6" aria-hidden="true" />
                   }
                 />
                 <ExecutiveKpiCard
@@ -415,9 +351,7 @@ export default function CommercialDashboardPage() {
                   theme="emerald"
                   href="/rh/paie"
                   icon={
-                    <svg className="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
-                    </svg>
+                    <Users className="h-6 w-6" aria-hidden="true" />
                   }
                 />
                 <ExecutiveKpiCard
@@ -431,9 +365,7 @@ export default function CommercialDashboardPage() {
                   theme="teal"
                   href="/notes-frais/validation"
                   icon={
-                    <svg className="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2zM10 8.5a.5.5 0 11-1 0 .5.5 0 011 0zm5 5a.5.5 0 11-1 0 .5.5 0 011 0z" />
-                    </svg>
+                    <ReceiptText className="h-6 w-6" aria-hidden="true" />
                   }
                 />
               </div>

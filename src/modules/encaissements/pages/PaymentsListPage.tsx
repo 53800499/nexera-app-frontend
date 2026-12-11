@@ -32,20 +32,20 @@ export default function PaymentsListPage() {
               Encaissements
             </h1>
             <p className="text-sm text-gray-500">
-              Suivi des paiements clients et imputations sur factures (UC-06).
+              Suivi des paiements clients et imputations sur factures.
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
             <Link
               href="/encaissements/balance-agee"
-              className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium hover:bg-gray-50 dark:border-gray-700 dark:hover:bg-gray-800"
+              className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium hover:bg-gray-50 dark:border-gray-700 dark:hover:bg-gray-800 transition shadow-theme-xs"
             >
               Balance âgée
             </Link>
             {canManagePayments ? (
               <Link
                 href="/encaissements/nouveau"
-                className="rounded-lg bg-brand-500 px-4 py-2 text-sm font-medium text-white hover:bg-brand-600"
+                className="inline-flex items-center justify-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-600 transition shadow-theme-xs"
               >
                 Nouveau paiement
               </Link>

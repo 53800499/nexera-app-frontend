@@ -70,7 +70,7 @@ export const SimulateurIndemniteModal: React.FC<Props> = ({ isOpen, onClose }) =
               required
               value={anciennete}
               onChange={(e) => setAnciennete(parseFloat(e.target.value) || 0)}
-              className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm dark:border-gray-700 dark:bg-gray-800"
+              className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
             />
           </div>
 
@@ -85,7 +85,7 @@ export const SimulateurIndemniteModal: React.FC<Props> = ({ isOpen, onClose }) =
               required
               value={salaireMoyen}
               onChange={(e) => setSalaireMoyen(parseFloat(e.target.value) || 0)}
-              className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm dark:border-gray-700 dark:bg-gray-800"
+              className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
             />
           </div>
 
@@ -93,7 +93,7 @@ export const SimulateurIndemniteModal: React.FC<Props> = ({ isOpen, onClose }) =
             <button
               type="submit"
               disabled={loading}
-              className="rounded-lg bg-brand-500 px-5 py-2 text-sm font-medium text-white shadow-sm hover:bg-brand-600 transition-colors disabled:opacity-50"
+              className="inline-flex items-center justify-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white shadow-theme-xs hover:bg-brand-600 transition-colors disabled:opacity-50"
             >
               {loading ? "Calcul..." : "Calculer l'indemnité"}
             </button>
@@ -128,7 +128,7 @@ export const SimulateurIndemniteModal: React.FC<Props> = ({ isOpen, onClose }) =
         <div className="flex justify-end pt-4 border-t border-gray-100 dark:border-gray-800">
           <button
             onClick={onClose}
-            className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300"
+            className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 transition shadow-theme-xs"
           >
             Fermer
           </button>

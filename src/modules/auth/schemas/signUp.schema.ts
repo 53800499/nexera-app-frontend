@@ -1,11 +1,12 @@
 import { z } from "zod";
+import { deliverableEmailSchema } from "./emailValidation";
 
 export const TENANT_TYPE_VALUES = ["company", "cabinet"] as const;
 
 export const signUpSchema = z.object({
   firstName: z.string().min(2, "Le prénom est requis"),
   lastName: z.string().min(2, "Le nom est requis"),
-  email: z.string().email("Adresse e-mail invalide"),
+  email: deliverableEmailSchema,
   password: z
     .string()
     .min(8, "Le mot de passe doit contenir au moins 8 caractères"),

@@ -1,7 +1,9 @@
 "use client";
 
+import { ClipboardList, Clock, FileText, Menu, Package, Plus, Search, ShoppingBag, User, Users, X } from "lucide-react";
 import React, { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { Spinner } from "@/shared/components/feedback";
 import {
   GlobalSearchResponse,
   QuickActionItem,
@@ -379,38 +381,9 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
         <div className="relative flex items-center border-b border-gray-200 px-4 py-3 sm:px-5 dark:border-gray-800">
           <span className="pointer-events-none mr-3 text-gray-400 dark:text-gray-500">
             {isLoadingBackend ? (
-              <svg
-                className="h-5 w-5 animate-spin text-brand-500"
-                xmlns="http://www.w3.org/2000/svg"
-                fill="none"
-                viewBox="0 0 24 24"
-              >
-                <circle
-                  className="opacity-25"
-                  cx="12"
-                  cy="12"
-                  r="10"
-                  stroke="currentColor"
-                  strokeWidth="4"
-                ></circle>
-                <path
-                  className="opacity-75"
-                  fill="currentColor"
-                  d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                ></path>
-              </svg>
+              <Spinner size="sm" variant="primary" />
             ) : (
-              <svg
-                className="h-5 w-5"
-                viewBox="0 0 20 20"
-                fill="currentColor"
-              >
-                <path
-                  fillRule="evenodd"
-                  d="M9 3.5a5.5 5.5 0 100 11 5.5 5.5 0 000-11zM2 9a7 7 0 1112.452 4.391l3.328 3.329a.75.75 0 11-1.06 1.06l-3.329-3.328A7 7 0 012 9z"
-                  clipRule="evenodd"
-                />
-              </svg>
+              <Search className="h-5 w-5" aria-hidden="true" />
             )}
           </span>
 
@@ -437,16 +410,14 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
               className="mr-2 rounded-md p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-600 dark:hover:bg-gray-800 dark:hover:text-gray-300"
               title="Effacer la recherche"
             >
-              <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-              </svg>
+              <X className="h-4 w-4" aria-hidden="true" />
             </button>
           )}
 
           <button
             type="button"
             onClick={onClose}
-            className="inline-flex items-center rounded-lg border border-gray-200 bg-gray-50 px-2 py-1 text-xs font-semibold text-gray-500 hover:bg-gray-100 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-gray-700"
+            className="inline-flex items-center rounded-lg border border-gray-300 bg-gray-50 px-3 py-1.5 text-xs font-medium text-gray-500 hover:bg-gray-100 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-gray-700 justify-center transition shadow-theme-xs"
           >
             ESC
           </button>
@@ -518,19 +489,7 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
                         }}
                         className="group flex cursor-pointer items-center gap-1.5 rounded-lg border border-gray-200 bg-gray-50 px-2.5 py-1 text-xs font-medium text-gray-700 hover:border-brand-300 hover:bg-brand-50/50 hover:text-brand-700 dark:border-gray-800 dark:bg-gray-800 dark:text-gray-300 dark:hover:border-brand-700 dark:hover:bg-brand-950/40 dark:hover:text-brand-400"
                       >
-                        <svg
-                          className="h-3.5 w-3.5 text-gray-400 group-hover:text-brand-500"
-                          fill="none"
-                          viewBox="0 0 24 24"
-                          stroke="currentColor"
-                        >
-                          <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            strokeWidth={2}
-                            d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
-                          />
-                        </svg>
+                        <Clock className="h-3.5 w-3.5 text-gray-400 group-hover:text-brand-500" aria-hidden="true" />
                         <span>{term}</span>
                         <button
                           type="button"
@@ -572,9 +531,7 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
                     >
                       <div className="flex items-center gap-3">
                         <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-50 text-brand-600 dark:bg-brand-900/30 dark:text-brand-400">
-                          <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
-                          </svg>
+                          <Plus className="h-4 w-4" aria-hidden="true" />
                         </div>
                         <div>
                           <div className="text-xs font-medium text-gray-900 dark:text-white">
@@ -613,7 +570,7 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
                         categoryLabel: p.category,
                         href: p.path,
                       })}
-                      className="rounded-lg border border-gray-200 bg-gray-50 px-3 py-1.5 text-xs font-medium text-gray-700 hover:border-brand-500 hover:bg-white hover:text-brand-600 dark:border-gray-800 dark:bg-gray-800/80 dark:text-gray-300 dark:hover:border-brand-500 dark:hover:bg-gray-800 dark:hover:text-brand-400"
+                      className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 bg-gray-50 px-3 py-1.5 text-xs font-medium text-gray-700 hover:border-brand-500 hover:bg-white hover:text-brand-600 dark:border-gray-700 dark:bg-gray-800/80 dark:text-gray-300 dark:hover:border-brand-500 dark:hover:bg-gray-800 dark:hover:text-brand-400 transition shadow-theme-xs"
                     >
                       {p.title.split(" - ")[0]}
                     </button>
@@ -663,44 +620,28 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
                         }`}
                       >
                         {item.type === "page" && (
-                          <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16m-7 6h7" />
-                          </svg>
+                          <Menu className="h-5 w-5" aria-hidden="true" />
                         )}
                         {item.type === "action" && (
-                          <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
-                          </svg>
+                          <Plus className="h-5 w-5" aria-hidden="true" />
                         )}
                         {item.type === "client" && (
-                          <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
-                          </svg>
+                          <Users className="h-5 w-5" aria-hidden="true" />
                         )}
                         {item.type === "invoice" && (
-                          <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                          </svg>
+                          <FileText className="h-5 w-5" aria-hidden="true" />
                         )}
                         {item.type === "quotation" && (
-                          <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
-                          </svg>
+                          <ClipboardList className="h-5 w-5" aria-hidden="true" />
                         )}
                         {item.type === "order" && (
-                          <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
-                          </svg>
+                          <ShoppingBag className="h-5 w-5" aria-hidden="true" />
                         )}
                         {item.type === "catalog" && (
-                          <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
-                          </svg>
+                          <Package className="h-5 w-5" aria-hidden="true" />
                         )}
                         {item.type === "employe" && (
-                          <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                          </svg>
+                          <User className="h-5 w-5" aria-hidden="true" />
                         )}
                       </div>
 
@@ -758,9 +699,7 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
           {query.trim().length > 0 && unifiedResults.length === 0 && !isLoadingBackend && (
             <div className="flex flex-col items-center justify-center py-12 text-center">
               <div className="flex h-12 w-12 items-center justify-center rounded-full bg-gray-100 text-gray-400 dark:bg-gray-800 dark:text-gray-500">
-                <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                </svg>
+                <Search className="h-6 w-6" aria-hidden="true" />
               </div>
               <h3 className="mt-3 text-sm font-semibold text-gray-900 dark:text-white">
                 Aucun résultat pour &ldquo;{query}&rdquo;

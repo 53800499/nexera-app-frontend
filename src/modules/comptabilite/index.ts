@@ -13,3 +13,5 @@ export * from "./components/ExercicesClotureView";
 export * from "./components/EtatsFinanciersView";
 export * from "./components/FecExportView";
 export * from "./components/EvenementsReglesView";
+export * from "./components/AuditComptaView";
+export * from "./components/MigrationComptaView";

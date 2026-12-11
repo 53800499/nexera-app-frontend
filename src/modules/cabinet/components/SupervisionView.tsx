@@ -19,6 +19,7 @@ import {
   formatStatutPointRevue,
   formatMandatSelectOption,
 } from "../utils/cabinetLabels";
+import { Select2 } from "@/components/ui/Select2";
 
 export function SupervisionView() {
   const [filterModule, setFilterModule] = useState("");
@@ -89,13 +90,13 @@ export function SupervisionView() {
               Supervision & Points de Revue Transverses
             </h1>
             <p className="text-sm text-gray-500 dark:text-gray-400">
-              Contrôle qualité sans production sur M1 (Stock), M2 (Ventes), M3 (Compta), M4 (Paie), M5 (Frais) et M7 (Fiscalité)
+              Contrôle qualité sans production sur les Stocks, les Ventes, la Comptabilité, la Paie, les Notes de frais et la Fiscalité
             </p>
           </div>
           <button
             type="button"
             onClick={() => setIsPointModalOpen(true)}
-            className="inline-flex items-center justify-center rounded-lg bg-brand-500 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-500"
+            className="inline-flex items-center justify-center rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white shadow-theme-xs hover:bg-brand-600 focus:outline-hidden transition"
           >
             + Poser une Observation
           </button>
@@ -104,7 +105,7 @@ export function SupervisionView() {
         {/* FILTRES PAR MODULE & NIVEAU */}
         <div className="flex flex-wrap items-center gap-3 rounded-xl border border-gray-200 bg-white p-4 shadow-xs dark:border-gray-800 dark:bg-gray-900">
           <div className="w-full sm:w-56">
-            <select
+            <Select2
               value={filterModule}
               onChange={(e) => setFilterModule(e.target.value)}
               className="w-full rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs text-gray-900 focus:border-brand-500 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-white"
@@ -116,11 +117,11 @@ export function SupervisionView() {
               <option value="M4_RH_PAIE">Ressources Humaines & Paie (Module 4)</option>
               <option value="M5_NOTES_FRAIS">Notes de Frais (Module 5)</option>
               <option value="M7_FISCALITE">Fiscalité & Déclarations (Module 7)</option>
-            </select>
+            </Select2>
           </div>
 
           <div className="w-full sm:w-48">
-            <select
+            <Select2
               value={filterNiveau}
               onChange={(e) => setFilterNiveau(e.target.value)}
               className="w-full rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs text-gray-900 focus:border-brand-500 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-white"
@@ -129,11 +130,11 @@ export function SupervisionView() {
               <option value="BLOQUANT">Bloquant (Interdit la clôture)</option>
               <option value="A_CORRIGER">À corriger (Action requise)</option>
               <option value="INFORMATION">Informationnelle (Pour avis)</option>
-            </select>
+            </Select2>
           </div>
 
           <div className="w-full sm:w-48">
-            <select
+            <Select2
               value={filterStatut}
               onChange={(e) => setFilterStatut(e.target.value)}
               className="w-full rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs text-gray-900 focus:border-brand-500 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-white"
@@ -143,11 +144,11 @@ export function SupervisionView() {
               <option value="EN_TRAITEMENT">En cours de traitement</option>
               <option value="RESOLU">Résolu (Validé)</option>
               <option value="ECARTE">Écarté (Non retenu)</option>
-            </select>
+            </Select2>
           </div>
 
           <div className="w-full sm:w-64">
-            <select
+            <Select2
               value={filterMandat}
               onChange={(e) => setFilterMandat(e.target.value)}
               className="w-full rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs text-gray-900 focus:border-brand-500 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-white"
@@ -158,7 +159,7 @@ export function SupervisionView() {
                   {formatMandatSelectOption(m, getClientName(m.clientTenantId))}
                 </option>
               ))}
-            </select>
+            </Select2>
           </div>
         </div>
 
@@ -217,7 +218,7 @@ export function SupervisionView() {
                 </div>
 
                 <div className="flex items-center gap-2">
-                  <select
+                  <Select2
                     value={p.statut}
                     onChange={(e) =>
                       handleStatusChange(p.id, e.target.value as CabinetStatutPointRevue)
@@ -234,7 +235,7 @@ export function SupervisionView() {
                     <option value="EN_TRAITEMENT">En traitement</option>
                     <option value="RESOLU">Résolu ✓</option>
                     <option value="ECARTE">Écarté</option>
-                  </select>
+                  </Select2>
                 </div>
               </div>
             ))}
@@ -293,7 +294,7 @@ export function SupervisionView() {
                   <label className="block text-xs font-medium text-gray-700 dark:text-gray-300">
                     Dossier Client *
                   </label>
-                  <select
+                  <Select2
                     value={mandatId}
                     onChange={(e) => setMandatId(e.target.value)}
                     required
@@ -305,7 +306,7 @@ export function SupervisionView() {
                         {formatMandatSelectOption(m, getClientName(m.clientTenantId))}
                       </option>
                     ))}
-                  </select>
+                  </Select2>
                 </div>
 
                 <div className="grid grid-cols-2 gap-3">
@@ -313,7 +314,7 @@ export function SupervisionView() {
                     <label className="block text-xs font-medium text-gray-700 dark:text-gray-300">
                       Module Source *
                     </label>
-                    <select
+                    <Select2
                       value={moduleSource}
                       onChange={(e) => setModuleSource(e.target.value as CabinetModuleSource)}
                       className="mt-1 block w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-brand-500 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-white"
@@ -324,13 +325,13 @@ export function SupervisionView() {
                       <option value="M7_FISCALITE">Module 7 : Fiscalité & Liasses</option>
                       <option value="M1_STOCK">Module 1 : Stocks & Achats</option>
                       <option value="M2_GESTION_COMMERCIALE">Module 2 : Ventes & Facturation</option>
-                    </select>
+                    </Select2>
                   </div>
                   <div>
                     <label className="block text-xs font-medium text-gray-700 dark:text-gray-300">
                       Degré de sévérité *
                     </label>
-                    <select
+                    <Select2
                       value={niveau}
                       onChange={(e) => setNiveau(e.target.value as CabinetNiveauSeverite)}
                       className="mt-1 block w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-brand-500 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-white"
@@ -338,7 +339,7 @@ export function SupervisionView() {
                       <option value="A_CORRIGER">À Corriger (Action requise)</option>
                       <option value="BLOQUANT">Bloquant (Interdit la validation)</option>
                       <option value="INFORMATION">Information (Pour observation)</option>
-                    </select>
+                    </Select2>
                   </div>
                 </div>
 
@@ -352,7 +353,7 @@ export function SupervisionView() {
                     onChange={(e) => setObjetType(e.target.value)}
                     placeholder="Ex: ecriture_comptable, bulletin_paie, note_frais"
                     required
-                    className="mt-1 block w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-brand-500 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                    className="mt-1 w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 block"
                   />
                 </div>
 
@@ -366,7 +367,7 @@ export function SupervisionView() {
                     rows={3}
                     placeholder="Détaillez le problème détecté et la correction attendue..."
                     required
-                    className="mt-1 block w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-brand-500 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                    className="mt-1 w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 block"
                   />
                 </div>
 
@@ -374,14 +375,14 @@ export function SupervisionView() {
                   <button
                     type="button"
                     onClick={() => setIsPointModalOpen(false)}
-                    className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300"
+                    className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 transition shadow-theme-xs"
                   >
                     Annuler
                   </button>
                   <button
                     type="submit"
                     disabled={createPointRevueMutation.isPending}
-                    className="rounded-lg bg-brand-500 px-4 py-2 text-sm font-medium text-white hover:bg-brand-600 disabled:opacity-50"
+                    className="inline-flex items-center justify-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-600 disabled:opacity-50 transition shadow-theme-xs"
                   >
                     {createPointRevueMutation.isPending ? "Enregistrement..." : "Enregistrer l'Observation"}
                   </button>

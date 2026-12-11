@@ -158,7 +158,7 @@ export default function QuotationDetailsPage({ id }: { id: string }) {
                   {canEditQuotation(status) ? (
                     <Link
                       href={`/devis/${quotation.id}/modifier`}
-                      className="rounded-lg border border-brand-300 px-4 py-2 text-sm font-medium text-brand-600 hover:bg-brand-50 dark:border-brand-500/40 dark:text-brand-400"
+                      className="inline-flex items-center justify-center gap-2 rounded-lg border border-brand-300 px-4 py-2.5 text-sm font-medium text-brand-600 hover:bg-brand-50 dark:border-brand-500/40 dark:text-brand-400 transition shadow-theme-xs"
                     >
                       Modifier
                     </Link>
@@ -193,7 +193,7 @@ export default function QuotationDetailsPage({ id }: { id: string }) {
                           },
                         })
                       }
-                      className="rounded-lg bg-brand-500 px-4 py-2 text-sm font-medium text-white hover:bg-brand-600"
+                      className="inline-flex items-center justify-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-600 transition shadow-theme-xs"
                     >
                       Marquer envoyé
                     </button>
@@ -224,7 +224,7 @@ export default function QuotationDetailsPage({ id }: { id: string }) {
                           },
                         })
                       }
-                      className="rounded-lg border border-indigo-300 px-4 py-2 text-sm text-indigo-700 hover:bg-indigo-50"
+                      className="inline-flex items-center justify-center gap-2 rounded-lg border border-indigo-300 px-4 py-2.5 text-sm text-indigo-700 hover:bg-indigo-50 font-medium transition"
                     >
                       Marquer comme vu
                     </button>
@@ -257,7 +257,7 @@ export default function QuotationDetailsPage({ id }: { id: string }) {
                             },
                           })
                         }
-                        className="rounded-lg border border-green-300 px-4 py-2 text-sm text-green-700 hover:bg-green-50"
+                        className="inline-flex items-center justify-center gap-2 rounded-lg border border-green-300 px-4 py-2.5 text-sm text-green-700 hover:bg-green-50 font-medium transition"
                       >
                         Accepter
                       </button>
@@ -288,7 +288,7 @@ export default function QuotationDetailsPage({ id }: { id: string }) {
                             },
                           })
                         }
-                        className="rounded-lg border border-red-300 px-4 py-2 text-sm text-red-600 hover:bg-red-50"
+                        className="inline-flex items-center justify-center gap-2 rounded-lg border border-red-300 px-4 py-2.5 text-sm text-red-600 hover:bg-red-50 font-medium transition"
                       >
                         Refuser
                       </button>
@@ -324,7 +324,7 @@ export default function QuotationDetailsPage({ id }: { id: string }) {
                               }),
                           })
                         }
-                        className="rounded-lg border border-gray-300 px-4 py-2 text-sm hover:bg-gray-50 dark:border-gray-700 dark:hover:bg-gray-800"
+                        className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-4 py-2.5 text-sm hover:bg-gray-50 dark:border-gray-700 dark:hover:bg-gray-800 font-medium transition shadow-theme-xs text-gray-700 dark:text-gray-300"
                       >
                         Convertir en BC
                       </button>
@@ -356,7 +356,7 @@ export default function QuotationDetailsPage({ id }: { id: string }) {
                               }),
                           })
                         }
-                        className="rounded-lg border border-gray-300 px-4 py-2 text-sm hover:bg-gray-50 dark:border-gray-700 dark:hover:bg-gray-800"
+                        className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-4 py-2.5 text-sm hover:bg-gray-50 dark:border-gray-700 dark:hover:bg-gray-800 font-medium transition shadow-theme-xs text-gray-700 dark:text-gray-300"
                       >
                         Convertir en facture
                       </button>
@@ -365,14 +365,14 @@ export default function QuotationDetailsPage({ id }: { id: string }) {
                   <button
                     type="button"
                     onClick={handlePreview}
-                    className="rounded-lg border border-gray-300 px-4 py-2 text-sm hover:bg-gray-50 dark:border-gray-700 dark:hover:bg-gray-800"
+                    className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-4 py-2.5 text-sm hover:bg-gray-50 dark:border-gray-700 dark:hover:bg-gray-800 font-medium transition shadow-theme-xs text-gray-700 dark:text-gray-300"
                   >
                     Aperçu
                   </button>
                   <button
                     type="button"
                     onClick={handleDownloadPdf}
-                    className="rounded-lg border border-gray-300 px-4 py-2 text-sm hover:bg-gray-50 dark:border-gray-700 dark:hover:bg-gray-800"
+                    className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-4 py-2.5 text-sm hover:bg-gray-50 dark:border-gray-700 dark:hover:bg-gray-800 font-medium transition shadow-theme-xs text-gray-700 dark:text-gray-300"
                   >
                     PDF
                   </button>
@@ -399,7 +399,7 @@ export default function QuotationDetailsPage({ id }: { id: string }) {
                             removeMutation.mutateAsync(quotation.id),
                         })
                       }
-                      className="rounded-lg border border-red-300 px-4 py-2 text-sm text-red-600 hover:bg-red-50"
+                      className="inline-flex items-center justify-center gap-2 rounded-lg border border-red-300 px-4 py-2.5 text-sm text-red-600 hover:bg-red-50 font-medium transition"
                     >
                       Supprimer
                     </button>

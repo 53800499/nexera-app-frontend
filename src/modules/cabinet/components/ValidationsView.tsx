@@ -16,6 +16,7 @@ import {
   formatDecisionValidation,
   formatMethodeSignature,
 } from "../utils/cabinetLabels";
+import { Select2 } from "@/components/ui/Select2";
 
 export function ValidationsView() {
   const toast = useToast();
@@ -128,14 +129,14 @@ export function ValidationsView() {
             <button
               type="button"
               onClick={() => setIsVisaModalOpen(true)}
-              className="inline-flex items-center justify-center rounded-lg border border-brand-500 px-4 py-2 text-sm font-medium text-brand-600 hover:bg-brand-50 dark:border-brand-400 dark:text-brand-400 dark:hover:bg-brand-950/30"
+              className="inline-flex items-center justify-center rounded-lg border border-brand-500 px-4 py-2.5 text-sm font-medium text-brand-600 hover:bg-brand-50 dark:border-brand-400 dark:text-brand-400 dark:hover:bg-brand-950/30 transition"
             >
               + Apposer un Visa
             </button>
             <button
               type="button"
               onClick={() => setIsSignatureModalOpen(true)}
-              className="inline-flex items-center justify-center rounded-lg bg-brand-500 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-brand-600 focus:outline-none"
+              className="inline-flex items-center justify-center rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white shadow-theme-xs hover:bg-brand-600 focus:outline-hidden transition"
             >
               🔏 Signature Probante
             </button>
@@ -209,7 +210,7 @@ export function ValidationsView() {
                   <label className="block text-xs font-medium text-gray-700 dark:text-gray-300">
                     Circuit de validation applicable *
                   </label>
-                  <select
+                  <Select2
                     value={circuitId}
                     onChange={(e) => setCircuitId(e.target.value)}
                     required
@@ -221,7 +222,7 @@ export function ValidationsView() {
                         {formatObjetMetier(c.typeObjetCible)} — ({c.etapes.length} étapes de visa)
                       </option>
                     ))}
-                  </select>
+                  </Select2>
                 </div>
 
                 <div>
@@ -233,7 +234,7 @@ export function ValidationsView() {
                     value={visaObjetType}
                     onChange={(e) => setVisaObjetType(e.target.value)}
                     required
-                    className="mt-1 block w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-brand-500 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                    className="mt-1 w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 block"
                   />
                 </div>
 
@@ -247,7 +248,7 @@ export function ValidationsView() {
                     onChange={(e) => setVisaObjetId(e.target.value)}
                     placeholder="Ex: b5f0535e-9a29-450f-9080-1a0678d4baec, rh_cycle_2026_08..."
                     required
-                    className="mt-1 block w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-brand-500 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                    className="mt-1 w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 block"
                   />
                 </div>
 
@@ -255,7 +256,7 @@ export function ValidationsView() {
                   <label className="block text-xs font-medium text-gray-700 dark:text-gray-300">
                     Décision de validation *
                   </label>
-                  <select
+                  <Select2
                     value={decision}
                     onChange={(e) =>
                       setDecision(e.target.value as CabinetDecisionValidation)
@@ -267,7 +268,7 @@ export function ValidationsView() {
                       Renvoyé pour correction (Modifications requises)
                     </option>
                     <option value="REJETE">Rejeté (Non conforme)</option>
-                  </select>
+                  </Select2>
                 </div>
 
                 <div>
@@ -279,7 +280,7 @@ export function ValidationsView() {
                     onChange={(e) => setCommentaire(e.target.value)}
                     rows={2}
                     placeholder="Précisions éventuelles sur la validation..."
-                    className="mt-1 block w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-brand-500 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                    className="mt-1 w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 block"
                   />
                 </div>
 
@@ -287,14 +288,14 @@ export function ValidationsView() {
                   <button
                     type="button"
                     onClick={() => setIsVisaModalOpen(false)}
-                    className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300"
+                    className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 transition shadow-theme-xs"
                   >
                     Annuler
                   </button>
                   <button
                     type="submit"
                     disabled={submitValidationMutation.isPending}
-                    className="rounded-lg bg-brand-500 px-4 py-2 text-sm font-medium text-white hover:bg-brand-600 disabled:opacity-50"
+                    className="inline-flex items-center justify-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-600 disabled:opacity-50 transition shadow-theme-xs"
                   >
                     {submitValidationMutation.isPending
                       ? "Enregistrement..."
@@ -327,7 +328,7 @@ export function ValidationsView() {
                     value={sigObjetType}
                     onChange={(e) => setSigObjetType(e.target.value)}
                     required
-                    className="mt-1 block w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-brand-500 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                    className="mt-1 w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 block"
                   />
                 </div>
 
@@ -341,7 +342,7 @@ export function ValidationsView() {
                     onChange={(e) => setSigObjetId(e.target.value)}
                     placeholder="Ex: b5f0535e-9a29-450f-9080-1a0678d4baec, tax_liasse_2026..."
                     required
-                    className="mt-1 block w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-brand-500 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                    className="mt-1 w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 block"
                   />
                 </div>
 
@@ -349,7 +350,7 @@ export function ValidationsView() {
                   <label className="block text-xs font-medium text-gray-700 dark:text-gray-300">
                     Niveau de Signature *
                   </label>
-                  <select
+                  <Select2
                     value={methode}
                     onChange={(e) =>
                       setMethode(e.target.value as CabinetMethodeSignature)
@@ -365,7 +366,7 @@ export function ValidationsView() {
                     <option value="SIGNATURE_MANUSCRITE_SCANNEE">
                       Signature Manuscrite Numérisée (Griffe cabinet)
                     </option>
-                  </select>
+                  </Select2>
                 </div>
 
                 <div>
@@ -377,7 +378,7 @@ export function ValidationsView() {
                     value={empreinte}
                     onChange={(e) => setEmpreinte(e.target.value)}
                     required
-                    className="mt-1 block w-full font-mono rounded-lg border border-gray-300 bg-white px-3 py-2 text-xs text-gray-900 focus:border-brand-500 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                    className="mt-1 w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 block font-mono"
                   />
                 </div>
 
@@ -385,14 +386,14 @@ export function ValidationsView() {
                   <button
                     type="button"
                     onClick={() => setIsSignatureModalOpen(false)}
-                    className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300"
+                    className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 transition shadow-theme-xs"
                   >
                     Annuler
                   </button>
                   <button
                     type="submit"
                     disabled={apposeSignatureMutation.isPending}
-                    className="rounded-lg bg-brand-500 px-4 py-2 text-sm font-medium text-white hover:bg-brand-600 disabled:opacity-50"
+                    className="inline-flex items-center justify-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-600 disabled:opacity-50 transition shadow-theme-xs"
                   >
                     {apposeSignatureMutation.isPending
                       ? "Signature en cours..."

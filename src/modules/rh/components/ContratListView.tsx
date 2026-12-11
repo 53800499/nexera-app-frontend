@@ -1,5 +1,6 @@
 "use client";
 
+import { Calculator, Search } from "lucide-react";
 import React, { useEffect, useState, useMemo, useRef } from "react";
 import { rhApi } from "../services/rhApi.service";
 import type { RhContrat } from "../types/rh.types";
@@ -11,7 +12,8 @@ import { ContratRuptureModal } from "./ContratRuptureModal";
 import { SimulateurIndemniteModal } from "./SimulateurIndemniteModal";
 import { EyeIcon, PencilIcon, FileIcon, TimeIcon, CalenderIcon, UserIcon, CheckCircleIcon, PlusIcon, AlertIcon } from "@/icons";
 import { formatContractStatus, formatProbationStatus, formatContractType } from "../utils/rhFormatters";
-import { ErrorState } from "@/shared/components/feedback";
+import { ErrorState, LoadingBlock } from "@/shared/components/feedback";
+import { Select2 } from "@/components/ui/Select2";
 
 export const ContratListView: React.FC = () => {
   const [contrats, setContrats] = useState<RhContrat[]>([]);
@@ -212,19 +214,14 @@ export const ContratListView: React.FC = () => {
         <div className="flex flex-wrap items-center gap-3">
           <button
             onClick={() => setIsSimulateurOpen(true)}
-            className="inline-flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 shadow-2xs hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-750 transition-colors"
+            className="inline-flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 shadow-theme-xs hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-750 transition-colors justify-center"
           >
-            <svg className="h-4 w-4 shrink-0 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-              <rect x="4" y="2" width="16" height="20" rx="2" />
-              <line x1="8" y1="6" x2="16" y2="6" />
-              <line x1="16" y1="14" x2="16" y2="18" />
-              <path d="M16 10h.01M12 10h.01M8 10h.01M12 14h.01M8 14h.01M12 18h.01M8 18h.01" strokeWidth={3} strokeLinecap="round" />
-            </svg>
+            <Calculator className="h-4 w-4 shrink-0 text-gray-500" strokeWidth={2} aria-hidden="true" />
             <span>Simulateur CCGT</span>
           </button>
           <button
             onClick={() => setIsCreateOpen(true)}
-            className="inline-flex items-center gap-2 rounded-xl bg-brand-500 px-4 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-brand-600 focus:outline-hidden transition-all active:scale-[0.98]"
+            className="inline-flex items-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white shadow-theme-xs hover:bg-brand-600 focus:outline-hidden transition-all active:scale-[0.98] justify-center"
           >
             <PlusIcon className="h-4 w-4 shrink-0" />
             <span>Nouveau Contrat</span>
@@ -322,17 +319,15 @@ export const ContratListView: React.FC = () => {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Rechercher par nom, matricule, N° contrat, poste..."
-              className="w-full rounded-xl border border-gray-200 bg-white py-2 pl-9 pr-4 text-sm text-gray-900 shadow-2xs focus:border-brand-500 focus:outline-hidden dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+              className="w-full h-11 rounded-lg border border-gray-300 bg-white py-2.5 pr-4 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 pl-9 pr-4"
             />
-            <svg className="absolute left-3 top-2.5 h-4 w-4 text-gray-400 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-4.35-4.35m1.35-5.65a7 7 0 11-14 0 7 7 0 0114 0z" />
-            </svg>
+            <Search className="absolute left-3 top-2.5 h-4 w-4 text-gray-400 pointer-events-none" strokeWidth={2} aria-hidden="true" />
           </div>
 
           {/* Filtre Type de Contrat */}
           <div className="flex items-center gap-2 text-sm">
             <span className="text-xs font-semibold uppercase tracking-wider text-gray-400">Type :</span>
-            <select
+            <Select2
               value={typeFilter}
               onChange={(e) => setTypeFilter(e.target.value)}
               className="rounded-xl border border-gray-200 bg-white px-3 py-1.5 text-sm text-gray-700 shadow-2xs focus:border-brand-500 focus:outline-hidden dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
@@ -344,13 +339,13 @@ export const ContratListView: React.FC = () => {
               <option value="APPRENTISSAGE">Apprentissage</option>
               <option value="INTERIM">Intérim</option>
               <option value="CONSULTANT">Consultant</option>
-            </select>
+            </Select2>
           </div>
 
           {/* Filtre Statut */}
           <div className="flex items-center gap-2 text-sm">
             <span className="text-xs font-semibold uppercase tracking-wider text-gray-400">Statut :</span>
-            <select
+            <Select2
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
               className="rounded-xl border border-gray-200 bg-white px-3 py-1.5 text-sm text-gray-700 shadow-2xs focus:border-brand-500 focus:outline-hidden dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
@@ -361,7 +356,7 @@ export const ContratListView: React.FC = () => {
               <option value="SUSPENDU">Suspendu</option>
               <option value="TERMINE">Terminé / Clôturé</option>
               <option value="ROMPU">Rompu / Résilié</option>
-            </select>
+            </Select2>
           </div>
         </div>
 
@@ -394,15 +389,14 @@ export const ContratListView: React.FC = () => {
                 <th className="px-6 py-4">Période & Essai</th>
                 <th className="px-6 py-4 text-right">Salaire Brut Base</th>
                 <th className="px-6 py-4">Statut</th>
-                <th className="px-6 py-4 text-right">Actions</th>
+                <th className="px-6 py-4 text-right whitespace-nowrap">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
               {loading ? (
                 <tr>
-                  <td colSpan={7} className="py-14 text-center text-gray-500">
-                    <div className="inline-block h-6 w-6 animate-spin rounded-full border-2 border-brand-500 border-t-transparent" />
-                    <p className="mt-2 text-xs text-gray-400">Chargement des contrats en cours...</p>
+                  <td colSpan={7} className="py-6 text-center text-gray-500">
+                    <LoadingBlock bare size="md" label="Chargement en cours" />
                   </td>
                 </tr>
               ) : error && filteredContrats.length === 0 ? (
@@ -429,7 +423,7 @@ export const ContratListView: React.FC = () => {
                     </p>
                     <button
                       onClick={() => setIsCreateOpen(true)}
-                      className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-brand-500 px-3.5 py-1.5 text-xs font-medium text-white hover:bg-brand-600 shadow-2xs"
+                      className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-brand-500 px-3.5 py-1.5 text-xs font-medium text-white hover:bg-brand-600 shadow-theme-xs justify-center transition"
                     >
                       + Nouveau Contrat
                     </button>
@@ -446,10 +440,10 @@ export const ContratListView: React.FC = () => {
                       className="hover:bg-gray-50/70 dark:hover:bg-gray-800/50 transition-colors"
                     >
                       {/* N° Contrat */}
-                      <td className="px-6 py-4">
+                      <td className="px-6 py-4 whitespace-nowrap text-right">
                         <button
                           onClick={() => handleOpenDetail(c.id)}
-                          className="font-mono font-bold text-brand-600 dark:text-brand-400 hover:underline cursor-pointer"
+                          className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-brand-200 bg-brand-50/70 px-3 py-1.5 text-xs font-medium text-brand-700 hover:bg-brand-100 disabled:opacity-50 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-300 dark:hover:bg-brand-500/20 transition shadow-theme-xs whitespace-nowrap"
                           title="Cliquer pour afficher la fiche détaillée 360°"
                         >
                           {c.numeroContrat}
@@ -545,12 +539,12 @@ export const ContratListView: React.FC = () => {
                       </td>
 
                       {/* COLONNE ACTIONS */}
-                      <td className="px-6 py-4 text-right">
+                      <td className="px-6 py-4 text-right whitespace-nowrap">
                         <div className="flex items-center justify-end gap-1.5 relative">
                           {/* 1. Consulter Fiche 360° */}
                           <button
                             onClick={() => handleOpenDetail(c.id)}
-                            className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-gray-500 hover:bg-gray-100 hover:text-brand-600 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-brand-400 transition-colors"
+                            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-brand-200 bg-brand-50/70 text-brand-600 hover:bg-brand-100 disabled:opacity-50 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-400 dark:hover:bg-brand-500/20 transition shadow-theme-xs"
                             title="Voir le dossier 360° du contrat"
                           >
                             <EyeIcon className="h-4 w-4" />
@@ -559,7 +553,7 @@ export const ContratListView: React.FC = () => {
                           {/* 2. Modifier le contrat */}
                           <button
                             onClick={() => handleOpenEdit(c)}
-                            className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-gray-500 hover:bg-gray-100 hover:text-blue-600 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-blue-400 transition-colors"
+                            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-brand-200 bg-brand-50/70 text-brand-600 hover:bg-brand-100 disabled:opacity-50 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-400 dark:hover:bg-brand-500/20 transition shadow-theme-xs"
                             title="Modifier les conditions du contrat"
                           >
                             <PencilIcon className="h-4 w-4" />
@@ -639,12 +633,7 @@ export const ContratListView: React.FC = () => {
                                   }}
                                   className="w-full flex items-center gap-2.5 rounded-xl px-3 py-2 text-purple-600 hover:bg-purple-50 dark:text-purple-400 dark:hover:bg-purple-950/40 font-medium"
                                 >
-                                  <svg className="h-4 w-4 shrink-0 text-purple-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                                    <rect x="4" y="2" width="16" height="20" rx="2" />
-                                    <line x1="8" y1="6" x2="16" y2="6" />
-                                    <line x1="16" y1="14" x2="16" y2="18" />
-                                    <path d="M16 10h.01M12 10h.01M8 10h.01M12 14h.01M8 14h.01M12 18h.01M8 18h.01" strokeWidth={3} strokeLinecap="round" />
-                                  </svg>
+                                  <Calculator className="h-4 w-4 shrink-0 text-purple-500" strokeWidth={2} aria-hidden="true" />
                                   <span>Simulateur Indemnités CCGT</span>
                                 </button>
 

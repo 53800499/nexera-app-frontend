@@ -154,32 +154,40 @@ function getFieldLabel(fieldName: string): string {
 const FULL_MESSAGE_TRANSLATIONS: { pattern: RegExp; message: string }[] = [
   {
     pattern:
-      /invalid credentials|identifiants invalides|email ou mot de passe incorrect/i,
-    message: "Email ou mot de passe incorrect. Vérifiez vos identifiants et réessayez.",
+      /invalid credentials|identifiants invalides|email ou mot de passe incorrect|adresse e-mail ou mot de passe incorrect/i,
+    message: "Adresse e-mail ou mot de passe incorrect. Vérifiez vos identifiants ou cliquez sur « Mot de passe oublié » pour réinitialiser votre accès.",
   },
   {
-    pattern: /account.*disabled|compte.*désactivé/i,
-    message: "Votre compte est désactivé. Veuillez contacter votre administrateur.",
+    pattern: /tenant.*suspended|entreprise.*suspendue|organisation.*suspendue|accès.*suspendu/i,
+    message: "L'accès à votre entreprise est temporairement suspendu. Veuillez contacter votre administrateur ou le support Nexera.",
+  },
+  {
+    pattern: /account.*disabled|compte.*désactivé|compte.*suspendu/i,
+    message: "Votre compte utilisateur est suspendu ou désactivé. Veuillez contacter l'administrateur de votre entreprise ou le support Nexera.",
   },
   {
     pattern: /session.*expired|session.*expirée/i,
-    message: "Votre session a expiré. Veuillez vous reconnecter.",
+    message: "Votre session a expiré pour des raisons de sécurité. Veuillez vous reconnecter.",
   },
   {
     pattern: /tenant.*not found|organisation introuvable/i,
-    message: "Organisation introuvable. Vérifiez l'identifiant ou le nom de l'entreprise.",
+    message: "Organisation introuvable. Vérifiez votre lien d'invitation ou renseignez le nom de votre entreprise pour en créer une.",
   },
   {
     pattern: /tenant.*name.*required|nom de l'entreprise est obligatoire/i,
-    message: "Le nom de l'entreprise est obligatoire pour créer un compte.",
+    message: "Le nom de l'entreprise est obligatoire pour créer votre espace de travail.",
   },
   {
-    pattern: /reset.*token.*invalid|lien de réinitialisation est invalide/i,
-    message: "Le lien de réinitialisation est invalide ou a expiré. Demandez un nouveau lien.",
+    pattern: /reset.*token.*invalid|lien de réinitialisation.*invalide/i,
+    message: "Le lien de réinitialisation est invalide ou a expiré (durée de validité : 60 minutes). Veuillez demander un nouveau lien.",
   },
   {
     pattern: /current.*password.*invalid|mot de passe actuel incorrect/i,
-    message: "Le mot de passe actuel saisi est incorrect.",
+    message: "Le mot de passe actuel saisi est incorrect. Veuillez vérifier votre saisie.",
+  },
+  {
+    pattern: /too many requests|throttler|rate limit|trop de requêtes/i,
+    message: "Trop de tentatives de connexion infructueuses. Pour votre sécurité, veuillez patienter quelques minutes avant de réessayer.",
   },
   {
     pattern:
@@ -288,7 +296,9 @@ function inferFieldFromMessage(raw: string): string | null {
   if (/acceptTerms|conditions générales/i.test(raw)) return "acceptTerms";
   if (/user already exists|compte utilisateur existe déjà/i.test(raw)) return "email";
   if (/\b(compte.*existe déjà|numeroCompte|codeAuxiliaire|auxiliaire)\b/i.test(raw)) return "numeroCompte";
-  if (/email|e-mail|courriel|adresse email/i.test(raw)) return "email";
+  if (/domaine|faute de frappe|jetable|temporaire|ne peut pas recevoir d'e-mails|introuvable.*e-mail/i.test(raw)) return "email";
+  if (/email|e-mail|courriel|adresse email|adresse e-mail/i.test(raw)) return "email";
+  if (/invalid credentials|identifiants invalides|email ou mot de passe|adresse e-mail ou mot de passe/i.test(raw)) return "password";
   if (/\bpassword\b|mot de passe/i.test(raw)) return "password";
   if (/\bfirstName\b|prénom/i.test(raw)) return "firstName";
   if (/\blastName\b|nom de famille/i.test(raw)) return "lastName";

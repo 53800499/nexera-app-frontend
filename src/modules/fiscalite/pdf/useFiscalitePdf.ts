@@ -64,7 +64,7 @@ export function useFiscalitePdf() {
         );
         setPreview(state);
       } catch (err) {
-        console.error("Erreur aperçu TVA:", err);
+        console.warn("Erreur aperçu TVA:", err instanceof Error ? err.message : String(err));
         toast.error(
           "Erreur d'aperçu",
           "Impossible de générer l'aperçu PDF de la déclaration TVA."
@@ -89,7 +89,7 @@ export function useFiscalitePdf() {
           `La déclaration pour la période ${declaration.periode} a été téléchargée en PDF.`
         );
       } catch (err) {
-        console.error("Erreur génération PDF TVA:", err);
+        console.warn("Erreur génération PDF TVA:", err instanceof Error ? err.message : String(err));
         toast.error(
           "Erreur d'exportation",
           "Impossible de générer le document PDF de la déclaration TVA."
@@ -125,7 +125,7 @@ export function useFiscalitePdf() {
         const state = await buildIsBordereauPreviewState(exercice, contribuable);
         setPreview(state);
       } catch (err) {
-        console.error("Erreur aperçu IS:", err);
+        console.warn("Erreur aperçu IS:", err instanceof Error ? err.message : String(err));
         toast.error(
           "Erreur d'aperçu",
           "Impossible de générer l'aperçu du bordereau d'IS."
@@ -150,7 +150,7 @@ export function useFiscalitePdf() {
           "Le bordereau d'IS de l'exercice a été téléchargé en PDF."
         );
       } catch (err) {
-        console.error("Erreur génération PDF IS:", err);
+        console.warn("Erreur génération PDF IS:", err instanceof Error ? err.message : String(err));
         toast.error(
           "Erreur d'exportation",
           "Impossible de générer le bordereau PDF de liquidation de l'IS."
@@ -186,7 +186,7 @@ export function useFiscalitePdf() {
         const state = await buildLiasseFiscalePreviewState(liasse, contribuable);
         setPreview(state);
       } catch (err) {
-        console.error("Erreur aperçu Liasse:", err);
+        console.warn("Erreur aperçu Liasse:", err instanceof Error ? err.message : String(err));
         toast.error(
           "Erreur d'aperçu",
           "Impossible de générer l'aperçu de la liasse fiscale."
@@ -211,7 +211,7 @@ export function useFiscalitePdf() {
           "La liasse fiscale SYSCOHADA a été générée et téléchargée en PDF."
         );
       } catch (err) {
-        console.error("Erreur génération PDF Liasse:", err);
+        console.warn("Erreur génération PDF Liasse:", err instanceof Error ? err.message : String(err));
         toast.error(
           "Erreur d'exportation",
           "Impossible de générer la liasse fiscale PDF."
@@ -250,7 +250,7 @@ export function useFiscalitePdf() {
         );
         setPreview(state);
       } catch (err) {
-        console.error("Erreur aperçu Calendrier:", err);
+        console.warn("Erreur aperçu Calendrier:", err instanceof Error ? err.message : String(err));
         toast.error(
           "Erreur d'aperçu",
           "Impossible de générer l'aperçu du calendrier fiscal."
@@ -275,7 +275,7 @@ export function useFiscalitePdf() {
           "Le calendrier consolidé des échéances a été téléchargé en PDF."
         );
       } catch (err) {
-        console.error("Erreur génération PDF Calendrier:", err);
+        console.warn("Erreur génération PDF Calendrier:", err instanceof Error ? err.message : String(err));
         toast.error(
           "Erreur d'exportation",
           "Impossible de générer le calendrier fiscal en PDF."
@@ -314,7 +314,7 @@ export function useFiscalitePdf() {
         );
         setPreview(state);
       } catch (err) {
-        console.error("Erreur aperçu AIB:", err);
+        console.warn("Erreur aperçu AIB:", err instanceof Error ? err.message : String(err));
         toast.error(
           "Erreur d'aperçu",
           "Impossible de générer l'aperçu de l'attestation AIB."
@@ -339,7 +339,7 @@ export function useFiscalitePdf() {
           "L'attestation de retenue à la source a été générée en PDF."
         );
       } catch (err) {
-        console.error("Erreur génération PDF AIB:", err);
+        console.warn("Erreur génération PDF AIB:", err instanceof Error ? err.message : String(err));
         toast.error(
           "Erreur d'exportation",
           "Impossible de générer l'attestation PDF AIB."
@@ -384,7 +384,7 @@ export function useFiscalitePdf() {
         );
         setPreview(state);
       } catch (err) {
-        console.error("Erreur aperçu Récap AIB:", err);
+        console.warn("Erreur aperçu Récap AIB:", err instanceof Error ? err.message : String(err));
         toast.error(
           "Erreur d'aperçu",
           "Impossible de générer l'aperçu du récapitulatif AIB."
@@ -414,7 +414,7 @@ export function useFiscalitePdf() {
           "L'état récapitulatif des retenues AIB a été téléchargé en PDF."
         );
       } catch (err) {
-        console.error("Erreur génération PDF Récap AIB:", err);
+        console.warn("Erreur génération PDF Récap AIB:", err instanceof Error ? err.message : String(err));
         toast.error(
           "Erreur d'exportation",
           "Impossible de générer le récapitulatif PDF AIB."

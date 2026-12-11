@@ -27,6 +27,7 @@ import type {
   StockExitType,
 } from "../../types/stock.types";
 import { STOCK_EXIT_TYPE_LABELS } from "../utils/movementLabels";
+import { Select2 } from "@/components/ui/Select2";
 
 type LineDraft = {
   key: string;
@@ -208,7 +209,7 @@ function ExitLineFields({
       <div className="grid gap-4 md:grid-cols-2">
         <div className="md:col-span-2">
           <Label>Article</Label>
-          <select
+          <Select2
             value={line.stockItemId}
             onChange={(e) =>
               onChange({
@@ -227,7 +228,7 @@ function ExitLineFields({
                 {a.reference} — {a.name}
               </option>
             ))}
-          </select>
+          </Select2>
 
           {/* Indicateur de stock en temps réel */}
           {line.stockItemId ? (
@@ -339,7 +340,7 @@ function ExitLineFields({
             <Label>
               Lot {isFifo ? "(sélection automatique FIFO si non renseigné)" : "(obligatoire)"}
             </Label>
-            <select
+            <Select2
               value={line.lotId}
               onChange={(e) => onChange({ lotId: e.target.value })}
               required={!isFifo}
@@ -356,7 +357,7 @@ function ExitLineFields({
                     {l.locationCode ? ` @ ${l.locationCode}` : ""}
                   </option>
                 ))}
-            </select>
+            </Select2>
             {isFifo && !line.lotId ? (
               <p className="mt-1 text-xs text-gray-500">
                 Le lot le plus ancien sera automatiquement déstocké en priorité.
@@ -366,7 +367,7 @@ function ExitLineFields({
         ) : availableLocations.length > 1 ? (
           <div>
             <Label>Emplacement (optionnel)</Label>
-            <select
+            <Select2
               value={line.locationId}
               onChange={(e) => onChange({ locationId: e.target.value })}
               className="h-11 w-full rounded-lg border border-gray-300 bg-white px-4 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100"
@@ -377,7 +378,7 @@ function ExitLineFields({
                   {loc.code}
                 </option>
               ))}
-            </select>
+            </Select2>
           </div>
         ) : null}
 
@@ -435,7 +436,7 @@ function ExitLineFields({
               onChange={(e) => onChange({ serialNumbers: e.target.value })}
               rows={3}
               required
-              className="w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 font-mono text-sm dark:border-gray-700 dark:bg-gray-900"
+              className="w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 font-mono"
               placeholder={"Saisir ou scanner les numéros de série (un par ligne ou séparés par virgule)"}
             />
 
@@ -610,7 +611,7 @@ export default function CreateStockExitPage() {
             <section className="grid gap-4 rounded-xl border border-gray-200 bg-white p-4 md:grid-cols-2 dark:border-gray-800 dark:bg-gray-900/40">
               <div>
                 <Label>Type de sortie</Label>
-                <select
+                <Select2
                   value={movementType}
                   onChange={(e) =>
                     setMovementType(e.target.value as StockExitType)
@@ -624,14 +625,14 @@ export default function CreateStockExitPage() {
                         {label}
                       </option>
                     ))}
-                </select>
+                </Select2>
                 <p className="mt-1 text-xs text-gray-400">
                   Les sorties vente (OUT_SALE) sont générées automatiquement à l&apos;émission des factures.
                 </p>
               </div>
               <div>
                 <Label>Entrepôt source</Label>
-                <select
+                <Select2
                   value={warehouseId}
                   onChange={(e) => setWarehouseId(e.target.value)}
                   required
@@ -643,7 +644,7 @@ export default function CreateStockExitPage() {
                       {w.code} — {w.name} {w.isDefault ? "(par défaut)" : ""}
                     </option>
                   ))}
-                </select>
+                </Select2>
               </div>
               <div>
                 <Label>Date</Label>
@@ -690,7 +691,7 @@ export default function CreateStockExitPage() {
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
                   rows={2}
-                  className="w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100"
+                  className="w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
                   placeholder="Remarques éventuelles..."
                 />
               </div>

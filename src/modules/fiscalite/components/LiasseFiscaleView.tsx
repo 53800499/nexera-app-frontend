@@ -12,10 +12,11 @@ import {
   RocketSendIcon,
 } from "./FiscaliteIcons";
 import { ChevronLeftIcon, DocsIcon } from "@/icons";
-import { useActionFeedback, useToast } from "@/shared/components/feedback";
+import { LoadingBlock, useActionFeedback, useToast } from "@/shared/components/feedback";
 import { useFiscalitePdf } from "../pdf";
 import { FiscalitePdfPreviewModal } from "./FiscalitePdfPreviewModal";
 import { FormErrorAlert, useFormError } from "./FormErrorAlert";
+import { Select2 } from "@/components/ui/Select2";
 
 export const LiasseFiscaleView: React.FC = () => {
   const { confirm, showResult } = useActionFeedback();
@@ -51,8 +52,10 @@ export const LiasseFiscaleView: React.FC = () => {
           await loadLiasse(exId);
         }
       }
-    } catch (err) {
-      console.error("Erreur chargement liasse fiscale:", err);
+    } catch (err: any) {
+      const msg = err?.message || "Impossible de charger les données fiscales. Réessayez dans quelques instants.";
+      console.warn("Erreur chargement liasse fiscale:", msg);
+      toast.error("Chargement impossible", msg);
     } finally {
       setIsLoading(false);
     }
@@ -62,8 +65,10 @@ export const LiasseFiscaleView: React.FC = () => {
     try {
       const l = await fiscaliteApi.getLiasse(exId);
       setLiasseData(l);
-    } catch (e) {
-      console.error(e);
+    } catch (e: any) {
+      const msg = e?.message || "Impossible de charger cet élément.";
+      console.warn("Erreur chargement fiscalité:", msg);
+      toast.error("Chargement impossible", msg);
       setLiasseData(null);
     }
   };
@@ -103,7 +108,7 @@ export const LiasseFiscaleView: React.FC = () => {
     const confirmed = await confirm({
       title: "Apposer le visa de l'expert-comptable ?",
       message:
-        "Cette signature électronique engage la responsabilité du cabinet (M6) et certifie la régularité et sincérité des comptes annuels présentés dans la liasse.",
+        "Cette signature électronique engage la responsabilité du cabinet d'expertise comptable et certifie la régularité et sincérité des comptes annuels présentés dans la liasse.",
       confirmLabel: "Signer & Apposer le Visa",
       cancelLabel: "Annuler",
       variant: "warning",
@@ -118,7 +123,7 @@ export const LiasseFiscaleView: React.FC = () => {
       await showResult({
         variant: "success",
         title: "Visa Cabinet Apposé ✓",
-        message: "La liasse fiscale a été officiellement visée et certifiée par le Cabinet d'expertise comptable (M6). Vous pouvez maintenant procéder au dépôt officiel auprès de la DGI.",
+        message: "La liasse fiscale a été officiellement visée et certifiée par le Cabinet d'expertise comptable. Vous pouvez maintenant procéder au dépôt officiel auprès de la DGI.",
         closeLabel: "Continuer",
       });
     } catch (err: any) {
@@ -181,7 +186,7 @@ export const LiasseFiscaleView: React.FC = () => {
             </h1>
           </div>
           <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-            États financiers obligatoires • Système Normal ou SMT • Validation obligatoire par le Cabinet (M6) avant le 30 avril (CGI Bénin Art. 50).
+            États financiers obligatoires • Système Normal ou SMT • Validation obligatoire par le Cabinet d'expertise comptable avant le 30 avril (CGI Bénin Art. 50).
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2.5">
@@ -189,7 +194,7 @@ export const LiasseFiscaleView: React.FC = () => {
             type="button"
             onClick={() => liasseData && previewLiasse(liasseData, contribuable)}
             disabled={!liasseData || isExporting}
-            className="inline-flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 transition shadow-sm disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 transition shadow-theme-xs disabled:opacity-50 justify-center"
             title="Aperçu avant impression de la liasse fiscale SYSCOHADA"
           >
             <DocsIcon className="h-4 w-4 shrink-0 text-purple-600 dark:text-purple-400" />
@@ -199,7 +204,7 @@ export const LiasseFiscaleView: React.FC = () => {
             type="button"
             onClick={() => liasseData && downloadLiasse(liasseData, contribuable)}
             disabled={!liasseData || isExporting}
-            className="inline-flex items-center gap-2 rounded-lg border border-purple-300 bg-purple-50 px-3.5 py-2 text-sm font-medium text-purple-800 hover:bg-purple-100 dark:border-purple-700 dark:bg-purple-950/40 dark:text-purple-300 transition shadow-sm disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-lg border border-purple-300 bg-purple-50 px-4 py-2.5 text-sm font-medium text-purple-800 hover:bg-purple-100 dark:border-purple-700 dark:bg-purple-950/40 dark:text-purple-300 transition shadow-theme-xs disabled:opacity-50 justify-center"
             title="Télécharger la liasse fiscale SYSCOHADA en PDF officiel"
           >
             <PrinterIcon className="h-4 w-4 shrink-0" />
@@ -217,7 +222,7 @@ export const LiasseFiscaleView: React.FC = () => {
             <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">
               Exercice fiscal
             </label>
-            <select
+            <Select2
               value={selectedExId}
               onChange={(e) => handleSelectExercice(e.target.value)}
               className="rounded-lg border border-gray-300 p-2 text-sm dark:border-gray-700 dark:bg-gray-900 dark:text-white font-semibold"
@@ -227,21 +232,21 @@ export const LiasseFiscaleView: React.FC = () => {
                   Exercice {new Date(ex.dateDebut).getFullYear()} ({ex.statut})
                 </option>
               ))}
-            </select>
+            </Select2>
           </div>
 
           <div>
             <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">
               Système Comptable SYSCOHADA
             </label>
-            <select
+            <Select2
               value={systemeComptable}
               onChange={(e) => setSystemeComptable(e.target.value as any)}
               className="rounded-lg border border-gray-300 p-2 text-sm dark:border-gray-700 dark:bg-gray-900 dark:text-white"
             >
               <option value="SYSTEME_NORMAL">Système Normal (Grandes entreprises &amp; PME)</option>
               <option value="SMT">Système Minimal de Trésorerie (SMT - TPE)</option>
-            </select>
+            </Select2>
           </div>
         </div>
 
@@ -249,7 +254,7 @@ export const LiasseFiscaleView: React.FC = () => {
           <button
             onClick={handleGenererLiasse}
             disabled={actionLoading || !selectedExId}
-            className="inline-flex items-center gap-2 rounded-lg bg-amber-600 px-4 py-2 text-sm font-medium text-white hover:bg-amber-700 shadow-sm transition"
+            className="inline-flex items-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-600 shadow-theme-xs transition justify-center"
           >
             <SparklesIcon className="h-4 w-4 shrink-0" />
             <span>Générer / Actualiser la Liasse</span>
@@ -259,9 +264,7 @@ export const LiasseFiscaleView: React.FC = () => {
 
       {/* Détail de la Liasse */}
       {isLoading ? (
-        <div className="flex h-64 items-center justify-center">
-          <div className="h-8 w-8 animate-spin rounded-full border-4 border-amber-600 border-t-transparent" />
-        </div>
+        <LoadingBlock label="Chargement en cours" minHeight="min-h-[256px]" />
       ) : !liasseData ? (
         <div className="rounded-xl border border-dashed border-gray-300 dark:border-gray-700 p-12 text-center text-sm text-gray-500">
           Aucune liasse fiscale n&apos;a encore été générée pour cet exercice. Cliquez sur &quot;Générer la Liasse&quot; pour compiler les états financiers et le calcul d&apos;IS.
@@ -283,7 +286,7 @@ export const LiasseFiscaleView: React.FC = () => {
                         : "bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300"
                     }`}
                 >
-                  {liasseData.statut === "VALIDEE_CABINET" ? "VISÉE PAR CABINET (M6)" : liasseData.statut}
+                  {liasseData.statut === "VALIDEE_CABINET" ? "VISÉE PAR LE CABINET" : liasseData.statut}
                 </span>
               </div>
               <p className="text-xs text-gray-500">
@@ -296,10 +299,10 @@ export const LiasseFiscaleView: React.FC = () => {
                 <button
                   onClick={handleValiderCabinet}
                   disabled={actionLoading}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-purple-700 px-4 py-2 text-xs font-medium text-white hover:bg-purple-800 transition shadow-sm"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-purple-700 px-4 py-2.5 text-sm font-medium text-white hover:bg-purple-800 transition shadow-theme-xs justify-center"
                 >
                   <SignatureIcon className="h-4 w-4 shrink-0" />
-                  <span>Visa &amp; Validation Cabinet (M6)</span>
+                  <span>Visa &amp; Validation Cabinet</span>
                 </button>
               )}
 
@@ -307,7 +310,7 @@ export const LiasseFiscaleView: React.FC = () => {
                 <button
                   onClick={handleDeposerLiasse}
                   disabled={actionLoading}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-4 py-2 text-xs font-medium text-white hover:bg-emerald-700 transition shadow-sm"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-emerald-700 transition shadow-theme-xs justify-center"
                 >
                   <RocketSendIcon className="h-4 w-4 shrink-0" />
                   <span>Télétransmettre / Déposer à la DGI</span>
@@ -318,7 +321,7 @@ export const LiasseFiscaleView: React.FC = () => {
                 type="button"
                 onClick={() => previewLiasse(liasseData, contribuable)}
                 disabled={isExporting}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-gray-300 bg-white px-3 py-2 text-xs font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 transition shadow-sm"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 transition shadow-theme-xs justify-center"
                 title="Aperçu avant impression de la liasse fiscale"
               >
                 <DocsIcon className="h-3.5 w-3.5 text-purple-600" />
@@ -328,7 +331,7 @@ export const LiasseFiscaleView: React.FC = () => {
                 type="button"
                 onClick={() => downloadLiasse(liasseData, contribuable)}
                 disabled={isExporting}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-gray-300 bg-white px-3 py-2 text-xs font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 transition shadow-sm"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 transition shadow-theme-xs justify-center"
                 title="Télécharger la liasse financière complète en PDF"
               >
                 <span>{isExporting ? "Export..." : "Télécharger PDF"}</span>
@@ -347,24 +350,24 @@ export const LiasseFiscaleView: React.FC = () => {
                 <div className="flex items-center justify-between py-1.5 border-b border-gray-100 dark:border-gray-700/50">
                   <span className="text-gray-600 dark:text-gray-300">Total Actif Immobilisé :</span>
                   <span className="font-bold text-gray-900 dark:text-white">
-                    {formatCurrency(liasseData.chiffres?.totalActifImmobilise || 120000000)}
+                    {formatCurrency(liasseData.chiffres?.totalActifImmobilise ?? liasseData.chiffres?.actifImmobilise ?? 0)}
                   </span>
                 </div>
                 <div className="flex items-center justify-between py-1.5 border-b border-gray-100 dark:border-gray-700/50">
                   <span className="text-gray-600 dark:text-gray-300">Total Actif Circulant (Stocks &amp; Créances) :</span>
                   <span className="font-bold text-gray-900 dark:text-white">
-                    {formatCurrency(liasseData.chiffres?.totalActifCirculant || 85000000)}
+                    {formatCurrency(liasseData.chiffres?.totalActifCirculant ?? liasseData.chiffres?.actifCirculant ?? 0)}
                   </span>
                 </div>
                 <div className="flex items-center justify-between py-1.5 border-b border-gray-100 dark:border-gray-700/50">
                   <span className="text-gray-600 dark:text-gray-300">Trésorerie-Actif (Banques &amp; Caisse) :</span>
                   <span className="font-bold text-gray-900 dark:text-white">
-                    {formatCurrency(liasseData.chiffres?.tresorerieActif || 34500000)}
+                    {formatCurrency(liasseData.chiffres?.tresorerieActif ?? 0)}
                   </span>
                 </div>
                 <div className="flex items-center justify-between py-2 pt-3 font-bold text-sm text-amber-800 dark:text-amber-300">
                   <span>TOTAL GÉNÉRAL DU BILAN :</span>
-                  <span>{formatCurrency(liasseData.chiffres?.totalBilan || 239500000)}</span>
+                  <span>{formatCurrency(liasseData.chiffres?.totalBilan ?? liasseData.chiffres?.totalActif ?? 0)}</span>
                 </div>
               </div>
             </div>
@@ -378,24 +381,24 @@ export const LiasseFiscaleView: React.FC = () => {
                 <div className="flex items-center justify-between py-1.5 border-b border-gray-100 dark:border-gray-700/50">
                   <span className="text-gray-600 dark:text-gray-300">Chiffre d&apos;Affaires Net :</span>
                   <span className="font-bold text-gray-900 dark:text-white">
-                    {formatCurrency(liasseData.chiffres?.chiffreAffaires || 280000000)}
+                    {formatCurrency(liasseData.chiffres?.chiffreAffaires ?? 0)}
                   </span>
                 </div>
                 <div className="flex items-center justify-between py-1.5 border-b border-gray-100 dark:border-gray-700/50">
                   <span className="text-gray-600 dark:text-gray-300">Résultat d&apos;Exploitation :</span>
                   <span className="font-bold text-gray-900 dark:text-white">
-                    {formatCurrency(liasseData.chiffres?.resultatExploitation || 42000000)}
+                    {formatCurrency(liasseData.chiffres?.resultatExploitation ?? 0)}
                   </span>
                 </div>
                 <div className="flex items-center justify-between py-1.5 border-b border-gray-100 dark:border-gray-700/50">
-                  <span className="text-gray-600 dark:text-gray-300">Résultat Comptable Net avant IS :</span>
+                  <span className="text-gray-600 dark:text-gray-300">Résultat Comptable Net :</span>
                   <span className="font-bold text-gray-900 dark:text-white">
-                    {formatCurrency(liasseData.chiffres?.resultatComptable || 35000000)}
+                    {formatCurrency(liasseData.chiffres?.resultatComptable ?? liasseData.chiffres?.resultatNet ?? 0)}
                   </span>
                 </div>
                 <div className="flex items-center justify-between py-2 pt-3 font-bold text-sm text-emerald-700 dark:text-emerald-300">
                   <span>IMPÔT SUR LES SOCIÉTÉS CALCULÉ :</span>
-                  <span>{formatCurrency(liasseData.chiffres?.isDu || 10500000)}</span>
+                  <span>{formatCurrency(liasseData.chiffres?.isDu ?? liasseData.chiffres?.impotIs ?? 0)}</span>
                 </div>
               </div>
             </div>

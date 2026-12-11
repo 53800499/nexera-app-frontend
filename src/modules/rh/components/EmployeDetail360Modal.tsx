@@ -27,6 +27,7 @@ import {
   formatFamilyRelationship,
   formatDocumentType,
 } from "../utils/rhFormatters";
+import { Select2 } from "@/components/ui/Select2";
 
 interface Props {
   employe: RhEmploye | null;
@@ -379,7 +380,7 @@ export const EmployeDetail360Modal: React.FC<Props> = ({
               <button
                 type="button"
                 onClick={() => onEditEmploye(employe)}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-gray-300 bg-white px-3.5 py-2 text-xs font-semibold text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-750 transition-colors shadow-2xs"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-750 transition-colors shadow-theme-xs justify-center"
               >
                 <PencilIcon className="h-5 w-5 shrink-0" />
                 <span>Modifier Fiche</span>
@@ -510,7 +511,7 @@ export const EmployeDetail360Modal: React.FC<Props> = ({
                 <button
                   type="button"
                   onClick={() => setIsAddBankOpen(!isAddBankOpen)}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-brand-500 px-3 py-1.5 text-xs font-semibold text-white hover:bg-brand-600 shadow-2xs transition-colors"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-brand-500 px-3 py-1.5 text-xs font-medium text-white hover:bg-brand-600 shadow-theme-xs transition-colors justify-center"
                 >
                   <PlusIcon className="h-3.5 w-3.5 shrink-0" />
                   <span>Ajouter un compte</span>
@@ -524,7 +525,7 @@ export const EmployeDetail360Modal: React.FC<Props> = ({
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                     <div>
                       <label className="block font-semibold mb-1">Mode de règlement *</label>
-                      <select
+                      <Select2
                         value={bankForm.modePaiement}
                         onChange={(e) => setBankForm({ ...bankForm, modePaiement: e.target.value })}
                         className="w-full rounded-xl border border-gray-300 p-2 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
@@ -533,7 +534,7 @@ export const EmployeDetail360Modal: React.FC<Props> = ({
                         <option value="MOBILE_MONEY">Mobile Money (MTN / Moov)</option>
                         <option value="CHEQUE">Chèque</option>
                         <option value="ESPECES">Espèces</option>
-                      </select>
+                      </Select2>
                     </div>
 
                     {bankForm.modePaiement === "VIREMENT_BANCAIRE" && (
@@ -546,7 +547,7 @@ export const EmployeDetail360Modal: React.FC<Props> = ({
                             value={bankForm.banqueNom}
                             onChange={(e) => setBankForm({ ...bankForm, banqueNom: e.target.value })}
                             placeholder="Ex: BOA Bénin, Ecobank, BSIC"
-                            className="w-full rounded-xl border border-gray-300 p-2 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                            className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
                           />
                         </div>
                         <div>
@@ -557,7 +558,7 @@ export const EmployeDetail360Modal: React.FC<Props> = ({
                             value={bankForm.numeroCompteIban}
                             onChange={(e) => setBankForm({ ...bankForm, numeroCompteIban: e.target.value })}
                             placeholder="Ex: BJ0660100100123456789012"
-                            className="w-full rounded-xl border border-gray-300 p-2 font-mono dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                            className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 font-mono"
                           />
                         </div>
                         <div>
@@ -567,7 +568,7 @@ export const EmployeDetail360Modal: React.FC<Props> = ({
                             value={bankForm.cleRib}
                             onChange={(e) => setBankForm({ ...bankForm, cleRib: e.target.value })}
                             placeholder="Ex: 85"
-                            className="w-full rounded-xl border border-gray-300 p-2 font-mono dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                            className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 font-mono"
                           />
                         </div>
                       </>
@@ -577,7 +578,7 @@ export const EmployeDetail360Modal: React.FC<Props> = ({
                       <>
                         <div>
                           <label className="block font-semibold mb-1">Opérateur *</label>
-                          <select
+                          <Select2
                             value={bankForm.operateurMobileMoney}
                             onChange={(e) => setBankForm({ ...bankForm, operateurMobileMoney: e.target.value })}
                             className="w-full rounded-xl border border-gray-300 p-2 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
@@ -585,7 +586,7 @@ export const EmployeDetail360Modal: React.FC<Props> = ({
                             <option value="MTN">MTN Mobile Money</option>
                             <option value="MOOV">Moov Money Flooz</option>
                             <option value="CELTIS">Celtis Cash</option>
-                          </select>
+                          </Select2>
                         </div>
                         <div>
                           <label className="block font-semibold mb-1">Numéro Mobile Money *</label>
@@ -595,7 +596,7 @@ export const EmployeDetail360Modal: React.FC<Props> = ({
                             value={bankForm.numeroMobileMoney}
                             onChange={(e) => setBankForm({ ...bankForm, numeroMobileMoney: e.target.value })}
                             placeholder="+229 97 00 00 00"
-                            className="w-full rounded-xl border border-gray-300 p-2 font-mono dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                            className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 font-mono"
                           />
                         </div>
                       </>
@@ -605,13 +606,13 @@ export const EmployeDetail360Modal: React.FC<Props> = ({
                     <button
                       type="button"
                       onClick={() => setIsAddBankOpen(false)}
-                      className="rounded-xl border border-gray-300 px-3 py-1.5 text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300"
+                      className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-3 py-1.5 text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 font-medium transition shadow-theme-xs"
                     >
                       Annuler
                     </button>
                     <button
                       type="submit"
-                      className="rounded-xl bg-brand-500 px-4 py-1.5 font-semibold text-white hover:bg-brand-600"
+                      className="inline-flex items-center justify-center gap-2 rounded-lg bg-brand-500 px-4 py-1.5 font-medium text-white hover:bg-brand-600 transition shadow-theme-xs"
                     >
                       Enregistrer
                     </button>
@@ -667,7 +668,7 @@ export const EmployeDetail360Modal: React.FC<Props> = ({
                 <button
                   type="button"
                   onClick={() => setIsAddDependantOpen(!isAddDependantOpen)}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-brand-500 px-3 py-1.5 text-xs font-semibold text-white hover:bg-brand-600 shadow-2xs transition-colors"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-brand-500 px-3 py-1.5 text-xs font-medium text-white hover:bg-brand-600 shadow-theme-xs transition-colors justify-center"
                 >
                   <PlusIcon className="h-3.5 w-3.5 shrink-0" />
                   <span>Ajouter une personne</span>
@@ -687,12 +688,12 @@ export const EmployeDetail360Modal: React.FC<Props> = ({
                         value={dependantForm.nomPrenoms}
                         onChange={(e) => setDependantForm({ ...dependantForm, nomPrenoms: e.target.value })}
                         placeholder="Ex: Mensah Arielle"
-                        className="w-full rounded-xl border border-gray-300 p-2 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                        className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
                       />
                     </div>
                     <div>
                       <label className="block font-semibold mb-1">Lien de parenté *</label>
-                      <select
+                      <Select2
                         value={dependantForm.lienParente}
                         onChange={(e) => setDependantForm({ ...dependantForm, lienParente: e.target.value })}
                         className="w-full rounded-xl border border-gray-300 p-2 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
@@ -701,7 +702,7 @@ export const EmployeDetail360Modal: React.FC<Props> = ({
                         <option value="CONJOINT">Conjoint(e)</option>
                         <option value="ASCENDANT">Ascendant (Parent)</option>
                         <option value="AUTRE">Autre charge légale</option>
-                      </select>
+                      </Select2>
                     </div>
                     <div>
                       <label className="block font-semibold mb-1">Date de naissance</label>
@@ -709,7 +710,7 @@ export const EmployeDetail360Modal: React.FC<Props> = ({
                         type="date"
                         value={dependantForm.dateNaissance}
                         onChange={(e) => setDependantForm({ ...dependantForm, dateNaissance: e.target.value })}
-                        className="w-full rounded-xl border border-gray-300 p-2 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                        className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
                       />
                     </div>
                   </div>
@@ -717,13 +718,13 @@ export const EmployeDetail360Modal: React.FC<Props> = ({
                     <button
                       type="button"
                       onClick={() => setIsAddDependantOpen(false)}
-                      className="rounded-xl border border-gray-300 px-3 py-1.5 text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300"
+                      className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-3 py-1.5 text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 font-medium transition shadow-theme-xs"
                     >
                       Annuler
                     </button>
                     <button
                       type="submit"
-                      className="rounded-xl bg-brand-500 px-4 py-1.5 font-semibold text-white hover:bg-brand-600"
+                      className="inline-flex items-center justify-center gap-2 rounded-lg bg-brand-500 px-4 py-1.5 font-medium text-white hover:bg-brand-600 transition shadow-theme-xs"
                     >
                       Enregistrer
                     </button>
@@ -776,7 +777,7 @@ export const EmployeDetail360Modal: React.FC<Props> = ({
                 <button
                   type="button"
                   onClick={() => setIsAddAffectationOpen(!isAddAffectationOpen)}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-brand-500 px-3 py-1.5 text-xs font-semibold text-white hover:bg-brand-600 shadow-2xs transition-colors"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-brand-500 px-3 py-1.5 text-xs font-medium text-white hover:bg-brand-600 shadow-theme-xs transition-colors justify-center"
                 >
                   <PlusIcon className="h-3.5 w-3.5 shrink-0" />
                   <span>Nouvelle Affectation / Mutation</span>
@@ -790,7 +791,7 @@ export const EmployeDetail360Modal: React.FC<Props> = ({
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                     <div>
                       <label className="block font-semibold mb-1">Établissement *</label>
-                      <select
+                      <Select2
                         required
                         value={affectationForm.etablissementId}
                         onChange={(e) => setAffectationForm({ ...affectationForm, etablissementId: e.target.value })}
@@ -800,12 +801,12 @@ export const EmployeDetail360Modal: React.FC<Props> = ({
                         {safeEtabs.map((etab) => (
                           <option key={etab.id} value={etab.id}>{etab.raisonSociale}</option>
                         ))}
-                      </select>
+                      </Select2>
                     </div>
 
                     <div>
                       <label className="block font-semibold mb-1">Département *</label>
-                      <select
+                      <Select2
                         required
                         value={affectationForm.departementId}
                         onChange={(e) => setAffectationForm({ ...affectationForm, departementId: e.target.value })}
@@ -815,12 +816,12 @@ export const EmployeDetail360Modal: React.FC<Props> = ({
                         {safeDepts.map((d) => (
                           <option key={d.id} value={d.id}>{d.libelle}</option>
                         ))}
-                      </select>
+                      </Select2>
                     </div>
 
                     <div>
                       <label className="block font-semibold mb-1">Poste *</label>
-                      <select
+                      <Select2
                         required
                         value={affectationForm.posteId}
                         onChange={(e) => setAffectationForm({ ...affectationForm, posteId: e.target.value })}
@@ -830,7 +831,7 @@ export const EmployeDetail360Modal: React.FC<Props> = ({
                         {safePostes.map((p) => (
                           <option key={p.id} value={p.id}>{p.intitule}</option>
                         ))}
-                      </select>
+                      </Select2>
                     </div>
 
                     <div>
@@ -840,7 +841,7 @@ export const EmployeDetail360Modal: React.FC<Props> = ({
                         required
                         value={affectationForm.dateDebut}
                         onChange={(e) => setAffectationForm({ ...affectationForm, dateDebut: e.target.value })}
-                        className="w-full rounded-xl border border-gray-300 p-2 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                        className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
                       />
                     </div>
                   </div>
@@ -848,13 +849,13 @@ export const EmployeDetail360Modal: React.FC<Props> = ({
                     <button
                       type="button"
                       onClick={() => setIsAddAffectationOpen(false)}
-                      className="rounded-xl border border-gray-300 px-3 py-1.5 text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300"
+                      className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-3 py-1.5 text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 font-medium transition shadow-theme-xs"
                     >
                       Annuler
                     </button>
                     <button
                       type="submit"
-                      className="rounded-xl bg-brand-500 px-4 py-1.5 font-semibold text-white hover:bg-brand-600"
+                      className="inline-flex items-center justify-center gap-2 rounded-lg bg-brand-500 px-4 py-1.5 font-medium text-white hover:bg-brand-600 transition shadow-theme-xs"
                     >
                       Valider Affectation
                     </button>
@@ -903,7 +904,7 @@ export const EmployeDetail360Modal: React.FC<Props> = ({
                 <button
                   type="button"
                   onClick={() => setIsAddDocOpen(!isAddDocOpen)}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-brand-500 px-3 py-1.5 text-xs font-semibold text-white hover:bg-brand-600 shadow-2xs transition-colors"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-brand-500 px-3 py-1.5 text-xs font-medium text-white hover:bg-brand-600 shadow-theme-xs transition-colors justify-center"
                 >
                   <PlusIcon className="h-3.5 w-3.5 shrink-0" />
                   <span>Déposer un Document</span>
@@ -923,12 +924,12 @@ export const EmployeDetail360Modal: React.FC<Props> = ({
                         value={docForm.titre}
                         onChange={(e) => setDocForm({ ...docForm, titre: e.target.value })}
                         placeholder="Ex: CNI Recto-Verso, Diplôme Master"
-                        className="w-full rounded-xl border border-gray-300 p-2 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                        className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
                       />
                     </div>
                     <div>
                       <label className="block font-semibold mb-1">Type de Document</label>
-                      <select
+                      <Select2
                         value={docForm.typeDocument}
                         onChange={(e) => setDocForm({ ...docForm, typeDocument: e.target.value })}
                         className="w-full rounded-xl border border-gray-300 p-2 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
@@ -939,7 +940,7 @@ export const EmployeDetail360Modal: React.FC<Props> = ({
                         <option value="CERTIFICAT_MEDICAL">Certificat Médical d'Aptitude</option>
                         <option value="RIB">RIB Bancaire</option>
                         <option value="AUTRE">Autre Document</option>
-                      </select>
+                      </Select2>
                     </div>
                     <div>
                       <label className="block font-semibold mb-1">Lien / URL du Fichier</label>
@@ -948,7 +949,7 @@ export const EmployeDetail360Modal: React.FC<Props> = ({
                         value={docForm.fichierUrl}
                         onChange={(e) => setDocForm({ ...docForm, fichierUrl: e.target.value })}
                         placeholder="https://... ou chemin fichier"
-                        className="w-full rounded-xl border border-gray-300 p-2 font-mono dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                        className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 font-mono"
                       />
                     </div>
                   </div>
@@ -956,13 +957,13 @@ export const EmployeDetail360Modal: React.FC<Props> = ({
                     <button
                       type="button"
                       onClick={() => setIsAddDocOpen(false)}
-                      className="rounded-xl border border-gray-300 px-3 py-1.5 text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300"
+                      className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-3 py-1.5 text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 font-medium transition shadow-theme-xs"
                     >
                       Annuler
                     </button>
                     <button
                       type="submit"
-                      className="rounded-xl bg-brand-500 px-4 py-1.5 font-semibold text-white hover:bg-brand-600"
+                      className="inline-flex items-center justify-center gap-2 rounded-lg bg-brand-500 px-4 py-1.5 font-medium text-white hover:bg-brand-600 transition shadow-theme-xs"
                     >
                       Archiver Document
                     </button>
@@ -1031,7 +1032,7 @@ export const EmployeDetail360Modal: React.FC<Props> = ({
                       <button
                         type="button"
                         onClick={handleDelierCompte}
-                        className="inline-flex items-center gap-1.5 rounded-xl border border-red-200 bg-red-50/50 px-3 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-100/70 dark:border-red-900/40 dark:bg-red-950/20 dark:text-red-300 transition-colors"
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-red-200 bg-red-50/50 px-3 py-1.5 text-xs font-medium text-red-700 hover:bg-red-100/70 dark:border-red-900/40 dark:bg-red-950/20 dark:text-red-300 transition-colors justify-center"
                       >
                         <TrashBinIcon className="h-4 w-4" />
                         <span>Dissocier le compte</span>
@@ -1082,7 +1083,7 @@ export const EmployeDetail360Modal: React.FC<Props> = ({
                     <button
                       type="button"
                       onClick={() => setIsCreerCompteOpen(true)}
-                      className="inline-flex items-center gap-2 rounded-xl bg-brand-500 px-5 py-2.5 text-xs font-semibold text-white hover:bg-brand-600 shadow-sm transition-all active:scale-[0.98]"
+                      className="inline-flex items-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-600 shadow-theme-xs transition-all active:scale-[0.98] justify-center"
                     >
                       <PlusIcon className="h-4 w-4" />
                       <span>Créer un compte d'accès ERP</span>
@@ -1098,7 +1099,7 @@ export const EmployeDetail360Modal: React.FC<Props> = ({
         <div className="flex justify-end pt-4 border-t border-gray-100 dark:border-gray-800">
           <button
             onClick={onClose}
-            className="rounded-xl border border-gray-300 px-5 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800 transition-colors"
+            className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800 transition-colors shadow-theme-xs"
           >
             Fermer
           </button>

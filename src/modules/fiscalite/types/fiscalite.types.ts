@@ -378,3 +378,59 @@ export interface FiscaliteDashboardKpis {
   prochainesEcheances: TaxEcheance[];
   sourcesRecentes: TaxSourceReglementaire[];
 }
+
+export interface DonneesComptablesIs {
+  exerciceFiscalId: string;
+  exerciceComptableId?: string;
+  annee: number;
+  statutExerciceComptable: string;
+  resultatComptableNet: number;
+  produitsEncaissables: number;
+  totalProduitsClasse7: number;
+  totalChargesClasse6: number;
+  chiffreAffairesClasse70: number;
+  nombreEcrituresComptabilisees: number;
+  nombreLignesAnalyses: number;
+  derniereLecture: string;
+  detailsClasses: {
+    classe6Charges: { numero: string; libelle: string; montantDebit: number; montantCredit: number; solde: number }[];
+    classe7Produits: { numero: string; libelle: string; montantDebit: number; montantCredit: number; solde: number }[];
+  };
+}
+
+export interface CadrageTvaResult {
+  declarationId: string;
+  periode: string;
+  statutDeclaration: string;
+  concordanceGlobale: 'CONFORME' | 'ECART_DETECTE' | 'AUCUNE_ECRITURE';
+  tvaCollecteeDeclaree: number;
+  tvaCollecteeComptabilisee: number;
+  ecartTvaCollectee: number;
+  tvaDeductibleDeclaree: number;
+  tvaDeductibleComptabilisee: number;
+  ecartTvaDeductible: number;
+  creditTvaAnterieur: number;
+  tvaNetteDueDeclaree: number;
+  tvaNetteDueComptabilisee: number;
+  ecartTvaNetteDue: number;
+  chiffreAffairesHtComptabilise: number;
+  baseHorsTaxeDeclaree: number;
+  ecartBaseHt: number;
+  ecritureLiquidationM3?: {
+    id: string;
+    numEcriture: string;
+    statut: string;
+    dateEcriture: string;
+    libelle: string;
+  } | null;
+  lignesAudit: {
+    compte: string;
+    intitule: string;
+    sens: string;
+    montantDeclare: number;
+    soldeComptable: number;
+    ecart: number;
+    statut: 'CONFORME' | 'ANOMALIE';
+  }[];
+}
+

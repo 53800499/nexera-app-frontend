@@ -86,7 +86,7 @@ function AutoCompleteField({
           }
         }}
         placeholder="Tapez au moins 2 caractères"
-        className="h-11 w-full rounded-lg border border-gray-300 px-3 text-sm dark:border-gray-700 dark:bg-gray-900"
+        className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
       />
       {open && filtered.length > 0 && (
         <ul className="absolute z-20 mt-1 max-h-56 w-full overflow-auto rounded-lg border border-gray-200 bg-white p-1 shadow-lg dark:border-gray-700 dark:bg-gray-900">
@@ -186,7 +186,7 @@ export default function CommercialPageShell({ title, description }: ShellProps) 
                 onChange={(e) => setAmountInput(e.target.value)}
                 onBlur={() => setAmountInput(formatAmount(amountInput))}
                 placeholder="1 000,50"
-                className="h-11 w-full rounded-lg border border-gray-300 px-3 text-sm dark:border-gray-700 dark:bg-gray-900"
+                className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
               />
             </div>
             <div>
@@ -199,7 +199,7 @@ export default function CommercialPageShell({ title, description }: ShellProps) 
               <input
                 id="commercial-date"
                 type="date"
-                className="h-11 w-full rounded-lg border border-gray-300 px-3 text-sm dark:border-gray-700 dark:bg-gray-900"
+                className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
               />
               <p className="mt-1 text-xs text-gray-500">
                 Format affiché: {dateFormat} (stockage ISO 8601)
@@ -230,7 +230,7 @@ export default function CommercialPageShell({ title, description }: ShellProps) 
                       prev.map((l, i) => (i === index ? { ...l, qty } : l)),
                     );
                   }}
-                  className="h-10 rounded-lg border border-gray-300 px-2 text-sm dark:border-gray-700 dark:bg-gray-900"
+                  className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
                 />
                 <input
                   aria-label={`Prix unitaire ligne ${index + 1}`}
@@ -244,12 +244,12 @@ export default function CommercialPageShell({ title, description }: ShellProps) 
                       prev.map((l, i) => (i === index ? { ...l, unitPrice } : l)),
                     );
                   }}
-                  className="h-10 rounded-lg border border-gray-300 px-2 text-sm dark:border-gray-700 dark:bg-gray-900"
+                  className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
                 />
                 <button
                   type="button"
                   onClick={() => setShowDeleteModal(true)}
-                  className="rounded-lg border border-red-200 px-2 text-sm text-red-600"
+                  className="inline-flex items-center justify-center gap-2 rounded-lg border border-red-200 px-3 text-sm text-red-600 font-medium transition"
                 >
                   Supprimer ligne
                 </button>
@@ -258,7 +258,7 @@ export default function CommercialPageShell({ title, description }: ShellProps) 
             <button
               type="button"
               onClick={() => setLines((prev) => [...prev, { qty: 1, unitPrice: 0 }])}
-              className="rounded-lg border border-gray-300 px-3 py-2 text-sm"
+              className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium transition shadow-theme-xs text-gray-700 dark:text-gray-300"
             >
               Ajouter ligne
             </button>
@@ -267,7 +267,7 @@ export default function CommercialPageShell({ title, description }: ShellProps) 
 
           <button
             disabled={saving}
-            className="rounded-lg bg-brand-500 px-4 py-2 text-sm font-medium text-white disabled:opacity-60"
+            className="inline-flex items-center justify-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white disabled:opacity-60 transition shadow-theme-xs"
           >
             {saving ? "Enregistrement..." : "Enregistrer"}
           </button>
@@ -285,7 +285,7 @@ export default function CommercialPageShell({ title, description }: ShellProps) 
               <button
                 type="button"
                 onClick={() => setShowDeleteModal(false)}
-                className="rounded-lg border border-gray-300 px-3 py-2 text-sm"
+                className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium transition shadow-theme-xs text-gray-700 dark:text-gray-300"
               >
                 Annuler
               </button>
@@ -295,7 +295,7 @@ export default function CommercialPageShell({ title, description }: ShellProps) 
                   setLines((prev) => (prev.length > 1 ? prev.slice(0, -1) : prev));
                   setShowDeleteModal(false);
                 }}
-                className="rounded-lg bg-red-600 px-3 py-2 text-sm text-white"
+                className="inline-flex items-center justify-center gap-2 rounded-lg bg-red-600 px-4 py-2.5 text-sm text-white font-medium transition"
               >
                 Confirmer
               </button>

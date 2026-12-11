@@ -122,6 +122,8 @@ export const MAIN_NAV_CONFIG: NavItemConfig[] = [
       { name: "États Financiers", path: "/comptabilite/etats-financiers" },
       { name: "Export FEC (Arrêté 1085)", path: "/comptabilite/fec" },
       { name: "Événements & Règles", path: "/comptabilite/evenements" },
+      { name: "Migration Base (UC-19)", path: "/comptabilite/migration" },
+      { name: "Journal d'Audit", path: "/comptabilite/audit" },
     ],
   },
   {

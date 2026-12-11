@@ -16,6 +16,8 @@ import type {
   TaxRetenueAib,
   TaxSourceReglementaire,
   TaxType,
+  DonneesComptablesIs,
+  CadrageTvaResult,
 } from "../types/fiscalite.types";
 
 function normalizeArray<T>(res: any): T[] {
@@ -228,6 +230,25 @@ export const fiscaliteApi = {
       method: "PUT",
       body: JSON.stringify({ montant }),
     }),
+
+  // ---------------- LIAISON COMPTABILITÉ (M3) ⟷ FISCALITÉ (M7) ----------------
+  getDonneesComptablesPourIs: (exerciceId: string) =>
+    authorizedFetch<DonneesComptablesIs>(`/fiscalite/liaison-compta/donnees-is/${exerciceId}`),
+
+  synchroniserIsAvecCompta: (exerciceId: string) =>
+    authorizedFetch<{ message: string; donneesComptables: DonneesComptablesIs; exerciceFiscal: TaxExerciceFiscal }>(
+      `/fiscalite/liaison-compta/synchroniser-is/${exerciceId}`,
+      { method: "POST" }
+    ),
+
+  getCadrageTva: (declarationId: string) =>
+    authorizedFetch<CadrageTvaResult>(`/fiscalite/liaison-compta/cadrage-tva/${declarationId}`),
+
+  genererOdLiquidationTva: (declarationId: string) =>
+    authorizedFetch<{ message: string; declaration: TaxDeclarationTva }>(
+      `/fiscalite/liaison-compta/generer-od-tva/${declarationId}`,
+      { method: "POST" }
+    ),
 
   // ---------------- TVA ----------------
   listDeclarationsTva: async (taxContribuableId: string) => {

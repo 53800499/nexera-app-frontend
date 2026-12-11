@@ -28,11 +28,11 @@ export function RequireCabinetWorkspace({ children }: Props) {
   }, [isSessionReady, router, user]);
 
   if (!isSessionReady) {
-    return <LoadingBlock label="Chargement de l'espace cabinet..." />;
+    return <LoadingBlock fullScreen label="Chargement de l'espace cabinet..." />;
   }
 
   if (!user || user.workspace !== WORKSPACE_TYPES.CABINET) {
-    return <LoadingBlock label="Redirection..." />;
+    return <LoadingBlock fullScreen label="Redirection..." />;
   }
 
   return <>{children}</>;

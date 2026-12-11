@@ -1,11 +1,16 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { useActionFeedback } from "@/shared/components/feedback";
+import { LoadingBlock, useActionFeedback, useActionFeedbackStore } from "@/shared/components/feedback";
 import { useAuthUser } from "@/modules/auth/hooks/useAuthUser";
 import { comptabiliteApi } from "../services/comptabiliteApi.service";
 import type { ComptaEcriture } from "../types/comptabilite.types";
 import { CheckStampIcon, CheckCircleIcon, XCircleIcon } from "./ComptaIcons";
+import {
+  formatEcritureLibelle,
+  formatPieceRef,
+  getEcritureStatutBadge,
+} from "../utils/ecritureFormat";
 
 export const ValidationWorkflowView: React.FC = () => {
   const { confirm, showResult } = useActionFeedback();
@@ -20,6 +25,8 @@ export const ValidationWorkflowView: React.FC = () => {
   const [rejectingId, setRejectingId] = useState<string | null>(null);
   const [motifRejet, setMotifRejet] = useState("");
   const [isProcessing, setIsProcessing] = useState(false);
+  const [processingId, setProcessingId] = useState<string | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   useEffect(() => {
     chargerFile();
@@ -27,14 +34,25 @@ export const ValidationWorkflowView: React.FC = () => {
 
   const chargerFile = async () => {
     setIsLoading(true);
+    setLoadError(null);
     try {
       const data = await comptabiliteApi.getEnAttenteValidation();
       setEnAttente(data);
-      if (data.length > 0 && !activeEcriture) {
-        setActiveEcriture(data[0]);
-      }
-    } catch (err) {
-      console.error(err);
+      setActiveEcriture((prev) => {
+        if (prev) {
+          const updated = data.find((item) => item.id === prev.id);
+          if (updated) return updated;
+        }
+        return data[0] ?? null;
+      });
+    } catch (err: any) {
+      const msg =
+        err?.message ||
+        "Impossible de charger la file d'attente de validation. Réessayez dans quelques instants.";
+      console.warn("Erreur chargement file d'attente de validation:", msg);
+      setLoadError(msg);
+      setEnAttente([]);
+      setActiveEcriture(null);
     } finally {
       setIsLoading(false);
     }
@@ -47,28 +65,20 @@ export const ValidationWorkflowView: React.FC = () => {
   };
 
   const handleSelectAll = () => {
-    if (selectedIds.length === enAttente.length) {
+    const eligibles = enAttente.filter((e) => e.saisiPar !== user?.id);
+    if (selectedIds.length === eligibles.length && eligibles.length > 0) {
       setSelectedIds([]);
     } else {
-      setSelectedIds(enAttente.map((e) => e.id));
+      setSelectedIds(eligibles.map((e) => e.id));
     }
   };
 
-  const isAdmin = Boolean(
-    user?.roles?.some((r: any) =>
-      ['ADMIN', 'CEO', 'SUPER_ADMIN', 'admin', 'dirigeant', 'CABINET_ADMIN'].includes(
-        typeof r === 'string' ? r : r?.code || r?.name || '',
-      ),
-    ) ||
-    ['ADMIN', 'CEO', 'SUPER_ADMIN', 'admin', 'dirigeant', 'CABINET_ADMIN'].includes((user as any)?.role || ''),
-  );
-
   const handleValiderUnique = async (ecriture: ComptaEcriture) => {
-    if (ecriture.saisiPar === user?.id && !isAdmin) {
+    if (ecriture.saisiPar === user?.id) {
       showResult({
         variant: "error",
-        title: "Séparation des tâches (EF-008)",
-        message: "Vous ne pouvez pas valider votre propre saisie comptable. Un second regard par un superviseur est requis.",
+        title: "Séparation des tâches (EF-028)",
+        message: "Vous ne pouvez pas valider votre propre saisie comptable. Un autre profil habilité doit valider cette écriture.",
       });
       return;
     }
@@ -83,16 +93,22 @@ export const ValidationWorkflowView: React.FC = () => {
     if (!confirmed) return;
 
     setIsProcessing(true);
+    setProcessingId(ecriture.id);
+    useActionFeedbackStore
+      .getState()
+      .startLoading("Validation définitive et scellement de l'écriture en cours...");
     try {
       await comptabiliteApi.deciderEcriture(ecriture.id, { decision: "VALIDEE" });
       setSelectedIds((prev) => prev.filter((i) => i !== ecriture.id));
+      await chargerFile();
+      useActionFeedbackStore.getState().stopLoading();
       showResult({
         variant: "success",
         title: "Écriture validée",
-        message: "L'écriture comptable a été validée avec succès.",
+        message: "L'écriture comptable a été validée et scellée avec succès.",
       });
-      await chargerFile();
     } catch (err: any) {
+      useActionFeedbackStore.getState().stopLoading();
       showResult({
         variant: "error",
         title: "Erreur validation",
@@ -100,25 +116,24 @@ export const ValidationWorkflowView: React.FC = () => {
       });
     } finally {
       setIsProcessing(false);
+      setProcessingId(null);
     }
   };
 
   const handleValiderLot = async () => {
     if (selectedIds.length === 0) return;
 
-    // Vérifier séparation des tâches pour le lot si non administrateur
-    if (!isAdmin) {
-      const propreSaisie = enAttente.filter(
-        (e) => selectedIds.includes(e.id) && e.saisiPar === user?.id,
-      );
-      if (propreSaisie.length > 0) {
-        showResult({
-          variant: "error",
-          title: "Séparation des tâches (EF-008)",
-          message: `Le lot sélectionné contient ${propreSaisie.length} écriture(s) dont vous êtes l'auteur. Veuillez les désélectionner.`,
-        });
-        return;
-      }
+    // Vérifier séparation stricte des tâches EF-028 pour le lot (quel que soit le rôle)
+    const propreSaisie = enAttente.filter(
+      (e) => selectedIds.includes(e.id) && e.saisiPar === user?.id,
+    );
+    if (propreSaisie.length > 0) {
+      showResult({
+        variant: "error",
+        title: "Séparation des tâches (EF-028)",
+        message: `Le lot sélectionné contient ${propreSaisie.length} écriture(s) dont vous êtes l'auteur. Veuillez les désélectionner.`,
+      });
+      return;
     }
 
     const confirmed = await confirm({
@@ -131,19 +146,24 @@ export const ValidationWorkflowView: React.FC = () => {
     if (!confirmed) return;
 
     setIsProcessing(true);
+    useActionFeedbackStore
+      .getState()
+      .startLoading(`Validation définitive de ${selectedIds.length} écriture(s) en cours...`);
     try {
       const res = await comptabiliteApi.validerLot({
         ecritureIds: selectedIds,
         decision: "VALIDEE",
       });
+      setSelectedIds([]);
+      await chargerFile();
+      useActionFeedbackStore.getState().stopLoading();
       showResult({
         variant: "success",
         title: "Validation par lot terminée",
         message: `${res.results?.length || 0} écriture(s) ont été validées avec succès.`,
       });
-      setSelectedIds([]);
-      await chargerFile();
     } catch (err: any) {
+      useActionFeedbackStore.getState().stopLoading();
       showResult({
         variant: "error",
         title: "Erreur validation par lot",
@@ -158,13 +178,17 @@ export const ValidationWorkflowView: React.FC = () => {
     if (!rejectingId || !motifRejet.trim()) {
       showResult({
         variant: "error",
-        title: "Motif obligatoire (EF-029)",
+        title: "Motif obligatoire",
         message: "Le motif de rejet est obligatoire pour expliciter les corrections requises.",
       });
       return;
     }
 
     setIsProcessing(true);
+    setProcessingId(rejectingId);
+    useActionFeedbackStore
+      .getState()
+      .startLoading("Rejet de l'écriture et mise à jour de son statut...");
     try {
       await comptabiliteApi.deciderEcriture(rejectingId, {
         decision: "REJETEE",
@@ -173,13 +197,15 @@ export const ValidationWorkflowView: React.FC = () => {
       setShowRejectModal(false);
       setRejectingId(null);
       setMotifRejet("");
+      await chargerFile();
+      useActionFeedbackStore.getState().stopLoading();
       showResult({
         variant: "success",
         title: "Écriture rejetée",
         message: "L'écriture a été renvoyée à son auteur avec le motif de rejet spécifié.",
       });
-      await chargerFile();
     } catch (err: any) {
+      useActionFeedbackStore.getState().stopLoading();
       showResult({
         variant: "error",
         title: "Erreur rejet écriture",
@@ -187,6 +213,7 @@ export const ValidationWorkflowView: React.FC = () => {
       });
     } finally {
       setIsProcessing(false);
+      setProcessingId(null);
     }
   };
 
@@ -206,20 +233,37 @@ export const ValidationWorkflowView: React.FC = () => {
             Circuit de Validation des Écritures
           </h1>
           <p className="mt-1 text-sm text-gray-500">
-            Contrôle d'imputations, règle EF-008 de séparation des tâches et attribution du N° séquentiel définitif.
+            Contrôle d'imputations, principe de séparation des tâches et attribution du N° séquentiel définitif.
           </p>
         </div>
         {selectedIds.length > 0 && (
           <button
             onClick={handleValiderLot}
             disabled={isProcessing}
-            className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white shadow hover:bg-emerald-500 transition"
+            className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-medium text-white shadow-theme-xs hover:bg-emerald-500 disabled:opacity-50 transition justify-center"
           >
             <CheckStampIcon className="w-4 h-4" />
-            Valider la Sélection ({selectedIds.length})
+            {isProcessing ? "Validation en cours..." : `Valider la Sélection (${selectedIds.length})`}
           </button>
         )}
       </div>
+
+      {/* Bannière d'erreur non bloquante */}
+      {loadError && (
+        <div className="flex flex-col gap-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800 dark:border-rose-900/50 dark:bg-rose-950/30 dark:text-rose-200 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <p className="font-semibold">Chargement de la file de validation impossible</p>
+            <p className="text-xs opacity-90">{loadError}</p>
+          </div>
+          <button
+            type="button"
+            onClick={chargerFile}
+            className="inline-flex items-center justify-center gap-2 rounded-lg border border-rose-300 bg-white px-3 py-1.5 text-xs font-medium text-rose-700 hover:bg-rose-100 dark:border-rose-800 dark:bg-rose-950 dark:text-rose-200 dark:hover:bg-rose-900/50 transition shrink-0"
+          >
+            Réessayer
+          </button>
+        </div>
+      )}
 
       {/* Main Grid: Queue on Left (2 cols), Details Drawer on Right (1 col) */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
@@ -247,9 +291,7 @@ export const ValidationWorkflowView: React.FC = () => {
 
           <div className="divide-y divide-gray-100 dark:divide-gray-800">
             {isLoading ? (
-              <div className="py-12 text-center">
-                <div className="inline-block h-6 w-6 animate-spin rounded-full border-2 border-blue-600 border-t-transparent" />
-              </div>
+              <LoadingBlock bare size="md" label="Chargement en cours" />
             ) : enAttente.length === 0 ? (
               <div className="py-16 text-center">
                 <CheckStampIcon className="mx-auto h-12 w-12 text-emerald-500 opacity-80" />
@@ -281,11 +323,12 @@ export const ValidationWorkflowView: React.FC = () => {
                       <input
                         type="checkbox"
                         checked={isSelected}
+                        disabled={estAuteur}
                         onChange={(evt) => {
                           evt.stopPropagation();
-                          handleToggleSelect(e.id);
+                          if (!estAuteur) handleToggleSelect(e.id);
                         }}
-                        className="rounded border-gray-300 text-blue-600"
+                        className="rounded border-gray-300 text-blue-600 disabled:opacity-40"
                       />
                       <div className="min-w-0">
                         <div className="flex items-center gap-2">
@@ -293,17 +336,37 @@ export const ValidationWorkflowView: React.FC = () => {
                             {e.journal?.codeJournal || "OD"}
                           </span>
                           <span className="text-xs font-semibold text-gray-900 dark:text-white truncate">
-                            {e.libelle}
+                            {formatEcritureLibelle(e.libelle)}
                           </span>
                           {estAuteur && (
                             <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-800 dark:bg-amber-950 dark:text-amber-300">
-                              Votre saisie (EF-008)
+                              Votre propre saisie
                             </span>
                           )}
                         </div>
                         <p className="mt-1 text-[11px] text-gray-500">
-                          {new Date(e.dateEcriture).toLocaleDateString("fr-FR")} • Réf: {e.pieceRef || "—"} • Origine: {e.origine}
+                          {new Date(e.dateEcriture).toLocaleDateString("fr-FR")} • Réf: {formatPieceRef(e.pieceRef)} • Origine: {e.origine}
                         </p>
+                        {/* Aperçu des comptes */}
+                        {e.lignes && e.lignes.length > 0 && (
+                          <div className="mt-1.5 flex flex-wrap items-center gap-1">
+                            <span className="text-[10px] text-gray-400">Comptes :</span>
+                            {Array.from(
+                              new Set(
+                                e.lignes
+                                  .map((l) => l.compte?.numero || l.compte?.numeroCompte || l.compteNumero)
+                                  .filter(Boolean)
+                              )
+                            ).map((num) => (
+                              <span
+                                key={String(num)}
+                                className="font-mono text-[10px] font-semibold rounded bg-gray-100 px-1.5 py-0.5 text-gray-700 border border-gray-200 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-700"
+                              >
+                                {num}
+                              </span>
+                            ))}
+                          </div>
+                        )}
                       </div>
                     </div>
 
@@ -318,8 +381,8 @@ export const ValidationWorkflowView: React.FC = () => {
                             evt.stopPropagation();
                             handleValiderUnique(e);
                           }}
-                          disabled={(estAuteur && !isAdmin) || isProcessing}
-                          title={estAuteur && !isAdmin ? "EF-008 : Séparation des tâches (superviseur requis)" : "Valider et sceller l'écriture"}
+                          disabled={estAuteur || isProcessing}
+                          title={estAuteur ? "Séparation des tâches (EF-028) : validation par un autre profil habilité requise" : "Valider et sceller l'écriture"}
                           aria-label="Valider l'écriture"
                           className="inline-flex items-center justify-center rounded-lg border border-emerald-200 bg-emerald-50 p-1.5 text-emerald-700 hover:bg-emerald-100 disabled:opacity-40 dark:border-emerald-900/60 dark:bg-emerald-950/60 dark:text-emerald-300 transition shadow-xs"
                         >
@@ -356,7 +419,7 @@ export const ValidationWorkflowView: React.FC = () => {
                   Détail de la Pièce
                 </span>
                 <h3 className="mt-1 text-base font-bold text-gray-900 dark:text-white">
-                  {activeEcriture.libelle}
+                  {formatEcritureLibelle(activeEcriture.libelle)}
                 </h3>
                 <p className="text-xs text-gray-500">
                   Journal {activeEcriture.journal?.libelle} ({activeEcriture.journal?.codeJournal})
@@ -373,7 +436,7 @@ export const ValidationWorkflowView: React.FC = () => {
                 <div>
                   <span className="text-gray-400">Pièce Réf :</span>
                   <p className="font-medium text-gray-800 dark:text-gray-200 font-mono">
-                    {activeEcriture.pieceRef || "—"}
+                    {formatPieceRef(activeEcriture.pieceRef)}
                   </p>
                 </div>
                 <div>
@@ -384,45 +447,111 @@ export const ValidationWorkflowView: React.FC = () => {
                 </div>
                 <div>
                   <span className="text-gray-400">Statut actuel :</span>
-                  <p className="font-medium text-amber-600 dark:text-amber-400">
-                    {activeEcriture.statut}
-                  </p>
+                  {(() => {
+                    const badge = getEcritureStatutBadge(activeEcriture);
+                    return (
+                      <p className="mt-0.5">
+                        <span className={`inline-block rounded px-2 py-0.5 text-[11px] font-semibold ${badge.className}`}>
+                          {badge.label}
+                        </span>
+                      </p>
+                    );
+                  })()}
                 </div>
               </div>
 
               {/* Lignes débit / crédit */}
               <div>
-                <h4 className="text-xs font-bold text-gray-800 dark:text-gray-200 pb-2">
-                  Imputations Comptables SYSCOHADA :
-                </h4>
-                <div className="space-y-2">
-                  {activeEcriture.lignes.map((l, i) => (
-                    <div
-                      key={i}
-                      className="rounded-lg border border-gray-100 bg-gray-50/70 p-2 text-xs dark:border-gray-800 dark:bg-gray-800/40"
-                    >
-                      <div className="flex justify-between items-center">
-                        <span className="font-mono font-bold text-gray-900 dark:text-white">
-                          {l.compte?.numero || "Compte"} — {l.compte?.intitule}
-                        </span>
-                        <span
-                          className={`font-mono font-bold ${
-                            Number(l.montantDebit) > 0
-                              ? "text-blue-600 dark:text-blue-400"
-                              : "text-purple-600 dark:text-purple-400"
-                          }`}
-                        >
-                          {Number(l.montantDebit) > 0
-                            ? `D: ${formatCurrency(Number(l.montantDebit))}`
-                            : `C: ${formatCurrency(Number(l.montantCredit))}`}
-                        </span>
-                      </div>
-                      {l.libelleLigne && (
-                        <p className="mt-1 text-[11px] text-gray-500">{l.libelleLigne}</p>
-                      )}
-                    </div>
-                  ))}
+                <div className="flex items-center justify-between pb-2">
+                  <h4 className="text-xs font-bold text-gray-800 dark:text-gray-200">
+                    Imputations Comptables SYSCOHADA :
+                  </h4>
+                  <span className="text-[11px] text-gray-400">
+                    {activeEcriture.lignes.length} ligne{activeEcriture.lignes.length > 1 ? "s" : ""}
+                  </span>
                 </div>
+                <div className="space-y-2">
+                  {activeEcriture.lignes.map((l, i) => {
+                    const numCompte = l.compte?.numero || l.compte?.numeroCompte || l.compteNumero || "Compte";
+                    const intituleCompte = l.compte?.intitule || l.compte?.libelle || l.compteIntitule || "";
+                    const codeAux = l.compteAuxiliaire?.codeAuxiliaire || (l.compteAuxiliaire as any)?.code || "";
+                    const intituleAux = l.compteAuxiliaire?.intitule || "";
+                    const debit = Number(l.montantDebit || 0);
+                    const credit = Number(l.montantCredit || 0);
+
+                    return (
+                      <div
+                        key={i}
+                        className="rounded-lg border border-gray-200 bg-gray-50/70 p-2.5 text-xs dark:border-gray-800 dark:bg-gray-800/40 space-y-1.5"
+                      >
+                        <div className="flex justify-between items-start gap-2">
+                          <div className="flex items-center gap-2 min-w-0">
+                            <span className="inline-flex items-center px-2 py-0.5 rounded font-mono font-bold text-xs bg-indigo-50 text-indigo-700 border border-indigo-200 dark:bg-indigo-950/60 dark:text-indigo-300 dark:border-indigo-800 shrink-0">
+                              {numCompte}
+                            </span>
+                            <span className="font-semibold text-gray-900 dark:text-white truncate" title={intituleCompte}>
+                              {intituleCompte || "—"}
+                            </span>
+                          </div>
+                          <div className="shrink-0 font-mono font-bold">
+                            {debit > 0 ? (
+                              <span className="inline-flex items-center px-2 py-0.5 rounded text-xs bg-blue-50 text-blue-700 border border-blue-200 dark:bg-blue-950/50 dark:text-blue-300 dark:border-blue-800">
+                                Débit: {formatCurrency(debit)}
+                              </span>
+                            ) : (
+                              <span className="inline-flex items-center px-2 py-0.5 rounded text-xs bg-purple-50 text-purple-700 border border-purple-200 dark:bg-purple-950/50 dark:text-purple-300 dark:border-purple-800">
+                                Crédit: {formatCurrency(credit)}
+                              </span>
+                            )}
+                          </div>
+                        </div>
+
+                        {codeAux && (
+                          <div className="flex items-center gap-1.5 text-[11px] text-gray-600 dark:text-gray-400 pl-1">
+                            <span className="text-gray-400">Tiers / Aux :</span>
+                            <span className="font-mono font-bold text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/50 px-1 rounded border border-amber-200 dark:border-amber-800">
+                              {codeAux}
+                            </span>
+                            {intituleAux && <span className="truncate">{intituleAux}</span>}
+                          </div>
+                        )}
+
+                        {l.libelleLigne && (
+                          <p className="text-[11px] text-gray-500 dark:text-gray-400 pl-1">
+                            {formatEcritureLibelle(l.libelleLigne)}
+                          </p>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {/* Récapitulatif Totaux & Équilibre */}
+                {(() => {
+                  const totDeb = activeEcriture.lignes.reduce((s, l) => s + Number(l.montantDebit || 0), 0);
+                  const totCred = activeEcriture.lignes.reduce((s, l) => s + Number(l.montantCredit || 0), 0);
+                  const diff = Math.abs(totDeb - totCred);
+                  return (
+                    <div className="mt-3 rounded-lg border border-gray-200 bg-gray-50 p-2.5 dark:border-gray-800 dark:bg-gray-850 text-xs space-y-1.5">
+                      <div className="flex justify-between items-center text-gray-600 dark:text-gray-300">
+                        <span>Total Débit : <strong className="font-mono text-blue-600 dark:text-blue-400">{formatCurrency(totDeb)}</strong></span>
+                        <span>Total Crédit : <strong className="font-mono text-purple-600 dark:text-purple-400">{formatCurrency(totCred)}</strong></span>
+                      </div>
+                      <div className="pt-1.5 border-t border-gray-200 dark:border-gray-700 flex justify-between items-center">
+                        <span className="text-[11px] text-gray-500">Contrôle d'équilibre :</span>
+                        {diff < 0.01 ? (
+                          <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-600 dark:text-emerald-400">
+                            ✓ Écriture équilibrée
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center gap-1 text-[11px] font-bold text-rose-600 dark:text-rose-400">
+                            ⚠ Déséquilibre : {formatCurrency(diff)}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })()}
               </div>
 
               <div className="pt-4 border-t border-gray-200 dark:border-gray-800 flex justify-end gap-2">
@@ -432,7 +561,7 @@ export const ValidationWorkflowView: React.FC = () => {
                     setRejectingId(activeEcriture.id);
                     setShowRejectModal(true);
                   }}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-100 dark:border-rose-900 dark:bg-rose-950 dark:text-rose-300"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-medium text-rose-700 hover:bg-rose-100 dark:border-rose-900 dark:bg-rose-950 dark:text-rose-300 justify-center transition"
                 >
                   <XCircleIcon className="w-3.5 h-3.5" />
                   Rejeter
@@ -440,11 +569,11 @@ export const ValidationWorkflowView: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => handleValiderUnique(activeEcriture)}
-                  disabled={(activeEcriture.saisiPar === user?.id && !isAdmin) || isProcessing}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-4 py-1.5 text-xs font-semibold text-white shadow hover:bg-emerald-500 disabled:opacity-50"
+                  disabled={activeEcriture.saisiPar === user?.id || isProcessing}
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-4 py-1.5 text-xs font-medium text-white shadow-theme-xs hover:bg-emerald-500 disabled:opacity-50 justify-center transition"
                 >
                   <CheckCircleIcon className="w-3.5 h-3.5" />
-                  Valider Définitivement
+                  {processingId === activeEcriture.id ? "Validation en cours..." : "Valider Définitivement"}
                 </button>
               </div>
             </div>
@@ -464,7 +593,7 @@ export const ValidationWorkflowView: React.FC = () => {
               Rejeter l'écriture comptable
             </h2>
             <p className="mt-1 text-xs text-gray-500">
-              Règle EF-029 : Un motif précis de rejet est obligatoire pour traçabilité et correction.
+              Un motif précis de rejet est obligatoire pour assurer la traçabilité et la correction.
             </p>
 
             <div className="mt-4">
@@ -477,7 +606,7 @@ export const ValidationWorkflowView: React.FC = () => {
                 placeholder="Ex: Compte de TVA 443 manquant, pièce justificative illisible..."
                 value={motifRejet}
                 onChange={(e) => setMotifRejet(e.target.value)}
-                className="mt-1 w-full rounded-lg border border-gray-300 p-2.5 text-xs dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                className="mt-1 w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
               />
             </div>
 
@@ -488,7 +617,7 @@ export const ValidationWorkflowView: React.FC = () => {
                   setShowRejectModal(false);
                   setRejectingId(null);
                 }}
-                className="rounded-lg border border-gray-300 px-3 py-1.5 text-xs text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300"
+                className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-3 py-1.5 text-xs text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 font-medium transition shadow-theme-xs"
               >
                 Annuler
               </button>
@@ -496,9 +625,9 @@ export const ValidationWorkflowView: React.FC = () => {
                 type="button"
                 disabled={!motifRejet.trim() || isProcessing}
                 onClick={handleConfirmerRejet}
-                className="rounded-lg bg-rose-600 px-4 py-1.5 text-xs font-semibold text-white shadow hover:bg-rose-500 disabled:opacity-50"
+                className="inline-flex items-center justify-center gap-2 rounded-lg bg-rose-600 px-4 py-1.5 text-xs font-medium text-white shadow-theme-xs hover:bg-rose-500 disabled:opacity-50 transition"
               >
-                Confirmer le Rejet
+                {isProcessing ? "Rejet en cours..." : "Confirmer le Rejet"}
               </button>
             </div>
           </div>

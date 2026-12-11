@@ -7,6 +7,7 @@ import type { RhContrat, RhTerminationType } from "../types/rh.types";
 import { useActionFeedback, useToast } from "@/shared/components/feedback";
 import { formatContractType } from "../utils/rhFormatters";
 import { AlertIcon } from "@/icons";
+import { Select2 } from "@/components/ui/Select2";
 
 interface Props {
   isOpen: boolean;
@@ -190,7 +191,7 @@ export const ContratRuptureModal: React.FC<Props> = ({
             <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wider mb-1.5">
               Type / Motif Juridique de Rupture *
             </label>
-            <select
+            <Select2
               value={typeRupture}
               onChange={(e) => setTypeRupture(e.target.value as RhTerminationType)}
               className="w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2 text-sm text-gray-900 shadow-2xs focus:border-brand-500 focus:outline-hidden dark:border-gray-700 dark:bg-gray-800 dark:text-white"
@@ -206,7 +207,7 @@ export const ContratRuptureModal: React.FC<Props> = ({
               <option value="MISE_A_RETRAITE">Mise à la Retraite par l'Employeur</option>
               <option value="FORCE_MAJEURE">Cas de Force Majeure</option>
               <option value="DECES">Décès du Salarié</option>
-            </select>
+            </Select2>
           </div>
 
           <div className="grid grid-cols-2 gap-2">
@@ -218,7 +219,7 @@ export const ContratRuptureModal: React.FC<Props> = ({
                 type="date"
                 value={dateNotification}
                 onChange={(e) => setDateNotification(e.target.value)}
-                className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm text-gray-900 shadow-2xs dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
                 required
               />
             </div>
@@ -230,7 +231,7 @@ export const ContratRuptureModal: React.FC<Props> = ({
                 type="date"
                 value={dateEffet}
                 onChange={(e) => setDateEffet(e.target.value)}
-                className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm text-gray-900 shadow-2xs dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
                 required
               />
             </div>
@@ -249,7 +250,7 @@ export const ContratRuptureModal: React.FC<Props> = ({
                 min={0}
                 value={dureePreavisJours}
                 onChange={(e) => setDureePreavisJours(Number(e.target.value))}
-                className="w-full rounded-xl border border-gray-200 bg-white px-3 py-1.5 text-sm font-mono text-gray-900 shadow-2xs dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 font-mono"
               />
             </div>
 
@@ -276,7 +277,7 @@ export const ContratRuptureModal: React.FC<Props> = ({
                 step={5000}
                 value={montantIndemnitePreavis}
                 onChange={(e) => setMontantIndemnitePreavis(Number(e.target.value))}
-                className="w-full rounded-xl border border-gray-200 bg-white px-3 py-1.5 text-sm font-mono text-gray-900 shadow-2xs dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 font-mono"
               />
             </div>
           </div>
@@ -310,7 +311,7 @@ export const ContratRuptureModal: React.FC<Props> = ({
                 step={5000}
                 value={montantIndemniteLicenciement}
                 onChange={(e) => setMontantIndemniteLicenciement(Number(e.target.value))}
-                className="w-full rounded-xl border border-gray-200 bg-white px-3 py-1.5 text-sm font-bold font-mono text-gray-900 shadow-2xs dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 font-bold font-mono"
               />
             </div>
 
@@ -324,7 +325,7 @@ export const ContratRuptureModal: React.FC<Props> = ({
                 step={5000}
                 value={montantIndemniteCongesPayes}
                 onChange={(e) => setMontantIndemniteCongesPayes(Number(e.target.value))}
-                className="w-full rounded-xl border border-gray-200 bg-white px-3 py-1.5 text-sm font-mono text-gray-900 shadow-2xs dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 font-mono"
               />
             </div>
 
@@ -338,7 +339,7 @@ export const ContratRuptureModal: React.FC<Props> = ({
                 step={5000}
                 value={montantDommagesInterets}
                 onChange={(e) => setMontantDommagesInterets(Number(e.target.value))}
-                className="w-full rounded-xl border border-gray-200 bg-white px-3 py-1.5 text-sm font-mono text-gray-900 shadow-2xs dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 font-mono"
               />
             </div>
           </div>
@@ -363,7 +364,7 @@ export const ContratRuptureModal: React.FC<Props> = ({
             value={motifDetaille}
             onChange={(e) => setMotifDetaille(e.target.value)}
             placeholder="Ex : Accord mutuel signé par les deux parties en date du... avec dispense de préavis..."
-            className="w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2 text-sm text-gray-900 shadow-2xs focus:border-brand-500 focus:outline-hidden dark:border-gray-700 dark:bg-gray-800 dark:text-white resize-none"
+            className="w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 resize-none"
           />
         </div>
 
@@ -372,14 +373,14 @@ export const ContratRuptureModal: React.FC<Props> = ({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 shadow-2xs hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300"
+            className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 shadow-theme-xs hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 transition"
           >
             Annuler
           </button>
           <button
             type="submit"
             disabled={loading}
-            className="rounded-xl bg-rose-600 px-5 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-rose-700 focus:outline-hidden transition-all active:scale-[0.98] disabled:opacity-50"
+            className="inline-flex items-center justify-center gap-2 rounded-lg bg-rose-600 px-4 py-2.5 text-sm font-medium text-white shadow-theme-xs hover:bg-rose-700 focus:outline-hidden transition-all active:scale-[0.98] disabled:opacity-50"
           >
             {loading ? "Clôture en cours..." : "Valider la Rupture & Clôturer"}
           </button>

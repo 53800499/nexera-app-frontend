@@ -1,109 +1,123 @@
-import PlusIcon from "./plus.svg";
-import CloseIcon from "./close.svg";
-import BoxIcon from "./box.svg";
-import CheckCircleIcon from "./check-circle.svg";
-import AlertIcon from "./alert.svg";
-import InfoIcon from "./info.svg";
-import ErrorIcon from "./info-hexa.svg";
-import BoltIcon from "./bolt.svg";
-import ArrowUpIcon from "./arrow-up.svg";
-import ArrowDownIcon from "./arrow-down.svg";
-import FolderIcon from "./folder.svg";
-import VideoIcon from "./videos.svg";
-import AudioIcon from "./audio.svg";
-import GridIcon from "./grid.svg";
-import FileIcon from "./file.svg";
-import DownloadIcon from "./download.svg";
-import ArrowRightIcon from "./arrow-right.svg";
-import GroupIcon from "./group.svg";
-import BoxIconLine from "./box-line.svg";
-import ShootingStarIcon from "./shooting-star.svg";
-import DollarLineIcon from "./dollar-line.svg";
-import TrashBinIcon from "./trash.svg";
-import AngleUpIcon from "./angle-up.svg";
-import AngleDownIcon from "./angle-down.svg";
-import PencilIcon from "./pencil.svg";
-import CheckLineIcon from "./check-line.svg";
-import CloseLineIcon from "./close-line.svg";
-import ChevronDownIcon from "./chevron-down.svg";
-import ChevronUpIcon from "./chevron-up.svg";
-import PaperPlaneIcon from "./paper-plane.svg";
-import LockIcon from "./lock.svg";
-import EnvelopeIcon from "./envelope.svg";
-import UserIcon from "./user-line.svg";
-import CalenderIcon from "./calender-line.svg";
-import EyeIcon from "./eye.svg";
-import EyeCloseIcon from "./eye-close.svg";
-import TimeIcon from "./time.svg";
-import CopyIcon from "./copy.svg";
-import ChevronLeftIcon from "./chevron-left.svg";
-import UserCircleIcon from "./user-circle.svg";
-import TaskIcon from "./task-icon.svg";
-import ListIcon from "./list.svg";
-import TableIcon from "./table.svg";
-import PageIcon from "./page.svg";
-import PieChartIcon from "./pie-chart.svg";
-import BoxCubeIcon from "./box-cube.svg";
-import PlugInIcon from "./plug-in.svg";
-import DocsIcon from "./docs.svg";
-import MailIcon from "./mail-line.svg";
-import HorizontaLDots from "./horizontal-dots.svg";
-import ChatIcon from "./chat.svg";
-import MoreDotIcon from "./more-dot.svg";
-import BellIcon from "./bell.svg";
+/**
+ * Bibliothèque d'icônes centralisée — 100 % lucide-react.
+ *
+ * Les noms d'export historiques (PlusIcon, TrashBinIcon, CalenderIcon, ...) sont
+ * conservés afin de ne casser aucun import existant (`import { X } from "@/icons"`).
+ * Chaque icône accepte toutes les props lucide (className, size, strokeWidth, color...).
+ */
+import React, { forwardRef } from "react";
+import type { LucideIcon, LucideProps } from "lucide-react";
+import {
+  Plus,
+  X,
+  Box,
+  CheckCircle2,
+  AlertTriangle,
+  Info,
+  OctagonAlert,
+  Zap,
+  ArrowUp,
+  ArrowDown,
+  Folder,
+  Video,
+  Music,
+  LayoutGrid,
+  File,
+  Download,
+  ArrowRight,
+  Users,
+  Package,
+  Sparkles,
+  CircleDollarSign,
+  Trash2,
+  ChevronUp,
+  ChevronDown,
+  Pencil,
+  Check,
+  ChevronLeft,
+  Send,
+  Lock,
+  Mail,
+  User,
+  CalendarDays,
+  Eye,
+  EyeOff,
+  Clock,
+  Copy,
+  UserCircle,
+  ListTodo,
+  List,
+  Table,
+  FileText,
+  PieChart,
+  Boxes,
+  Plug,
+  BookOpen,
+  MoreHorizontal,
+  MessageSquare,
+  MoreVertical,
+  Bell,
+} from "lucide-react";
 
-export {
-  DownloadIcon,
-  BellIcon,
-  MoreDotIcon,
-  FileIcon,
-  GridIcon,
-  AudioIcon,
-  VideoIcon,
-  BoltIcon,
-  PlusIcon,
-  BoxIcon,
-  CloseIcon,
-  CheckCircleIcon,
-  AlertIcon,
-  InfoIcon,
-  ErrorIcon,
-  ArrowUpIcon,
-  FolderIcon,
-  ArrowDownIcon,
-  ArrowRightIcon,
-  GroupIcon,
-  BoxIconLine,
-  ShootingStarIcon,
-  DollarLineIcon,
-  TrashBinIcon,
-  AngleUpIcon,
-  AngleDownIcon,
-  PencilIcon,
-  CheckLineIcon,
-  CloseLineIcon,
-  ChevronDownIcon,
-  PaperPlaneIcon,
-  EnvelopeIcon,
-  LockIcon,
-  UserIcon,
-  CalenderIcon,
-  EyeIcon,
-  EyeCloseIcon,
-  TimeIcon,
-  CopyIcon,
-  ChevronLeftIcon,
-  UserCircleIcon,
-  ListIcon,
-  TableIcon,
-  PageIcon,
-  TaskIcon,
-  PieChartIcon,
-  BoxCubeIcon,
-  PlugInIcon,
-  DocsIcon,
-  MailIcon,
-  HorizontaLDots,
-  ChevronUpIcon,
-  ChatIcon,
-};
+/** Fabrique une icône avec une taille par défaut homogène (20px) dans tout le système. */
+function withDefaults(Icon: LucideIcon, displayName: string, defaultSize = 20) {
+  const Wrapped = forwardRef<SVGSVGElement, LucideProps>(function Wrapped(props, ref) {
+    return <Icon ref={ref} size={defaultSize} strokeWidth={1.75} aria-hidden="true" {...props} />;
+  });
+  Wrapped.displayName = displayName;
+  return Wrapped;
+}
+
+export const PlusIcon = withDefaults(Plus, "PlusIcon");
+export const CloseIcon = withDefaults(X, "CloseIcon");
+export const BoxIcon = withDefaults(Box, "BoxIcon");
+export const CheckCircleIcon = withDefaults(CheckCircle2, "CheckCircleIcon");
+export const AlertIcon = withDefaults(AlertTriangle, "AlertIcon");
+export const InfoIcon = withDefaults(Info, "InfoIcon");
+export const ErrorIcon = withDefaults(OctagonAlert, "ErrorIcon");
+export const BoltIcon = withDefaults(Zap, "BoltIcon");
+export const ArrowUpIcon = withDefaults(ArrowUp, "ArrowUpIcon");
+export const ArrowDownIcon = withDefaults(ArrowDown, "ArrowDownIcon");
+export const FolderIcon = withDefaults(Folder, "FolderIcon");
+export const VideoIcon = withDefaults(Video, "VideoIcon");
+export const AudioIcon = withDefaults(Music, "AudioIcon");
+export const GridIcon = withDefaults(LayoutGrid, "GridIcon");
+export const FileIcon = withDefaults(File, "FileIcon");
+export const DownloadIcon = withDefaults(Download, "DownloadIcon");
+export const ArrowRightIcon = withDefaults(ArrowRight, "ArrowRightIcon");
+export const GroupIcon = withDefaults(Users, "GroupIcon");
+export const BoxIconLine = withDefaults(Package, "BoxIconLine");
+export const ShootingStarIcon = withDefaults(Sparkles, "ShootingStarIcon");
+export const DollarLineIcon = withDefaults(CircleDollarSign, "DollarLineIcon");
+export const TrashBinIcon = withDefaults(Trash2, "TrashBinIcon");
+export const AngleUpIcon = withDefaults(ChevronUp, "AngleUpIcon");
+export const AngleDownIcon = withDefaults(ChevronDown, "AngleDownIcon");
+export const PencilIcon = withDefaults(Pencil, "PencilIcon");
+export const CheckLineIcon = withDefaults(Check, "CheckLineIcon");
+export const CloseLineIcon = withDefaults(X, "CloseLineIcon");
+export const ChevronDownIcon = withDefaults(ChevronDown, "ChevronDownIcon");
+export const ChevronUpIcon = withDefaults(ChevronUp, "ChevronUpIcon");
+export const PaperPlaneIcon = withDefaults(Send, "PaperPlaneIcon");
+export const LockIcon = withDefaults(Lock, "LockIcon");
+export const EnvelopeIcon = withDefaults(Mail, "EnvelopeIcon");
+export const UserIcon = withDefaults(User, "UserIcon");
+export const CalenderIcon = withDefaults(CalendarDays, "CalenderIcon");
+export const EyeIcon = withDefaults(Eye, "EyeIcon");
+export const EyeCloseIcon = withDefaults(EyeOff, "EyeCloseIcon");
+export const TimeIcon = withDefaults(Clock, "TimeIcon");
+export const CopyIcon = withDefaults(Copy, "CopyIcon");
+export const ChevronLeftIcon = withDefaults(ChevronLeft, "ChevronLeftIcon");
+export const UserCircleIcon = withDefaults(UserCircle, "UserCircleIcon");
+export const TaskIcon = withDefaults(ListTodo, "TaskIcon");
+export const ListIcon = withDefaults(List, "ListIcon");
+export const TableIcon = withDefaults(Table, "TableIcon");
+export const PageIcon = withDefaults(FileText, "PageIcon");
+export const PieChartIcon = withDefaults(PieChart, "PieChartIcon");
+export const BoxCubeIcon = withDefaults(Boxes, "BoxCubeIcon");
+export const PlugInIcon = withDefaults(Plug, "PlugInIcon");
+export const DocsIcon = withDefaults(BookOpen, "DocsIcon");
+export const MailIcon = withDefaults(Mail, "MailIcon");
+export const HorizontaLDots = withDefaults(MoreHorizontal, "HorizontaLDots");
+export const ChatIcon = withDefaults(MessageSquare, "ChatIcon");
+export const MoreDotIcon = withDefaults(MoreVertical, "MoreDotIcon");
+export const BellIcon = withDefaults(Bell, "BellIcon");

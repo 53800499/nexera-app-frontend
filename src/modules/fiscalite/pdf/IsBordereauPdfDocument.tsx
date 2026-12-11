@@ -479,7 +479,7 @@ export const IsBordereauPdfDocument: React.FC<IsBordereauPdfDocumentProps> = ({
               L'EXPERT-COMPTABLE / COMMISSAIRE AUX COMPTES
             </Text>
             <Text style={{ fontSize: 7.5, color: TEXT_MUTED, marginTop: 2 }}>
-              Visa de conformité et transmission comptable M3
+              Visa de conformité et enregistrement comptable
             </Text>
           </View>
         </View>

@@ -4,7 +4,8 @@ import React, { useEffect, useState } from "react";
 import { Modal } from "@/components/ui/modal";
 import { rhApi } from "../services/rhApi.service";
 import type { RhEmploye, RhEtablissement, RhPoste, RhContrat } from "../types/rh.types";
-import { useActionFeedback, useToast } from "@/shared/components/feedback";
+import { Spinner, useActionFeedback, useToast } from "@/shared/components/feedback";
+import { Select2 } from "@/components/ui/Select2";
 
 interface Props {
   isOpen: boolean;
@@ -205,7 +206,7 @@ export const ContratFormModal: React.FC<Props> = ({
             <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5">
               Salarié Bénéficiaire *
             </label>
-            <select
+            <Select2
               required
               value={formData.employeId}
               onChange={(e) => setFormData({ ...formData, employeId: e.target.value })}
@@ -217,14 +218,14 @@ export const ContratFormModal: React.FC<Props> = ({
                   {emp.matricule} - {emp.nom} {emp.prenoms}
                 </option>
               ))}
-            </select>
+            </Select2>
           </div>
 
           <div>
             <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5">
               Type de Contrat *
             </label>
-            <select
+            <Select2
               value={formData.typeContrat}
               onChange={(e) => setFormData({ ...formData, typeContrat: e.target.value as any })}
               className="w-full rounded-xl border border-gray-300 px-3.5 py-2.5 text-sm dark:border-gray-700 dark:bg-gray-800 dark:text-white focus:ring-2 focus:ring-brand-500 outline-hidden"
@@ -235,14 +236,14 @@ export const ContratFormModal: React.FC<Props> = ({
               <option value="APPRENTISSAGE">Contrat d'Apprentissage</option>
               <option value="INTERIM">Mission Intérim</option>
               <option value="CONSULTANT">Prestation / Consultant</option>
-            </select>
+            </Select2>
           </div>
 
           <div>
             <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5">
               Établissement *
             </label>
-            <select
+            <Select2
               value={formData.etablissementId}
               onChange={(e) => setFormData({ ...formData, etablissementId: e.target.value })}
               className="w-full rounded-xl border border-gray-300 px-3.5 py-2.5 text-sm dark:border-gray-700 dark:bg-gray-800 dark:text-white focus:ring-2 focus:ring-brand-500 outline-hidden"
@@ -252,14 +253,14 @@ export const ContratFormModal: React.FC<Props> = ({
                   {etab.raisonSociale} ({etab.paysCode})
                 </option>
               ))}
-            </select>
+            </Select2>
           </div>
 
           <div>
             <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5">
               Poste / Emploi *
             </label>
-            <select
+            <Select2
               value={formData.posteId}
               onChange={(e) => setFormData({ ...formData, posteId: e.target.value })}
               className="w-full rounded-xl border border-gray-300 px-3.5 py-2.5 text-sm dark:border-gray-700 dark:bg-gray-800 dark:text-white focus:ring-2 focus:ring-brand-500 outline-hidden"
@@ -269,7 +270,7 @@ export const ContratFormModal: React.FC<Props> = ({
                   {p.intitule} ({p.departement?.libelle || "Département"})
                 </option>
               ))}
-            </select>
+            </Select2>
           </div>
 
           <div>
@@ -283,7 +284,7 @@ export const ContratFormModal: React.FC<Props> = ({
               required
               value={formData.salaireBaseMensuel}
               onChange={(e) => setFormData({ ...formData, salaireBaseMensuel: parseFloat(e.target.value) || 0 })}
-              className="w-full rounded-xl border border-gray-300 px-3.5 py-2.5 text-sm dark:border-gray-700 dark:bg-gray-800 dark:text-white font-mono font-bold focus:ring-2 focus:ring-brand-500 outline-hidden"
+              className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 font-mono font-bold"
             />
           </div>
 
@@ -296,7 +297,7 @@ export const ContratFormModal: React.FC<Props> = ({
               required
               value={formData.dateDebut}
               onChange={(e) => setFormData({ ...formData, dateDebut: e.target.value })}
-              className="w-full rounded-xl border border-gray-300 px-3.5 py-2.5 text-sm dark:border-gray-700 dark:bg-gray-800 dark:text-white focus:ring-2 focus:ring-brand-500 outline-hidden"
+              className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
             />
           </div>
 
@@ -310,7 +311,7 @@ export const ContratFormModal: React.FC<Props> = ({
                 required
                 value={formData.dateFinPrevue}
                 onChange={(e) => setFormData({ ...formData, dateFinPrevue: e.target.value })}
-                className="w-full rounded-xl border border-gray-300 px-3.5 py-2.5 text-sm dark:border-gray-700 dark:bg-gray-800 dark:text-white focus:ring-2 focus:ring-brand-500 outline-hidden"
+                className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
               />
             </div>
           )}
@@ -325,7 +326,7 @@ export const ContratFormModal: React.FC<Props> = ({
               max={6}
               value={formData.periodeEssaiMois}
               onChange={(e) => setFormData({ ...formData, periodeEssaiMois: parseInt(e.target.value, 10) || 0 })}
-              className="w-full rounded-xl border border-gray-300 px-3.5 py-2.5 text-sm dark:border-gray-700 dark:bg-gray-800 dark:text-white focus:ring-2 focus:ring-brand-500 outline-hidden"
+              className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
             />
           </div>
 
@@ -341,7 +342,7 @@ export const ContratFormModal: React.FC<Props> = ({
               placeholder="Ex: 2.0 (laisser vide pour taux standard)"
               value={formData.tauxRisqueAt}
               onChange={(e) => setFormData({ ...formData, tauxRisqueAt: e.target.value })}
-              className="w-full rounded-xl border border-gray-300 px-3.5 py-2.5 text-sm dark:border-gray-700 dark:bg-gray-800 dark:text-white font-mono focus:ring-2 focus:ring-brand-500 outline-hidden"
+              className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 font-mono"
             />
             <p className="text-2xs text-gray-400 mt-1">
               Cotisation patronale spécifique CNSS. Laisser vide pour hériter du poste ou du pays.
@@ -354,17 +355,17 @@ export const ContratFormModal: React.FC<Props> = ({
             type="button"
             disabled={loading}
             onClick={onClose}
-            className="rounded-xl border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800 transition-colors"
+            className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800 transition-colors shadow-theme-xs"
           >
             Annuler
           </button>
           <button
             type="submit"
             disabled={loading}
-            className="inline-flex items-center gap-2 rounded-xl bg-brand-500 px-5 py-2 text-sm font-semibold text-white shadow-xs hover:bg-brand-600 disabled:opacity-50 transition-all active:scale-[0.98]"
+            className="inline-flex items-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white shadow-theme-xs hover:bg-brand-600 disabled:opacity-50 transition-all active:scale-[0.98] justify-center"
           >
             {loading && (
-              <div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
+              <Spinner size="xs" variant="white" />
             )}
             <span>
               {loading

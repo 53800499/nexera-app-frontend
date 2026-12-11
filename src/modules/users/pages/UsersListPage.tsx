@@ -16,6 +16,7 @@ import { useUserAccess } from "../hooks/useUserAccess";
 import { useUsers } from "../hooks/useUsers";
 import type { UserSummary } from "../types/user.types";
 import { getUserFullName } from "../utils/userFormatters";
+import { Select2 } from "@/components/ui/Select2";
 
 type StatusFilter = "all" | "active" | "inactive";
 
@@ -128,7 +129,7 @@ export default function UsersListPage() {
           {canManageUsers ? (
             <Link
               href="/utilisateurs/nouveau"
-              className="rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-600"
+              className="inline-flex items-center justify-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-600 transition shadow-theme-xs"
             >
               Nouvel utilisateur
             </Link>
@@ -151,7 +152,7 @@ export default function UsersListPage() {
               onChange={(event) => setSearch(event.target.value)}
             />
           </div>
-          <select
+          <Select2
             value={statusFilter}
             onChange={(event) =>
               setStatusFilter(event.target.value as StatusFilter)
@@ -161,10 +162,10 @@ export default function UsersListPage() {
             <option value="all">Tous les statuts</option>
             <option value="active">Actifs uniquement</option>
             <option value="inactive">Inactifs uniquement</option>
-          </select>
+          </Select2>
           <button
             type="submit"
-            className="rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium hover:bg-gray-50 dark:border-gray-700 dark:hover:bg-gray-800"
+            className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium hover:bg-gray-50 dark:border-gray-700 dark:hover:bg-gray-800 transition shadow-theme-xs text-gray-700 dark:text-gray-300"
           >
             Rechercher
           </button>
