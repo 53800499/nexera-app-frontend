@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
+import { LoadingBlock } from "@/shared/components/feedback";
 import {
   formatEcritureLibelle,
   getEcritureStatutBadge,
@@ -94,11 +95,7 @@ export const ComptaDashboardView: React.FC = () => {
   const resultatProvisoire = totalProduits - totalCharges;
 
   if (isLoading) {
-    return (
-      <div className="flex h-64 items-center justify-center">
-        <div className="h-8 w-8 animate-spin rounded-full border-4 border-blue-600 border-t-transparent" />
-      </div>
-    );
+    return <LoadingBlock label="Chargement en cours" minHeight="min-h-[260px]" />;
   }
 
   return (

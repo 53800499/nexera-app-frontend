@@ -2,7 +2,7 @@
 
 import React, { useRef, useState } from "react";
 import * as XLSX from "xlsx";
-import { useActionFeedback, useActionFeedbackStore } from "@/shared/components/feedback";
+import { Spinner, useActionFeedback, useActionFeedbackStore } from "@/shared/components/feedback";
 import { comptabiliteApi } from "../services/comptabiliteApi.service";
 
 interface ImportPlanComptableModalProps {
@@ -789,10 +789,7 @@ export const ImportPlanComptableModal: React.FC<ImportPlanComptableModalProps> =
           >
             {isSubmitting ? (
               <>
-                <svg className="h-4 w-4 animate-spin text-white" viewBox="0 0 24 24" fill="none">
-                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
-                </svg>
+                <Spinner size="xs" variant="white" />
                 Importation en cours...
               </>
             ) : (

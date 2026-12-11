@@ -11,8 +11,8 @@ import { NexeraLogo } from "@/components/brand/NexeraLogo";
 import { useSignupWorkspace } from "../context/SignupWorkspaceContext";
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { ApiValidationError } from "@/shared/core/ApiValidationError";
-import { LoadingBlock, useActionFeedbackStore } from "@/shared/components/feedback";
 import { useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { AUTH_ROUTES } from "../constants/routes";
@@ -24,10 +24,14 @@ import {
 } from "../schemas/signUp.schema";
 
 export default function SignUpForm() {
+  const router = useRouter();
   const [showPassword, setShowPassword] = useState(false);
   const { register: registerUser, isLoading, error, clearError } = useAuth();
-  const isRedirecting = useActionFeedbackStore((state) => state.isRedirecting);
-  const redirectMessage = useActionFeedbackStore((state) => state.redirectMessage);
+
+  useEffect(() => {
+    router.prefetch(AUTH_ROUTES.dashboard);
+    router.prefetch(AUTH_ROUTES.cabinet);
+  }, [router]);
 
   const {
     register,
@@ -90,14 +94,6 @@ export default function SignUpForm() {
     }
   });
 
-  if (isRedirecting) {
-    return (
-      <LoadingBlock
-        fullScreen
-        label={redirectMessage ?? "Redirection vers votre espace de travail..."}
-      />
-    );
-  }
 
   return (
     <div className="flex flex-col flex-1 lg:w-1/2 w-full overflow-y-auto no-scrollbar">

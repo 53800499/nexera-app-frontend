@@ -8,7 +8,7 @@ import { EmployeDetail360Modal } from "./EmployeDetail360Modal";
 import { EmployeFormModal } from "./EmployeFormModal";
 import { ContratFormModal } from "./ContratFormModal";
 import { GroupIcon, EyeIcon, PlusIcon, PencilIcon, TrashBinIcon, DocsIcon, LockIcon } from "@/icons";
-import { useActionFeedback, ErrorState } from "@/shared/components/feedback";
+import { useActionFeedback, ErrorState, LoadingBlock } from "@/shared/components/feedback";
 import { getEmployeeStatusBadge } from "../utils/rhFormatters";
 import { Select2 } from "@/components/ui/Select2";
 
@@ -179,9 +179,8 @@ export const EmployeListView: React.FC = () => {
             <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
               {loading ? (
                 <tr>
-                  <td colSpan={6} className="py-12 text-center text-gray-500">
-                    <div className="inline-block h-6 w-6 animate-spin rounded-full border-2 border-brand-500 border-t-transparent" />
-                    <p className="mt-2 text-xs text-gray-400">Chargement des salariés...</p>
+                  <td colSpan={6} className="py-6 text-center text-gray-500">
+                    <LoadingBlock bare size="md" label="Chargement en cours" />
                   </td>
                 </tr>
               ) : error && safeEmployes.length === 0 ? (

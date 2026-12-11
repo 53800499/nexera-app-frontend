@@ -1,8 +1,9 @@
 "use client";
 
-import { ClipboardList, Clock, FileText, Loader2, Menu, Package, Plus, Search, ShoppingBag, User, Users, X } from "lucide-react";
+import { ClipboardList, Clock, FileText, Menu, Package, Plus, Search, ShoppingBag, User, Users, X } from "lucide-react";
 import React, { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { Spinner } from "@/shared/components/feedback";
 import {
   GlobalSearchResponse,
   QuickActionItem,
@@ -380,7 +381,7 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
         <div className="relative flex items-center border-b border-gray-200 px-4 py-3 sm:px-5 dark:border-gray-800">
           <span className="pointer-events-none mr-3 text-gray-400 dark:text-gray-500">
             {isLoadingBackend ? (
-              <Loader2 className="h-5 w-5 animate-spin text-brand-500" aria-hidden="true" />
+              <Spinner size="sm" variant="primary" />
             ) : (
               <Search className="h-5 w-5" aria-hidden="true" />
             )}

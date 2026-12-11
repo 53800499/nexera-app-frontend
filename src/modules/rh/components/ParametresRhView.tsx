@@ -10,7 +10,7 @@ import type {
 } from "../types/rh.types";
 import { formatRubricType, formatRubricSens } from "../utils/rhFormatters";
 import { Modal } from "@/components/ui/modal";
-import { useActionFeedback, useToast } from "@/shared/components/feedback";
+import { LoadingBlock, Spinner, useActionFeedback, useToast } from "@/shared/components/feedback";
 import { BaremesFiscauxParamView } from "./BaremesFiscauxParamView";
 import {
   EyeIcon,
@@ -670,9 +670,8 @@ export const ParametresRhView: React.FC = () => {
                 <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
                   {loading ? (
                     <tr>
-                      <td colSpan={7} className="py-12 text-center text-gray-500">
-                        <div className="inline-block h-6 w-6 animate-spin rounded-full border-2 border-brand-500 border-t-transparent" />
-                        <p className="mt-2 text-xs text-gray-400">Chargement des établissements...</p>
+                      <td colSpan={7} className="py-6 text-center text-gray-500">
+                        <LoadingBlock bare size="md" label="Chargement en cours" />
                       </td>
                     </tr>
                   ) : safeEtablissements.length === 0 ? (
@@ -795,9 +794,8 @@ export const ParametresRhView: React.FC = () => {
                 <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
                   {loading ? (
                     <tr>
-                      <td colSpan={5} className="py-12 text-center text-gray-500">
-                        <div className="inline-block h-6 w-6 animate-spin rounded-full border-2 border-brand-500 border-t-transparent" />
-                        <p className="mt-2 text-xs text-gray-400">Chargement des départements...</p>
+                      <td colSpan={5} className="py-6 text-center text-gray-500">
+                        <LoadingBlock bare size="md" label="Chargement en cours" />
                       </td>
                     </tr>
                   ) : safeDepartements.length === 0 ? (
@@ -897,9 +895,8 @@ export const ParametresRhView: React.FC = () => {
                 <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
                   {loading ? (
                     <tr>
-                      <td colSpan={6} className="py-12 text-center text-gray-500">
-                        <div className="inline-block h-6 w-6 animate-spin rounded-full border-2 border-brand-500 border-t-transparent" />
-                        <p className="mt-2 text-xs text-gray-400">Chargement des postes...</p>
+                      <td colSpan={6} className="py-6 text-center text-gray-500">
+                        <LoadingBlock bare size="md" label="Chargement en cours" />
                       </td>
                     </tr>
                   ) : safePostes.length === 0 ? (
@@ -1020,9 +1017,8 @@ export const ParametresRhView: React.FC = () => {
                 <tbody className="divide-y divide-gray-100 dark:divide-gray-800 text-xs">
                   {loading ? (
                     <tr>
-                      <td colSpan={7} className="py-12 text-center text-gray-500">
-                        <div className="inline-block h-6 w-6 animate-spin rounded-full border-2 border-brand-500 border-t-transparent" />
-                        <p className="mt-2 text-xs text-gray-400">Chargement des rubriques...</p>
+                      <td colSpan={7} className="py-6 text-center text-gray-500">
+                        <LoadingBlock bare size="md" label="Chargement en cours" />
                       </td>
                     </tr>
                   ) : safeRubriques.length === 0 ? (
@@ -1413,7 +1409,7 @@ export const ParametresRhView: React.FC = () => {
               className="inline-flex items-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-600 shadow-theme-xs disabled:opacity-50 transition-all active:scale-[0.98] justify-center"
             >
               {isSubmitting && (
-                <div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
+                <Spinner size="xs" variant="white" />
               )}
               <span>{isSubmitting ? "Enregistrement..." : editingEtabId ? "Enregistrer" : "Créer"}</span>
             </button>
@@ -1501,7 +1497,7 @@ export const ParametresRhView: React.FC = () => {
               className="inline-flex items-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-600 shadow-theme-xs disabled:opacity-50 transition-all active:scale-[0.98] justify-center"
             >
               {isSubmitting && (
-                <div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
+                <Spinner size="xs" variant="white" />
               )}
               <span>{isSubmitting ? "Enregistrement..." : editingDeptId ? "Enregistrer" : "Créer"}</span>
             </button>
@@ -1606,7 +1602,7 @@ export const ParametresRhView: React.FC = () => {
               className="inline-flex items-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-600 shadow-theme-xs disabled:opacity-50 transition-all active:scale-[0.98] justify-center"
             >
               {isSubmitting && (
-                <div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
+                <Spinner size="xs" variant="white" />
               )}
               <span>{isSubmitting ? "Enregistrement..." : editingPosteId ? "Enregistrer" : "Créer"}</span>
             </button>
@@ -1757,7 +1753,7 @@ export const ParametresRhView: React.FC = () => {
               className="inline-flex items-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-600 shadow-theme-xs disabled:opacity-50 transition-all active:scale-[0.98] justify-center"
             >
               {isSubmitting && (
-                <div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
+                <Spinner size="xs" variant="white" />
               )}
               <span>{isSubmitting ? "Enregistrement..." : editingRubriqueId ? "Enregistrer" : "Créer"}</span>
             </button>

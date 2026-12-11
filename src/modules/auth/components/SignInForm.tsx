@@ -9,9 +9,9 @@ import { ChevronLeftIcon, EyeCloseIcon, EyeIcon } from "@/icons";
 import { NexeraLogo } from "@/components/brand/NexeraLogo";
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
-import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 import { ApiValidationError } from "@/shared/core/ApiValidationError";
-import { LoadingBlock, useActionFeedbackStore } from "@/shared/components/feedback";
 import { Controller, useForm } from "react-hook-form";
 import { AUTH_ROUTES } from "../constants/routes";
 import { useAuth } from "../hooks/useAuth";
@@ -21,10 +21,14 @@ import {
 } from "../schemas/signIn.schema";
 
 export default function SignInForm() {
+  const router = useRouter();
   const [showPassword, setShowPassword] = useState(false);
   const { login, isLoading, error, clearError } = useAuth();
-  const isRedirecting = useActionFeedbackStore((state) => state.isRedirecting);
-  const redirectMessage = useActionFeedbackStore((state) => state.redirectMessage);
+
+  useEffect(() => {
+    router.prefetch(AUTH_ROUTES.dashboard);
+    router.prefetch(AUTH_ROUTES.cabinet);
+  }, [router]);
   const {
     register,
     control,
@@ -60,14 +64,6 @@ export default function SignInForm() {
     }
   });
 
-  if (isRedirecting) {
-    return (
-      <LoadingBlock
-        fullScreen
-        label={redirectMessage ?? "Redirection vers votre espace de travail..."}
-      />
-    );
-  }
 
   return (
     <div className="flex flex-col flex-1 lg:w-1/2 w-full">

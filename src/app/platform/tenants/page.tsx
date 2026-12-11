@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import PageBreadcrumb from '@/components/common/PageBreadCrumb';
 import ComponentCard from '@/components/common/ComponentCard';
 import Badge from '@/components/ui/badge/Badge';
+import { LoadingBlock } from '@/shared/components/feedback';
 import Button from '@/components/ui/button/Button';
 import { Modal } from '@/components/ui/modal';
 import { Table, TableHeader, TableBody, TableRow, TableCell } from '@/components/ui/table';
@@ -309,8 +310,8 @@ export default function PlatformTenantsPage() {
             <TableBody className="divide-y divide-gray-100 dark:divide-gray-800 text-xs text-gray-700 dark:text-gray-300">
               {loading ? (
                 <TableRow>
-                  <TableCell className="py-12 text-center text-gray-500">
-                    <div className="inline-block h-6 w-6 animate-spin rounded-full border-2 border-brand-500 border-t-transparent" />
+                  <TableCell colSpan={6} className="py-6 text-center text-gray-500">
+                    <LoadingBlock bare size="md" label="Chargement en cours" />
                   </TableCell>
                 </TableRow>
               ) : tenants.length === 0 ? (

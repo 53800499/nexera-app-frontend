@@ -5,6 +5,7 @@ import PageBreadcrumb from '@/components/common/PageBreadCrumb';
 import ComponentCard from '@/components/common/ComponentCard';
 import Button from '@/components/ui/button/Button';
 import Badge from '@/components/ui/badge/Badge';
+import { LoadingBlock } from '@/shared/components/feedback';
 import { Modal } from '@/components/ui/modal';
 import { Table, TableHeader, TableBody, TableRow, TableCell } from '@/components/ui/table';
 import { Select2 } from '@/components/ui/Select2';
@@ -378,8 +379,8 @@ export default function PlatformUsersPage() {
             <TableBody className="divide-y divide-gray-200 dark:divide-gray-800">
               {loading ? (
                 <TableRow>
-                  <TableCell colSpan={6} className="py-12 text-center">
-                    <div className="inline-block h-6 w-6 animate-spin rounded-full border-2 border-brand-500 border-t-transparent" />
+                  <TableCell colSpan={6} className="py-6 text-center">
+                    <LoadingBlock bare size="md" label="Chargement en cours" />
                   </TableCell>
                 </TableRow>
               ) : users.length === 0 ? (

@@ -6,7 +6,7 @@ import { rhApi } from "../services/rhApi.service";
 import type { RhCyclePaie, RhRubriquePaie } from "../types/rh.types";
 import { BulletinPaieDetailModal } from "./BulletinPaieDetailModal";
 import { Modal } from "@/components/ui/modal";
-import { useActionFeedback, useToast, ErrorState } from "@/shared/components/feedback";
+import { useActionFeedback, useToast, ErrorState, LoadingBlock, Spinner } from "@/shared/components/feedback";
 import { BoltIcon, LockIcon, FileIcon, DocsIcon, DownloadIcon, EyeIcon, CheckCircleIcon, CloseIcon } from "@/icons";
 import { useBulletinPdf } from "../pdf/useBulletinPdf";
 import { getPayrollCycleStatusBadge } from "../utils/rhFormatters";
@@ -247,11 +247,7 @@ export const CyclePaieDetailView: React.FC<Props> = ({ cycleId }) => {
     }).format(Number(val) || 0);
 
   if (loading && !cycle) {
-    return (
-      <div className="flex h-64 items-center justify-center">
-        <div className="h-8 w-8 animate-spin rounded-full border-4 border-brand-500 border-t-transparent" />
-      </div>
-    );
+    return <LoadingBlock label="Chargement en cours" minHeight="min-h-[256px]" />;
   }
 
   if (error && !cycle) {
@@ -332,7 +328,7 @@ export const CyclePaieDetailView: React.FC<Props> = ({ cycleId }) => {
             className="inline-flex items-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white shadow-theme-xs hover:bg-brand-600 focus:outline-hidden disabled:opacity-50 transition-all active:scale-[0.98] justify-center"
           >
             {calculating ? (
-              <div className="h-4 w-4 shrink-0 animate-spin rounded-full border-2 border-white border-t-transparent" />
+              <Spinner size="xs" variant="white" />
             ) : (
               <BoltIcon className="h-6 w-6 shrink-0" />
             )}
@@ -345,7 +341,7 @@ export const CyclePaieDetailView: React.FC<Props> = ({ cycleId }) => {
             className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-medium text-white shadow-theme-xs hover:bg-emerald-700 disabled:opacity-50 transition-all active:scale-[0.98] justify-center"
           >
             {isOperating ? (
-              <div className="h-4 w-4 shrink-0 animate-spin rounded-full border-2 border-white border-t-transparent" />
+              <Spinner size="xs" variant="white" />
             ) : (
               <LockIcon className="h-6 w-6 shrink-0" />
             )}
@@ -731,7 +727,7 @@ export const CyclePaieDetailView: React.FC<Props> = ({ cycleId }) => {
               className="inline-flex items-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-600 shadow-theme-xs disabled:opacity-50 transition-all active:scale-[0.98] justify-center"
             >
               {isOperating && (
-                <div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
+                <Spinner size="xs" variant="white" />
               )}
               <span>{isOperating ? "Enregistrement..." : "Enregistrer"}</span>
             </button>

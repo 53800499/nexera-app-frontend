@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { useToast } from "@/shared/components/feedback";
+import { LoadingBlock, useToast } from "@/shared/components/feedback";
 import Link from "next/link";
 import { fiscaliteApi } from "../services/fiscaliteApi.service";
 import type { TaxContribuable, TaxRetenueAib } from "../types/fiscalite.types";
@@ -326,9 +326,7 @@ export const AibView: React.FC = () => {
           </div>
 
           {isLoading ? (
-            <div className="flex h-48 items-center justify-center">
-              <div className="h-8 w-8 animate-spin rounded-full border-4 border-amber-600 border-t-transparent" />
-            </div>
+            <LoadingBlock bare size="md" label="Chargement en cours" className="min-h-[192px]" />
           ) : filteredRetenues.length === 0 ? (
             <div className="py-12 text-center text-sm text-gray-500 dark:text-gray-400 border border-dashed rounded-xl">
               {searchQuery || filterSens !== "ALL"

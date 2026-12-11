@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { useActionFeedback } from "@/shared/components/feedback";
+import { LoadingBlock, useActionFeedback } from "@/shared/components/feedback";
 import { comptabiliteApi } from "../services/comptabiliteApi.service";
 import type {
   ComptaExercice,
@@ -157,9 +157,7 @@ export const GrandLivreView: React.FC = () => {
 
       {/* Grand Livre per Account */}
       {isLoading ? (
-        <div className="py-16 text-center">
-          <div className="inline-block h-8 w-8 animate-spin rounded-full border-4 border-blue-600 border-t-transparent" />
-        </div>
+        <LoadingBlock label="Chargement en cours" minHeight="min-h-[240px]" />
       ) : grandLivre.length === 0 ? (
         <div className="rounded-xl border border-gray-200 bg-white p-12 text-center text-gray-400 shadow-sm dark:border-gray-800 dark:bg-gray-900">
           Aucun compte mouvementé avec écriture validée pour cette sélection.

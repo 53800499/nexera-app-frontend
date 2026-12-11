@@ -6,7 +6,7 @@ import { rhApi } from "../services/rhApi.service";
 import type { RhDashboardSummary } from "../types/rh.types";
 import { GroupIcon, DollarLineIcon, BoxIcon, CalenderIcon } from "@/icons";
 import { getPayrollCycleStatusBadge } from "../utils/rhFormatters";
-import { ErrorState } from "@/shared/components/feedback";
+import { ErrorState, LoadingBlock } from "@/shared/components/feedback";
 
 export const RhDashboardView: React.FC = () => {
   const [data, setData] = useState<RhDashboardSummary | null>(null);
@@ -43,11 +43,7 @@ export const RhDashboardView: React.FC = () => {
     }).format(val || 0);
 
   if (loading && !data) {
-    return (
-      <div className="flex h-64 items-center justify-center">
-        <div className="h-8 w-8 animate-spin rounded-full border-4 border-brand-500 border-t-transparent" />
-      </div>
-    );
+    return <LoadingBlock label="Chargement en cours" minHeight="min-h-[256px]" />;
   }
 
   if (error && !data) {

@@ -5,7 +5,7 @@ import React, { useEffect, useState, useMemo } from "react";
 import { rhApi } from "../services/rhApi.service";
 import type { RhAbsence, RhEmploye, RhReleveTemps, RhSoldeConge } from "../types/rh.types";
 import { Modal } from "@/components/ui/modal";
-import { useActionFeedback, useToast } from "@/shared/components/feedback";
+import { LoadingBlock, Spinner, useActionFeedback, useToast } from "@/shared/components/feedback";
 import { TimeIcon, CalenderIcon, PieChartIcon, PlusIcon, CheckCircleIcon, CloseIcon, PencilIcon } from "@/icons";
 import { AjusterSoldeCongeModal } from "./AjusterSoldeCongeModal";
 import { formatTimeRecordStatus, getAbsenceStatusBadge } from "../utils/rhFormatters";
@@ -341,9 +341,8 @@ export const TempsAbsencesView: React.FC = () => {
               <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
                 {loading ? (
                   <tr>
-                    <td colSpan={7} className="py-12 text-center text-gray-500">
-                      <div className="inline-block h-6 w-6 animate-spin rounded-full border-2 border-brand-500 border-t-transparent" />
-                      <p className="mt-2 text-xs text-gray-400">Chargement des relevés d'heures...</p>
+                    <td colSpan={7} className="py-6 text-center text-gray-500">
+                      <LoadingBlock bare size="md" label="Chargement en cours" />
                     </td>
                   </tr>
                 ) : safeReleves.length === 0 ? (
@@ -414,9 +413,8 @@ export const TempsAbsencesView: React.FC = () => {
               <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
                 {loading ? (
                   <tr>
-                    <td colSpan={6} className="py-12 text-center text-gray-500">
-                      <div className="inline-block h-6 w-6 animate-spin rounded-full border-2 border-brand-500 border-t-transparent" />
-                      <p className="mt-2 text-xs text-gray-400">Chargement des demandes...</p>
+                    <td colSpan={6} className="py-6 text-center text-gray-500">
+                      <LoadingBlock bare size="md" label="Chargement en cours" />
                     </td>
                   </tr>
                 ) : safeAbsences.length === 0 ? (
@@ -538,7 +536,7 @@ export const TempsAbsencesView: React.FC = () => {
                 className="inline-flex items-center gap-2 rounded-lg bg-brand-50 px-4 py-2.5 text-sm font-bold text-brand-700 hover:bg-brand-100 dark:bg-brand-950/60 dark:text-brand-300 dark:hover:bg-brand-900/80 transition-colors disabled:opacity-50 justify-center"
               >
                 {isRecalculating ? (
-                  <div className="h-4 w-4 animate-spin rounded-full border-2 border-brand-600 border-t-transparent" />
+                  <Spinner size="xs" variant="primary" />
                 ) : (
                   <RefreshCw className="h-4 w-4 shrink-0 text-brand-600 dark:text-brand-400" strokeWidth={2} aria-hidden="true" />
                 )}
@@ -596,9 +594,8 @@ export const TempsAbsencesView: React.FC = () => {
                 <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
                   {loading ? (
                     <tr>
-                      <td colSpan={8} className="py-12 text-center text-gray-500">
-                        <div className="inline-block h-6 w-6 animate-spin rounded-full border-2 border-brand-500 border-t-transparent" />
-                        <p className="mt-2 text-xs text-gray-400">Chargement et synchronisation des compteurs...</p>
+                      <td colSpan={8} className="py-6 text-center text-gray-500">
+                        <LoadingBlock bare size="md" label="Chargement en cours" />
                       </td>
                     </tr>
                   ) : filteredSoldes.length === 0 ? (
@@ -784,7 +781,7 @@ export const TempsAbsencesView: React.FC = () => {
               className="inline-flex items-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-600 shadow-theme-xs disabled:opacity-50 transition-all active:scale-[0.98] justify-center"
             >
               {isSubmitting && (
-                <div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
+                <Spinner size="xs" variant="white" />
               )}
               <span>{isSubmitting ? "Enregistrement..." : "Enregistrer Relevé"}</span>
             </button>
@@ -893,7 +890,7 @@ export const TempsAbsencesView: React.FC = () => {
               className="inline-flex items-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-600 shadow-theme-xs disabled:opacity-50 transition-all active:scale-[0.98] justify-center"
             >
               {isSubmitting && (
-                <div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
+                <Spinner size="xs" variant="white" />
               )}
               <span>{isSubmitting ? "Soumission..." : "Soumettre la Demande"}</span>
             </button>

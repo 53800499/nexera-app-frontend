@@ -6,7 +6,7 @@ import { fiscaliteApi } from "../services/fiscaliteApi.service";
 import type { TaxContribuable, TaxDeclarationTva, CadrageTvaResult } from "../types/fiscalite.types";
 import { PercentBadgeIcon, CreditCardIcon, SyncIcon } from "./FiscaliteIcons";
 import { ChevronLeftIcon, PlusIcon, CheckCircleIcon, DocsIcon } from "@/icons";
-import { useActionFeedback, useToast } from "@/shared/components/feedback";
+import { LoadingBlock, useActionFeedback, useToast } from "@/shared/components/feedback";
 import { useFiscalitePdf } from "../pdf";
 import { FiscalitePdfPreviewModal } from "./FiscalitePdfPreviewModal";
 import { FormErrorAlert, useFormError } from "./FormErrorAlert";
@@ -289,9 +289,7 @@ export const TvaDeclarationsView: React.FC = () => {
       </div>
 
       {isLoading ? (
-        <div className="flex h-64 items-center justify-center">
-          <div className="h-8 w-8 animate-spin rounded-full border-4 border-amber-600 border-t-transparent" />
-        </div>
+        <LoadingBlock label="Chargement en cours" minHeight="min-h-[256px]" />
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Colonne Gauche : Liste des Déclarations */}

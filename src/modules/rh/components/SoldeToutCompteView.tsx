@@ -4,7 +4,7 @@ import React, { useEffect, useState } from "react";
 import { rhApi } from "../services/rhApi.service";
 import type { RhEmploye, RhSoldeToutCompte } from "../types/rh.types";
 import { Modal } from "@/components/ui/modal";
-import { useActionFeedback, useToast, ErrorState } from "@/shared/components/feedback";
+import { useActionFeedback, useToast, ErrorState, LoadingBlock, Spinner } from "@/shared/components/feedback";
 import { DocsIcon, CheckCircleIcon, PencilIcon, PlusIcon } from "@/icons";
 import { formatStcSignatureStatus } from "../utils/rhFormatters";
 import { Select2 } from "@/components/ui/Select2";
@@ -212,9 +212,8 @@ export const SoldeToutCompteView: React.FC = () => {
             <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
               {loading ? (
                 <tr>
-                  <td colSpan={8} className="py-12 text-center text-gray-500">
-                    <div className="inline-block h-6 w-6 animate-spin rounded-full border-2 border-brand-500 border-t-transparent" />
-                    <p className="mt-2 text-xs text-gray-400">Chargement des soldes de tout compte...</p>
+                  <td colSpan={8} className="py-6 text-center text-gray-500">
+                    <LoadingBlock bare size="md" label="Chargement en cours" />
                   </td>
                 </tr>
               ) : error && safeSoldes.length === 0 ? (
@@ -406,7 +405,7 @@ export const SoldeToutCompteView: React.FC = () => {
               className="inline-flex items-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-600 shadow-theme-xs disabled:opacity-50 transition-all active:scale-[0.98] justify-center"
             >
               {isSubmitting && (
-                <div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
+                <Spinner size="xs" variant="white" />
               )}
               <span>{isSubmitting ? "Établissement..." : "Générer Solde de Tout Compte"}</span>
             </button>

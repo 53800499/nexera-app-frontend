@@ -78,7 +78,7 @@ export default function CommercialDashboardPage() {
         {/* Loading & Error States */}
         {dashboardQuery.isPending && !dashboardQuery.data && (
           <div className="py-12">
-            <LoadingBlock label="Chargement des indicateurs du tableau de bord exécutif..." />
+            <LoadingBlock label="Chargement en cours" />
           </div>
         )}
 
@@ -169,7 +169,8 @@ export default function CommercialDashboardPage() {
             )}
 
             {/* Supplementary Cross-Module KPI Grid for Overview & Finance & Operations */}
-            {activeTab === "overview" && (
+            {activeTab === "overview" && isAuxLoading && <LoadingBlock label="Chargement en cours" minHeight="min-h-[140px]" />}
+            {activeTab === "overview" && !isAuxLoading && (
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 {/* KPI 5 : Alertes Stocks & Ruptures */}
                 <ExecutiveKpiCard
@@ -270,7 +271,8 @@ export default function CommercialDashboardPage() {
             )}
 
             {/* Finance Tab Specific KPIs */}
-            {activeTab === "finance" && (
+            {activeTab === "finance" && isAuxLoading && <LoadingBlock label="Chargement en cours" minHeight="min-h-[140px]" />}
+            {activeTab === "finance" && !isAuxLoading && (
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 <ExecutiveKpiCard
                   label="TVA Nette du Mois"
@@ -318,7 +320,8 @@ export default function CommercialDashboardPage() {
             )}
 
             {/* Operations Tab Specific KPIs */}
-            {activeTab === "operations" && (
+            {activeTab === "operations" && isAuxLoading && <LoadingBlock label="Chargement en cours" minHeight="min-h-[140px]" />}
+            {activeTab === "operations" && !isAuxLoading && (
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 <ExecutiveKpiCard
                   label="Alertes Rupture & Stock"

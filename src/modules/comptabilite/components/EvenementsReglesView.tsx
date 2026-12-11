@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
-import { useActionFeedback, useActionFeedbackStore } from "@/shared/components/feedback";
+import { LoadingBlock, useActionFeedback, useActionFeedbackStore } from "@/shared/components/feedback";
 import { comptabiliteApi } from "../services/comptabiliteApi.service";
 import type {
   ComptaEvenementSource,
@@ -506,8 +506,8 @@ export const EvenementsReglesView: React.FC = () => {
               <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
                 {isLoading ? (
                   <tr>
-                    <td colSpan={7} className="py-12 text-center">
-                      <div className="inline-block h-6 w-6 animate-spin rounded-full border-2 border-brand-500 border-t-transparent" />
+                    <td colSpan={7} className="py-6 text-center">
+                      <LoadingBlock bare size="md" label="Chargement en cours" />
                     </td>
                   </tr>
                 ) : filteredEvenements.length === 0 ? (

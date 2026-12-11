@@ -7,7 +7,7 @@ import { BulletinPaieDetailModal } from "../components/BulletinPaieDetailModal";
 import { formatCurrencyXOF, formatDateFR, formatPayslipStatus } from "../utils/rhFormatters";
 import { useBulletinPdf } from "../pdf/useBulletinPdf";
 import { DownloadIcon, EyeIcon, FileIcon } from "@/icons";
-import { ErrorState } from "@/shared/components/feedback";
+import { ErrorState, LoadingBlock } from "@/shared/components/feedback";
 import { Select2 } from "@/components/ui/Select2";
 
 export default function BulletinsListPage() {
@@ -108,9 +108,8 @@ export default function BulletinsListPage() {
             <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
               {loading ? (
                 <tr>
-                  <td colSpan={8} className="py-12 text-center text-gray-500">
-                    <div className="inline-block h-6 w-6 animate-spin rounded-full border-2 border-brand-500 border-t-transparent" />
-                    <p className="mt-2 text-xs text-gray-400">Chargement des bulletins...</p>
+                  <td colSpan={8} className="py-6 text-center text-gray-500">
+                    <LoadingBlock bare size="md" label="Chargement en cours" />
                   </td>
                 </tr>
               ) : error && safeBulletins.length === 0 ? (

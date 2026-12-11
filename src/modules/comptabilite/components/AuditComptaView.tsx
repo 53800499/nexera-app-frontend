@@ -2,7 +2,7 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import * as XLSX from "xlsx";
-import { useActionFeedback } from "@/shared/components/feedback";
+import { LoadingBlock, useActionFeedback } from "@/shared/components/feedback";
 import { comptabiliteApi } from "../services/comptabiliteApi.service";
 import type { ComptaAuditEntry } from "../types/comptabilite.types";
 import { Select2 } from "@/components/ui/Select2";
@@ -457,8 +457,8 @@ export const AuditComptaView: React.FC = () => {
           <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
             {isLoading ? (
               <tr>
-                <td colSpan={6} className="py-12 text-center">
-                  <div className="inline-block h-6 w-6 animate-spin rounded-full border-2 border-blue-600 border-t-transparent" />
+                <td colSpan={6} className="py-6 text-center">
+                  <LoadingBlock bare size="md" label="Chargement en cours" />
                 </td>
               </tr>
             ) : filteredLogs.length === 0 ? (

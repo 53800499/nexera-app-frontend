@@ -6,7 +6,7 @@ import { fiscaliteApi } from "../services/fiscaliteApi.service";
 import type { TaxContribuable, TaxEcheance } from "../types/fiscalite.types";
 import { CalendarIcon, SyncIcon } from "./FiscaliteIcons";
 import { ChevronLeftIcon, CheckCircleIcon, DocsIcon } from "@/icons";
-import { useActionFeedback, useToast } from "@/shared/components/feedback";
+import { LoadingBlock, useActionFeedback, useToast } from "@/shared/components/feedback";
 import { useFiscalitePdf } from "../pdf";
 import { FiscalitePdfPreviewModal } from "./FiscalitePdfPreviewModal";
 import { FormErrorAlert, useFormError } from "./FormErrorAlert";
@@ -263,9 +263,7 @@ export const CalendrierFiscalView: React.FC = () => {
 
       {/* Liste des Échéances */}
       {isLoading ? (
-        <div className="flex h-64 items-center justify-center">
-          <div className="h-8 w-8 animate-spin rounded-full border-4 border-amber-600 border-t-transparent" />
-        </div>
+        <LoadingBlock label="Chargement en cours" minHeight="min-h-[256px]" />
       ) : filtered.length === 0 ? (
         <div className="rounded-xl border border-dashed border-gray-300 dark:border-gray-700 p-12 text-center text-sm text-gray-500 dark:text-gray-400">
           Aucune échéance ne correspond aux critères sélectionnés. Cliquez sur &quot;Synchroniser les Échéances&quot; pour générer le calendrier de l&apos;exercice.

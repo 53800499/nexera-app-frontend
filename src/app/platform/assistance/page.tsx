@@ -5,6 +5,7 @@ import PageBreadcrumb from '@/components/common/PageBreadCrumb';
 import ComponentCard from '@/components/common/ComponentCard';
 import Button from '@/components/ui/button/Button';
 import Badge from '@/components/ui/badge/Badge';
+import { LoadingBlock } from '@/shared/components/feedback';
 import { Table, TableHeader, TableBody, TableRow, TableCell } from '@/components/ui/table';
 import { Select2 } from '@/components/ui/Select2';
 import { platformApi } from '@/modules/platform/services/platformApi.service';
@@ -298,9 +299,7 @@ export default function PlatformAssistancePage() {
             }
           >
             {loading ? (
-              <div className="py-8 text-center">
-                <div className="inline-block h-6 w-6 animate-spin rounded-full border-2 border-brand-500 border-t-transparent" />
-              </div>
+              <LoadingBlock bare size="md" label="Chargement en cours" />
             ) : activeSessions.length === 0 ? (
               <p className="py-8 text-center text-xs text-gray-500">
                 Aucune session d&apos;assistance active pour le moment.

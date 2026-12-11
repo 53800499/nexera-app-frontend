@@ -17,7 +17,7 @@ import type {
   RhCountryParamValueType,
 } from "../types/rh.types";
 import { Modal } from "@/components/ui/modal";
-import { useActionFeedback, useToast } from "@/shared/components/feedback";
+import { LoadingBlock, useActionFeedback, useToast } from "@/shared/components/feedback";
 import {
   PlusIcon,
   PencilIcon,
@@ -906,10 +906,7 @@ export const BaremesFiscauxParamView: React.FC<BaremesFiscauxParamViewProps> = (
           </div>
 
           {loading ? (
-            <div className="py-12 text-center text-gray-500">
-              <div className="inline-block h-6 w-6 animate-spin rounded-full border-2 border-brand-500 border-t-transparent" />
-              <p className="mt-2 text-xs text-gray-400">Chargement des barèmes d'imposition...</p>
-            </div>
+            <LoadingBlock bare size="md" label="Chargement en cours" />
           ) : baremesIts.length === 0 ? (
             <div className="rounded-2xl border border-gray-200 bg-white p-8 text-center dark:border-gray-800 dark:bg-gray-900">
               <BoxIcon className="mx-auto h-8 w-8 text-gray-400" />

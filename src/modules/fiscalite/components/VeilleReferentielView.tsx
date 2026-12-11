@@ -21,7 +21,7 @@ import {
   CopyIcon,
   CloseIcon,
 } from "@/icons";
-import { useActionFeedback, useActionFeedbackStore, useToast } from "@/shared/components/feedback";
+import { LoadingBlock, useActionFeedback, useActionFeedbackStore, useToast } from "@/shared/components/feedback";
 import { FormErrorAlert, useFormError } from "./FormErrorAlert";
 import { Select2 } from "@/components/ui/Select2";
 
@@ -859,9 +859,7 @@ export const VeilleReferentielView: React.FC = () => {
 
       {/* CONTENU PRINCIPAL */}
       {isLoading ? (
-        <div className="flex h-64 items-center justify-center">
-          <div className="h-8 w-8 animate-spin rounded-full border-4 border-amber-600 border-t-transparent" />
-        </div>
+        <LoadingBlock label="Chargement en cours" minHeight="min-h-[256px]" />
       ) : (
         <>
           {/* ======================================================== */}

@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { useActionFeedback, useActionFeedbackStore } from "@/shared/components/feedback";
+import { LoadingBlock, useActionFeedback, useActionFeedbackStore } from "@/shared/components/feedback";
 import { useAuthUser } from "@/modules/auth/hooks/useAuthUser";
 import { comptabiliteApi } from "../services/comptabiliteApi.service";
 import type { ComptaEcriture } from "../types/comptabilite.types";
@@ -291,9 +291,7 @@ export const ValidationWorkflowView: React.FC = () => {
 
           <div className="divide-y divide-gray-100 dark:divide-gray-800">
             {isLoading ? (
-              <div className="py-12 text-center">
-                <div className="inline-block h-6 w-6 animate-spin rounded-full border-2 border-blue-600 border-t-transparent" />
-              </div>
+              <LoadingBlock bare size="md" label="Chargement en cours" />
             ) : enAttente.length === 0 ? (
               <div className="py-16 text-center">
                 <CheckStampIcon className="mx-auto h-12 w-12 text-emerald-500 opacity-80" />

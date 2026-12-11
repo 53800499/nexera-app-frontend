@@ -10,6 +10,7 @@ import {
   FileIcon,
   GroupIcon,
 } from "@/icons";
+import { LoadingBlock } from "@/shared/components/feedback";
 import { IconShieldAlert, IconAlertTriangle } from "./NdfIcons";
 
 export const NdfDashboardView: React.FC = () => {
@@ -25,11 +26,7 @@ export const NdfDashboardView: React.FC = () => {
     }).format(val || 0);
 
   if (isLoading) {
-    return (
-      <div className="flex h-64 items-center justify-center">
-        <div className="h-8 w-8 animate-spin rounded-full border-4 border-brand-500 border-t-transparent" />
-      </div>
-    );
+    return <LoadingBlock label="Chargement en cours" minHeight="min-h-[256px]" />;
   }
 
   return (

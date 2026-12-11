@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { useToast } from "@/shared/components/feedback";
+import { LoadingBlock, useToast } from "@/shared/components/feedback";
 import Link from "next/link";
 import { fiscaliteApi } from "../services/fiscaliteApi.service";
 import type { FiscaliteDashboardKpis } from "../types/fiscalite.types";
@@ -44,11 +44,7 @@ export const FiscaliteDashboardView: React.FC = () => {
     }).format(val || 0);
 
   if (isLoading) {
-    return (
-      <div className="flex h-64 items-center justify-center">
-        <div className="h-8 w-8 animate-spin rounded-full border-4 border-amber-600 border-t-transparent" />
-      </div>
-    );
+    return <LoadingBlock label="Chargement en cours" minHeight="min-h-[256px]" />;
   }
 
   const kpis = data?.kpis || {

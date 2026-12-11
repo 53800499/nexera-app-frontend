@@ -4,7 +4,7 @@ import React, { useEffect, useState } from "react";
 import { Modal } from "@/components/ui/modal";
 import { rhApi } from "../services/rhApi.service";
 import type { RhDepartement, RhEmploye, RhEtablissement, RhPoste } from "../types/rh.types";
-import { useActionFeedback, useToast } from "@/shared/components/feedback";
+import { Spinner, useActionFeedback, useToast } from "@/shared/components/feedback";
 import { Select2 } from "@/components/ui/Select2";
 
 interface Props {
@@ -459,7 +459,7 @@ export const EmployeFormModal: React.FC<Props> = ({
             className="inline-flex items-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white shadow-theme-xs hover:bg-brand-600 disabled:opacity-50 transition-all active:scale-[0.98] justify-center"
           >
             {loading && (
-              <div className="h-4 w-4 shrink-0 animate-spin rounded-full border-2 border-white border-t-transparent" />
+              <Spinner size="xs" variant="white" />
             )}
             <span>{loading ? "Enregistrement..." : employeToEdit ? "Mettre à Jour Salarié" : "Enregistrer Salarié"}</span>
           </button>

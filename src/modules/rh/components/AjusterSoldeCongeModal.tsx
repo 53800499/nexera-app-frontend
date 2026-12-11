@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useMemo } from "react";
 import { Modal } from "@/components/ui/modal";
-import { useToast } from "@/shared/components/feedback";
+import { Spinner, useToast } from "@/shared/components/feedback";
 import { rhApi } from "../services/rhApi.service";
 import type { RhSoldeConge } from "../types/rh.types";
 
@@ -277,7 +277,7 @@ export const AjusterSoldeCongeModal: React.FC<AjusterSoldeCongeModalProps> = ({
           >
             {submitting ? (
               <>
-                <div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
+                <Spinner size="xs" variant="white" />
                 <span>Enregistrement...</span>
               </>
             ) : (

@@ -1,15 +1,12 @@
 "use client";
 
-import { useCallback, useEffect } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useIsClient } from "@/shared/hooks/useIsClient";
 import { AppError } from "@/shared/core/AppError";
 import { OfflineError } from "@/shared/core/OfflineError";
-import {
-  useActionFeedback,
-  useActionFeedbackStore,
-} from "@/shared/components/feedback";
+import { useActionFeedback } from "@/shared/components/feedback";
 import { AUTH_QUERY_KEYS, AUTH_ROUTES } from "../constants/routes";
 import { authApi } from "../services/authApi.service";
 import { logAuthAudit } from "../services/authAudit.service";
@@ -20,11 +17,74 @@ import type {
   RegisterDirigeantData,
 } from "../types/auth.types";
 
+function extractAuthErrorMessage(err: unknown, fallbackMessage: string): string {
+  if (err instanceof OfflineError) {
+    return "Serveur ou réseau indisponible : vérifiez votre connexion Internet ou réessayez dans quelques instants.";
+  }
+  if (err instanceof AppError) {
+    return err.message;
+  }
+  const msg = (err as { message?: unknown } | null)?.message;
+  if (typeof msg === "string" && msg.length > 0) {
+    const lower = msg.toLowerCase();
+    if (
+      lower.includes("fetch") ||
+      lower.includes("network") ||
+      lower.includes("connexion")
+    ) {
+      return "Le serveur Nexera est momentanément inaccessible. Vérifiez votre connexion ou réessayez dans quelques instants.";
+    }
+    return msg;
+  }
+  return fallbackMessage;
+}
+
+function resolvePostAuthRedirect(
+  baseRedirectPath: string,
+  targetSpace?: "platform" | "cabinet" | "entreprise",
+): string {
+  if (typeof window === "undefined") return baseRedirectPath;
+  const redirectParam = new URLSearchParams(window.location.search).get("redirect");
+  if (
+    !redirectParam ||
+    !redirectParam.startsWith("/") ||
+    redirectParam.startsWith("//")
+  ) {
+    return baseRedirectPath;
+  }
+
+  if (baseRedirectPath.startsWith("/platform")) {
+    return redirectParam.startsWith("/platform") &&
+      redirectParam !== AUTH_ROUTES.platformLogin
+      ? redirectParam
+      : baseRedirectPath;
+  }
+
+  if (baseRedirectPath.startsWith(AUTH_ROUTES.cabinet)) {
+    return redirectParam.startsWith(AUTH_ROUTES.cabinet)
+      ? redirectParam
+      : baseRedirectPath;
+  }
+
+  if (targetSpace !== "platform") {
+    const isBlockedWorkspacePath =
+      redirectParam.startsWith("/platform") ||
+      redirectParam.startsWith(AUTH_ROUTES.cabinet) ||
+      redirectParam === AUTH_ROUTES.signIn ||
+      redirectParam === AUTH_ROUTES.signUp;
+    return isBlockedWorkspacePath ? baseRedirectPath : redirectParam;
+  }
+
+  return baseRedirectPath;
+}
+
 export function useAuth() {
   const router = useRouter();
+  const pathname = usePathname();
   const queryClient = useQueryClient();
   const isClient = useIsClient();
   const { showResult } = useActionFeedback();
+  const [isNavigating, setIsNavigating] = useState(false);
   const user = useAuthStore((s) => s.user);
   const error = useAuthStore((s) => s.error);
   const setUser = useAuthStore((s) => s.setUser);
@@ -34,12 +94,19 @@ export function useAuth() {
   const clearError = useAuthStore((s) => s.clearError);
 
   useEffect(() => {
+    setIsNavigating(false);
+  }, [pathname]);
+
+  useEffect(() => {
     const storedUser = tokenStorage.getStoredUser();
     const accessToken = tokenStorage.getAccessToken();
-    if (storedUser && accessToken && !useAuthStore.getState().user) {
-      setUser(storedUser);
+    if (storedUser && accessToken) {
+      if (!useAuthStore.getState().user) {
+        setUser(storedUser);
+      }
+      setSessionReady(true);
     }
-  }, [setUser]);
+  }, [setSessionReady, setUser]);
 
   const sessionQuery = useQuery({
     queryKey: AUTH_QUERY_KEYS.currentUser,
@@ -55,7 +122,13 @@ export function useAuth() {
     if (!isClient) return;
 
     if (sessionQuery.isPending) {
-      setSessionReady(false);
+      const hasCachedSession = Boolean(
+        useAuthStore.getState().user ||
+          (tokenStorage.getStoredUser() && tokenStorage.getAccessToken()),
+      );
+      if (!hasCachedSession) {
+        setSessionReady(false);
+      }
       return;
     }
 
@@ -121,62 +194,50 @@ export function useAuth() {
         queryClient.setQueryData(AUTH_QUERY_KEYS.currentUser, session);
         setUser(session.user);
         setSessionReady(true);
-        await logAuthAudit({
+        void logAuthAudit({
           action: "login",
           email: credentials.email,
           status: "success",
           createdAt: Date.now(),
-        });
-        const redirectPath = authApi.getRedirectPath(session, targetSpace);
+        }).catch(() => {});
+
+        const baseRedirectPath = authApi.getRedirectPath(session, targetSpace);
+        const redirectPath = resolvePostAuthRedirect(baseRedirectPath, targetSpace);
         const userName = session.user.firstName ? ` ${session.user.firstName}` : "";
         const isPlatformRedirect = redirectPath.startsWith("/platform");
 
-        useActionFeedbackStore
-          .getState()
-          .startRedirect(
-            isPlatformRedirect
-              ? "Redirection vers la Console Super Administrateur..."
-              : "Redirection vers votre espace de travail...",
-          );
-
-        await showResult({
+        setIsNavigating(true);
+        void showResult({
           variant: "brand",
           title: "Connexion réussie !",
           message: isPlatformRedirect
-            ? `Bienvenue${userName} ! Redirection vers la Console Super Administrateur...`
-            : `Ravi de vous revoir${userName} ! Redirection vers votre espace de travail...`,
-          closeLabel: isPlatformRedirect ? "Accéder au Control Plane" : "Accéder au tableau de bord",
+            ? `Bienvenue${userName} dans la Console Super Administrateur.`
+            : `Ravi de vous revoir${userName} !`,
+          closeLabel: isPlatformRedirect
+            ? "Accéder au Control Plane"
+            : "Accéder au tableau de bord",
           autoCloseMs: 2000,
         });
-        window.location.replace(redirectPath);
+        router.replace(redirectPath);
         return redirectPath;
-      } catch (err: any) {
-        useActionFeedbackStore.getState().stopRedirect();
-        let message = "Impossible de se connecter. Vérifiez vos identifiants et réessayez.";
-        if (err instanceof OfflineError) {
-          message = "Serveur ou réseau indisponible : vérifiez votre connexion Internet ou réessayez dans quelques instants.";
-        } else if (err instanceof AppError) {
-          message = err.message;
-        } else if (err?.message && typeof err.message === "string") {
-          const lower = err.message.toLowerCase();
-          if (lower.includes("fetch") || lower.includes("network") || lower.includes("connexion")) {
-            message = "Le serveur Nexera est momentanément inaccessible. Vérifiez votre connexion ou réessayez dans quelques instants.";
-          } else {
-            message = err.message;
-          }
-        }
+      } catch (err: unknown) {
+        setIsNavigating(false);
+        const message = extractAuthErrorMessage(
+          err,
+          "Impossible de se connecter. Vérifiez vos identifiants et réessayez.",
+        );
         setError(message);
-        await logAuthAudit({
+        void logAuthAudit({
           action: "login",
           email: credentials.email,
           status: "error",
           message,
           createdAt: Date.now(),
-        });
+        }).catch(() => {});
         throw err;
       }
     },
-    [clearError, loginMutation, queryClient, setError, setSessionReady, setUser, showResult],
+    [clearError, loginMutation, queryClient, router, setError, setSessionReady, setUser, showResult],
   );
 
   const register = useCallback(
@@ -187,64 +248,53 @@ export function useAuth() {
         queryClient.setQueryData(AUTH_QUERY_KEYS.currentUser, session);
         setUser(session.user);
         setSessionReady(true);
-        await logAuthAudit({
+        void logAuthAudit({
           action: "register",
           email: data.email,
           status: "success",
           createdAt: Date.now(),
-        });
+        }).catch(() => {});
+
         const redirectPath = authApi.getRedirectPath(session);
         const userName = session.user.firstName ? ` ${session.user.firstName}` : "";
 
-        useActionFeedbackStore
-          .getState()
-          .startRedirect("Redirection vers votre espace de travail...");
-
-        await showResult({
+        setIsNavigating(true);
+        void showResult({
           variant: "brand",
           title: "Compte créé avec succès !",
           message: `Bienvenue${userName} ! Votre compte NEXERA ERP a été configuré avec succès.`,
           closeLabel: "Accéder à mon espace",
           autoCloseMs: 2500,
         });
-        window.location.replace(redirectPath);
+        router.replace(redirectPath);
         return redirectPath;
-      } catch (err: any) {
-        useActionFeedbackStore.getState().stopRedirect();
-        let message = "Impossible de créer le compte. Vérifiez les informations saisies.";
-        if (err instanceof OfflineError) {
-          message = "Serveur ou réseau indisponible : vérifiez votre connexion Internet ou réessayez dans quelques instants.";
-        } else if (err instanceof AppError) {
-          message = err.message;
-        } else if (err?.message && typeof err.message === "string") {
-          const lower = err.message.toLowerCase();
-          if (lower.includes("fetch") || lower.includes("network") || lower.includes("connexion")) {
-            message = "Le serveur Nexera est momentanément inaccessible. Vérifiez votre connexion ou réessayez dans quelques instants.";
-          } else {
-            message = err.message;
-          }
-        }
+      } catch (err: unknown) {
+        setIsNavigating(false);
+        const message = extractAuthErrorMessage(
+          err,
+          "Impossible de créer le compte. Vérifiez les informations saisies.",
+        );
         setError(message);
-        await logAuthAudit({
+        void logAuthAudit({
           action: "register",
           email: data.email,
           status: "error",
           message,
           createdAt: Date.now(),
-        });
+        }).catch(() => {});
         throw err;
       }
     },
-    [clearError, queryClient, registerMutation, setError, setSessionReady, setUser, showResult],
+    [clearError, queryClient, registerMutation, router, setError, setSessionReady, setUser, showResult],
   );
 
   return {
     user,
     isAuthenticated: Boolean(user),
     isLoading:
-      (isClient && (sessionQuery.isPending || !isSessionReady)) ||
       loginMutation.isPending ||
-      registerMutation.isPending,
+      registerMutation.isPending ||
+      isNavigating,
     error,
     login,
     register,

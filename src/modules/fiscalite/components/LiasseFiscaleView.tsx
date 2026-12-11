@@ -12,7 +12,7 @@ import {
   RocketSendIcon,
 } from "./FiscaliteIcons";
 import { ChevronLeftIcon, DocsIcon } from "@/icons";
-import { useActionFeedback, useToast } from "@/shared/components/feedback";
+import { LoadingBlock, useActionFeedback, useToast } from "@/shared/components/feedback";
 import { useFiscalitePdf } from "../pdf";
 import { FiscalitePdfPreviewModal } from "./FiscalitePdfPreviewModal";
 import { FormErrorAlert, useFormError } from "./FormErrorAlert";
@@ -264,9 +264,7 @@ export const LiasseFiscaleView: React.FC = () => {
 
       {/* Détail de la Liasse */}
       {isLoading ? (
-        <div className="flex h-64 items-center justify-center">
-          <div className="h-8 w-8 animate-spin rounded-full border-4 border-amber-600 border-t-transparent" />
-        </div>
+        <LoadingBlock label="Chargement en cours" minHeight="min-h-[256px]" />
       ) : !liasseData ? (
         <div className="rounded-xl border border-dashed border-gray-300 dark:border-gray-700 p-12 text-center text-sm text-gray-500">
           Aucune liasse fiscale n&apos;a encore été générée pour cet exercice. Cliquez sur &quot;Générer la Liasse&quot; pour compiler les états financiers et le calcul d&apos;IS.

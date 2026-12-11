@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { useActionFeedback, useActionFeedbackStore } from "@/shared/components/feedback";
+import { LoadingBlock, useActionFeedback, useActionFeedbackStore } from "@/shared/components/feedback";
 import { comptabiliteApi } from "../services/comptabiliteApi.service";
 import type {
   BalanceGeneraleResponse,
@@ -272,8 +272,8 @@ export const BalancesView: React.FC = () => {
               <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
                 {isLoading ? (
                   <tr>
-                    <td colSpan={8} className="py-12 text-center">
-                      <div className="inline-block h-6 w-6 animate-spin rounded-full border-2 border-blue-600 border-t-transparent" />
+                    <td colSpan={9} className="py-6 text-center">
+                      <LoadingBlock bare size="md" label="Chargement en cours" />
                     </td>
                   </tr>
                 ) : !balanceGenerale || balanceGenerale.lignes.length === 0 ? (
@@ -375,8 +375,8 @@ export const BalancesView: React.FC = () => {
             <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
               {isLoading ? (
                 <tr>
-                  <td colSpan={8} className="py-12 text-center">
-                    <div className="inline-block h-6 w-6 animate-spin rounded-full border-2 border-blue-600 border-t-transparent" />
+                  <td colSpan={8} className="py-6 text-center">
+                    <LoadingBlock bare size="md" label="Chargement en cours" />
                   </td>
                 </tr>
               ) : balanceAuxiliaire.length === 0 ? (

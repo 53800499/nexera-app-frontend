@@ -6,7 +6,7 @@ type LoadingScreenProps = {
   label?: string;
 };
 
-export function LoadingScreen({ label = "Chargement..." }: LoadingScreenProps) {
+export function LoadingScreen({ label = "Chargement en cours" }: LoadingScreenProps) {
   return (
     <div
       className="fixed inset-0 z-[9990] flex min-h-screen w-screen flex-col items-center justify-center gap-4 bg-[var(--color-nexera-surface)] p-6 dark:bg-gray-900"

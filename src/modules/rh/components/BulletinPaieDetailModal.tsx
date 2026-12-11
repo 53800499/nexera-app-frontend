@@ -7,7 +7,7 @@ import type { RhBulletinPaie } from "../types/rh.types";
 import { useBulletinPdf } from "../pdf/useBulletinPdf";
 import { DownloadIcon, EyeIcon } from "@/icons";
 import { formatPayslipStatus, formatPaymentMethod } from "../utils/rhFormatters";
-import { ErrorState } from "@/shared/components/feedback";
+import { ErrorState, LoadingBlock, Spinner } from "@/shared/components/feedback";
 
 interface Props {
   bulletinId: string | null;
@@ -91,9 +91,7 @@ export const BulletinPaieDetailModal: React.FC<Props> = ({
       className="max-w-4xl p-6 print:p-0 print:max-w-none"
     >
       {loading ? (
-        <div className="flex h-64 items-center justify-center">
-          <div className="h-8 w-8 animate-spin rounded-full border-4 border-brand-500 border-t-transparent" />
-        </div>
+        <LoadingBlock bare size="md" label="Chargement en cours" className="min-h-[256px]" />
       ) : error ? (
         <div className="py-6 space-y-4">
           <ErrorState
@@ -152,7 +150,7 @@ export const BulletinPaieDetailModal: React.FC<Props> = ({
                 className="inline-flex items-center gap-1.5 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white shadow-theme-xs hover:bg-brand-600 disabled:opacity-50 transition-all active:scale-[0.98] justify-center"
               >
                 {isExporting ? (
-                  <div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
+                  <Spinner size="xs" variant="white" />
                 ) : (
                   <DownloadIcon className="h-6 w-6 shrink-0" />
                 )}

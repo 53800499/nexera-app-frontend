@@ -6,7 +6,7 @@ import { fiscaliteApi } from "../services/fiscaliteApi.service";
 import type { TaxContribuable, TaxControleFiscal, TaxReclamationContentieuse } from "../types/fiscalite.types";
 import { ScaleJusticeIcon } from "./FiscaliteIcons";
 import { ChevronLeftIcon, PlusIcon } from "@/icons";
-import { useActionFeedback, useToast } from "@/shared/components/feedback";
+import { LoadingBlock, useActionFeedback, useToast } from "@/shared/components/feedback";
 import { FormErrorAlert, useFormError } from "./FormErrorAlert";
 import { Select2 } from "@/components/ui/Select2";
 
@@ -318,9 +318,7 @@ export const ControlesContentieuxView: React.FC = () => {
             </div>
 
             {isLoading ? (
-              <div className="flex h-32 items-center justify-center">
-                <div className="h-6 w-6 animate-spin rounded-full border-4 border-amber-600 border-t-transparent" />
-              </div>
+              <LoadingBlock bare size="md" label="Chargement en cours" className="min-h-[128px]" />
             ) : controles.length === 0 ? (
               <div className="py-8 text-center text-xs text-gray-500 border border-dashed rounded-lg">
                 Aucune procédure de vérification ou de contrôle notifiée par l&apos;Administration.

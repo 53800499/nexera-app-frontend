@@ -7,16 +7,20 @@ type LoadingBlockProps = {
   label?: string;
   className?: string;
   minHeight?: string;
-  size?: "sm" | "md" | "lg";
+  size?: "xs" | "sm" | "md" | "lg";
+  variant?: "primary" | "white" | "accent" | "current";
   fullScreen?: boolean;
+  bare?: boolean;
 };
 
 export function LoadingBlock({
-  label = "Chargement en cours...",
+  label = "Chargement en cours",
   className,
   minHeight = "min-h-[220px]",
   size = "lg",
+  variant = "primary",
   fullScreen = false,
+  bare = false,
 }: LoadingBlockProps) {
   if (fullScreen) {
     return (
@@ -28,7 +32,27 @@ export function LoadingBlock({
         aria-busy="true"
         aria-live="polite"
       >
-        <Spinner size={size} />
+        <Spinner size={size} variant={variant} />
+        {label ? (
+          <p className="text-center text-sm font-medium text-gray-600 dark:text-gray-400">
+            {label}
+          </p>
+        ) : null}
+      </div>
+    );
+  }
+
+  if (bare) {
+    return (
+      <div
+        className={cn(
+          "flex flex-col items-center justify-center gap-3 py-8",
+          className,
+        )}
+        aria-busy="true"
+        aria-live="polite"
+      >
+        <Spinner size={size} variant={variant} />
         {label ? (
           <p className="text-center text-sm font-medium text-gray-600 dark:text-gray-400">
             {label}
@@ -48,7 +72,7 @@ export function LoadingBlock({
       aria-busy="true"
       aria-live="polite"
     >
-      <Spinner size={size} />
+      <Spinner size={size} variant={variant} />
       {label ? (
         <p className="text-sm font-medium text-gray-600 dark:text-gray-400">
           {label}

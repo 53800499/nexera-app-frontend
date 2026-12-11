@@ -6,7 +6,7 @@ import { fiscaliteApi } from "../services/fiscaliteApi.service";
 import type { TaxContribuable, TaxDeclarationGenerique, TaxType } from "../types/fiscalite.types";
 import { LandmarkIcon } from "./FiscaliteIcons";
 import { ChevronLeftIcon, PlusIcon, CheckCircleIcon, EyeIcon, TrashBinIcon, DollarLineIcon, CloseIcon, PaperPlaneIcon } from "@/icons";
-import { useActionFeedback, useToast } from "@/shared/components/feedback";
+import { LoadingBlock, useActionFeedback, useToast } from "@/shared/components/feedback";
 import { FormErrorAlert, useFormError } from "./FormErrorAlert";
 import { Select2 } from "@/components/ui/Select2";
 
@@ -348,9 +348,7 @@ export const AutresTaxesView: React.FC = () => {
           </div>
 
           {isLoading ? (
-            <div className="flex h-48 items-center justify-center">
-              <div className="h-8 w-8 animate-spin rounded-full border-4 border-amber-600 border-t-transparent" />
-            </div>
+            <LoadingBlock bare size="md" label="Chargement en cours" className="min-h-[192px]" />
           ) : declarations.length === 0 ? (
             <div className="py-12 text-center text-sm text-gray-500 dark:text-gray-400 border border-dashed rounded-xl">
               Aucune déclaration de taxe générique enregistrée. Les déclarations de taxe foncière, droits d&apos;enregistrement et redevances s&apos;afficheront ici.
