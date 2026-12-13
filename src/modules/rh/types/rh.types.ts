@@ -132,7 +132,7 @@ export interface RhEmploye {
   documents?: any[];
   soldesConges?: any[];
   bulletinsPaie?: any[];
-  historiquesSalaire?: any[];
+  historiquesSalaire?: RhHistoriqueSalaire[];
 }
 
 export interface RhEmployeUserAccount {
@@ -489,6 +489,7 @@ export interface RhCyclePaie {
   etablissement?: RhEtablissement;
   bulletinsPaie?: RhBulletinPaie[];
   elementsVariables?: RhElementVariable[];
+  remunerationsExceptionnelles?: RhRemunerationExceptionnelle[];
   ecrituresComptables?: RhEcritureComptablePaie[];
   declarations?: RhDeclarationSocialeFiscale[];
   _count?: {
@@ -806,5 +807,230 @@ export interface SimulationFiscalResult {
     totalChargesPatronales: number;
     coutGlobalEmployeur: number;
   };
+}
+
+// =========================================================================
+// PLANNINGS HORAIRES, QUOTIENT EXCEPTIONNEL & ESPACE COLLABORATEUR
+// =========================================================================
+
+export type RhScheduleType =
+  | "HEBDOMADAIRE_STANDARD"
+  | "CYCLIQUE"
+  | "ROULEMENT"
+  | "FORFAIT_JOURS"
+  | "FORFAIT_HEURES";
+
+export interface RhPlanningHoraire {
+  id: string;
+  tenantId: string;
+  etablissementId: string;
+  code: string;
+  libelle: string;
+  typeAmenagement: RhScheduleType;
+  heuresHebdomadairesStandard: number;
+  detailsGrilleJson?: any;
+  actif: boolean;
+  etablissement?: RhEtablissement;
+  affectationsHoraires?: Array<{
+    id: string;
+    employeId: string;
+    dateDebut: string;
+    dateFin?: string | null;
+    employe?: { id: string; matricule: string; nom: string; prenoms: string };
+  }>;
+  _count?: { affectationsHoraires: number };
+}
+
+export interface CreatePlanningHorairePayload {
+  etablissementId: string;
+  code: string;
+  libelle: string;
+  typeAmenagement?: RhScheduleType;
+  heuresHebdomadairesStandard?: number;
+}
+
+export type RhExceptionalPaymentType =
+  | "TREIZIEME_MOIS"
+  | "PRIME_BILAN"
+  | "GRATIFICATION_EXCEPTIONNELLE"
+  | "INDEMNITE_RUPTURE"
+  | "INDEMNITE_CONGE_PAYE_RELICAT"
+  | "RAPPEL_SALAIRE_ANTERIEUR"
+  | "AUTRE";
+
+export interface RhRemunerationExceptionnelle {
+  id: string;
+  employeId: string;
+  cyclePaieId: string;
+  typeRemuneration: RhExceptionalPaymentType;
+  montantBrut: number;
+  anneeConcernee: number;
+  periodeAcquisitionMois: number;
+  salaireMoyenReference12m: number;
+  impotReference12m: number;
+  tauxAbattementApplique: number;
+  baseApresAbattement: number;
+  rapportQuotient: number;
+  impotCalculeQuotient: number;
+  employe?: RhEmploye;
+}
+
+export interface CreateRemunerationExceptionnellePayload {
+  employeId: string;
+  typeRemuneration: RhExceptionalPaymentType;
+  montantBrut: number;
+  anneeConcernee: number;
+  periodeAcquisitionMois?: number;
+  tauxAbattementApplique?: number;
+}
+
+export interface RhEspaceCollaborateurResponse {
+  hasEmployeeProfile: boolean;
+  message?: string;
+  employe?: RhEmploye & {
+    soldesConges?: RhSoldeConge[];
+    bulletinsPaie?: RhBulletinPaie[];
+    absences?: RhAbsence[];
+  };
+}
+
+export interface RhHistoriqueSalaire {
+  id: string;
+  employeId: string;
+  dateEffet: string;
+  ancienSalaireBase: number;
+  nouveauSalaireBase: number;
+  motifChangement?: string | null;
+  referenceAvenantId?: string | null;
+  createdAt?: string;
+}
+
+export interface RhJourFerie {
+  id: string;
+  paysCode: string;
+  dateJour: string;
+  libelle: string;
+  estChomePaye: boolean;
+  annee: number;
+}
+
+export interface RhTypeAbsenceRef {
+  id: string;
+  paysCode: string;
+  code: string;
+  libelle: string;
+  categorieAbsence: string;
+  deduitSoldeConge: boolean;
+  estRemunere: boolean;
+  tauxMaintienSalaire: number;
+  dureeMaximaleJours?: number | null;
+  justificatifObligatoire: boolean;
+  actif: boolean;
+}
+
+export interface RhConventionCollective {
+  id: string;
+  paysCode: string;
+  code: string;
+  libelle: string;
+  secteurActivite?: string | null;
+  dateSignature?: string | null;
+  actif: boolean;
+  categories?: Array<{
+    id: string;
+    code: string;
+    libelle: string;
+    niveauEchelon?: string | null;
+    dureeHebdoLegale: number;
+    dureeEssaiMaxMois: number;
+    grillesSalariales?: Array<{
+      id: string;
+      salaireMinimumMensuel: number;
+      tauxHoraireMinimum?: number | null;
+      dateDebutValidite: string;
+    }>;
+  }>;
+}
+
+export interface RhJournalAuditEntry {
+  id: string;
+  tenantId: string;
+  utilisateurId?: string | null;
+  entiteNom: string;
+  entiteId?: string | null;
+  actionAudit: "CREATION" | "MODIFICATION" | "SUPPRESSION" | "CONSULTATION" | "EXPORT" | "VALIDATION_PAIE" | "IMPRESSION_BULLETIN";
+  champsModifiesJson?: any;
+  dateAction: string;
+  utilisateur?: {
+    id: string;
+    email: string;
+    firstName?: string | null;
+    lastName?: string | null;
+  } | null;
+}
+
+export interface RhJobImportExport {
+  id: string;
+  typeOperation: "IMPORT" | "EXPORT";
+  entiteCible: string;
+  nomFichier?: string | null;
+  dateExecution: string;
+  dureeMs?: number | null;
+  nombreLignesTraitees: number;
+  nombreSucces: number;
+  nombreErreurs: number;
+  rapportErreursJson?: Array<{ ligne: number; erreur: string }> | null;
+  statut: "EN_COURS" | "SUCCES" | "SUCCES_PARTIEL" | "ECHEC";
+  connecteur?: { id: string; code: string; libelle: string } | null;
+}
+
+export interface RhMappingChamp {
+  id?: string;
+  champExterne: string;
+  tableCible: string;
+  colonneCible: string;
+  estObligatoire?: boolean;
+}
+
+export interface RhConnecteurEchange {
+  id: string;
+  code: string;
+  libelle: string;
+  typeConnecteur: "CSV" | "XLSX" | "JSON" | "XML" | "DSN_LOCAL" | "API_REST" | "NOTES_FRAIS";
+  actif: boolean;
+  mappings: RhMappingChamp[];
+}
+
+export interface RhSimulateImportResult {
+  total: number;
+  valides: number;
+  erreurs: number;
+  anomalies: Array<{ ligne: number; matricule?: string; nomComplet?: string; erreur: string }>;
+  preview: Array<{
+    ligne: number;
+    matricule: string;
+    nom: string;
+    prenoms: string;
+    emailProfessionnel: string;
+    telephone1: string;
+    numeroCnss: string;
+    numeroIfu: string;
+    sexe: string;
+    dateEntreeEntreprise: string;
+    valide: boolean;
+    erreur?: string;
+  }>;
+}
+
+export interface RhNoteFraisPaieItem {
+  id: string;
+  remboursementId: string;
+  periodePaieCible: string;
+  montant: number;
+  rapportId: string;
+  numeroRapport?: string;
+  objet?: string;
+  employeId?: string;
+  employe?: { id: string; matricule: string; nom: string; prenoms: string };
 }
 

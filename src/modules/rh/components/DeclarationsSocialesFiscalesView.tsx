@@ -1,11 +1,12 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import * as XLSX from "xlsx";
 import { rhApi } from "../services/rhApi.service";
 import type { RhDeclarationSocialeFiscale } from "../types/rh.types";
-import { DocsIcon } from "@/icons";
+import { DocsIcon, DownloadIcon } from "@/icons";
 import { formatDeclarationType, formatDeclarationStatus } from "../utils/rhFormatters";
-import { ErrorState } from "@/shared/components/feedback";
+import { ErrorState, LoadingBlock } from "@/shared/components/feedback";
 import { Select2 } from "@/components/ui/Select2";
 
 export const DeclarationsSocialesFiscalesView: React.FC = () => {
@@ -46,6 +47,35 @@ export const DeclarationsSocialesFiscalesView: React.FC = () => {
 
   const safeDeclarations = Array.isArray(declarations) ? declarations : [];
 
+  const handleExportDeclarations = (format: "csv" | "xlsx") => {
+    if (safeDeclarations.length === 0) return;
+    const rows = safeDeclarations.map((d) => ({
+      Periode: d.periodeDeclaration,
+      TypeDeclaration: d.typeDeclaration,
+      Libelle: formatDeclarationType(d.typeDeclaration),
+      Etablissement: d.etablissement?.raisonSociale || "",
+      AssietteBrute: d.montantBase || 0,
+      MontantDuFCFA: d.montantTotal || 0,
+      NombreSalaries: d.nombreSalariesConcernes || 0,
+      DateLimiteLegale: d.dateLimiteLegale
+        ? new Date(d.dateLimiteLegale).toISOString().slice(0, 10)
+        : "",
+      Statut: d.statut,
+    }));
+    const fileName = `declarations_sociales_fiscales_${annee}.${format}`;
+    const ws = XLSX.utils.json_to_sheet(rows);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "Declarations");
+    XLSX.writeFile(wb, fileName, { bookType: format });
+    rhApi
+      .logExportJob({
+        entiteCible: "rh_declaration_sociale_fiscale",
+        nomFichier: fileName,
+        nombreLignes: rows.length,
+      })
+      .catch(() => {});
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -57,8 +87,26 @@ export const DeclarationsSocialesFiscalesView: React.FC = () => {
             Déclarations mensuelles ITS, VPS (4 %) et Cotisations CNSS (Bénin / DGI / CNSS)
           </p>
         </div>
-        <div className="flex items-center gap-2 text-sm">
-          <span className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Année :</span>
+        <div className="flex flex-wrap items-center gap-2 text-sm">
+          <button
+            type="button"
+            disabled={safeDeclarations.length === 0}
+            onClick={() => handleExportDeclarations("csv")}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-gray-300 bg-white px-3 py-2 text-xs font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 transition shadow-theme-xs"
+          >
+            <DownloadIcon className="h-4 w-4 shrink-0" />
+            <span>Export CSV / Tiers</span>
+          </button>
+          <button
+            type="button"
+            disabled={safeDeclarations.length === 0}
+            onClick={() => handleExportDeclarations("xlsx")}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-brand-200 bg-brand-50/70 px-3 py-2 text-xs font-medium text-brand-700 hover:bg-brand-100 disabled:opacity-50 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-300 transition shadow-theme-xs"
+          >
+            <DownloadIcon className="h-4 w-4 shrink-0" />
+            <span>Export Excel</span>
+          </button>
+          <span className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider ml-1">Année :</span>
           <Select2
             value={annee}
             onChange={(e) => setAnnee(parseInt(e.target.value, 10))}
@@ -110,9 +158,8 @@ export const DeclarationsSocialesFiscalesView: React.FC = () => {
             <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
               {loading ? (
                 <tr>
-                  <td colSpan={8} className="py-12 text-center text-gray-500">
-                    <div className="inline-block h-6 w-6 animate-spin rounded-full border-2 border-brand-500 border-t-transparent" />
-                    <p className="mt-2 text-xs text-gray-400">Chargement des déclarations...</p>
+                  <td colSpan={8} className="py-6 text-center text-gray-500">
+                    <LoadingBlock bare size="md" label="Chargement en cours" />
                   </td>
                 </tr>
               ) : error && safeDeclarations.length === 0 ? (

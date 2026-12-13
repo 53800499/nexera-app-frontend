@@ -48,6 +48,7 @@ export type NavPermissions = {
   users: boolean;
   roles: boolean;
   rh: boolean;
+  rhAdmin?: boolean;
   canManageRh: boolean;
   notesFrais: boolean;
   canManageNotesFrais: boolean;

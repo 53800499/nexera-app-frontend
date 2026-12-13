@@ -1098,6 +1098,9 @@ export const BaremesFiscauxParamView: React.FC<BaremesFiscauxParamViewProps> = (
       {/* ========================================================= */}
       {activeSubTab === "charges" && (
         <div className="space-y-4">
+          <div className="rounded-xl border border-amber-200 bg-amber-50/70 px-4 py-3 text-xs text-amber-800 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-300">
+            <strong>Conformité CNSS (SFD §4.1.4 &amp; §19.1) :</strong> Vérifiez et ajustez ci-dessous les taux et éventuels plafonds mensuels CNSS en vigueur avant la clôture de votre première paie de production.
+          </div>
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400">
               <InfoIcon className="h-4 w-4 shrink-0 text-brand-500" />
@@ -1124,6 +1127,7 @@ export const BaremesFiscauxParamView: React.FC<BaremesFiscauxParamViewProps> = (
                     <th className="px-5 py-3 font-semibold">Assiette de Calcul</th>
                     <th className="px-5 py-3 text-right font-semibold">Part Salariale</th>
                     <th className="px-5 py-3 text-right font-semibold">Part Patronale</th>
+                    <th className="px-5 py-3 text-right font-semibold">Plafond Mensuel</th>
                     <th className="px-5 py-3 font-semibold">Organisme Collecteur</th>
                     <th className="px-5 py-3 font-semibold">Statut</th>
                     <th className="px-5 py-3 text-right font-semibold whitespace-nowrap">Actions</th>
@@ -1132,7 +1136,7 @@ export const BaremesFiscauxParamView: React.FC<BaremesFiscauxParamViewProps> = (
                 <tbody className="divide-y divide-gray-100 dark:divide-gray-800 font-medium">
                   {chargesSociales.length === 0 ? (
                     <tr>
-                      <td colSpan={8} className="py-8 text-center text-gray-400">
+                      <td colSpan={9} className="py-8 text-center text-gray-400">
                         Aucune cotisation configurée.
                       </td>
                     </tr>
@@ -1153,6 +1157,9 @@ export const BaremesFiscauxParamView: React.FC<BaremesFiscauxParamViewProps> = (
                         </td>
                         <td className="px-5 py-3.5 text-right font-mono font-bold text-purple-600 dark:text-purple-400">
                           {c.tauxPatronal > 0 ? `${formatNumber(c.tauxPatronal)} %` : "-"}
+                        </td>
+                        <td className="px-5 py-3.5 text-right font-mono text-gray-700 dark:text-gray-300">
+                          {c.plafondMensuel ? formatMoney(c.plafondMensuel) : "Déplafonné"}
                         </td>
                         <td className="px-5 py-3.5 text-gray-600 dark:text-gray-400">
                           {c.organismeCollecteur || "-"}

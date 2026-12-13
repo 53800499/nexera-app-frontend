@@ -7,7 +7,7 @@ import type {
   RhSoldeToutCompte,
   RhEcritureComptablePaie,
 } from "../types/rh.types";
-import { useActionFeedback, useToast } from "@/shared/components/feedback";
+import { LoadingBlock, Spinner, useActionFeedback, useToast } from "@/shared/components/feedback";
 import { BoltIcon, DocsIcon, UserCircleIcon, CheckCircleIcon, CloseIcon } from "@/icons";
 import { getPayrollCycleStatusBadge } from "../utils/rhFormatters";
 import { Select2 } from "@/components/ui/Select2";
@@ -203,7 +203,7 @@ export const EcrituresComptablesPaieView: React.FC = () => {
           className="inline-flex items-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white shadow-theme-xs hover:bg-brand-600 focus:outline-hidden transition-all active:scale-[0.98] disabled:opacity-50 justify-center"
         >
           {loading ? (
-            <div className="h-4 w-4 shrink-0 animate-spin rounded-full border-2 border-white border-t-transparent" />
+            <Spinner size="xs" variant="white" />
           ) : (
             <BoltIcon className="h-5 w-5 shrink-0" />
           )}
@@ -306,9 +306,7 @@ export const EcrituresComptablesPaieView: React.FC = () => {
 
       {/* OD Display */}
       {loading ? (
-        <div className="flex h-64 items-center justify-center">
-          <div className="h-8 w-8 animate-spin rounded-full border-4 border-brand-500 border-t-transparent" />
-        </div>
+        <LoadingBlock label="Chargement en cours" minHeight="min-h-[256px]" />
       ) : od ? (
         <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-xs dark:border-gray-800 dark:bg-gray-900 space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b pb-4 dark:border-gray-800">

@@ -2,14 +2,21 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
+import * as XLSX from "xlsx";
 import { rhApi } from "../services/rhApi.service";
-import type { RhCyclePaie, RhRubriquePaie } from "../types/rh.types";
+import type {
+  RhCyclePaie,
+  RhEmploye,
+  RhNoteFraisPaieItem,
+  RhRubriquePaie,
+} from "../types/rh.types";
 import { BulletinPaieDetailModal } from "./BulletinPaieDetailModal";
 import { Modal } from "@/components/ui/modal";
 import { useActionFeedback, useToast, ErrorState, LoadingBlock, Spinner } from "@/shared/components/feedback";
 import { BoltIcon, LockIcon, FileIcon, DocsIcon, DownloadIcon, EyeIcon, CheckCircleIcon, CloseIcon } from "@/icons";
 import { useBulletinPdf } from "../pdf/useBulletinPdf";
 import { getPayrollCycleStatusBadge } from "../utils/rhFormatters";
+import { useRhAccess } from "../hooks/useRhAccess";
 import { Select2 } from "@/components/ui/Select2";
 
 interface Props {
@@ -19,9 +26,16 @@ interface Props {
 export const CyclePaieDetailView: React.FC<Props> = ({ cycleId }) => {
   const { runAction } = useActionFeedback();
   const toast = useToast();
+  const {
+    canCalculatePayroll,
+    canValidatePayroll,
+    canExportAccounting,
+    canManageDeclarations,
+  } = useRhAccess();
   const { downloadPdf, isExporting: isExportingPdf } = useBulletinPdf();
   const [cycle, setCycle] = useState<RhCyclePaie | null>(null);
   const [rubriques, setRubriques] = useState<RhRubriquePaie[]>([]);
+  const [employes, setEmployes] = useState<RhEmploye[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [calculating, setCalculating] = useState(false);
@@ -38,6 +52,16 @@ export const CyclePaieDetailView: React.FC<Props> = ({ cycleId }) => {
     commentaire: "",
   });
 
+  // Saisie en lot variables + Notes de frais (SFD §16.4)
+  const varImportRef = React.useRef<HTMLInputElement>(null);
+  const [isBatchVarOpen, setIsBatchVarOpen] = useState(false);
+  const [batchRubriqueId, setBatchRubriqueId] = useState("");
+  const [batchRows, setBatchRows] = useState<
+    Record<string, { montant: number; commentaire: string }>
+  >({});
+  const [notesFraisPending, setNotesFraisPending] = useState<RhNoteFraisPaieItem[]>([]);
+  const [isNdfModalOpen, setIsNdfModalOpen] = useState(false);
+
   // Modal 13e Mois / Rémunération Exceptionnelle
   const [isExcepModalOpen, setIsExcepModalOpen] = useState(false);
   const [excepForm, setExcepForm] = useState({
@@ -45,6 +69,7 @@ export const CyclePaieDetailView: React.FC<Props> = ({ cycleId }) => {
     typeRemuneration: "TREIZIEME_MOIS",
     montantBrut: 350000,
     anneeConcernee: 2026,
+    periodeAcquisitionMois: 12,
     tauxAbattementApplique: 25,
   });
 
@@ -52,20 +77,29 @@ export const CyclePaieDetailView: React.FC<Props> = ({ cycleId }) => {
     try {
       setLoading(true);
       setError(null);
-      const [res, rubs] = await Promise.all([
+      const [res, rubs, empsRes, ndfRes] = await Promise.all([
         rhApi.getCycleById(cycleId),
         rhApi.listRubriques("BJ").catch(() => []),
+        rhApi.listEmployes({ statut: "ACTIF" }).catch(() => []),
+        rhApi.listNotesFraisCycle(cycleId).catch(() => []),
       ]);
       const rubsList = Array.isArray(rubs) ? rubs : ((rubs as any)?.data || []);
+      const allEmps = Array.isArray(empsRes) ? empsRes : ((empsRes as any)?.data || []);
       setCycle(res);
       setRubriques(rubsList);
-      const emps = res?.bulletinsPaie?.map((b: any) => b.employe).filter(Boolean) || [];
+      setNotesFraisPending(Array.isArray(ndfRes) ? ndfRes : []);
+      const emps = allEmps.length > 0 ? allEmps : res?.bulletinsPaie?.map((b: any) => b.employe).filter(Boolean) || [];
+      setEmployes(emps);
       if (emps.length > 0) {
         setVarForm((prev) => ({ ...prev, employeId: prev.employeId || emps[0].id }));
         setExcepForm((prev) => ({ ...prev, employeId: prev.employeId || emps[0].id }));
       }
+      if (res?.annee) {
+        setExcepForm((prev) => ({ ...prev, anneeConcernee: res.annee }));
+      }
       if (rubsList.length > 0) {
         setVarForm((prev) => ({ ...prev, rubriquePaieId: prev.rubriquePaieId || rubsList[0].id }));
+        setBatchRubriqueId((prev) => prev || rubsList[0].id);
       }
     } catch (err: any) {
       console.warn("Erreur chargement cycle:", err?.message || err);
@@ -81,12 +115,6 @@ export const CyclePaieDetailView: React.FC<Props> = ({ cycleId }) => {
   useEffect(() => {
     loadCycle();
   }, [cycleId]);
-
-  useEffect(() => {
-    if (isVarModalOpen || isExcepModalOpen) {
-      loadCycle();
-    }
-  }, [isVarModalOpen, isExcepModalOpen]);
 
   const handleCalculate = async () => {
     await runAction({
@@ -232,6 +260,164 @@ export const CyclePaieDetailView: React.FC<Props> = ({ cycleId }) => {
     }
   };
 
+  const handleSaveExceptionnelle = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsOperating(true);
+    try {
+      await runAction({
+        loadingMessage: "Calcul du quotient fiscal (Art. 126 CGI) et enregistrement...",
+        success: {
+          title: "Rémunération exceptionnelle enregistrée",
+          message: "L'impôt lissé par la méthode du quotient (Art. 126 CGI) a été calculé.",
+        },
+        error: {
+          title: "Erreur d'enregistrement",
+          message: "Impossible d'enregistrer la rémunération exceptionnelle.",
+        },
+        action: async () => {
+          await rhApi.createRemunerationExceptionnelle(cycleId, excepForm);
+          setIsExcepModalOpen(false);
+          setActiveTab("quotient");
+          await loadCycle();
+        },
+      });
+    } finally {
+      setIsOperating(false);
+    }
+  };
+
+  const handleSaveBatchVariables = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!batchRubriqueId) {
+      toast.warning("Rubrique requise", "Sélectionnez une rubrique de paie.");
+      return;
+    }
+    const elements = Object.entries(batchRows)
+      .filter(([, val]) => Number(val.montant) > 0)
+      .map(([employeId, val]) => ({
+        employeId,
+        rubriquePaieId: batchRubriqueId,
+        montant: Number(val.montant),
+        commentaire: val.commentaire || undefined,
+      }));
+
+    if (elements.length === 0) {
+      toast.warning("Aucun montant saisi", "Renseignez au moins un montant supérieur à 0.");
+      return;
+    }
+
+    setIsOperating(true);
+    try {
+      await runAction({
+        loadingMessage: `Enregistrement de ${elements.length} élément(s) variable(s)...`,
+        success: {
+          title: "Saisie en lot enregistrée",
+          message: `${elements.length} élément(s) variable(s) affectés au cycle.`,
+        },
+        error: {
+          title: "Erreur d'enregistrement",
+          message: "Impossible d'enregistrer les variables en lot.",
+        },
+        action: async () => {
+          await rhApi.batchSaveVariables(cycleId, { elements });
+          setIsBatchVarOpen(false);
+          setBatchRows({});
+          await loadCycle();
+        },
+      });
+    } finally {
+      setIsOperating(false);
+    }
+  };
+
+  const handleImportVariablesFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+
+    const buffer = await file.arrayBuffer();
+    const wb = XLSX.read(buffer, { type: "array" });
+    const ws = wb.Sheets[wb.SheetNames[0]];
+    const rawRows = XLSX.utils.sheet_to_json<Record<string, any>>(ws);
+
+    const empByMat = new Map(
+      employes.map((emp) => [String(emp.matricule || "").trim().toUpperCase(), emp.id]),
+    );
+    const rubByCode = new Map(
+      rubriques.map((r) => [String(r.code || "").trim().toUpperCase(), r.id]),
+    );
+
+    const elements = rawRows
+      .map((r) => {
+        const mat = String(r.Matricule || r.matricule || "").trim().toUpperCase();
+        const codeRub = String(r.CodeRubrique || r.codeRubrique || r.Rubrique || "").trim().toUpperCase();
+        const employeId = r.employeId || empByMat.get(mat);
+        const rubriquePaieId = r.rubriquePaieId || rubByCode.get(codeRub) || batchRubriqueId;
+        const montant = Number(r.Montant ?? r.montant ?? 0);
+        if (!employeId || !rubriquePaieId || montant <= 0) return null;
+        return {
+          employeId,
+          rubriquePaieId,
+          montant,
+          commentaire: String(r.Commentaire || r.commentaire || "").trim() || undefined,
+        };
+      })
+      .filter(Boolean);
+
+    if (elements.length === 0) {
+      toast.warning(
+        "Aucune ligne valide",
+        "Vérifiez les colonnes Matricule, CodeRubrique et Montant dans votre fichier.",
+      );
+      return;
+    }
+
+    setIsOperating(true);
+    try {
+      await runAction({
+        loadingMessage: `Importation de ${elements.length} variable(s) de paie...`,
+        success: {
+          title: "Variables importées",
+          message: `${elements.length} élément(s) variable(s) importés sur le cycle.`,
+        },
+        error: {
+          title: "Erreur d'importation",
+          message: "Impossible d'importer le lot de variables.",
+        },
+        action: async () => {
+          await rhApi.batchSaveVariables(cycleId, { elements: elements as any[] });
+          await loadCycle();
+        },
+      });
+    } finally {
+      setIsOperating(false);
+    }
+  };
+
+  const handleIntegrerNotesFrais = async () => {
+    setIsOperating(true);
+    try {
+      await runAction({
+        loadingMessage: "Intégration des remboursements Notes de Frais validés...",
+        success: {
+          title: "Notes de Frais intégrées",
+          message: "Les remboursements exonérés ont été ajoutés aux variables du cycle.",
+        },
+        error: {
+          title: "Erreur d'intégration",
+          message: "Impossible d'intégrer les notes de frais.",
+        },
+        action: async () => {
+          await rhApi.integrerNotesFraisCycle(cycleId);
+          setIsNdfModalOpen(false);
+          await loadCycle();
+        },
+      });
+    } finally {
+      setIsOperating(false);
+    }
+  };
+
   const formatCurrency = (val?: number) =>
     new Intl.NumberFormat("fr-FR", {
       style: "currency",
@@ -322,49 +508,57 @@ export const CyclePaieDetailView: React.FC<Props> = ({ cycleId }) => {
 
         {/* Action Toolbar */}
         <div className="flex flex-wrap items-center gap-2.5">
-          <button
-            onClick={handleCalculate}
-            disabled={calculating || isOperating || cycle.statut === "VALIDE"}
-            className="inline-flex items-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white shadow-theme-xs hover:bg-brand-600 focus:outline-hidden disabled:opacity-50 transition-all active:scale-[0.98] justify-center"
-          >
-            {calculating ? (
-              <Spinner size="xs" variant="white" />
-            ) : (
-              <BoltIcon className="h-6 w-6 shrink-0" />
-            )}
-            <span>{calculating ? "Calcul en cours..." : "Calculer la Paie (1-Clic)"}</span>
-          </button>
+          {canCalculatePayroll && (
+            <button
+              onClick={handleCalculate}
+              disabled={calculating || isOperating || cycle.statut === "VALIDE"}
+              className="inline-flex items-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white shadow-theme-xs hover:bg-brand-600 focus:outline-hidden disabled:opacity-50 transition-all active:scale-[0.98] justify-center"
+            >
+              {calculating ? (
+                <Spinner size="xs" variant="white" />
+              ) : (
+                <BoltIcon className="h-6 w-6 shrink-0" />
+              )}
+              <span>{calculating ? "Calcul en cours..." : "Calculer la Paie (1-Clic)"}</span>
+            </button>
+          )}
 
-          <button
-            onClick={handleValidate}
-            disabled={calculating || isOperating || cycle.statut !== "CALCULE"}
-            className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-medium text-white shadow-theme-xs hover:bg-emerald-700 disabled:opacity-50 transition-all active:scale-[0.98] justify-center"
-          >
-            {isOperating ? (
-              <Spinner size="xs" variant="white" />
-            ) : (
-              <LockIcon className="h-6 w-6 shrink-0" />
-            )}
-            <span>Valider & Clôturer</span>
-          </button>
+          {canValidatePayroll && (
+            <button
+              onClick={handleValidate}
+              disabled={calculating || isOperating || cycle.statut !== "CALCULE"}
+              className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-medium text-white shadow-theme-xs hover:bg-emerald-700 disabled:opacity-50 transition-all active:scale-[0.98] justify-center"
+            >
+              {isOperating ? (
+                <Spinner size="xs" variant="white" />
+              ) : (
+                <LockIcon className="h-6 w-6 shrink-0" />
+              )}
+              <span>Valider & Clôturer</span>
+            </button>
+          )}
 
-          <button
-            onClick={handleGenerateOd}
-            disabled={calculating || isOperating}
-            className="inline-flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-750 transition-colors shadow-theme-xs justify-center"
-          >
-            <FileIcon className="h-6 w-6 shrink-0" />
-            <span>Générer OD Paie</span>
-          </button>
+          {canExportAccounting && (
+            <button
+              onClick={handleGenerateOd}
+              disabled={calculating || isOperating}
+              className="inline-flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-750 transition-colors shadow-theme-xs justify-center"
+            >
+              <FileIcon className="h-6 w-6 shrink-0" />
+              <span>Générer OD Paie</span>
+            </button>
+          )}
 
-          <button
-            onClick={handleGenerateDeclarations}
-            disabled={calculating || isOperating}
-            className="inline-flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-750 transition-colors shadow-theme-xs justify-center"
-          >
-            <DocsIcon className="h-6 w-6 shrink-0" />
-            <span>Déclarations fiscales & sociales</span>
-          </button>
+          {canManageDeclarations && (
+            <button
+              onClick={handleGenerateDeclarations}
+              disabled={calculating || isOperating}
+              className="inline-flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-750 transition-colors shadow-theme-xs justify-center"
+            >
+              <DocsIcon className="h-6 w-6 shrink-0" />
+              <span>Déclarations fiscales & sociales</span>
+            </button>
+          )}
         </div>
       </div>
 
@@ -411,6 +605,7 @@ export const CyclePaieDetailView: React.FC<Props> = ({ cycleId }) => {
         {[
           { id: "bulletins", label: `Bulletins de Paie (${cycle.bulletinsPaie?.length || 0})` },
           { id: "variables", label: `Variables du Mois (${cycle.elementsVariables?.length || 0})` },
+          { id: "quotient", label: `Primes Exceptionnelles & 13e Mois (${cycle.remunerationsExceptionnelles?.length || 0})` },
           { id: "od", label: "Écriture Comptable OD (SYSCOHADA)" },
         ].map((tab) => (
           <button
@@ -508,13 +703,45 @@ export const CyclePaieDetailView: React.FC<Props> = ({ cycleId }) => {
       {/* Contenu Tab 2 : Variables */}
       {activeTab === "variables" && (
         <div className="space-y-4">
-          <div className="flex justify-end">
-            <button
-              onClick={() => setIsVarModalOpen(true)}
-              className="inline-flex items-center justify-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white shadow-theme-xs hover:bg-brand-600 transition"
-            >
-              + Ajouter une Prime / Retenue Variable
-            </button>
+          <div className="flex flex-wrap justify-end gap-2.5">
+            {canCalculatePayroll && (
+              <>
+                <input
+                  ref={varImportRef}
+                  type="file"
+                  accept=".xlsx,.xls,.csv"
+                  className="hidden"
+                  onChange={handleImportVariablesFile}
+                />
+                <button
+                  type="button"
+                  onClick={() => setIsNdfModalOpen(true)}
+                  className="inline-flex items-center justify-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50/70 px-3.5 py-2 text-sm font-medium text-emerald-700 hover:bg-emerald-100 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300 transition shadow-theme-xs"
+                >
+                  <span>Notes de Frais à intégrer ({notesFraisPending.length})</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => varImportRef.current?.click()}
+                  className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 transition shadow-theme-xs"
+                >
+                  <span>Importer Excel/CSV</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setIsBatchVarOpen(true)}
+                  className="inline-flex items-center justify-center gap-2 rounded-lg border border-brand-200 bg-brand-50/70 px-3.5 py-2 text-sm font-medium text-brand-700 hover:bg-brand-100 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-300 transition shadow-theme-xs"
+                >
+                  <span>Saisie en Lot (Grille)</span>
+                </button>
+                <button
+                  onClick={() => setIsVarModalOpen(true)}
+                  className="inline-flex items-center justify-center gap-2 rounded-lg bg-brand-500 px-4 py-2 text-sm font-medium text-white shadow-theme-xs hover:bg-brand-600 transition"
+                >
+                  + Ajouter une Prime / Retenue Variable
+                </button>
+              </>
+            )}
           </div>
 
           <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-xs dark:border-gray-800 dark:bg-gray-900">
@@ -556,7 +783,70 @@ export const CyclePaieDetailView: React.FC<Props> = ({ cycleId }) => {
         </div>
       )}
 
-      {/* Contenu Tab 3 : Écriture Comptable OD */}
+      {/* Contenu Tab 3 : Rémunérations Exceptionnelles (Quotient Art. 126 CGI) */}
+      {activeTab === "quotient" && (
+        <div className="space-y-4">
+          <div className="flex justify-end">
+            <button
+              onClick={() => setIsExcepModalOpen(true)}
+              className="inline-flex items-center justify-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white shadow-theme-xs hover:bg-brand-600 transition"
+            >
+              + Ajouter 13e Mois / Prime Exceptionnelle (Art. 126 CGI)
+            </button>
+          </div>
+
+          <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-xs dark:border-gray-800 dark:bg-gray-900">
+            <table className="w-full text-left text-sm text-gray-500 dark:text-gray-400">
+              <thead className="border-b border-gray-100 bg-gray-50/50 text-xs font-semibold uppercase text-gray-500 dark:border-gray-800 dark:bg-gray-800/50">
+                <tr>
+                  <th className="px-6 py-4">Salarié</th>
+                  <th className="px-6 py-4">Nature</th>
+                  <th className="px-6 py-4 text-right">Réf. 12 mois</th>
+                  <th className="px-6 py-4 text-right">Montant Brut</th>
+                  <th className="px-6 py-4 text-right">Abattement</th>
+                  <th className="px-6 py-4 text-right">Base Imposable</th>
+                  <th className="px-6 py-4 text-right">Quotient</th>
+                  <th className="px-6 py-4 text-right">ITS Quotient</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
+                {cycle.remunerationsExceptionnelles && cycle.remunerationsExceptionnelles.length > 0 ? (
+                  cycle.remunerationsExceptionnelles.map((rx) => (
+                    <tr key={rx.id}>
+                      <td className="px-6 py-4 font-medium text-gray-900 dark:text-white">
+                        {rx.employe?.nom} {rx.employe?.prenoms} ({rx.employe?.matricule})
+                      </td>
+                      <td className="px-6 py-4 text-xs font-semibold">
+                        {rx.typeRemuneration} ({rx.anneeConcernee} • {rx.periodeAcquisitionMois} mois)
+                      </td>
+                      <td className="px-6 py-4 text-right font-mono text-xs">
+                        {formatCurrency(rx.salaireMoyenReference12m)}
+                      </td>
+                      <td className="px-6 py-4 text-right font-mono font-bold text-gray-900 dark:text-white">
+                        {formatCurrency(rx.montantBrut)}
+                      </td>
+                      <td className="px-6 py-4 text-right font-mono">{rx.tauxAbattementApplique} %</td>
+                      <td className="px-6 py-4 text-right font-mono">{formatCurrency(rx.baseApresAbattement)}</td>
+                      <td className="px-6 py-4 text-right font-mono text-xs">×{rx.rapportQuotient}</td>
+                      <td className="px-6 py-4 text-right font-mono font-bold text-brand-600 dark:text-brand-400">
+                        {formatCurrency(rx.impotCalculeQuotient)}
+                      </td>
+                    </tr>
+                  ))
+                ) : (
+                  <tr>
+                    <td colSpan={8} className="py-8 text-center text-gray-500">
+                      Aucune gratification ou 13e mois enregistré sur ce cycle.
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
+      {/* Contenu Tab 4 : Écriture Comptable OD */}
       {activeTab === "od" && (
         <div className="space-y-4">
           {cycle.ecrituresComptables && cycle.ecrituresComptables.length > 0 ? (
@@ -668,9 +958,9 @@ export const CyclePaieDetailView: React.FC<Props> = ({ cycleId }) => {
               className="w-full rounded-lg border border-gray-300 p-2 text-sm dark:bg-gray-800 dark:border-gray-700"
             >
               <option value="">-- Choisir salarié --</option>
-              {cycle.bulletinsPaie?.map((b) => (
-                <option key={b.employeId} value={b.employeId}>
-                  {b.employe?.matricule} - {b.employe?.nom} {b.employe?.prenoms}
+              {employes.map((emp) => (
+                <option key={emp.id} value={emp.id}>
+                  {emp.matricule} - {emp.nom} {emp.prenoms}
                 </option>
               ))}
             </Select2>
@@ -733,6 +1023,290 @@ export const CyclePaieDetailView: React.FC<Props> = ({ cycleId }) => {
             </button>
           </div>
         </form>
+      </Modal>
+
+      {/* Modal Rémunération Exceptionnelle (Art. 126 CGI) */}
+      <Modal isOpen={isExcepModalOpen} onClose={() => setIsExcepModalOpen(false)} className="max-w-md p-6">
+        <form onSubmit={handleSaveExceptionnelle} className="space-y-4">
+          <h2 className="text-lg font-bold text-gray-900 dark:text-white border-b pb-3 dark:border-gray-800">
+            Rémunération Exceptionnelle (Art. 126 CGI)
+          </h2>
+          <div>
+            <label className="block text-xs font-medium mb-1">Salarié *</label>
+            <Select2
+              required
+              value={excepForm.employeId}
+              onChange={(e) => setExcepForm({ ...excepForm, employeId: e.target.value })}
+              className="w-full rounded-lg border border-gray-300 p-2 text-sm dark:bg-gray-800 dark:border-gray-700"
+            >
+              <option value="">-- Choisir salarié --</option>
+              {employes.map((emp) => (
+                <option key={emp.id} value={emp.id}>
+                  {emp.matricule} - {emp.nom} {emp.prenoms}
+                </option>
+              ))}
+            </Select2>
+          </div>
+          <div>
+            <label className="block text-xs font-medium mb-1">Type de rémunération *</label>
+            <Select2
+              value={excepForm.typeRemuneration}
+              onChange={(e) => setExcepForm({ ...excepForm, typeRemuneration: e.target.value })}
+              className="w-full rounded-lg border border-gray-300 p-2 text-sm dark:bg-gray-800 dark:border-gray-700"
+            >
+              <option value="TREIZIEME_MOIS">13e mois</option>
+              <option value="PRIME_BILAN">Prime de bilan</option>
+              <option value="GRATIFICATION_EXCEPTIONNELLE">Gratification exceptionnelle</option>
+              <option value="RAPPEL_SALAIRE_ANTERIEUR">Rappel de salaire antérieur</option>
+              <option value="AUTRE">Autre</option>
+            </Select2>
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="block text-xs font-medium mb-1">Montant Brut (FCFA) *</label>
+              <input
+                type="number"
+                min={0}
+                required
+                value={excepForm.montantBrut}
+                onChange={(e) => setExcepForm({ ...excepForm, montantBrut: parseFloat(e.target.value) || 0 })}
+                className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 font-bold"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-medium mb-1">Abattement (%) *</label>
+              <input
+                type="number"
+                min={0}
+                max={100}
+                required
+                value={excepForm.tauxAbattementApplique}
+                onChange={(e) => setExcepForm({ ...excepForm, tauxAbattementApplique: parseFloat(e.target.value) || 0 })}
+                className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 font-bold"
+              />
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="block text-xs font-medium mb-1">Année concernée *</label>
+              <input
+                type="number"
+                min={2020}
+                max={2035}
+                required
+                value={excepForm.anneeConcernee}
+                onChange={(e) => setExcepForm({ ...excepForm, anneeConcernee: parseInt(e.target.value, 10) || 2026 })}
+                className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 font-mono"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-medium mb-1">Période d&apos;acquisition (mois)</label>
+              <input
+                type="number"
+                min={1}
+                max={24}
+                required
+                value={excepForm.periodeAcquisitionMois}
+                onChange={(e) => setExcepForm({ ...excepForm, periodeAcquisitionMois: parseInt(e.target.value, 10) || 12 })}
+                className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 font-mono"
+              />
+            </div>
+          </div>
+          <div className="flex justify-end gap-3 pt-4 border-t dark:border-gray-800">
+            <button
+              type="button"
+              disabled={isOperating}
+              onClick={() => setIsExcepModalOpen(false)}
+              className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800 transition-colors shadow-theme-xs"
+            >
+              Annuler
+            </button>
+            <button
+              type="submit"
+              disabled={isOperating}
+              className="inline-flex items-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-600 shadow-theme-xs disabled:opacity-50 transition-all active:scale-[0.98] justify-center"
+            >
+              {isOperating && <Spinner size="xs" variant="white" />}
+              <span>{isOperating ? "Calcul en cours..." : "Calculer & Enregistrer"}</span>
+            </button>
+          </div>
+        </form>
+      </Modal>
+
+      {/* Modal Saisie en Lot Variables de Paie */}
+      <Modal isOpen={isBatchVarOpen} onClose={() => setIsBatchVarOpen(false)} className="max-w-3xl p-6">
+        <form onSubmit={handleSaveBatchVariables} className="space-y-4">
+          <div className="border-b border-gray-100 pb-3 dark:border-gray-800">
+            <h2 className="text-lg font-bold text-gray-900 dark:text-white">
+              Saisie en Lot — Éléments Variables
+            </h2>
+            <p className="text-xs text-gray-500">
+              Attribuez rapidement une même rubrique (prime, indemnité, retenue) à plusieurs salariés.
+            </p>
+          </div>
+          <div>
+            <label className="block text-xs font-medium mb-1">Rubrique de Paie appliquée *</label>
+            <Select2
+              required
+              value={batchRubriqueId}
+              onChange={(e) => setBatchRubriqueId(e.target.value)}
+              className="w-full rounded-lg border border-gray-300 p-2 text-sm dark:bg-gray-800 dark:border-gray-700"
+            >
+              <option value="">-- Choisir la rubrique --</option>
+              {rubriques.map((r) => (
+                <option key={r.id} value={r.id}>
+                  {r.code} - {r.libelle} ({r.typeRubrique})
+                </option>
+              ))}
+            </Select2>
+          </div>
+          <div className="max-h-72 overflow-auto rounded-xl border border-gray-200 dark:border-gray-800">
+            <table className="w-full text-left text-xs">
+              <thead className="bg-gray-50 uppercase text-gray-500 dark:bg-gray-800/60 dark:text-gray-400">
+                <tr>
+                  <th className="px-4 py-2.5">Salarié</th>
+                  <th className="px-4 py-2.5 w-40">Montant (FCFA)</th>
+                  <th className="px-4 py-2.5">Commentaire</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
+                {employes.map((emp) => {
+                  const rowVal = batchRows[emp.id] || { montant: 0, commentaire: "" };
+                  return (
+                    <tr key={emp.id}>
+                      <td className="px-4 py-2 font-medium text-gray-900 dark:text-white">
+                        {emp.matricule} - {emp.nom} {emp.prenoms}
+                      </td>
+                      <td className="px-4 py-2">
+                        <input
+                          type="number"
+                          min={0}
+                          value={rowVal.montant || ""}
+                          placeholder="0"
+                          onChange={(e) =>
+                            setBatchRows((prev) => ({
+                              ...prev,
+                              [emp.id]: {
+                                montant: parseFloat(e.target.value) || 0,
+                                commentaire: prev[emp.id]?.commentaire || "",
+                              },
+                            }))
+                          }
+                          className="w-full h-9 rounded-lg border border-gray-300 bg-white px-2.5 text-xs font-mono dark:border-gray-700 dark:bg-gray-900 dark:text-white"
+                        />
+                      </td>
+                      <td className="px-4 py-2">
+                        <input
+                          type="text"
+                          value={rowVal.commentaire}
+                          placeholder="Optionnel..."
+                          onChange={(e) =>
+                            setBatchRows((prev) => ({
+                              ...prev,
+                              [emp.id]: {
+                                montant: prev[emp.id]?.montant || 0,
+                                commentaire: e.target.value,
+                              },
+                            }))
+                          }
+                          className="w-full h-9 rounded-lg border border-gray-300 bg-white px-2.5 text-xs dark:border-gray-700 dark:bg-gray-900 dark:text-white"
+                        />
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+          <div className="flex justify-end gap-3 pt-3 border-t dark:border-gray-800">
+            <button
+              type="button"
+              disabled={isOperating}
+              onClick={() => setIsBatchVarOpen(false)}
+              className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300"
+            >
+              Annuler
+            </button>
+            <button
+              type="submit"
+              disabled={isOperating}
+              className="inline-flex items-center gap-2 rounded-lg bg-brand-500 px-4 py-2 text-sm font-medium text-white hover:bg-brand-600 disabled:opacity-50"
+            >
+              {isOperating && <Spinner size="xs" variant="white" />}
+              <span>Enregistrer le Lot</span>
+            </button>
+          </div>
+        </form>
+      </Modal>
+
+      {/* Modal Intégration Notes de Frais -> Paie (SFD §16.4) */}
+      <Modal isOpen={isNdfModalOpen} onClose={() => setIsNdfModalOpen(false)} className="max-w-2xl p-6">
+        <div className="space-y-4">
+          <div className="border-b border-gray-100 pb-3 dark:border-gray-800">
+            <h2 className="text-lg font-bold text-gray-900 dark:text-white">
+              Connecteur Notes de Frais → Paie (SFD §16.4)
+            </h2>
+            <p className="text-xs text-gray-500">
+              Remboursements validés basculés sur bulletin de paie (rubrique non soumise à cotisation).
+            </p>
+          </div>
+          <div className="max-h-64 overflow-auto rounded-xl border border-gray-200 dark:border-gray-800">
+            <table className="w-full text-left text-xs">
+              <thead className="bg-gray-50 uppercase text-gray-500 dark:bg-gray-800/60 dark:text-gray-400">
+                <tr>
+                  <th className="px-4 py-2.5">Rapport</th>
+                  <th className="px-4 py-2.5">Salarié</th>
+                  <th className="px-4 py-2.5">Période cible</th>
+                  <th className="px-4 py-2.5 text-right">Montant</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
+                {notesFraisPending.length === 0 ? (
+                  <tr>
+                    <td colSpan={4} className="py-8 text-center text-gray-400">
+                      Aucune note de frais en attente d&apos;intégration sur bulletin de paie.
+                    </td>
+                  </tr>
+                ) : (
+                  notesFraisPending.map((item) => (
+                    <tr key={item.id}>
+                      <td className="px-4 py-2.5 font-medium text-gray-900 dark:text-white">
+                        <div>{item.numeroRapport || item.rapportId}</div>
+                        <div className="text-[11px] text-gray-400">{item.objet}</div>
+                      </td>
+                      <td className="px-4 py-2.5">
+                        {item.employe ? `${item.employe.matricule} - ${item.employe.nom} ${item.employe.prenoms}` : item.employeId}
+                      </td>
+                      <td className="px-4 py-2.5 font-mono">{item.periodePaieCible}</td>
+                      <td className="px-4 py-2.5 text-right font-mono font-bold text-emerald-600 dark:text-emerald-400">
+                        {formatCurrency(item.montant)}
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+          <div className="flex justify-end gap-3 pt-3 border-t dark:border-gray-800">
+            <button
+              type="button"
+              disabled={isOperating}
+              onClick={() => setIsNdfModalOpen(false)}
+              className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300"
+            >
+              Fermer
+            </button>
+            <button
+              type="button"
+              disabled={isOperating || notesFraisPending.length === 0}
+              onClick={handleIntegrerNotesFrais}
+              className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
+            >
+              {isOperating && <Spinner size="xs" variant="white" />}
+              <span>Intégrer ({notesFraisPending.length}) dans ce cycle</span>
+            </button>
+          </div>
+        </div>
       </Modal>
     </div>
   );

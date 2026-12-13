@@ -12,6 +12,8 @@ export { default as SoldeToutComptePage } from "./pages/SoldeToutComptePage";
 export { default as DeclarationsFiscalesPage } from "./pages/DeclarationsFiscalesPage";
 export { default as EcrituresComptablesPaiePage } from "./pages/EcrituresComptablesPaiePage";
 export { default as ParametresRhPage } from "./pages/ParametresRhPage";
+export { default as EspaceCollaborateurPage } from "./pages/EspaceCollaborateurPage";
+export { default as AuditRhPage } from "./pages/AuditRhPage";
 export * from "./components/BaremesFiscauxParamView";
 
 // Hooks

@@ -23,6 +23,10 @@ import type {
   RhBaremeAvantageNature,
   RhParametrePays,
   SimulationFiscalResult,
+  RhConnecteurEchange,
+  RhSimulateImportResult,
+  RhNoteFraisPaieItem,
+  RhJobImportExport,
 } from "../types/rh.types";
 
 function normalizeArray<T>(res: any): T[] {
@@ -178,14 +182,46 @@ export const rhApi = {
     const res = await authorizedFetch<any>(`/rh/referentiel/jours-feries?paysCode=${paysCode}&annee=${annee}`);
     return normalizeArray<any>(res);
   },
+  createHoliday: (payload: { paysCode?: string; dateJour: string; libelle: string; estChomePaye?: boolean; annee?: number }) =>
+    authorizedFetch<any>("/rh/referentiel/jours-feries", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  deleteHoliday: (id: string) =>
+    authorizedFetch<any>(`/rh/referentiel/jours-feries/${id}`, {
+      method: "DELETE",
+    }),
   listCollectiveAgreements: async (paysCode = "BJ") => {
     const res = await authorizedFetch<any>(`/rh/referentiel/conventions?paysCode=${paysCode}`);
     return normalizeArray<any>(res);
   },
+  createCollectiveAgreement: (payload: { paysCode?: string; code: string; libelle: string; secteurActivite?: string }) =>
+    authorizedFetch<any>("/rh/referentiel/conventions", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  createCategoryWithGrid: (conventionId: string, payload: { code: string; libelle: string; niveauEchelon?: string; dureeHebdoLegale?: number; dureeEssaiMaxMois?: number; salaireMinimumMensuel: number }) =>
+    authorizedFetch<any>(`/rh/referentiel/conventions/${conventionId}/categories`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  deleteCollectiveAgreement: (id: string) =>
+    authorizedFetch<any>(`/rh/referentiel/conventions/${id}`, {
+      method: "DELETE",
+    }),
   listAbsenceTypes: async (paysCode = "BJ") => {
     const res = await authorizedFetch<any>(`/rh/referentiel/types-absence?paysCode=${paysCode}`);
     return normalizeArray<any>(res);
   },
+  createAbsenceType: (payload: { paysCode?: string; code: string; libelle: string; categorieAbsence?: string; deduitSoldeConge?: boolean; estRemunere?: boolean; tauxMaintienSalaire?: number }) =>
+    authorizedFetch<any>("/rh/referentiel/types-absence", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  deleteAbsenceType: (id: string) =>
+    authorizedFetch<any>(`/rh/referentiel/types-absence/${id}`, {
+      method: "DELETE",
+    }),
 
   // ---------------- ORGANISATION ----------------
   listEtablissements: async () => {
@@ -368,6 +404,26 @@ export const rhApi = {
     ),
 
   // ---------------- TEMPS & ABSENCES ----------------
+  listPlannings: async (etablissementId?: string) => {
+    const q = etablissementId ? `?etablissementId=${etablissementId}` : "";
+    const res = await authorizedFetch<any>(`/rh/temps-absences/plannings${q}`);
+    return normalizeArray<any>(res);
+  },
+  createPlanning: (payload: any) =>
+    authorizedFetch<any>("/rh/temps-absences/plannings", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  updatePlanning: (id: string, payload: any) =>
+    authorizedFetch<any>(`/rh/temps-absences/plannings/${id}`, {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    }),
+  assignPlanning: (id: string, payload: { employeIds: string[]; dateDebut: string; dateFin?: string }) =>
+    authorizedFetch<any>(`/rh/temps-absences/plannings/${id}/affecter`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
   listRelevesTemps: async (params?: { employeId?: string; dateDebut?: string; dateFin?: string }) => {
     const query = new URLSearchParams();
     if (params?.employeId) query.append("employeId", params.employeId);
@@ -381,6 +437,11 @@ export const rhApi = {
     authorizedFetch<RhReleveTemps>("/rh/temps-absences/releves", {
       method: "POST",
       body: JSON.stringify(payload),
+    }),
+  validateReleveTemps: (id: string, statutValidation: "VALIDE_MANAGER" | "VALIDE_RH" | "REJETE") =>
+    authorizedFetch<RhReleveTemps>(`/rh/temps-absences/releves/${id}/valider`, {
+      method: "PATCH",
+      body: JSON.stringify({ statutValidation }),
     }),
   batchSaveRelevesTemps: (payload: { releves: any[] }) =>
     authorizedFetch<any>("/rh/temps-absences/releves/batch", {
@@ -485,6 +546,20 @@ export const rhApi = {
       method: "POST",
       body: JSON.stringify(payload),
     }),
+  createRemunerationExceptionnelle: (cycleId: string, payload: any) =>
+    authorizedFetch<any>(`/rh/paie/cycles/${cycleId}/remunerations-exceptionnelles`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  listNotesFraisCycle: async (cycleId: string) => {
+    const res = await authorizedFetch<any>(`/rh/paie/cycles/${cycleId}/notes-frais`);
+    return normalizeArray<RhNoteFraisPaieItem>(res);
+  },
+  integrerNotesFraisCycle: (cycleId: string) =>
+    authorizedFetch<{ count: number; totalMontant: number; elements: any[] }>(
+      `/rh/paie/cycles/${cycleId}/notes-frais/integrer`,
+      { method: "POST" },
+    ),
 
   // ---------------- BULLETINS DE PAIE ----------------
   listBulletins: async (params?: { cyclePaieId?: string; employeId?: string; annee?: number }) => {
@@ -543,4 +618,54 @@ export const rhApi = {
     });
     return normalizeArray<RhDeclarationSocialeFiscale>(res);
   },
+
+  // ---------------- AUDIT RH ----------------
+  listAuditLogs: async (params?: { entiteNom?: string; actionAudit?: string; limit?: number }) => {
+    const query = new URLSearchParams();
+    if (params?.entiteNom) query.append("entiteNom", params.entiteNom);
+    if (params?.actionAudit) query.append("actionAudit", params.actionAudit);
+    if (params?.limit) query.append("limit", String(params.limit));
+    const qs = query.toString() ? `?${query.toString()}` : "";
+    const res = await authorizedFetch<any>(`/rh/audit${qs}`);
+    return normalizeArray<any>(res);
+  },
+
+  // ---------------- IMPORT / EXPORT RH ----------------
+  simulateImportEmployesBatch: (rows: any[]) =>
+    authorizedFetch<RhSimulateImportResult>("/rh/employes/import-batch/simulate", {
+      method: "POST",
+      body: JSON.stringify({ rows }),
+    }),
+  importEmployesBatch: (rows: any[], nomFichier?: string, connecteurId?: string) =>
+    authorizedFetch<RhJobImportExport>("/rh/employes/import-batch", {
+      method: "POST",
+      body: JSON.stringify({ rows, nomFichier, connecteurId }),
+    }),
+  logExportJob: (payload: { entiteCible: string; nomFichier: string; nombreLignes: number }) =>
+    authorizedFetch<RhJobImportExport>("/rh/employes/export-log", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  listImportExportJobs: async () => {
+    const res = await authorizedFetch<any>("/rh/employes/jobs/import-export");
+    return normalizeArray<RhJobImportExport>(res);
+  },
+  listConnecteurs: async () => {
+    const res = await authorizedFetch<any>("/rh/employes/connecteurs");
+    return normalizeArray<RhConnecteurEchange>(res);
+  },
+  saveConnecteur: (payload: {
+    code: string;
+    libelle: string;
+    typeConnecteur?: "CSV" | "XLSX" | "JSON" | "XML" | "DSN_LOCAL" | "API_REST" | "NOTES_FRAIS";
+    mappings: Array<{ champExterne: string; tableCible?: string; colonneCible: string; estObligatoire?: boolean }>;
+  }) =>
+    authorizedFetch<RhConnecteurEchange>("/rh/employes/connecteurs", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  deleteConnecteur: (id: string) =>
+    authorizedFetch<any>(`/rh/employes/connecteurs/${id}`, {
+      method: "DELETE",
+    }),
 };

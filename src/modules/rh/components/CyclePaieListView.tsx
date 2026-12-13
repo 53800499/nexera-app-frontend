@@ -7,11 +7,13 @@ import type { RhCyclePaie, RhEtablissement } from "../types/rh.types";
 import { Modal } from "@/components/ui/modal";
 import { useActionFeedback, useToast, ErrorState, LoadingBlock, Spinner } from "@/shared/components/feedback";
 import { PlusIcon, CalenderIcon } from "@/icons";
+import { useRhAccess } from "../hooks/useRhAccess";
 import { getPayrollCycleStatusBadge } from "../utils/rhFormatters";
 import { Select2 } from "@/components/ui/Select2";
 
 export const CyclePaieListView: React.FC = () => {
   const { runAction } = useActionFeedback();
+  const { canCalculatePayroll } = useRhAccess();
   const toast = useToast();
   const [cycles, setCycles] = useState<RhCyclePaie[]>([]);
   const [etablissements, setEtablissements] = useState<RhEtablissement[]>([]);
@@ -120,13 +122,15 @@ export const CyclePaieListView: React.FC = () => {
             Calcul de la paie en 1-clic, saisie des variables et génération des bulletins
           </p>
         </div>
-        <button
-          onClick={() => setIsOpenModalOpen(true)}
-          className="inline-flex items-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white shadow-theme-xs hover:bg-brand-600 focus:outline-hidden transition-all active:scale-[0.98] justify-center"
-        >
-          <PlusIcon className="h-4 w-4 shrink-0 stroke-2" />
-          <span>Ouvrir un Nouveau Cycle</span>
-        </button>
+        {canCalculatePayroll && (
+          <button
+            onClick={() => setIsOpenModalOpen(true)}
+            className="inline-flex items-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white shadow-theme-xs hover:bg-brand-600 focus:outline-hidden transition-all active:scale-[0.98] justify-center"
+          >
+            <PlusIcon className="h-4 w-4 shrink-0 stroke-2" />
+            <span>Ouvrir un Nouveau Cycle</span>
+          </button>
+        )}
       </div>
 
       {/* Barre de filtres */}

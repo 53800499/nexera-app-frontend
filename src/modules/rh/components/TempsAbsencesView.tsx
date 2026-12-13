@@ -1,9 +1,11 @@
 "use client";
 
 import { RefreshCw } from "lucide-react";
-import React, { useEffect, useState, useMemo } from "react";
+import React, { useEffect, useState, useMemo, useRef } from "react";
+import * as XLSX from "xlsx";
 import { rhApi } from "../services/rhApi.service";
-import type { RhAbsence, RhEmploye, RhReleveTemps, RhSoldeConge } from "../types/rh.types";
+import { useRhAccess } from "../hooks/useRhAccess";
+import type { RhAbsence, RhEmploye, RhEtablissement, RhPlanningHoraire, RhReleveTemps, RhSoldeConge } from "../types/rh.types";
 import { Modal } from "@/components/ui/modal";
 import { LoadingBlock, Spinner, useActionFeedback, useToast } from "@/shared/components/feedback";
 import { TimeIcon, CalenderIcon, PieChartIcon, PlusIcon, CheckCircleIcon, CloseIcon, PencilIcon } from "@/icons";
@@ -14,8 +16,12 @@ import { Select2 } from "@/components/ui/Select2";
 export const TempsAbsencesView: React.FC = () => {
   const { runAction } = useActionFeedback();
   const toast = useToast();
-  const [activeTab, setActiveTab] = useState<"releves" | "absences" | "soldes">("releves");
+  const { canManageTimesheets, canRequestLeaves, canValidateLeaves } = useRhAccess();
+  const timesheetImportRef = useRef<HTMLInputElement>(null);
+  const [activeTab, setActiveTab] = useState<"releves" | "absences" | "soldes" | "plannings">("releves");
   const [employes, setEmployes] = useState<RhEmploye[]>([]);
+  const [etablissements, setEtablissements] = useState<RhEtablissement[]>([]);
+  const [plannings, setPlannings] = useState<RhPlanningHoraire[]>([]);
   const [releves, setReleves] = useState<RhReleveTemps[]>([]);
   const [absences, setAbsences] = useState<RhAbsence[]>([]);
   const [soldes, setSoldes] = useState<RhSoldeConge[]>([]);
@@ -33,11 +39,32 @@ export const TempsAbsencesView: React.FC = () => {
   // Modals
   const [isReleveModalOpen, setIsReleveModalOpen] = useState(false);
   const [isAbsenceModalOpen, setIsAbsenceModalOpen] = useState(false);
+  const [isPlanningModalOpen, setIsPlanningModalOpen] = useState(false);
+  const [editingPlanningId, setEditingPlanningId] = useState<string | null>(null);
+  const [isAssignModalOpen, setIsAssignModalOpen] = useState(false);
+  const [planningToAssign, setPlanningToAssign] = useState<RhPlanningHoraire | null>(null);
+  const [assignForm, setAssignForm] = useState({
+    employeIds: [] as string[],
+    dateDebut: new Date().toISOString().split("T")[0],
+    dateFin: "",
+  });
+
+  // Form planning horaire
+  const [planningForm, setPlanningForm] = useState({
+    etablissementId: "",
+    code: "",
+    libelle: "",
+    typeAmenagement: "HEBDOMADAIRE_STANDARD" as "HEBDOMADAIRE_STANDARD" | "CYCLIQUE" | "ROULEMENT" | "FORFAIT_JOURS" | "FORFAIT_HEURES",
+    heuresHebdomadairesStandard: 40,
+  });
 
   // Form relevé
   const [releveForm, setReleveForm] = useState({
     employeId: "",
     dateJour: new Date().toISOString().split("T")[0],
+    heureArriveeReelle: "08:00",
+    heureDepartReelle: "17:00",
+    pauseMinutes: 60,
     heuresNormales: 8,
     heuresSup15: 0,
     heuresSup50: 0,
@@ -61,12 +88,19 @@ export const TempsAbsencesView: React.FC = () => {
     try {
       setLoading(true);
       setError(null);
-      const [empResSettled, absTypesSettled] = await Promise.allSettled([
+      const [empResSettled, absTypesSettled, etabResSettled] = await Promise.allSettled([
         rhApi.listEmployes(),
         rhApi.listTypesAbsence().catch(() => rhApi.listAbsenceTypes("BJ")),
+        rhApi.listEtablissements().catch(() => []),
       ]);
       const empRes = empResSettled.status === "fulfilled" ? empResSettled.value : [];
       const absTypes = absTypesSettled.status === "fulfilled" ? absTypesSettled.value : [];
+      const etabRes = etabResSettled.status === "fulfilled" ? etabResSettled.value : [];
+      const safeEtabs = Array.isArray(etabRes) ? etabRes : ((etabRes as any)?.data || []);
+      setEtablissements(safeEtabs);
+      if (safeEtabs.length > 0) {
+        setPlanningForm((prev) => ({ ...prev, etablissementId: prev.etablissementId || safeEtabs[0].id }));
+      }
 
       if (empResSettled.status === "rejected") {
         const msg = empResSettled.reason?.message || "Serveur ou réseau indisponible";
@@ -100,6 +134,9 @@ export const TempsAbsencesView: React.FC = () => {
       } else if (activeTab === "soldes") {
         const sldRes = await rhApi.listSoldesConges(selectedAnnee).catch(() => []);
         setSoldes(Array.isArray(sldRes) ? sldRes : ((sldRes as any)?.data || []));
+      } else if (activeTab === "plannings") {
+        const planRes = await rhApi.listPlannings().catch(() => []);
+        setPlannings(Array.isArray(planRes) ? planRes : ((planRes as any)?.data || []));
       }
     } catch (err: any) {
       console.warn("Erreur chargement données temps/absences:", err?.message || err);
@@ -116,7 +153,7 @@ export const TempsAbsencesView: React.FC = () => {
 
   useEffect(() => {
     loadData();
-  }, [activeTab, isReleveModalOpen, isAbsenceModalOpen, selectedAnnee]);
+  }, [activeTab, isReleveModalOpen, isAbsenceModalOpen, isPlanningModalOpen, selectedAnnee]);
 
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -204,6 +241,210 @@ export const TempsAbsencesView: React.FC = () => {
     });
   };
 
+  const handleValidateReleve = async (id: string, statutValidation: "VALIDE_RH" | "REJETE") => {
+    await runAction({
+      confirm: {
+        title: statutValidation === "VALIDE_RH" ? "Valider ce relevé d'heures ?" : "Rejeter ce relevé d'heures ?",
+        message: statutValidation === "VALIDE_RH"
+          ? "Les heures normales et supplémentaires seront intégrées dans le prochain calcul de paie."
+          : "Ce relevé sera marqué comme rejeté et exclu du calcul de paie.",
+        confirmLabel: statutValidation === "VALIDE_RH" ? "Valider le relevé" : "Rejeter",
+        variant: statutValidation === "VALIDE_RH" ? "default" : "danger",
+      },
+      loadingMessage: statutValidation === "VALIDE_RH" ? "Validation du relevé..." : "Rejet du relevé...",
+      success: {
+        title: statutValidation === "VALIDE_RH" ? "Relevé validé" : "Relevé rejeté",
+        message: "Le statut du relevé d'heures a été mis à jour.",
+      },
+      error: {
+        title: "Erreur de traitement",
+        message: "Impossible de modifier le statut du relevé.",
+      },
+      action: async () => {
+        await rhApi.validateReleveTemps(id, statutValidation);
+        await loadData();
+      },
+    });
+  };
+
+  const handleOpenEditPlanning = (p: RhPlanningHoraire) => {
+    setEditingPlanningId(p.id);
+    setPlanningForm({
+      etablissementId: p.etablissementId,
+      code: p.code,
+      libelle: p.libelle,
+      typeAmenagement: p.typeAmenagement,
+      heuresHebdomadairesStandard: p.heuresHebdomadairesStandard,
+    });
+    setIsPlanningModalOpen(true);
+  };
+
+  const handleTogglePlanningActif = async (p: RhPlanningHoraire) => {
+    await runAction({
+      confirm: {
+        title: p.actif ? `Désactiver ${p.libelle} ?` : `Réactiver ${p.libelle} ?`,
+        message: p.actif
+          ? "Ce planning ne pourra plus recevoir de nouvelles affectations tant qu'il reste inactif."
+          : "Ce planning redeviendra actif pour l'établissement.",
+        confirmLabel: p.actif ? "Désactiver" : "Activer",
+        variant: p.actif ? "warning" : "default",
+      },
+      loadingMessage: "Mise à jour du planning...",
+      success: {
+        title: p.actif ? "Planning désactivé" : "Planning activé",
+        message: `Le planning ${p.code} a été mis à jour.`,
+      },
+      error: {
+        title: "Erreur",
+        message: "Impossible de modifier le statut du planning.",
+      },
+      action: async () => {
+        await rhApi.updatePlanning(p.id, { actif: !p.actif });
+        await loadData();
+      },
+    });
+  };
+
+  const handleOpenAssignPlanning = (p: RhPlanningHoraire) => {
+    setPlanningToAssign(p);
+    setAssignForm({
+      employeIds: (p.affectationsHoraires || []).map((a) => a.employeId),
+      dateDebut: new Date().toISOString().split("T")[0],
+      dateFin: "",
+    });
+    setIsAssignModalOpen(true);
+  };
+
+  const handleAssignPlanning = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!planningToAssign || assignForm.employeIds.length === 0) {
+      toast.warning("Sélection requise", "Sélectionnez au moins un salarié à affecter.");
+      return;
+    }
+    setIsSubmitting(true);
+    try {
+      await runAction({
+        loadingMessage: `Affectation de ${assignForm.employeIds.length} salarié(s)...`,
+        success: {
+          title: "Salariés affectés",
+          message: `Le planning ${planningToAssign.code} a été affecté avec succès.`,
+        },
+        error: {
+          title: "Erreur d'affectation",
+          message: "Impossible d'affecter ce planning horaire.",
+        },
+        action: async () => {
+          await rhApi.assignPlanning(planningToAssign.id, {
+            employeIds: assignForm.employeIds,
+            dateDebut: assignForm.dateDebut,
+            dateFin: assignForm.dateFin || undefined,
+          });
+          setIsAssignModalOpen(false);
+          setPlanningToAssign(null);
+          await loadData();
+        },
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleSavePlanning = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!planningForm.etablissementId || !planningForm.code.trim() || !planningForm.libelle.trim()) {
+      toast.warning("Champs requis", "Veuillez renseigner l'établissement, le code et le libellé du planning.");
+      return;
+    }
+    setIsSubmitting(true);
+    try {
+      await runAction({
+        loadingMessage: editingPlanningId
+          ? "Mise à jour du planning horaire..."
+          : "Enregistrement du planning horaire...",
+        success: {
+          title: editingPlanningId ? "Planning modifié" : "Planning enregistré",
+          message: editingPlanningId
+            ? "Le planning horaire a été mis à jour."
+            : "Le planning horaire a été créé avec succès.",
+        },
+        error: {
+          title: "Erreur d'enregistrement",
+          message: "Impossible d'enregistrer le planning horaire.",
+        },
+        action: async () => {
+          if (editingPlanningId) {
+            await rhApi.updatePlanning(editingPlanningId, {
+              code: planningForm.code,
+              libelle: planningForm.libelle,
+              typeAmenagement: planningForm.typeAmenagement,
+              heuresHebdomadairesStandard: planningForm.heuresHebdomadairesStandard,
+            });
+          } else {
+            await rhApi.createPlanning(planningForm);
+          }
+          setIsPlanningModalOpen(false);
+          setEditingPlanningId(null);
+          setPlanningForm((prev) => ({ ...prev, code: "", libelle: "" }));
+          await loadData();
+        },
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleImportTimesheetsFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+
+    const buffer = await file.arrayBuffer();
+    const wb = XLSX.read(buffer, { type: "array" });
+    const ws = wb.Sheets[wb.SheetNames[0]];
+    const rawRows = XLSX.utils.sheet_to_json<Record<string, any>>(ws);
+
+    const byMatricule = new Map(
+      safeEmployes.map((emp) => [String(emp.matricule || "").trim().toUpperCase(), emp.id]),
+    );
+    const relevesPayload = rawRows
+      .map((r) => {
+        const mat = String(r.Matricule || r.matricule || "").trim().toUpperCase();
+        const empId = r.employeId || byMatricule.get(mat);
+        if (!empId) return null;
+        return {
+          employeId: empId,
+          dateJour: String(r.Date || r.dateJour || new Date().toISOString().split("T")[0]),
+          heuresNormales: Number(r.HeuresNormales ?? r.heuresNormales ?? 8),
+          heuresSup15: Number(r.HS15 ?? r.heuresSup15 ?? 0),
+          heuresSup50: Number(r.HS50 ?? r.heuresSup50 ?? 0),
+          heuresSupNuit: Number(r.HSNuit ?? r.heuresSupNuit ?? 0),
+          heuresSupDimancheFerie: Number(r.HSFerie ?? r.heuresSupDimancheFerie ?? 0),
+        };
+      })
+      .filter(Boolean);
+
+    if (relevesPayload.length === 0) {
+      toast.warning("Aucune ligne valide", "Vérifiez la colonne Matricule (ou employeId) dans votre fichier.");
+      return;
+    }
+
+    await runAction({
+      loadingMessage: `Importation de ${relevesPayload.length} relevé(s) d'heures...`,
+      success: {
+        title: "Pointages importés",
+        message: `${relevesPayload.length} relevé(s) enregistrés avec succès.`,
+      },
+      error: {
+        title: "Erreur d'importation",
+        message: "Impossible d'importer le lot de pointages.",
+      },
+      action: async () => {
+        await rhApi.batchSaveRelevesTemps({ releves: relevesPayload as any[] });
+        await loadData();
+      },
+    });
+  };
+
   const safeEmployes = Array.isArray(employes) ? employes : [];
   const safeReleves = Array.isArray(releves) ? releves : [];
   const safeAbsences = Array.isArray(absences) ? absences : [];
@@ -272,21 +513,59 @@ export const TempsAbsencesView: React.FC = () => {
             Pointages quotidiens, majorations d'heures sup (15%, 50%, Nuit, Férié) et compteurs de congés
           </p>
         </div>
-        <div className="flex gap-3">
-          <button
-            onClick={() => setIsReleveModalOpen(true)}
-            className="inline-flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 transition-colors justify-center shadow-theme-xs"
-          >
-            <TimeIcon className="h-5 w-5 shrink-0" />
-            <span>Saisir Relevé d'Heures</span>
-          </button>
-          <button
-            onClick={() => setIsAbsenceModalOpen(true)}
-            className="inline-flex items-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white shadow-theme-xs hover:bg-brand-600 transition-colors justify-center"
-          >
-            <CalenderIcon className="h-5 w-5 shrink-0" />
-            <span>Poser un Congé</span>
-          </button>
+        <div className="flex flex-wrap gap-3">
+          {canManageTimesheets && (
+            <>
+              <input
+                ref={timesheetImportRef}
+                type="file"
+                accept=".xlsx,.xls,.csv"
+                className="hidden"
+                onChange={handleImportTimesheetsFile}
+              />
+              <button
+                type="button"
+                onClick={() => timesheetImportRef.current?.click()}
+                className="inline-flex items-center gap-2 rounded-lg border border-brand-200 bg-brand-50/70 px-4 py-2.5 text-sm font-medium text-brand-700 hover:bg-brand-100 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-300 transition-colors justify-center shadow-theme-xs"
+              >
+                <PlusIcon className="h-4 w-4 shrink-0" />
+                <span>Importer Pointages</span>
+              </button>
+              <button
+                onClick={() => {
+                  setEditingPlanningId(null);
+                  setPlanningForm((prev) => ({
+                    ...prev,
+                    code: "",
+                    libelle: "",
+                    heuresHebdomadairesStandard: 40,
+                    typeAmenagement: "HEBDOMADAIRE_STANDARD",
+                  }));
+                  setIsPlanningModalOpen(true);
+                }}
+                className="inline-flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 transition-colors justify-center shadow-theme-xs"
+              >
+                <PlusIcon className="h-4 w-4 shrink-0" />
+                <span>Nouveau Planning</span>
+              </button>
+              <button
+                onClick={() => setIsReleveModalOpen(true)}
+                className="inline-flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 transition-colors justify-center shadow-theme-xs"
+              >
+                <TimeIcon className="h-5 w-5 shrink-0" />
+                <span>Saisir Relevé d&apos;Heures</span>
+              </button>
+            </>
+          )}
+          {(canRequestLeaves || canValidateLeaves) && (
+            <button
+              onClick={() => setIsAbsenceModalOpen(true)}
+              className="inline-flex items-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white shadow-theme-xs hover:bg-brand-600 transition-colors justify-center"
+            >
+              <CalenderIcon className="h-5 w-5 shrink-0" />
+              <span>Poser un Congé</span>
+            </button>
+          )}
         </div>
       </div>
 
@@ -303,11 +582,12 @@ export const TempsAbsencesView: React.FC = () => {
       )}
 
       {/* Onglets */}
-      <div className="flex border-b border-gray-200 dark:border-gray-800">
+      <div className="flex flex-wrap border-b border-gray-200 dark:border-gray-800">
         {[
           { id: "releves", label: "Relevés d'Heures & Heures Sup" },
           { id: "absences", label: "Demandes de Congés & Absences" },
           { id: "soldes", label: `Compteurs Soldes de Congés (${selectedAnnee})` },
+          { id: "plannings", label: `Plannings Horaires (${plannings.length})` },
         ].map((tab) => (
           <button
             key={tab.id}
@@ -336,18 +616,19 @@ export const TempsAbsencesView: React.FC = () => {
                   <th className="px-6 py-4">HS 50 %</th>
                   <th className="px-6 py-4">HS Nuit / Férié</th>
                   <th className="px-6 py-4">Statut</th>
+                  <th className="px-6 py-4 text-right whitespace-nowrap">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
                 {loading ? (
                   <tr>
-                    <td colSpan={7} className="py-6 text-center text-gray-500">
+                    <td colSpan={8} className="py-6 text-center text-gray-500">
                       <LoadingBlock bare size="md" label="Chargement en cours" />
                     </td>
                   </tr>
                 ) : safeReleves.length === 0 ? (
                   <tr>
-                    <td colSpan={7} className="py-12 text-center text-gray-500">
+                    <td colSpan={8} className="py-12 text-center text-gray-500">
                       <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-gray-100 dark:bg-gray-800">
                         <TimeIcon className="h-6 w-6 shrink-0 text-gray-400" />
                       </div>
@@ -386,6 +667,30 @@ export const TempsAbsencesView: React.FC = () => {
                             </span>
                           );
                         })()}
+                      </td>
+                      <td className="px-6 py-4 text-right whitespace-nowrap">
+                        {r.statutValidation === "SAISI" || r.statutValidation === "VALIDE_MANAGER" ? (
+                          <div className="inline-flex items-center justify-end gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => handleValidateReleve(r.id, "VALIDE_RH")}
+                              className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50/70 px-3 py-1.5 text-xs font-medium text-emerald-700 hover:bg-emerald-100 disabled:opacity-50 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300 dark:hover:bg-emerald-500/20 transition shadow-theme-xs whitespace-nowrap"
+                            >
+                              <CheckCircleIcon className="h-3.5 w-3.5 shrink-0" />
+                              <span>Valider</span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleValidateReleve(r.id, "REJETE")}
+                              className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50/70 px-3 py-1.5 text-xs font-medium text-rose-700 hover:bg-rose-100 disabled:opacity-50 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300 dark:hover:bg-rose-500/20 transition shadow-theme-xs whitespace-nowrap"
+                            >
+                              <CloseIcon className="h-3.5 w-3.5 shrink-0" />
+                              <span>Rejeter</span>
+                            </button>
+                          </div>
+                        ) : (
+                          <span className="text-xs text-gray-400">Traité</span>
+                        )}
                       </td>
                     </tr>
                   ))
@@ -765,6 +1070,34 @@ export const TempsAbsencesView: React.FC = () => {
                 className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 font-mono font-semibold"
               />
             </div>
+            <div>
+              <label className="block font-medium mb-1 text-gray-700 dark:text-gray-300">HS Dimanche / Férié</label>
+              <input
+                type="number"
+                min={0}
+                value={releveForm.heuresSupDimancheFerie}
+                onChange={(e) => setReleveForm({ ...releveForm, heuresSupDimancheFerie: parseFloat(e.target.value) || 0 })}
+                className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 font-mono font-semibold"
+              />
+            </div>
+            <div>
+              <label className="block font-medium mb-1 text-gray-700 dark:text-gray-300">Arrivée réelle</label>
+              <input
+                type="time"
+                value={releveForm.heureArriveeReelle}
+                onChange={(e) => setReleveForm({ ...releveForm, heureArriveeReelle: e.target.value })}
+                className="w-full h-11 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm dark:border-gray-700 dark:bg-gray-900 dark:text-white"
+              />
+            </div>
+            <div>
+              <label className="block font-medium mb-1 text-gray-700 dark:text-gray-300">Départ réel</label>
+              <input
+                type="time"
+                value={releveForm.heureDepartReelle}
+                onChange={(e) => setReleveForm({ ...releveForm, heureDepartReelle: e.target.value })}
+                className="w-full h-11 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm dark:border-gray-700 dark:bg-gray-900 dark:text-white"
+              />
+            </div>
           </div>
           <div className="flex justify-end gap-3 pt-4 border-t dark:border-gray-800">
             <button
@@ -910,6 +1243,322 @@ export const TempsAbsencesView: React.FC = () => {
           loadData();
         }}
       />
+
+      {activeTab === "plannings" && (
+        <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-xs dark:border-gray-800 dark:bg-gray-900">
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm text-gray-500 dark:text-gray-400">
+              <thead className="border-b border-gray-100 bg-gray-50/75 text-xs font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-800 dark:bg-gray-800/50 dark:text-gray-400">
+                <tr>
+                  <th className="px-6 py-4">Code</th>
+                  <th className="px-6 py-4">Libellé du Planning</th>
+                  <th className="px-6 py-4">Établissement</th>
+                  <th className="px-6 py-4">Type d&apos;Aménagement</th>
+                  <th className="px-6 py-4 text-right">Heures / Semaine</th>
+                  <th className="px-6 py-4 text-center">Affectations</th>
+                  <th className="px-6 py-4">Statut</th>
+                  {canManageTimesheets && (
+                    <th className="px-6 py-4 text-right whitespace-nowrap">Actions</th>
+                  )}
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
+                {loading ? (
+                  <tr>
+                    <td colSpan={canManageTimesheets ? 8 : 7} className="py-6 text-center text-gray-500">
+                      <LoadingBlock bare size="md" label="Chargement en cours" />
+                    </td>
+                  </tr>
+                ) : plannings.length === 0 ? (
+                  <tr>
+                    <td colSpan={canManageTimesheets ? 8 : 7} className="py-12 text-center text-gray-500">
+                      <p className="font-semibold text-gray-700 dark:text-gray-300">Aucun planning horaire configuré</p>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setEditingPlanningId(null);
+                          setIsPlanningModalOpen(true);
+                        }}
+                        className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-brand-500 px-3.5 py-1.5 text-xs font-medium text-white hover:bg-brand-600 shadow-theme-xs justify-center transition"
+                      >
+                        <PlusIcon className="h-3.5 w-3.5 shrink-0" />
+                        <span>Créer un Planning</span>
+                      </button>
+                    </td>
+                  </tr>
+                ) : (
+                  plannings.map((p) => (
+                    <tr key={p.id} className="hover:bg-gray-50/70 dark:hover:bg-gray-800/50 transition-colors">
+                      <td className="px-6 py-4 font-mono font-bold text-gray-900 dark:text-white">{p.code}</td>
+                      <td className="px-6 py-4 font-medium text-gray-800 dark:text-gray-200">{p.libelle}</td>
+                      <td className="px-6 py-4 text-xs">{p.etablissement?.raisonSociale || "-"}</td>
+                      <td className="px-6 py-4 text-xs">{p.typeAmenagement}</td>
+                      <td className="px-6 py-4 text-right font-mono font-semibold">{p.heuresHebdomadairesStandard} h</td>
+                      <td className="px-6 py-4 text-center font-mono">
+                        <span>{p._count?.affectationsHoraires ?? 0}</span>
+                        {p.affectationsHoraires && p.affectationsHoraires.length > 0 && (
+                          <div className="text-[11px] font-sans text-gray-400 truncate max-w-[140px] mx-auto">
+                            {p.affectationsHoraires
+                              .map((a) => `${a.employe?.nom || ""}`.trim())
+                              .filter(Boolean)
+                              .slice(0, 2)
+                              .join(", ")}
+                          </div>
+                        )}
+                      </td>
+                      <td className="px-6 py-4">
+                        <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${p.actif ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300" : "bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400"}`}>
+                          {p.actif ? "Actif" : "Inactif"}
+                        </span>
+                      </td>
+                      {canManageTimesheets && (
+                        <td className="px-6 py-4 text-right whitespace-nowrap">
+                          <div className="inline-flex items-center justify-end gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => handleOpenAssignPlanning(p)}
+                              className="inline-flex items-center gap-1 rounded-lg border border-brand-200 bg-brand-50/70 px-2.5 py-1.5 text-xs font-medium text-brand-700 hover:bg-brand-100 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-300 transition shadow-theme-xs"
+                            >
+                              Affecter
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleOpenEditPlanning(p)}
+                              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-gray-300 bg-white text-gray-600 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 transition shadow-theme-xs"
+                              title="Modifier le planning"
+                            >
+                              <PencilIcon className="h-3.5 w-3.5" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleTogglePlanningActif(p)}
+                              className={`inline-flex items-center rounded-lg border px-2.5 py-1.5 text-xs font-medium transition shadow-theme-xs ${
+                                p.actif
+                                  ? "border-amber-200 bg-amber-50/70 text-amber-700 hover:bg-amber-100 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-300"
+                                  : "border-emerald-200 bg-emerald-50/70 text-emerald-700 hover:bg-emerald-100 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300"
+                              }`}
+                            >
+                              {p.actif ? "Désactiver" : "Activer"}
+                            </button>
+                          </div>
+                        </td>
+                      )}
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
+      {/* Modal Nouveau / Modifier Planning Horaire */}
+      <Modal
+        isOpen={isPlanningModalOpen}
+        onClose={() => {
+          setIsPlanningModalOpen(false);
+          setEditingPlanningId(null);
+        }}
+        className="max-w-lg p-6"
+      >
+        <form onSubmit={handleSavePlanning} className="space-y-4">
+          <div className="border-b border-gray-100 pb-3 dark:border-gray-800">
+            <h2 className="text-lg font-bold text-gray-900 dark:text-white">
+              {editingPlanningId ? "Modifier le Planning Horaire" : "Nouveau Planning Horaire"}
+            </h2>
+            <p className="text-xs text-gray-500">Définition des horaires collectifs de référence par établissement</p>
+          </div>
+          <div>
+            <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Établissement *</label>
+            <Select2
+              required
+              value={planningForm.etablissementId}
+              onChange={(e) => setPlanningForm({ ...planningForm, etablissementId: e.target.value })}
+              className="w-full rounded-xl border border-gray-300 p-2.5 text-sm dark:bg-gray-800 dark:border-gray-700 dark:text-white"
+            >
+              <option value="">-- Sélectionner un établissement --</option>
+              {etablissements.map((et) => (
+                <option key={et.id} value={et.id}>{et.code} - {et.raisonSociale}</option>
+              ))}
+            </Select2>
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Code *</label>
+              <input
+                type="text"
+                required
+                placeholder="Ex: HOR-40H-STD"
+                value={planningForm.code}
+                onChange={(e) => setPlanningForm({ ...planningForm, code: e.target.value })}
+                className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 font-mono"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Heures / semaine *</label>
+              <input
+                type="number"
+                min={1}
+                max={80}
+                required
+                value={planningForm.heuresHebdomadairesStandard}
+                onChange={(e) => setPlanningForm({ ...planningForm, heuresHebdomadairesStandard: parseFloat(e.target.value) || 40 })}
+                className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 font-mono"
+              />
+            </div>
+          </div>
+          <div>
+            <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Libellé *</label>
+            <input
+              type="text"
+              required
+              placeholder="Ex: Horaire Standard 40h (Lun-Ven)"
+              value={planningForm.libelle}
+              onChange={(e) => setPlanningForm({ ...planningForm, libelle: e.target.value })}
+              className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Type d&apos;aménagement</label>
+            <Select2
+              value={planningForm.typeAmenagement}
+              onChange={(e) => setPlanningForm({ ...planningForm, typeAmenagement: e.target.value as any })}
+              className="w-full rounded-xl border border-gray-300 p-2.5 text-sm dark:bg-gray-800 dark:border-gray-700 dark:text-white"
+            >
+              <option value="HEBDOMADAIRE_STANDARD">Hebdomadaire standard</option>
+              <option value="CYCLIQUE">Cyclique</option>
+              <option value="ROULEMENT">Par roulement</option>
+              <option value="FORFAIT_JOURS">Forfait jours</option>
+              <option value="FORFAIT_HEURES">Forfait heures</option>
+            </Select2>
+          </div>
+          <div className="flex justify-end gap-3 pt-4 border-t dark:border-gray-800">
+            <button
+              type="button"
+              disabled={isSubmitting}
+              onClick={() => setIsPlanningModalOpen(false)}
+              className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800 transition-colors shadow-theme-xs"
+            >
+              Annuler
+            </button>
+            <button
+              type="submit"
+              disabled={isSubmitting}
+              className="inline-flex items-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-600 shadow-theme-xs disabled:opacity-50 transition-all active:scale-[0.98] justify-center"
+            >
+              {isSubmitting && <Spinner size="xs" variant="white" />}
+              <span>
+                {isSubmitting
+                  ? "Enregistrement..."
+                  : editingPlanningId
+                  ? "Enregistrer les modifications"
+                  : "Créer le Planning"}
+              </span>
+            </button>
+          </div>
+        </form>
+      </Modal>
+
+      {/* Modal Affectation Planning Horaire aux Salariés */}
+      <Modal
+        isOpen={isAssignModalOpen}
+        onClose={() => {
+          setIsAssignModalOpen(false);
+          setPlanningToAssign(null);
+        }}
+        className="max-w-lg p-6"
+      >
+        <form onSubmit={handleAssignPlanning} className="space-y-4">
+          <div className="border-b border-gray-100 pb-3 dark:border-gray-800">
+            <h2 className="text-lg font-bold text-gray-900 dark:text-white">
+              Affecter le planning {planningToAssign?.code}
+            </h2>
+            <p className="text-xs text-gray-500">
+              {planningToAssign?.libelle} ({planningToAssign?.heuresHebdomadairesStandard} h/sem)
+            </p>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">
+                Date d&apos;effet *
+              </label>
+              <input
+                type="date"
+                required
+                value={assignForm.dateDebut}
+                onChange={(e) => setAssignForm({ ...assignForm, dateDebut: e.target.value })}
+                className="w-full h-10 rounded-lg border border-gray-300 bg-white px-3 text-xs dark:border-gray-700 dark:bg-gray-900 dark:text-white"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">
+                Date de fin (optionnel)
+              </label>
+              <input
+                type="date"
+                value={assignForm.dateFin}
+                onChange={(e) => setAssignForm({ ...assignForm, dateFin: e.target.value })}
+                className="w-full h-10 rounded-lg border border-gray-300 bg-white px-3 text-xs dark:border-gray-700 dark:bg-gray-900 dark:text-white"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5">
+              Salariés concernés ({assignForm.employeIds.length} sélectionné(s))
+            </label>
+            <div className="max-h-56 overflow-y-auto divide-y divide-gray-100 rounded-xl border border-gray-200 dark:divide-gray-800 dark:border-gray-800">
+              {safeEmployes.map((emp) => {
+                const checked = assignForm.employeIds.includes(emp.id);
+                return (
+                  <label
+                    key={emp.id}
+                    className="flex items-center gap-3 px-3 py-2 text-xs cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-800/50"
+                  >
+                    <input
+                      type="checkbox"
+                      checked={checked}
+                      onChange={(e) => {
+                        setAssignForm((prev) => ({
+                          ...prev,
+                          employeIds: e.target.checked
+                            ? [...prev.employeIds, emp.id]
+                            : prev.employeIds.filter((id) => id !== emp.id),
+                        }));
+                      }}
+                      className="rounded border-gray-300 text-brand-500"
+                    />
+                    <span className="font-mono text-gray-500">{emp.matricule}</span>
+                    <span className="font-medium text-gray-900 dark:text-white">
+                      {emp.nom} {emp.prenoms}
+                    </span>
+                  </label>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="flex justify-end gap-3 pt-3 border-t dark:border-gray-800">
+            <button
+              type="button"
+              disabled={isSubmitting}
+              onClick={() => setIsAssignModalOpen(false)}
+              className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300"
+            >
+              Annuler
+            </button>
+            <button
+              type="submit"
+              disabled={isSubmitting}
+              className="inline-flex items-center gap-2 rounded-lg bg-brand-500 px-4 py-2 text-sm font-medium text-white hover:bg-brand-600 disabled:opacity-50"
+            >
+              {isSubmitting && <Spinner size="xs" variant="white" />}
+              <span>Affecter le planning</span>
+            </button>
+          </div>
+        </form>
+      </Modal>
     </div>
   );
 };

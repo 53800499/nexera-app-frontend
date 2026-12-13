@@ -893,6 +893,42 @@ export const EmployeDetail360Modal: React.FC<Props> = ({
               ) : (
                 <p className="text-sm text-gray-500 py-6 text-center">Aucun historique d'affectation.</p>
               )}
+
+              {/* Évolution Salariale */}
+              <div className="pt-4 border-t border-gray-100 dark:border-gray-800 space-y-3">
+                <h3 className="font-bold text-gray-900 dark:text-white text-sm">
+                  Évolution Salariale (Historique)
+                </h3>
+                {employe.historiquesSalaire && employe.historiquesSalaire.length > 0 ? (
+                  employe.historiquesSalaire.map((h) => (
+                    <div
+                      key={h.id}
+                      className="flex items-center justify-between rounded-xl border border-gray-200 p-3 text-xs dark:border-gray-800"
+                    >
+                      <div>
+                        <div className="font-semibold text-gray-900 dark:text-white">
+                          {h.motifChangement || "Révision salariale"}
+                        </div>
+                        <div className="text-gray-500">
+                          Effet le {formatDate(h.dateEffet)}
+                        </div>
+                      </div>
+                      <div className="text-right font-mono">
+                        <span className="text-gray-400 line-through mr-2">
+                          {new Intl.NumberFormat("fr-FR").format(h.ancienSalaireBase)} FCFA
+                        </span>
+                        <span className="font-bold text-emerald-600 dark:text-emerald-400">
+                          {new Intl.NumberFormat("fr-FR").format(h.nouveauSalaireBase)} FCFA
+                        </span>
+                      </div>
+                    </div>
+                  ))
+                ) : (
+                  <p className="text-xs text-gray-500 py-4 text-center">
+                    Aucun mouvement salarial enregistré.
+                  </p>
+                )}
+              </div>
             </div>
           )}
 

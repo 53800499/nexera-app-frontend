@@ -12,6 +12,8 @@ import { formatRubricType, formatRubricSens } from "../utils/rhFormatters";
 import { Modal } from "@/components/ui/modal";
 import { LoadingBlock, Spinner, useActionFeedback, useToast } from "@/shared/components/feedback";
 import { BaremesFiscauxParamView } from "./BaremesFiscauxParamView";
+import { ReferentielsRhPanel } from "./ReferentielsRhPanel";
+import { useRhAccess } from "../hooks/useRhAccess";
 import {
   EyeIcon,
   PencilIcon,
@@ -31,8 +33,9 @@ import { Select2 } from "@/components/ui/Select2";
 export const ParametresRhView: React.FC = () => {
   const { runAction } = useActionFeedback();
   const toast = useToast();
+  const { canManageRh } = useRhAccess();
   const [activeTab, setActiveTab] = useState<
-    "etablissements" | "departements" | "postes" | "baremes" | "rubriques"
+    "etablissements" | "departements" | "postes" | "baremes" | "rubriques" | "referentiels"
   >("etablissements");
 
   const [etablissements, setEtablissements] = useState<RhEtablissement[]>([]);
@@ -625,6 +628,7 @@ export const ParametresRhView: React.FC = () => {
             { id: "postes", label: "Postes & Emplois" },
             { id: "baremes", label: "Barèmes Fiscaux & Cotisations" },
             { id: "rubriques", label: "Rubriques de Paie" },
+            { id: "referentiels", label: "Jours Fériés, Absences & Conventions" },
           ].map((tab) => (
             <button
               key={tab.id}
@@ -987,18 +991,25 @@ export const ParametresRhView: React.FC = () => {
         <BaremesFiscauxParamView onRefreshParent={loadData} />
       )}
 
+      {/* 6. JOURS FÉRIÉS, TYPES D'ABSENCE & CONVENTIONS */}
+      {activeTab === "referentiels" && (
+        <ReferentielsRhPanel />
+      )}
+
       {/* 5. RUBRIQUES DE PAIE */}
       {activeTab === "rubriques" && (
         <div className="space-y-4">
-          <div className="flex justify-end">
-            <button
-              onClick={openCreateRubriqueModal}
-              className="inline-flex items-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white shadow-theme-xs hover:bg-brand-600 focus:outline-hidden transition-all active:scale-[0.98] justify-center"
-            >
-              <PlusIcon className="h-4 w-4 shrink-0 stroke-2" />
-              <span>Nouvelle Rubrique</span>
-            </button>
-          </div>
+          {canManageRh && (
+            <div className="flex justify-end">
+              <button
+                onClick={openCreateRubriqueModal}
+                className="inline-flex items-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white shadow-theme-xs hover:bg-brand-600 focus:outline-hidden transition-all active:scale-[0.98] justify-center"
+              >
+                <PlusIcon className="h-4 w-4 shrink-0 stroke-2" />
+                <span>Nouvelle Rubrique</span>
+              </button>
+            </div>
+          )}
 
           <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-xs dark:border-gray-800 dark:bg-gray-900">
             <div className="overflow-x-auto">

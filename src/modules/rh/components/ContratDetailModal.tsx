@@ -12,7 +12,7 @@ import {
   formatAmendmentType,
   formatTerminationType,
 } from "../utils/rhFormatters";
-import { ErrorState } from "@/shared/components/feedback";
+import { ErrorState, LoadingBlock } from "@/shared/components/feedback";
 import { PencilIcon, FileIcon, TimeIcon, AlertIcon, DocsIcon, CheckCircleIcon, CloseIcon } from "@/icons";
 
 interface Props {
@@ -126,12 +126,7 @@ export const ContratDetailModal: React.FC<Props> = ({
       className="max-w-4xl p-0 overflow-hidden bg-white dark:bg-gray-900 rounded-2xl"
     >
       {loading ? (
-        <div className="py-24 text-center">
-          <div className="inline-block h-8 w-8 animate-spin rounded-full border-3 border-brand-500 border-t-transparent" />
-          <p className="mt-3 text-sm text-gray-500 dark:text-gray-400">
-            Chargement du dossier contractuel...
-          </p>
-        </div>
+        <LoadingBlock bare size="md" label="Chargement en cours" className="py-20" />
       ) : error ? (
         <div className="p-8 space-y-4">
           <ErrorState

@@ -13,9 +13,11 @@ import { SimulateurIndemniteModal } from "./SimulateurIndemniteModal";
 import { EyeIcon, PencilIcon, FileIcon, TimeIcon, CalenderIcon, UserIcon, CheckCircleIcon, PlusIcon, AlertIcon } from "@/icons";
 import { formatContractStatus, formatProbationStatus, formatContractType } from "../utils/rhFormatters";
 import { ErrorState, LoadingBlock } from "@/shared/components/feedback";
+import { useRhAccess } from "../hooks/useRhAccess";
 import { Select2 } from "@/components/ui/Select2";
 
 export const ContratListView: React.FC = () => {
+  const { canManageContracts } = useRhAccess();
   const [contrats, setContrats] = useState<RhContrat[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -219,13 +221,15 @@ export const ContratListView: React.FC = () => {
             <Calculator className="h-4 w-4 shrink-0 text-gray-500" strokeWidth={2} aria-hidden="true" />
             <span>Simulateur CCGT</span>
           </button>
-          <button
-            onClick={() => setIsCreateOpen(true)}
-            className="inline-flex items-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white shadow-theme-xs hover:bg-brand-600 focus:outline-hidden transition-all active:scale-[0.98] justify-center"
-          >
-            <PlusIcon className="h-4 w-4 shrink-0" />
-            <span>Nouveau Contrat</span>
-          </button>
+          {canManageContracts && (
+            <button
+              onClick={() => setIsCreateOpen(true)}
+              className="inline-flex items-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white shadow-theme-xs hover:bg-brand-600 focus:outline-hidden transition-all active:scale-[0.98] justify-center"
+            >
+              <PlusIcon className="h-4 w-4 shrink-0" />
+              <span>Nouveau Contrat</span>
+            </button>
+          )}
         </div>
       </div>
 

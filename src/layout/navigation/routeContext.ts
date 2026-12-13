@@ -41,6 +41,17 @@ const SEGMENT_LABELS: Record<string, string> = {
   taxes: "Taux de TVA",
   devises: "Devises",
   "matricede-permissions": "Matrice permissions",
+  rh: "RH & Paie",
+  "espace-collaborateur": "Espace collaborateur",
+  employes: "Salariés",
+  contrats: "Contrats",
+  "temps-absences": "Temps & Congés",
+  paie: "Cycles de paie",
+  bulletins: "Bulletins de paie",
+  "solde-tout-compte": "Solde de tout compte",
+  declarations: "Déclarations",
+  comptabilite: "Comptabilité",
+  audit: "Journal d'audit",
 };
 
 const MODULE_ROOTS: Record<
@@ -86,6 +97,7 @@ const MODULE_ROOTS: Record<
     manageKey: "canManageUsers",
   },
   roles: { label: "Rôles", href: "/roles", manageKey: "canManageRoles" },
+  rh: { label: "RH & Paie", href: "/rh", manageKey: "canManageRh" },
 };
 
 function isDynamicSegment(segment: string): boolean {

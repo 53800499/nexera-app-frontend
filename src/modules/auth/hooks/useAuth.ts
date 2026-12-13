@@ -139,6 +139,11 @@ export function useAuth() {
       !sessionQuery.data &&
       !tokenStorage.getAccessToken()
     ) {
+      tokenStorage.clearTokens();
+      setUser(null);
+    } else if (sessionQuery.isSuccess && !sessionQuery.data) {
+      // Session locale incomplète (ex. accessToken présent sans storedUser/refreshToken) : purger pour éviter une boucle middleware
+      tokenStorage.clearTokens();
       setUser(null);
     }
 

@@ -31,6 +31,11 @@ export function useActionFeedback() {
 
   const redirectWithLoader = useCallback(
     (href: string, message = "Redirection en cours...") => {
+      const targetPathname = href.split("?")[0];
+      if (targetPathname === pathname) {
+        router.push(href);
+        return;
+      }
       const store = useActionFeedbackStore.getState();
       store.startRedirect(message, pathname);
       router.push(href);

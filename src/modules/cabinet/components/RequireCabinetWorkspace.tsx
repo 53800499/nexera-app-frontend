@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { AUTH_ROUTES } from "@/modules/auth/constants/routes";
+import { tokenStorage } from "@/modules/auth/services/tokenStorage.service";
 import { useAuthStore } from "@/modules/auth/store/authStore";
 import { WORKSPACE_TYPES } from "@/modules/auth/types/user.types";
 import { LoadingBlock } from "@/shared/components/feedback";
@@ -19,7 +20,8 @@ export function RequireCabinetWorkspace({ children }: Props) {
   useEffect(() => {
     if (!isSessionReady) return;
     if (!user) {
-      router.replace(AUTH_ROUTES.signIn);
+      tokenStorage.clearTokens();
+      window.location.replace(AUTH_ROUTES.signIn);
       return;
     }
     if (user.workspace !== WORKSPACE_TYPES.CABINET) {

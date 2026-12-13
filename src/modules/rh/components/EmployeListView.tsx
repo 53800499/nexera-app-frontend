@@ -2,19 +2,28 @@
 
 import { Search } from "lucide-react";
 import React, { useEffect, useState } from "react";
+import * as XLSX from "xlsx";
 import { rhApi } from "../services/rhApi.service";
 import type { RhEmploye } from "../types/rh.types";
 import { EmployeDetail360Modal } from "./EmployeDetail360Modal";
 import { EmployeFormModal } from "./EmployeFormModal";
 import { ContratFormModal } from "./ContratFormModal";
+import {
+  EmployeImportJobsHistoryModal,
+  EmployeImportSimulationModal,
+} from "./EmployeImportJobsModal";
 import { GroupIcon, EyeIcon, PlusIcon, PencilIcon, TrashBinIcon, DocsIcon, LockIcon } from "@/icons";
 import { useActionFeedback, ErrorState, LoadingBlock } from "@/shared/components/feedback";
 import { getEmployeeStatusBadge } from "../utils/rhFormatters";
+import { useRhAccess } from "../hooks/useRhAccess";
 import { Select2 } from "@/components/ui/Select2";
 
 export const EmployeListView: React.FC = () => {
   const { runAction } = useActionFeedback();
+  const { canManageEmployees } = useRhAccess();
   const [employes, setEmployes] = useState<RhEmploye[]>([]);
+  const [isImportModalOpen, setIsImportModalOpen] = useState(false);
+  const [isJobsModalOpen, setIsJobsModalOpen] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState("");
@@ -88,6 +97,34 @@ export const EmployeListView: React.FC = () => {
     });
   };
 
+  const handleExportExcel = () => {
+    const fileName = `salaries_nexera_${new Date().toISOString().slice(0, 10)}.xlsx`;
+    const rows = safeEmployes.map((e) => ({
+      Matricule: e.matricule,
+      Nom: e.nom,
+      Prenoms: e.prenoms,
+      Email: e.emailProfessionnel || e.emailPersonnel || "",
+      Telephone: e.telephone1 || "",
+      CNSS: e.numeroCnss || "",
+      IFU: e.numeroIfu || "",
+      Statut: e.statutEmploi,
+      DateEntree: e.dateEntreeEntreprise
+        ? new Date(e.dateEntreeEntreprise).toLocaleDateString("fr-FR")
+        : "",
+    }));
+    const ws = XLSX.utils.json_to_sheet(rows);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "Salaries");
+    XLSX.writeFile(wb, fileName);
+    rhApi
+      .logExportJob({
+        entiteCible: "rh_employe",
+        nomFichier: fileName,
+        nombreLignes: rows.length,
+      })
+      .catch(() => {});
+  };
+
   const safeEmployes = Array.isArray(employes) ? employes : [];
 
   return (
@@ -102,13 +139,43 @@ export const EmployeListView: React.FC = () => {
             Dossiers administratifs 360°, contrats, carrière et coordonnées des collaborateurs
           </p>
         </div>
-        <button
-          onClick={() => setIsCreateOpen(true)}
-          className="inline-flex items-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white shadow-theme-xs hover:bg-brand-600 focus:outline-hidden transition-all active:scale-[0.98] justify-center"
-        >
-          <PlusIcon className="h-4 w-4 shrink-0 stroke-2" />
-          <span>Nouveau Salarié</span>
-        </button>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <button
+            type="button"
+            onClick={() => setIsJobsModalOpen(true)}
+            className="inline-flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 transition shadow-theme-xs"
+          >
+            <DocsIcon className="h-4 w-4 shrink-0" />
+            <span>Historique Imports</span>
+          </button>
+          <button
+            type="button"
+            onClick={handleExportExcel}
+            className="inline-flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 transition shadow-theme-xs"
+          >
+            <DocsIcon className="h-4 w-4 shrink-0" />
+            <span>Exporter Excel</span>
+          </button>
+          {canManageEmployees && (
+            <>
+              <button
+                type="button"
+                onClick={() => setIsImportModalOpen(true)}
+                className="inline-flex items-center gap-2 rounded-lg border border-brand-200 bg-brand-50/70 px-3.5 py-2.5 text-sm font-medium text-brand-700 hover:bg-brand-100 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-300 transition shadow-theme-xs"
+              >
+                <PlusIcon className="h-4 w-4 shrink-0" />
+                <span>Importer Excel/CSV</span>
+              </button>
+              <button
+                onClick={() => setIsCreateOpen(true)}
+                className="inline-flex items-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white shadow-theme-xs hover:bg-brand-600 focus:outline-hidden transition-all active:scale-[0.98] justify-center"
+              >
+                <PlusIcon className="h-4 w-4 shrink-0 stroke-2" />
+                <span>Nouveau Salarié</span>
+              </button>
+            </>
+          )}
+        </div>
       </div>
 
       {/* Barre de filtres & recherche */}
@@ -363,6 +430,19 @@ export const EmployeListView: React.FC = () => {
         }}
         onSuccess={fetchEmployes}
         initialEmployeId={contractEmployeId}
+      />
+
+      {/* Modale Simulation & Mapping Import Salariés */}
+      <EmployeImportSimulationModal
+        isOpen={isImportModalOpen}
+        onClose={() => setIsImportModalOpen(false)}
+        onSuccess={fetchEmployes}
+      />
+
+      {/* Modale Historique des Jobs Import / Export */}
+      <EmployeImportJobsHistoryModal
+        isOpen={isJobsModalOpen}
+        onClose={() => setIsJobsModalOpen(false)}
       />
     </div>
   );

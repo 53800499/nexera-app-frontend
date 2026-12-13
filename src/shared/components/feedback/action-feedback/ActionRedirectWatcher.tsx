@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { useActionFeedbackStore } from "./actionFeedbackStore";
 
-const REDIRECT_TIMEOUT_MS = 15_000;
+const REDIRECT_TIMEOUT_MS = 4_000;
 
 export function ActionRedirectWatcher() {
   const pathname = usePathname();

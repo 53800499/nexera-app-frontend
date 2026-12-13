@@ -6,6 +6,7 @@ import { rhApi } from "../services/rhApi.service";
 
 export const RH_ABSENCES_QUERY_KEY = ["rh", "absences"] as const;
 export const RH_TIMESHEETS_QUERY_KEY = ["rh", "timesheets"] as const;
+export const RH_PLANNINGS_QUERY_KEY = ["rh", "plannings"] as const;
 export const RH_LEAVE_BALANCES_QUERY_KEY = ["rh", "soldes-conges"] as const;
 
 export function useTempsAbsences() {
@@ -30,6 +31,12 @@ export function useTempsAbsences() {
     enabled: queryEnabled,
   });
 
+  const planningsQuery = useQuery({
+    queryKey: RH_PLANNINGS_QUERY_KEY,
+    queryFn: () => rhApi.listPlannings(),
+    enabled: queryEnabled,
+  });
+
   const createAbsenceMutation = useMutation({
     mutationFn: (payload: any) => rhApi.createAbsence(payload),
     onSuccess: () => {
@@ -45,7 +52,7 @@ export function useTempsAbsences() {
       motif,
     }: {
       id: string;
-      statut: "APPROUVEE" | "REFUSEE";
+      statut: "VALIDE_MANAGER" | "VALIDE_RH" | "REJETE";
       motif?: string;
     }) => rhApi.validateAbsence(id, { statut, motifRefus: motif }),
     onSuccess: () => {
@@ -62,18 +69,73 @@ export function useTempsAbsences() {
     },
   });
 
+  const batchSaveTimesheetsMutation = useMutation({
+    mutationFn: (payload: { releves: any[] }) => rhApi.batchSaveRelevesTemps(payload),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: RH_TIMESHEETS_QUERY_KEY });
+    },
+  });
+
+  const validateTimesheetMutation = useMutation({
+    mutationFn: ({
+      id,
+      statutValidation,
+    }: {
+      id: string;
+      statutValidation: "VALIDE_MANAGER" | "VALIDE_RH" | "REJETE";
+    }) => rhApi.validateReleveTemps(id, statutValidation),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: RH_TIMESHEETS_QUERY_KEY });
+    },
+  });
+
+  const createPlanningMutation = useMutation({
+    mutationFn: (payload: any) => rhApi.createPlanning(payload),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: RH_PLANNINGS_QUERY_KEY });
+    },
+  });
+
+  const updatePlanningMutation = useMutation({
+    mutationFn: ({ id, payload }: { id: string; payload: any }) =>
+      rhApi.updatePlanning(id, payload),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: RH_PLANNINGS_QUERY_KEY });
+    },
+  });
+
+  const assignPlanningMutation = useMutation({
+    mutationFn: ({
+      id,
+      payload,
+    }: {
+      id: string;
+      payload: { employeIds: string[]; dateDebut: string; dateFin?: string };
+    }) => rhApi.assignPlanning(id, payload),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: RH_PLANNINGS_QUERY_KEY });
+    },
+  });
+
   return {
     absences: absencesQuery.data ?? [],
     typesAbsence: typesAbsenceQuery.data ?? [],
     soldesConges: soldesQuery.data ?? [],
-    isLoading: absencesQuery.isLoading || soldesQuery.isLoading,
+    plannings: planningsQuery.data ?? [],
+    isLoading: absencesQuery.isLoading || soldesQuery.isLoading || planningsQuery.isLoading,
     refetch: () => {
       absencesQuery.refetch();
       soldesQuery.refetch();
+      planningsQuery.refetch();
     },
     createAbsence: createAbsenceMutation.mutateAsync,
     validateAbsence: validateAbsenceMutation.mutateAsync,
     saveTimesheet: saveTimesheetMutation.mutateAsync,
+    batchSaveTimesheets: batchSaveTimesheetsMutation.mutateAsync,
+    validateTimesheet: validateTimesheetMutation.mutateAsync,
+    createPlanning: createPlanningMutation.mutateAsync,
+    updatePlanning: updatePlanningMutation.mutateAsync,
+    assignPlanning: assignPlanningMutation.mutateAsync,
     isCreatingAbsence: createAbsenceMutation.isPending,
     isValidatingAbsence: validateAbsenceMutation.isPending,
   };

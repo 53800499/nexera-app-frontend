@@ -9,6 +9,7 @@ interface TokenPayload {
   isSuperAdmin?: boolean;
   roles?: string[];
   role?: string;
+  exp?: number;
 }
 
 function parseTokenPayload(token: string): TokenPayload | null {
@@ -20,6 +21,11 @@ function parseTokenPayload(token: string): TokenPayload | null {
   } catch {
     return null;
   }
+}
+
+function isTokenExpired(payload: TokenPayload | null): boolean {
+  if (!payload || typeof payload.exp !== "number") return false;
+  return payload.exp * 1000 <= Date.now();
 }
 
 function isTokenSuperAdmin(payload: TokenPayload | null): boolean {
@@ -38,7 +44,11 @@ function isTokenSuperAdmin(payload: TokenPayload | null): boolean {
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const token = request.cookies.get(env.authCookieName)?.value;
+  const refreshCookie = request.cookies.get(env.refreshCookieName)?.value;
   const payload = token ? parseTokenPayload(token) : null;
+  const hasUsableSessionCookie = Boolean(
+    (token && payload && !isTokenExpired(payload)) || (token && refreshCookie),
+  );
   const isSuperAdmin = isTokenSuperAdmin(payload);
 
   const isPlatformRoute = pathname.startsWith("/platform");
@@ -48,7 +58,7 @@ export function middleware(request: NextRequest) {
   if (isPlatformRoute) {
     if (isPlatformLogin) {
       // Si l'utilisateur est déjà connecté en tant que Super Admin, redirection directe vers le tableau de bord
-      if (token && isSuperAdmin) {
+      if (hasUsableSessionCookie && isSuperAdmin) {
         return NextResponse.redirect(new URL("/platform/dashboard", request.url));
       }
       // Non connecté ou non super-admin sur la page de login : autoriser l'accès à la page de connexion
@@ -56,8 +66,12 @@ export function middleware(request: NextRequest) {
     }
 
     // Toute autre route /platform/* nécessite une authentification Super Admin
-    if (!token) {
-      return NextResponse.redirect(new URL("/platform/login", request.url));
+    if (!hasUsableSessionCookie) {
+      const res = NextResponse.redirect(new URL("/platform/login", request.url));
+      if (token) {
+        res.cookies.delete(env.authCookieName);
+      }
+      return res;
     }
 
     if (!isSuperAdmin) {
@@ -72,15 +86,24 @@ export function middleware(request: NextRequest) {
   // --- Gestion des routes publiques de l'application standard ---
   const isPublicRoute = PUBLIC_PATHS.some((path) => pathname.startsWith(path));
 
-  if (isPublicRoute && token) {
-    const destination = payload?.tenantType === "cabinet" ? "/cabinet" : "/";
+  if (isPublicRoute && hasUsableSessionCookie) {
+    const destination =
+      isSuperAdmin && (!payload?.tenantType || payload.tenantType === "platform")
+        ? "/platform/dashboard"
+        : payload?.tenantType === "cabinet"
+        ? "/cabinet"
+        : "/";
     return NextResponse.redirect(new URL(destination, request.url));
   }
 
-  if (!isPublicRoute && !token && !pathname.startsWith("/_next")) {
+  if (!isPublicRoute && !hasUsableSessionCookie && !pathname.startsWith("/_next")) {
     const signInUrl = new URL("/signin", request.url);
     signInUrl.searchParams.set("redirect", pathname);
-    return NextResponse.redirect(signInUrl);
+    const res = NextResponse.redirect(signInUrl);
+    if (token) {
+      res.cookies.delete(env.authCookieName);
+    }
+    return res;
   }
 
   return NextResponse.next();

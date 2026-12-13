@@ -13,6 +13,7 @@ import {
 } from '@/shared/components/feedback';
 import { HelpDrawerProvider, ContextualHelpDrawer } from '@/modules/help-center';
 import { useAuthStore } from '@/modules/auth/store/authStore';
+import { tokenStorage } from '@/modules/auth/services/tokenStorage.service';
 import { useAuthUser } from '@/modules/auth/hooks/useAuthUser';
 
 export default function PlatformLayout({ children }: { children: React.ReactNode }) {
@@ -38,7 +39,8 @@ export default function PlatformLayout({ children }: { children: React.ReactNode
       return;
     }
     if (!user) {
-      router.push('/platform/login');
+      tokenStorage.clearTokens();
+      window.location.replace('/platform/login');
       return;
     }
     if (!isSuperAdmin) {

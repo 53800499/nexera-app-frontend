@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { AUTH_ROUTES } from "@/modules/auth/constants/routes";
+import { tokenStorage } from "@/modules/auth/services/tokenStorage.service";
 import { useAuthStore } from "@/modules/auth/store/authStore";
 import { WORKSPACE_TYPES } from "@/modules/auth/types/user.types";
 import { LoadingBlock } from "@/shared/components/feedback";
@@ -29,7 +30,8 @@ export function RequireEntrepriseWorkspace({ children }: Props) {
   useEffect(() => {
     if (!isSessionReady) return;
     if (!user) {
-      router.replace(AUTH_ROUTES.signIn);
+      tokenStorage.clearTokens();
+      window.location.replace(AUTH_ROUTES.signIn);
       return;
     }
     if (
@@ -41,6 +43,7 @@ export function RequireEntrepriseWorkspace({ children }: Props) {
     }
     if (
       user.workspace === WORKSPACE_TYPES.PLATFORM &&
+      user.isSuperAdmin &&
       !isSharedAdminPath
     ) {
       router.replace("/platform/dashboard");
@@ -68,7 +71,11 @@ export function RequireEntrepriseWorkspace({ children }: Props) {
     return <LoadingBlock fullScreen label="Redirection vers l'espace cabinet..." />;
   }
 
-  if (user.workspace === WORKSPACE_TYPES.PLATFORM && !isSharedAdminPath) {
+  if (
+    user.workspace === WORKSPACE_TYPES.PLATFORM &&
+    user.isSuperAdmin &&
+    !isSharedAdminPath
+  ) {
     return <LoadingBlock fullScreen label="Redirection vers la console Super Admin..." />;
   }
 
