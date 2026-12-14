@@ -121,7 +121,7 @@ export const ImportPlanComptableModal: React.FC<ImportPlanComptableModalProps> =
     value: unknown,
   ): "numero" | "libelle" | "classe" | "actif" | null => {
     const clean = normalizeHeaderText(value);
-    if (!clean) return null;
+    if (!clean || clean.length > 35 || /^\d+$/.test(clean)) return null;
 
     // Priorité aux intitulés pour éviter que "Intitulé du Compte" ou "Nom du compte" ne soit pris pour le numéro
     if (
@@ -130,28 +130,34 @@ export const ImportPlanComptableModal: React.FC<ImportPlanComptableModalProps> =
       clean.includes("designation") ||
       clean.includes("description") ||
       clean.includes("label") ||
-      /\bnom\b/.test(clean)
+      clean === "nom" ||
+      clean === "nom compte" ||
+      clean === "nom du compte"
     ) {
       return "libelle";
     }
 
     if (
+      clean === "compte" ||
+      clean === "code" ||
+      clean === "code compte" ||
+      clean === "no compte" ||
+      clean === "numero" ||
+      clean === "num" ||
       clean.includes("numero") ||
       clean.includes("n°") ||
-      clean.includes("num") ||
-      clean.includes("compte") ||
+      /\bnum\b/.test(clean) ||
       clean.includes("racine") ||
-      clean.includes("account") ||
-      clean === "code"
+      clean.includes("account")
     ) {
       return "numero";
     }
 
-    if (clean.includes("classe") || clean === "cl") {
+    if (clean === "classe" || clean === "cl" || clean === "classe syscohada") {
       return "classe";
     }
 
-    if (clean.includes("actif") || clean.includes("statut") || clean.includes("etat")) {
+    if (clean === "actif" || clean === "statut" || clean === "etat" || clean.startsWith("actif (")) {
       return "actif";
     }
 
@@ -189,7 +195,7 @@ export const ImportPlanComptableModal: React.FC<ImportPlanComptableModalProps> =
           return;
         }
 
-        // Détecter automatiquement la ligne d'en-tête dans les 15 premières lignes
+        // Détecter automatiquement la ligne d'en-tête dans les 15 premières lignes (exige numéro ET libellé)
         let headerRowIdx = -1;
         let colNumero = -1;
         let colLibelle = -1;
@@ -220,21 +226,50 @@ export const ImportPlanComptableModal: React.FC<ImportPlanComptableModalProps> =
             colActif = foundAct;
             break;
           }
-          if (headerRowIdx === -1 && (foundNum !== -1 || foundLib !== -1)) {
-            headerRowIdx = r;
-            colNumero = foundNum !== -1 ? foundNum : 0;
-            colLibelle = foundLib !== -1 ? foundLib : colNumero === 0 ? 1 : 0;
-            colClasse = foundCls;
-            colActif = foundAct;
-          }
         }
 
         const dataStartRow = headerRowIdx !== -1 ? headerRowIdx + 1 : 0;
         if (headerRowIdx === -1) {
-          colNumero = 0;
-          colLibelle = 1;
-          colClasse = 2;
-          colActif = 3;
+          // Fichier sans ligne d'en-tête (ex: PLAN SYSCOHADA.XLS) : inférence par contenu
+          const sampleRows = matrix
+            .slice(0, maxScan)
+            .filter((r) => Array.isArray(r) && r.some((c) => String(c ?? "").trim() !== ""));
+          const colCount = sampleRows.reduce((m, r) => Math.max(m, r.length), 0);
+          let bestNumCol = 0;
+          let bestNumScore = -1;
+          for (let c = 0; c < colCount; c++) {
+            let numScore = 0;
+            for (const row of sampleRows) {
+              const val = String(row[c] ?? "")
+                .trim()
+                .replace(/\.0+$/, "")
+                .replace(/[\s.-]/g, "");
+              if (/^\d{2,13}$/.test(val) || /^4[0-9A-Za-z]{1,12}$/.test(val)) {
+                numScore++;
+              }
+            }
+            if (numScore > bestNumScore) {
+              bestNumScore = numScore;
+              bestNumCol = c;
+            }
+          }
+          colNumero = bestNumCol;
+          let bestLibCol = colNumero === 0 ? 1 : 0;
+          let bestLibLen = -1;
+          for (let c = 0; c < colCount; c++) {
+            if (c === colNumero) continue;
+            const totalLen = sampleRows.reduce(
+              (s, row) => s + String(row[c] ?? "").trim().length,
+              0,
+            );
+            if (totalLen > bestLibLen) {
+              bestLibLen = totalLen;
+              bestLibCol = c;
+            }
+          }
+          colLibelle = bestLibCol;
+          colClasse = -1;
+          colActif = -1;
         }
 
         const rows: ParsedCompteRow[] = [];
@@ -245,10 +280,19 @@ export const ImportPlanComptableModal: React.FC<ImportPlanComptableModalProps> =
           if (!hasContent) continue;
 
           const ligneNum = r + 1;
-          const rawCompte = String(row[colNumero] ?? "").trim();
-          const rawLibelle = String(row[colLibelle] ?? "").trim();
+          let rawCompte = String(row[colNumero] ?? "").trim();
+          let rawLibelle = String(row[colLibelle] ?? "").trim();
           const rawClasse = colClasse >= 0 ? row[colClasse] : "";
           const rawActif = colActif >= 0 ? row[colActif] : "";
+
+          // Cas où numéro et intitulé sont dans la même cellule ("411000 - Clients")
+          if (!rawLibelle && /^([0-9]{2,13}|4[0-9A-Za-z]{1,12})\s*[-–—:]\s*(.+)$/.test(rawCompte)) {
+            const m = rawCompte.match(/^([0-9]{2,13}|4[0-9A-Za-z]{1,12})\s*[-–—:]\s*(.+)$/);
+            if (m) {
+              rawCompte = m[1].trim();
+              rawLibelle = m[2].trim();
+            }
+          }
 
           // Nettoyage intelligent du numéro de compte (gestion des zéros décimaux Excel .0 / .00)
           const rawCompteClean = rawCompte.replace(/\.0+$/, "");

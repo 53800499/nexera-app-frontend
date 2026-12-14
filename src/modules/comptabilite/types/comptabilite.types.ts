@@ -49,6 +49,8 @@ export interface ComptaCompte {
   sensAttendu: ComptaSensSolde;
   actif: boolean;
   estRacineSyscohada: boolean;
+  estRegroupement?: boolean;
+  estImputable?: boolean;
   mouvemente: boolean;
   auxiliaires?: ComptaCompteAuxiliaire[];
 }

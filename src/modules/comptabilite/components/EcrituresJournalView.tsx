@@ -152,6 +152,7 @@ export const EcrituresJournalView: React.FC = () => {
   };
 
   // Calcul totaux saisie en cours
+  const comptesImputables = comptes.filter((c) => !c.estRegroupement && c.estImputable !== false);
   const totDebit = lignes.reduce((sum, l) => sum + (Number(l.montantDebit) || 0), 0);
   const totCredit = lignes.reduce((sum, l) => sum + (Number(l.montantCredit) || 0), 0);
   const ecart = Math.abs(totDebit - totCredit);
@@ -212,6 +213,19 @@ export const EcrituresJournalView: React.FC = () => {
         variant: "error",
         title: "Intégrité comptable",
         message: "Une écriture comptable doit comporter au moins 2 lignes renseignées avec un compte valide.",
+      });
+      return;
+    }
+
+    const regroupementUsed = lignesNonVides.find((l) => {
+      const cpt = comptes.find((c) => c.id === l.compteId);
+      return cpt && (cpt.estRegroupement || cpt.estImputable === false);
+    });
+    if (regroupementUsed) {
+      showResult({
+        variant: "error",
+        title: "Compte de regroupement interdit",
+        message: `On ne passe pas une écriture sur le compte de regroupement « ${regroupementUsed.compteNumero} — ${regroupementUsed.compteIntitule} ». Sélectionnez un sous-compte imputable.`,
       });
       return;
     }
@@ -386,6 +400,19 @@ export const EcrituresJournalView: React.FC = () => {
         variant: "error",
         title: "Intégrité comptable",
         message: "Une écriture comptable doit comporter au moins 2 lignes renseignées avec un compte valide.",
+      });
+      return;
+    }
+
+    const regroupementUsed = lignesNonVides.find((l) => {
+      const cpt = comptes.find((c) => c.id === l.compteId);
+      return cpt && (cpt.estRegroupement || cpt.estImputable === false);
+    });
+    if (regroupementUsed) {
+      showResult({
+        variant: "error",
+        title: "Compte de regroupement interdit",
+        message: `On ne passe pas une écriture sur le compte de regroupement « ${regroupementUsed.compteNumero} — ${regroupementUsed.compteIntitule} ». Sélectionnez un sous-compte imputable.`,
       });
       return;
     }
@@ -964,7 +991,7 @@ export const EcrituresJournalView: React.FC = () => {
                 className="rounded border border-gray-300 p-2 text-xs dark:border-gray-700 dark:bg-gray-800 dark:text-white"
               >
                 <option value="">Compte trésorerie (optionnel)</option>
-                {comptes.filter((c) => c.classe === 5).map((c) => (
+                {comptesImputables.filter((c) => c.classe === 5).map((c) => (
                   <option key={c.id} value={c.id}>{c.numero} — {c.intitule}</option>
                 ))}
               </Select2>
@@ -1227,7 +1254,7 @@ export const EcrituresJournalView: React.FC = () => {
                         className="w-full rounded border border-gray-300 p-1.5 text-xs dark:border-gray-700 dark:bg-gray-800 dark:text-white"
                       >
                         <option value="">Sélectionner un compte...</option>
-                        {comptes.map((c) => (
+                        {comptesImputables.map((c) => (
                           <option key={c.id} value={c.id}>
                             {c.numero} — {c.intitule}
                           </option>
@@ -1650,7 +1677,7 @@ export const EcrituresJournalView: React.FC = () => {
                           className="w-full rounded border border-gray-300 p-1.5 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
                         >
                           <option value="">Sélectionner un compte...</option>
-                          {comptes.map((c) => (
+                          {comptesImputables.map((c) => (
                             <option key={c.id} value={c.id}>
                               {c.numero} — {c.intitule}
                             </option>

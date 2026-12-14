@@ -18,6 +18,7 @@ import {
 } from "./ComptaIcons";
 import { Select2 } from "@/components/ui/Select2";
 import { ImportPlanComptableModal } from "./ImportPlanComptableModal";
+import { OnboardingPlanComptableBanner } from "./OnboardingPlanComptableBanner";
 
 const CLASSES_SYSCOHADA = [
   { classe: 1, libelle: "Classe 1 — Ressources Stables & Capitaux" },
@@ -61,6 +62,7 @@ export const PlanComptableView: React.FC = () => {
   const [togglingId, setTogglingId] = useState<string | null>(null);
   const [isSubmittingAux, setIsSubmittingAux] = useState(false);
   const [activatingModeleNum, setActivatingModeleNum] = useState<string | null>(null);
+  const [isPlanEmpty, setIsPlanEmpty] = useState(false);
 
   // Drawer Auxiliaires
   const [selectedCompte, setSelectedCompte] = useState<ComptaCompte | null>(null);
@@ -81,6 +83,11 @@ export const PlanComptableView: React.FC = () => {
         classe: classeActive > 0 ? classeActive : undefined,
       });
       setComptes(data);
+      if (classeActive === 0) {
+        setIsPlanEmpty(data.length === 0);
+      } else if (data.length > 0) {
+        setIsPlanEmpty(false);
+      }
     } catch (err: any) {
       const msg = err?.message || "Impossible de charger le plan comptable.";
       console.warn("Erreur chargement plan comptable:", msg);
@@ -425,6 +432,14 @@ export const PlanComptableView: React.FC = () => {
         </div>
       </div>
 
+      {/* Onboarding nouvelle entreprise si le plan comptable est vide */}
+      {!isLoading && isPlanEmpty && (
+        <OnboardingPlanComptableBanner
+          onCompleted={chargerComptes}
+          onOpenImportModal={() => setShowImportModal(true)}
+        />
+      )}
+
       {/* Classes Filter Bar */}
       <div className="flex items-center gap-2 overflow-x-auto pb-2">
         <button
@@ -500,7 +515,17 @@ export const PlanComptableView: React.FC = () => {
                   className="hover:bg-gray-50/75 transition dark:hover:bg-gray-800/50"
                 >
                   <td className="py-3 px-4 font-mono font-bold text-gray-900 dark:text-white">
-                    {c.numero}
+                    <div className="flex items-center gap-2">
+                      <span>{c.numero}</span>
+                      {c.estRegroupement && (
+                        <span
+                          title="Compte de regroupement : on ne passe pas d'écriture directe dessus"
+                          className="rounded bg-amber-100 px-1.5 py-0.5 font-sans text-[10px] font-semibold text-amber-800 dark:bg-amber-950/60 dark:text-amber-300"
+                        >
+                          Regroupement
+                        </span>
+                      )}
+                    </div>
                   </td>
                   <td className="py-3 px-4 font-medium text-gray-800 dark:text-gray-200">
                     {c.intitule}

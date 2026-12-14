@@ -971,11 +971,13 @@ export const EvenementsReglesView: React.FC = () => {
                     onChange={(e) => setCompteDebitId(e.target.value)}
                   >
                     <option value="">Selon schéma SYSCOHADA</option>
-                    {comptes.map((c) => (
-                      <option key={c.id} value={c.id}>
-                        {c.numero} — {c.intitule}
-                      </option>
-                    ))}
+                    {comptes
+                      .filter((c) => !c.estRegroupement && c.estImputable !== false)
+                      .map((c) => (
+                        <option key={c.id} value={c.id}>
+                          {c.numero} — {c.intitule}
+                        </option>
+                      ))}
                   </Select2>
                 </div>
 
@@ -988,11 +990,13 @@ export const EvenementsReglesView: React.FC = () => {
                     onChange={(e) => setCompteCreditId(e.target.value)}
                   >
                     <option value="">Selon schéma SYSCOHADA</option>
-                    {comptes.map((c) => (
-                      <option key={c.id} value={c.id}>
-                        {c.numero} — {c.intitule}
-                      </option>
-                    ))}
+                    {comptes
+                      .filter((c) => !c.estRegroupement && c.estImputable !== false)
+                      .map((c) => (
+                        <option key={c.id} value={c.id}>
+                          {c.numero} — {c.intitule}
+                        </option>
+                      ))}
                   </Select2>
                 </div>
               </div>

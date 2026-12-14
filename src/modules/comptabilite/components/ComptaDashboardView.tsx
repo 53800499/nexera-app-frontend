@@ -24,6 +24,8 @@ import {
   PlusIcon,
   ScaleBalanceIcon,
 } from "./ComptaIcons";
+import { OnboardingPlanComptableBanner } from "./OnboardingPlanComptableBanner";
+import { ImportPlanComptableModal } from "./ImportPlanComptableModal";
 
 export const ComptaDashboardView: React.FC = () => {
   const [exercices, setExercices] = useState<ComptaExercice[]>([]);
@@ -33,6 +35,8 @@ export const ComptaDashboardView: React.FC = () => {
   const [dernieresEcritures, setDernieresEcritures] = useState<ComptaEcriture[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [isPlanEmpty, setIsPlanEmpty] = useState(false);
+  const [showImportPlanModal, setShowImportPlanModal] = useState(false);
 
   useEffect(() => {
     chargerDonnees();
@@ -42,8 +46,12 @@ export const ComptaDashboardView: React.FC = () => {
     setIsLoading(true);
     setLoadError(null);
     try {
-      const exs = await comptabiliteApi.getExercices();
+      const [exs, planRes] = await Promise.all([
+        comptabiliteApi.getExercices(),
+        comptabiliteApi.getPlanComptable().catch(() => null),
+      ]);
       setExercices(exs);
+      setIsPlanEmpty(Array.isArray(planRes) && planRes.length === 0);
       const courant = exs.find((e) => e.statut === "OUVERT") || exs[0];
       setExerciceCourant(courant || null);
 
@@ -115,6 +123,13 @@ export const ComptaDashboardView: React.FC = () => {
           </button>
         </div>
       )}
+      {!loadError && isPlanEmpty && (
+        <OnboardingPlanComptableBanner
+          onCompleted={chargerDonnees}
+          onOpenImportModal={() => setShowImportPlanModal(true)}
+        />
+      )}
+
       {/* Header Banner */}
       <div className="rounded-xl border border-blue-900/30 bg-gradient-to-r from-blue-950 via-slate-900 to-indigo-950 p-6 text-white shadow-lg">
         <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
@@ -465,6 +480,12 @@ export const ComptaDashboardView: React.FC = () => {
           </div>
         </div>
       </div>
+
+      <ImportPlanComptableModal
+        isOpen={showImportPlanModal}
+        onClose={() => setShowImportPlanModal(false)}
+        onSuccess={chargerDonnees}
+      />
     </div>
   );
 };

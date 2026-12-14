@@ -60,6 +60,8 @@ function normalizeCompte(c: any): ComptaCompte {
     actif: c.actif !== undefined ? Boolean(c.actif) : c.statut === "ACTIF",
     statut: c.statut ?? (c.actif ? "ACTIF" : "DESACTIVE"),
     estRacineSyscohada: c.estRacineSyscohada ?? false,
+    estRegroupement: Boolean(c.estRegroupement),
+    estImputable: c.estImputable !== undefined ? Boolean(c.estImputable) : !c.estRegroupement,
     mouvemente: Boolean(c.mouvemente),
     auxiliaires: (c.comptesAuxiliaires || c.auxiliaires || []).map(normalizeAuxiliaire),
   };
@@ -199,6 +201,16 @@ export const comptabiliteApi = {
     }>('/compta/plan-comptable/import', {
       method: 'POST',
       body: JSON.stringify(payload),
+    }),
+
+  initialiserPlanDefaut: () =>
+    authorizedFetch<{
+      success: boolean;
+      crees: number;
+      total: number;
+      message: string;
+    }>('/compta/plan-comptable/initialiser-defaut', {
+      method: 'POST',
     }),
 
   updateCompte: (id: string, data: Partial<ComptaCompte> & Record<string, any>) => {
