@@ -25,6 +25,7 @@ import {
   getEcritureStatutBadge,
   isEcritureExtourne,
 } from "../utils/ecritureFormat";
+import { formatComptaErrorMessage } from "../utils/comptaErrorGuide";
 
 interface NouvelleLigne {
   compteId: string;
@@ -51,6 +52,22 @@ export const EcrituresJournalView: React.FC = () => {
   const [editingJournalId, setEditingJournalId] = useState<string | null>(null);
   const [showModelesModal, setShowModelesModal] = useState(false);
   const [newModeleLibelle, setNewModeleLibelle] = useState("");
+  const [newModeleJournalId, setNewModeleJournalId] = useState("");
+  const [newModelePeriodicite, setNewModelePeriodicite] = useState<
+    "AUCUNE" | "MENSUELLE" | "TRIMESTRIELLE"
+  >("AUCUNE");
+  const [modeleLignes, setModeleLignes] = useState<
+    Array<{
+      compteId: string;
+      libelleType: string;
+      sens: "D" | "C";
+      montantFixe: number;
+      montantVariable: boolean;
+    }>
+  >([
+    { compteId: "", libelleType: "", sens: "D", montantFixe: 0, montantVariable: false },
+    { compteId: "", libelleType: "", sens: "C", montantFixe: 0, montantVariable: false },
+  ]);
 
   const [selectedJournal, setSelectedJournal] = useState<string>("");
   const [selectedExercice, setSelectedExercice] = useState<string>("");
@@ -583,34 +600,118 @@ export const EcrituresJournalView: React.FC = () => {
     setShowModal(true);
   };
 
-  const handleSaveCurrentAsModele = async () => {
-    if (!newModeleLibelle.trim()) return;
-    const valides = lignes.filter((l) => l.compteId && (Number(l.montantDebit) > 0 || Number(l.montantCredit) > 0));
+  const handleChargerSaisieDansModele = () => {
+    const valides = lignes.filter(
+      (l) => l.compteId && (Number(l.montantDebit) > 0 || Number(l.montantCredit) > 0),
+    );
     if (valides.length < 2) {
       showResult({
         variant: "error",
-        title: "Lignes requises",
-        message: "Renseignez au moins 2 lignes équilibrées dans le formulaire de saisie pour créer un modèle.",
+        title: "Saisie en cours vide ou incomplète",
+        message: formatComptaErrorMessage(
+          "La saisie en cours contient moins de 2 lignes renseignées. Remplissez directement les lignes du formulaire ci-dessous ou saisissez d'abord votre écriture dans « Nouvelle Écriture ».",
+        ),
       });
       return;
     }
+    if (!newModeleLibelle.trim() && libelle.trim()) {
+      setNewModeleLibelle(libelle.trim());
+    }
+    if (!newModeleJournalId && journalId) {
+      setNewModeleJournalId(journalId);
+    }
+    setModeleLignes(
+      valides.map((l) => ({
+        compteId: l.compteId,
+        libelleType: l.libelleLigne || libelle.trim(),
+        sens: Number(l.montantDebit) > 0 ? "D" : "C",
+        montantFixe:
+          Number(l.montantDebit) > 0 ? Number(l.montantDebit) : Number(l.montantCredit),
+        montantVariable: false,
+      })),
+    );
+  };
+
+  const handleSaveCurrentAsModele = async () => {
+    if (!newModeleLibelle.trim()) {
+      showResult({
+        variant: "error",
+        title: "Nom du modèle requis",
+        message:
+          "Veuillez renseigner un nom pour ce modèle.\n\nQue faire : Saisissez un intitulé clair dans le champ « Nom du modèle » (ex. Loyer mensuel, Frais bancaires).",
+      });
+      return;
+    }
+
+    const sourceLignes = modeleLignes.filter(
+      (l) => l.compteId && (l.montantVariable || Number(l.montantFixe) > 0),
+    );
+    const fallbackSaisie = lignes.filter(
+      (l) => l.compteId && (Number(l.montantDebit) > 0 || Number(l.montantCredit) > 0),
+    );
+
+    const lignesFinales =
+      sourceLignes.length >= 2
+        ? sourceLignes
+        : fallbackSaisie.map((l) => ({
+            compteId: l.compteId,
+            libelleType: l.libelleLigne || newModeleLibelle.trim(),
+            sens: (Number(l.montantDebit) > 0 ? "D" : "C") as "D" | "C",
+            montantFixe:
+              Number(l.montantDebit) > 0 ? Number(l.montantDebit) : Number(l.montantCredit),
+            montantVariable: false,
+          }));
+
+    if (lignesFinales.length < 2) {
+      showResult({
+        variant: "error",
+        title: "Au moins 2 lignes requises",
+        message:
+          "Un modèle de saisie doit contenir au moins 2 lignes avec un compte imputable.\n\nQue faire : Sélectionnez au moins 2 comptes ci-dessous (un au Débit et un au Crédit) avec un montant > 0, ou cochez « Variable » si le montant change à chaque saisie.",
+      });
+      return;
+    }
+
+    const hasVariable = lignesFinales.some((l) => l.montantVariable);
+    if (!hasVariable) {
+      const totD = lignesFinales
+        .filter((l) => l.sens === "D")
+        .reduce((s, l) => s + Number(l.montantFixe || 0), 0);
+      const totC = lignesFinales
+        .filter((l) => l.sens === "C")
+        .reduce((s, l) => s + Number(l.montantFixe || 0), 0);
+      if (Math.abs(totD - totC) > 0.01 || totD <= 0) {
+        showResult({
+          variant: "error",
+          title: "Modèle déséquilibré (EF-018)",
+          message: `Le modèle à montants fixes est déséquilibré (Débit : ${totD.toFixed(0)} FCFA ≠ Crédit : ${totC.toFixed(0)} FCFA).\n\nQue faire : Égalisez Total Débit et Total Crédit, ou cochez « Variable » sur les lignes dont le montant varie à chaque utilisation.`,
+        });
+        return;
+      }
+    }
+
     useActionFeedbackStore
       .getState()
       .startLoading("Enregistrement du modèle de saisie...");
     try {
       await comptabiliteApi.createModeleSaisie({
         libelle: newModeleLibelle.trim(),
-        journalDefautId: journalId || undefined,
-        lignes: valides.map((l, idx) => ({
+        journalDefautId: newModeleJournalId || journalId || undefined,
+        periodicite: newModelePeriodicite,
+        lignes: lignesFinales.map((l, idx) => ({
           ordre: idx + 1,
           compteId: l.compteId,
-          libelleType: l.libelleLigne || newModeleLibelle.trim(),
-          sens: Number(l.montantDebit) > 0 ? "D" : "C",
-          montantFixe: Number(l.montantDebit) > 0 ? Number(l.montantDebit) : Number(l.montantCredit),
-          montantVariable: false,
+          libelleType: l.libelleType || newModeleLibelle.trim(),
+          sens: l.sens,
+          montantFixe: l.montantVariable ? undefined : Number(l.montantFixe),
+          montantVariable: l.montantVariable,
         })),
       });
       setNewModeleLibelle("");
+      setModeleLignes([
+        { compteId: "", libelleType: "", sens: "D", montantFixe: 0, montantVariable: false },
+        { compteId: "", libelleType: "", sens: "C", montantFixe: 0, montantVariable: false },
+      ]);
       const mList = await comptabiliteApi.getModelesSaisie();
       setModelesSaisie(mList);
       useActionFeedbackStore.getState().stopLoading();
@@ -624,7 +725,7 @@ export const EcrituresJournalView: React.FC = () => {
       showResult({
         variant: "error",
         title: "Erreur modèle",
-        message: err.message || "Erreur lors de la création du modèle.",
+        message: formatComptaErrorMessage(err, "Erreur lors de la création du modèle."),
       });
     }
   };
@@ -1069,21 +1170,159 @@ export const EcrituresJournalView: React.FC = () => {
               <button type="button" onClick={() => setShowModelesModal(false)} className="rounded-lg p-1.5 text-gray-500 hover:bg-gray-100">✕</button>
             </div>
 
-            <div className="mt-4 flex gap-2">
-              <input
-                type="text"
-                placeholder="Nom du modèle (depuis les lignes actuellement saisies)..."
-                value={newModeleLibelle}
-                onChange={(e) => setNewModeleLibelle(e.target.value)}
-                className="flex-1 h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
-              />
-              <button
-                type="button"
-                onClick={handleSaveCurrentAsModele}
-                className="inline-flex items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-indigo-500 transition"
-              >
-                Enregistrer saisie actuelle
-              </button>
+            <div className="mt-4 space-y-3 rounded-xl border border-gray-200 bg-gray-50/60 p-4 dark:border-gray-800 dark:bg-gray-800/40">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h3 className="text-xs font-bold uppercase tracking-wider text-gray-700 dark:text-gray-300">
+                  Créer un nouveau modèle
+                </h3>
+                <button
+                  type="button"
+                  onClick={handleChargerSaisieDansModele}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50 px-2.5 py-1 text-xs font-medium text-indigo-700 hover:bg-indigo-100 dark:border-indigo-900/60 dark:bg-indigo-950/40 dark:text-indigo-300 transition"
+                >
+                  Importer la saisie en cours
+                </button>
+              </div>
+
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+                <input
+                  type="text"
+                  placeholder="Nom du modèle (ex: Loyer mensuel)..."
+                  value={newModeleLibelle}
+                  onChange={(e) => setNewModeleLibelle(e.target.value)}
+                  className="h-10 rounded-lg border border-gray-300 bg-white px-3 text-xs text-gray-800 shadow-theme-xs dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
+                />
+                <Select2
+                  value={newModeleJournalId || journalId}
+                  onChange={(e) => setNewModeleJournalId(e.target.value)}
+                  className="h-10 rounded-lg border border-gray-300 bg-white px-3 text-xs dark:border-gray-700 dark:bg-gray-900 dark:text-white"
+                >
+                  <option value="">Journal par défaut (optionnel)</option>
+                  {journaux.map((j) => (
+                    <option key={j.id} value={j.id}>
+                      {j.codeJournal} — {j.libelle}
+                    </option>
+                  ))}
+                </Select2>
+                <Select2
+                  value={newModelePeriodicite}
+                  onChange={(e) => setNewModelePeriodicite(e.target.value as any)}
+                  className="h-10 rounded-lg border border-gray-300 bg-white px-3 text-xs dark:border-gray-700 dark:bg-gray-900 dark:text-white"
+                >
+                  <option value="AUCUNE">Périodicité : Libre</option>
+                  <option value="MENSUELLE">Mensuelle</option>
+                  <option value="TRIMESTRIELLE">Trimestrielle</option>
+                </Select2>
+              </div>
+
+              <div className="space-y-2">
+                {modeleLignes.map((ml, idx) => (
+                  <div key={idx} className="grid grid-cols-12 gap-2 items-center text-xs">
+                    <div className="col-span-5">
+                      <Select2
+                        value={ml.compteId}
+                        onChange={(e) => {
+                          const val = e.target.value;
+                          setModeleLignes((prev) =>
+                            prev.map((item, i) => (i === idx ? { ...item, compteId: val } : item)),
+                          );
+                        }}
+                        className="w-full rounded border border-gray-300 p-1.5 text-xs dark:border-gray-700 dark:bg-gray-900 dark:text-white"
+                      >
+                        <option value="">Compte imputable...</option>
+                        {comptesImputables.map((c) => (
+                          <option key={c.id} value={c.id}>
+                            {c.numero} — {c.intitule}
+                          </option>
+                        ))}
+                      </Select2>
+                    </div>
+                    <div className="col-span-2">
+                      <Select2
+                        value={ml.sens}
+                        onChange={(e) => {
+                          const val = e.target.value as "D" | "C";
+                          setModeleLignes((prev) =>
+                            prev.map((item, i) => (i === idx ? { ...item, sens: val } : item)),
+                          );
+                        }}
+                        className="w-full rounded border border-gray-300 p-1.5 text-xs dark:border-gray-700 dark:bg-gray-900 dark:text-white"
+                      >
+                        <option value="D">Débit</option>
+                        <option value="C">Crédit</option>
+                      </Select2>
+                    </div>
+                    <div className="col-span-2">
+                      <input
+                        type="number"
+                        min={0}
+                        disabled={ml.montantVariable}
+                        placeholder="Montant"
+                        value={ml.montantVariable ? "" : ml.montantFixe || ""}
+                        onChange={(e) => {
+                          const val = parseFloat(e.target.value) || 0;
+                          setModeleLignes((prev) =>
+                            prev.map((item, i) => (i === idx ? { ...item, montantFixe: val } : item)),
+                          );
+                        }}
+                        className="w-full h-8 rounded border border-gray-300 bg-white px-2 text-right font-mono text-xs disabled:opacity-40 dark:border-gray-700 dark:bg-gray-900 dark:text-white"
+                      />
+                    </div>
+                    <label className="col-span-2 flex items-center gap-1 text-[11px] text-gray-600 dark:text-gray-300 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={ml.montantVariable}
+                        onChange={(e) => {
+                          const checked = e.target.checked;
+                          setModeleLignes((prev) =>
+                            prev.map((item, i) =>
+                              i === idx ? { ...item, montantVariable: checked } : item,
+                            ),
+                          );
+                        }}
+                      />
+                      Variable
+                    </label>
+                    <div className="col-span-1 text-right">
+                      {modeleLignes.length > 2 && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setModeleLignes((prev) => prev.filter((_, i) => i !== idx))
+                          }
+                          className="text-gray-400 hover:text-rose-500"
+                          title="Supprimer la ligne"
+                        >
+                          <TrashIcon className="w-4 h-4 mx-auto" />
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setModeleLignes((prev) => [
+                      ...prev,
+                      { compteId: "", libelleType: "", sens: "C", montantFixe: 0, montantVariable: false },
+                    ])
+                  }
+                  className="inline-flex items-center gap-1 rounded-lg border border-gray-300 bg-white px-2.5 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300"
+                >
+                  <PlusIcon className="w-3.5 h-3.5" />
+                  Ajouter une ligne
+                </button>
+                <button
+                  type="button"
+                  onClick={handleSaveCurrentAsModele}
+                  className="inline-flex items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-500 transition shadow-theme-xs"
+                >
+                  Enregistrer le modèle
+                </button>
+              </div>
             </div>
 
             <div className="mt-4 flex-1 space-y-2 overflow-y-auto">
@@ -1363,30 +1602,44 @@ export const EcrituresJournalView: React.FC = () => {
             </div>
 
             {/* Boutons d'action */}
-            <div className="mt-6 flex justify-end gap-3">
-              <button
-                type="button"
-                onClick={() => setShowModal(false)}
-                className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 transition shadow-theme-xs"
-              >
-                Annuler
-              </button>
+            <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
               <button
                 type="button"
                 disabled={isSubmitting || !estEquilibree}
-                onClick={() => handleSubmit(false)}
-                className="inline-flex items-center justify-center gap-2 rounded-lg border border-brand-500 px-4 py-2.5 text-sm font-medium text-brand-600 hover:bg-brand-50 dark:border-brand-400 dark:text-brand-400 transition"
+                onClick={() => {
+                  handleChargerSaisieDansModele();
+                  setShowModal(false);
+                  setShowModelesModal(true);
+                }}
+                className="inline-flex items-center justify-center gap-2 rounded-lg border border-indigo-200 bg-indigo-50 px-3.5 py-2.5 text-sm font-medium text-indigo-700 hover:bg-indigo-100 disabled:opacity-50 dark:border-indigo-900/50 dark:bg-indigo-950/40 dark:text-indigo-300 transition"
               >
-                Sauvegarder Brouillon
+                Enregistrer comme modèle
               </button>
-              <button
-                type="button"
-                disabled={isSubmitting || !estEquilibree}
-                onClick={() => handleSubmit(true)}
-                className="inline-flex items-center justify-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white shadow-theme-xs hover:bg-brand-600 disabled:opacity-50 transition"
-              >
-                {isSubmitting ? "Traitement..." : "Sauvegarder & Soumettre"}
-              </button>
+              <div className="flex flex-wrap justify-end gap-3">
+                <button
+                  type="button"
+                  onClick={() => setShowModal(false)}
+                  className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 transition shadow-theme-xs"
+                >
+                  Annuler
+                </button>
+                <button
+                  type="button"
+                  disabled={isSubmitting || !estEquilibree}
+                  onClick={() => handleSubmit(false)}
+                  className="inline-flex items-center justify-center gap-2 rounded-lg border border-brand-500 px-4 py-2.5 text-sm font-medium text-brand-600 hover:bg-brand-50 dark:border-brand-400 dark:text-brand-400 transition"
+                >
+                  Sauvegarder Brouillon
+                </button>
+                <button
+                  type="button"
+                  disabled={isSubmitting || !estEquilibree}
+                  onClick={() => handleSubmit(true)}
+                  className="inline-flex items-center justify-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white shadow-theme-xs hover:bg-brand-600 disabled:opacity-50 transition"
+                >
+                  {isSubmitting ? "Traitement..." : "Sauvegarder & Soumettre"}
+                </button>
+              </div>
             </div>
           </div>
         </div>

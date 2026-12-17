@@ -7,6 +7,7 @@ import {
   formatEcritureLibelle,
   getEcritureStatutBadge,
 } from "../utils/ecritureFormat";
+import { formatComptaErrorMessage } from "../utils/comptaErrorGuide";
 import { comptabiliteApi } from "../services/comptabiliteApi.service";
 import type {
   BalanceGeneraleResponse,
@@ -66,9 +67,10 @@ export const ComptaDashboardView: React.FC = () => {
         setDernieresEcritures(rec.slice(0, 8));
       }
     } catch (err: any) {
-      const msg =
-        err?.message ||
-        "Impossible de charger le tableau de bord comptable. Réessayez dans quelques instants.";
+      const msg = formatComptaErrorMessage(
+        err,
+        "Impossible de charger le tableau de bord comptable.",
+      );
       console.warn("Erreur chargement dashboard comptable:", msg);
       setLoadError(msg);
     } finally {
@@ -112,7 +114,7 @@ export const ComptaDashboardView: React.FC = () => {
         <div className="flex flex-col gap-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800 dark:border-rose-900/50 dark:bg-rose-950/30 dark:text-rose-200 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <p className="font-semibold">Chargement comptable interrompu</p>
-            <p className="text-xs opacity-90">{loadError}</p>
+            <p className="whitespace-pre-line text-xs opacity-90">{loadError}</p>
           </div>
           <button
             type="button"

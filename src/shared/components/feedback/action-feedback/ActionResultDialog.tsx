@@ -1,8 +1,10 @@
 "use client";
 
 import { useEffect } from "react";
+import { usePathname } from "next/navigation";
 import { Modal } from "@/components/ui/modal";
 import { cn } from "@/lib/utils";
+import { formatComptaErrorMessage } from "@/modules/comptabilite/utils/comptaErrorGuide";
 import { ResultIcon } from "./ActionFeedbackIcons";
 import { useActionFeedbackStore } from "./actionFeedbackStore";
 import type { ActionResultVariant } from "./types";
@@ -14,6 +16,7 @@ const resultButtonStyles: Record<ActionResultVariant, string> = {
 };
 
 export function ActionResultDialog() {
+  const pathname = usePathname();
   const resultDialog = useActionFeedbackStore((state) => state.resultDialog);
   const closeResult = useActionFeedbackStore((state) => state.closeResult);
 
@@ -30,6 +33,10 @@ export function ActionResultDialog() {
   if (!resultDialog?.isOpen) return null;
 
   const variant = resultDialog.variant;
+  const displayedMessage =
+    resultDialog.message && variant === "error" && pathname?.startsWith("/comptabilite")
+      ? formatComptaErrorMessage(resultDialog.message)
+      : resultDialog.message;
 
   return (
     <Modal
@@ -50,9 +57,9 @@ export function ActionResultDialog() {
         >
           {resultDialog.title}
         </h4>
-        {resultDialog.message ? (
-          <p className="text-sm leading-6 text-gray-500 dark:text-gray-400">
-            {resultDialog.message}
+        {displayedMessage ? (
+          <p className="whitespace-pre-line text-sm leading-6 text-gray-500 dark:text-gray-400">
+            {displayedMessage}
           </p>
         ) : null}
 
