@@ -42,6 +42,7 @@ export const ImportPlanComptableModal: React.FC<ImportPlanComptableModalProps> =
     setFileName("");
     setParsedRows([]);
     setIsDragging(false);
+    setShowGuide(true);
     onClose();
   };
 
@@ -365,6 +366,8 @@ export const ImportPlanComptableModal: React.FC<ImportPlanComptableModalProps> =
             message:
               "Aucune ligne exploitable n'a été trouvée sous l'en-tête. Vérifiez la disposition des colonnes.",
           });
+        } else {
+          setShowGuide(false);
         }
 
         setParsedRows(rows);

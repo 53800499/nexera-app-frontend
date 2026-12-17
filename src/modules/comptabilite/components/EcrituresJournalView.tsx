@@ -120,7 +120,7 @@ export const EcrituresJournalView: React.FC = () => {
       const cList = cRes.status === "fulfilled" ? cRes.value : [];
 
       setJournaux(jList);
-      comptabiliteApi.getModelesSaisie().then(setModelesSaisie).catch(() => {});
+      comptabiliteApi.getModelesSaisie().then(setModelesSaisie).catch(() => { });
       setExercices(eList);
       setComptes(cList);
 
@@ -654,13 +654,13 @@ export const EcrituresJournalView: React.FC = () => {
       sourceLignes.length >= 2
         ? sourceLignes
         : fallbackSaisie.map((l) => ({
-            compteId: l.compteId,
-            libelleType: l.libelleLigne || newModeleLibelle.trim(),
-            sens: (Number(l.montantDebit) > 0 ? "D" : "C") as "D" | "C",
-            montantFixe:
-              Number(l.montantDebit) > 0 ? Number(l.montantDebit) : Number(l.montantCredit),
-            montantVariable: false,
-          }));
+          compteId: l.compteId,
+          libelleType: l.libelleLigne || newModeleLibelle.trim(),
+          sens: (Number(l.montantDebit) > 0 ? "D" : "C") as "D" | "C",
+          montantFixe:
+            Number(l.montantDebit) > 0 ? Number(l.montantDebit) : Number(l.montantCredit),
+          montantVariable: false,
+        }));
 
     if (lignesFinales.length < 2) {
       showResult({
@@ -958,17 +958,17 @@ export const EcrituresJournalView: React.FC = () => {
                           !e.estContrePassee &&
                           !e.contrepassationEnCours &&
                           !isEcritureExtourne(e) && (
-                          <button
-                            type="button"
-                            disabled={processingEcritureId === e.id}
-                            onClick={() => handleContrepasser(e)}
-                            title="Contre-passer (Extourne EF-015)"
-                            aria-label="Contre-passer"
-                            className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-amber-200 bg-amber-50/70 px-3 py-1.5 text-xs font-medium text-amber-800 hover:bg-amber-100 disabled:opacity-50 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-300 dark:hover:bg-amber-500/20 transition shadow-theme-xs whitespace-nowrap"
-                          >
-                            Extourner
-                          </button>
-                        )}
+                            <button
+                              type="button"
+                              disabled={processingEcritureId === e.id}
+                              onClick={() => handleContrepasser(e)}
+                              title="Contre-passer (Extourne EF-015)"
+                              aria-label="Contre-passer"
+                              className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-amber-200 bg-amber-50/70 px-3 py-1.5 text-xs font-medium text-amber-800 hover:bg-amber-100 disabled:opacity-50 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-300 dark:hover:bg-amber-500/20 transition shadow-theme-xs whitespace-nowrap"
+                            >
+                              Extourner
+                            </button>
+                          )}
                         {(e.statut === "BROUILLON" || e.statut === "REJETEE") && (
                           <>
                             <button
@@ -1178,7 +1178,7 @@ export const EcrituresJournalView: React.FC = () => {
                 <button
                   type="button"
                   onClick={handleChargerSaisieDansModele}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50 px-2.5 py-1 text-xs font-medium text-indigo-700 hover:bg-indigo-100 dark:border-indigo-900/60 dark:bg-indigo-950/40 dark:text-indigo-300 transition"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50 px-4 py-2.5text-xs font-medium text-indigo-700 hover:bg-indigo-100 dark:border-indigo-900/60 dark:bg-indigo-950/40 dark:text-indigo-300 transition"
                 >
                   Importer la saisie en cours
                 </button>
@@ -1190,7 +1190,7 @@ export const EcrituresJournalView: React.FC = () => {
                   placeholder="Nom du modèle (ex: Loyer mensuel)..."
                   value={newModeleLibelle}
                   onChange={(e) => setNewModeleLibelle(e.target.value)}
-                  className="h-10 rounded-lg border border-gray-300 bg-white px-3 text-xs text-gray-800 shadow-theme-xs dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
+                  className="h-11 rounded-lg border border-gray-300 bg-white px-3 text-xs text-gray-800 shadow-theme-xs dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
                 />
                 <Select2
                   value={newModeleJournalId || journalId}
@@ -1265,7 +1265,7 @@ export const EcrituresJournalView: React.FC = () => {
                             prev.map((item, i) => (i === idx ? { ...item, montantFixe: val } : item)),
                           );
                         }}
-                        className="w-full h-8 rounded border border-gray-300 bg-white px-2 text-right font-mono text-xs disabled:opacity-40 dark:border-gray-700 dark:bg-gray-900 dark:text-white"
+                        className="w-full h-11 rounded border border-gray-300 bg-white px-2 text-right font-mono text-xs disabled:opacity-40 dark:border-gray-700 dark:bg-gray-900 dark:text-white"
                       />
                     </div>
                     <label className="col-span-2 flex items-center gap-1 text-[11px] text-gray-600 dark:text-gray-300 cursor-pointer">
@@ -1310,7 +1310,7 @@ export const EcrituresJournalView: React.FC = () => {
                       { compteId: "", libelleType: "", sens: "C", montantFixe: 0, montantVariable: false },
                     ])
                   }
-                  className="inline-flex items-center gap-1 rounded-lg border border-gray-300 bg-white px-2.5 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300"
+                  className="inline-flex items-center gap-1 rounded-lg border border-gray-300 bg-white  px-4 py-2.5 text-xs font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300"
                 >
                   <PlusIcon className="w-3.5 h-3.5" />
                   Ajouter une ligne
@@ -1318,7 +1318,7 @@ export const EcrituresJournalView: React.FC = () => {
                 <button
                   type="button"
                   onClick={handleSaveCurrentAsModele}
-                  className="inline-flex items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-500 transition shadow-theme-xs"
+                  className="inline-flex items-center justify-center gap-2 rounded-lg bg-indigo-600  px-4 py-2.5 text-xs font-semibold text-white hover:bg-indigo-500 transition shadow-theme-xs"
                 >
                   Enregistrer le modèle
                 </button>
@@ -1343,7 +1343,7 @@ export const EcrituresJournalView: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => handleAppliquerModele(m)}
-                        className="inline-flex items-center justify-center gap-2 rounded-lg bg-brand-500 px-3 py-1.5 font-medium text-white hover:bg-brand-600 transition shadow-theme-xs"
+                        className="inline-flex items-center justify-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 font-medium text-white hover:bg-brand-600 transition shadow-theme-xs"
                       >
                         Utiliser
                       </button>
@@ -1353,7 +1353,7 @@ export const EcrituresJournalView: React.FC = () => {
                           await comptabiliteApi.deleteModeleSaisie(m.id);
                           setModelesSaisie(await comptabiliteApi.getModelesSaisie());
                         }}
-                        className="inline-flex items-center justify-center gap-2 rounded-lg border border-rose-200 px-3 py-1.5 text-rose-600 hover:bg-rose-50 font-medium transition"
+                        className="inline-flex items-center justify-center gap-2 rounded-lg border border-rose-200 px-4 py-2.5 text-rose-600 hover:bg-rose-50 font-medium transition"
                       >
                         Supprimer
                       </button>
