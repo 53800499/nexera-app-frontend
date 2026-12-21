@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Button from "@/components/ui/button/Button";
-import { useToast } from "@/shared/components/feedback";
+import { useActionFeedback } from "@/shared/components/feedback";
 
 type Props = {
   tenantId: string;
@@ -13,17 +13,20 @@ export function CopyableTenantId({
   tenantId,
   label = "Identifiant organisation",
 }: Props) {
-  const toast = useToast();
+  const { showResult } = useActionFeedback();
   const [copied, setCopied] = useState(false);
 
   const handleCopy = async () => {
     try {
       await navigator.clipboard.writeText(tenantId);
       setCopied(true);
-      toast.success("Identifiant copié dans le presse-papiers.");
       window.setTimeout(() => setCopied(false), 2000);
     } catch {
-      toast.error("Impossible de copier l'identifiant.");
+      await showResult({
+        variant: "error",
+        title: "Copie impossible",
+        message: "Impossible de copier l'identifiant dans le presse-papiers.",
+      });
     }
   };
 

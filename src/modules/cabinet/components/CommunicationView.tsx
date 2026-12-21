@@ -1,10 +1,10 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import { useCommunication } from "../hooks/useCommunication";
 import { usePortefeuille } from "../hooks/usePortefeuille";
 import { useLinkedCompanies } from "../hooks/useLinkedCompanies";
-import { ErrorState, LoadingBlock } from "@/shared/components/feedback";
+import { ErrorState, LoadingBlock, useActionFeedback } from "@/shared/components/feedback";
 import { RequireCabinetAccess } from "./RequireCabinetAccess";
 import type { CabinetStatutDemandePiece } from "../types/cabinet.types";
 import { formatTypeMandat, formatStatutDemandePiece, formatMandatSelectOption } from "../utils/cabinetLabels";
@@ -43,8 +43,35 @@ export function CommunicationView() {
   const [messageContent, setMessageContent] = useState("");
 
   // Document form
+  const { showResult } = useActionFeedback();
+  const docFileInputRef = useRef<HTMLInputElement | null>(null);
   const [docLibelle, setDocLibelle] = useState("");
   const [docUrl, setDocUrl] = useState("");
+  const [docFileName, setDocFileName] = useState("");
+
+  const handleSelectDocFile = (file?: File | null) => {
+    if (!file) return;
+    const maxBytes = 2 * 1024 * 1024;
+    if (file.size > maxBytes) {
+      void showResult({
+        variant: "error",
+        title: "Fichier trop volumineux",
+        message: "La taille maximale autorisée pour un document partagé est de 2 Mo.",
+      });
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === "string") {
+        setDocUrl(reader.result);
+        setDocFileName(file.name);
+        if (!docLibelle.trim()) {
+          setDocLibelle(file.name.replace(/\.[^.]+$/, ""));
+        }
+      }
+    };
+    reader.readAsDataURL(file);
+  };
 
   const demandes = demandesQuery.data ?? [];
   const messages = messagesQuery.data ?? [];
@@ -80,7 +107,14 @@ export function CommunicationView() {
 
   const handleAddDocument = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!selectedMandatId || !docLibelle || !docUrl) return;
+    if (!selectedMandatId || !docLibelle || !docUrl) {
+      await showResult({
+        variant: "error",
+        title: "Champs requis",
+        message: "Sélectionnez un dossier client, un titre et joignez un fichier.",
+      });
+      return;
+    }
 
     await addDocumentMutation.mutateAsync({
       cabinetClientMandatId: selectedMandatId,
@@ -91,6 +125,13 @@ export function CommunicationView() {
     setIsDocModalOpen(false);
     setDocLibelle("");
     setDocUrl("");
+    setDocFileName("");
+    if (docFileInputRef.current) docFileInputRef.current.value = "";
+    await showResult({
+      variant: "success",
+      title: "Document déposé",
+      message: "Le document a été ajouté au coffre-fort partagé du dossier client.",
+    });
   };
 
   return (
@@ -486,16 +527,27 @@ export function CommunicationView() {
 
                 <div>
                   <label className="block text-xs font-medium text-gray-700 dark:text-gray-300">
-                    URL du fichier / Document *
+                    Fichier à partager (PDF, Image, Excel, Word — max. 2 Mo) *
                   </label>
                   <input
-                    type="url"
-                    value={docUrl}
-                    onChange={(e) => setDocUrl(e.target.value)}
-                    placeholder="https://storage.nexera.app/..."
-                    required
-                    className="mt-1 w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 block"
+                    ref={docFileInputRef}
+                    type="file"
+                    accept=".pdf,.jpg,.jpeg,.png,.webp,.xlsx,.xls,.csv,.doc,.docx"
+                    className="hidden"
+                    onChange={(e) => handleSelectDocFile(e.target.files?.[0])}
                   />
+                  <div className="mt-1 flex items-center justify-between gap-3 rounded-lg border border-dashed border-gray-300 bg-gray-50/70 p-3 dark:border-gray-700 dark:bg-gray-800/40">
+                    <span className="text-xs text-gray-600 dark:text-gray-300 truncate">
+                      {docFileName || "Aucun fichier sélectionné"}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => docFileInputRef.current?.click()}
+                      className="inline-flex shrink-0 items-center rounded-lg border border-brand-300 bg-white px-3 py-1.5 text-xs font-medium text-brand-700 hover:bg-brand-50 dark:border-brand-700 dark:bg-gray-900 dark:text-brand-300 transition"
+                    >
+                      {docFileName ? "Changer" : "Choisir un fichier"}
+                    </button>
+                  </div>
                 </div>
 
                 <div className="mt-6 flex justify-end gap-3">

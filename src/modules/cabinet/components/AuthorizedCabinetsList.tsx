@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Button from "@/components/ui/button/Button";
 import { AppError } from "@/shared/core/AppError";
-import { useToast } from "@/shared/components/feedback";
+import { useActionFeedback } from "@/shared/components/feedback";
 import type { AuthorizedCabinet } from "../types/cabinet.types";
 import { CabinetPermissionBadges } from "./CabinetPermissionBadges";
 import { CabinetPermissionPicker } from "./CabinetPermissionPicker";
@@ -34,7 +34,7 @@ function CabinetAccessRow({
   cabinet: AuthorizedCabinet;
   canManage: boolean;
 }) {
-  const toast = useToast();
+  const { confirm, showResult } = useActionFeedback();
   const { updatePermissionsMutation, revokeMutation } = useCabinetAccessGrant(false);
   const [isEditing, setIsEditing] = useState(false);
   const [permissions, setPermissions] = useState<CabinetScopePermissionCode[]>(
@@ -49,35 +49,51 @@ function CabinetAccessRow({
         cabinetTenantId: cabinet.id,
         permissions,
       });
-      toast.success("Droits du cabinet mis à jour.");
+      await showResult({
+        variant: "success",
+        title: "Droits mis à jour",
+        message: `Les permissions du cabinet « ${cabinet.details?.raisonSociale || cabinet.name} » ont été enregistrées.`,
+      });
       setIsEditing(false);
     } catch (error) {
-      toast.error(
-        error instanceof AppError
-          ? error.message
-          : "Impossible de mettre à jour les droits.",
-      );
+      await showResult({
+        variant: "error",
+        title: "Mise à jour impossible",
+        message:
+          error instanceof AppError
+            ? error.message
+            : "Impossible de mettre à jour les droits.",
+      });
     }
   };
 
   const handleRevoke = async () => {
-    if (
-      !window.confirm(
-        `Révoquer l'accès du cabinet « ${cabinet.name} » ? Cette action est immédiate.`,
-      )
-    ) {
+    const ok = await confirm({
+      title: "Révoquer l'accès du cabinet ?",
+      message: `L'accès du cabinet « ${cabinet.details?.raisonSociale || cabinet.name} » sera immédiatement révoqué.`,
+      confirmLabel: "Révoquer l'accès",
+      variant: "danger",
+    });
+    if (!ok) {
       return;
     }
 
     try {
       await revokeMutation.mutateAsync({ cabinetTenantId: cabinet.id });
-      toast.success("Accès du cabinet révoqué.");
+      await showResult({
+        variant: "success",
+        title: "Accès révoqué",
+        message: `Le cabinet « ${cabinet.details?.raisonSociale || cabinet.name} » n'a plus accès à votre espace.`,
+      });
     } catch (error) {
-      toast.error(
-        error instanceof AppError
-          ? error.message
-          : "Impossible de révoquer ce cabinet.",
-      );
+      await showResult({
+        variant: "error",
+        title: "Révocation impossible",
+        message:
+          error instanceof AppError
+            ? error.message
+            : "Impossible de révoquer ce cabinet.",
+      });
     }
   };
 

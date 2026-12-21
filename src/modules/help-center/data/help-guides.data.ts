@@ -1,6 +1,7 @@
 import { HelpArticle, ContextualHelpMapping } from "../types/help-center.types";
 import { COMPTABILITE_HELP_ARTICLES } from "./help-guides-comptabilite.data";
 import { RH_HELP_ARTICLES } from "./help-guides-rh.data";
+import { CABINET_HELP_ARTICLES } from "./help-guides-cabinet.data";
 
 export const HELP_ARTICLES: HelpArticle[] = [
   // =========================================================================
@@ -787,37 +788,38 @@ export const HELP_ARTICLES: HelpArticle[] = [
   },
 
   // =========================================================================
-  // 15. ESPACE CABINET D'EXPERTISE COMPTABLE (M6)
+  // 15. ESPACE CABINET D'EXPERTISE COMPTABLE (GUIDES COMPLETS)
   // =========================================================================
+  ...CABINET_HELP_ARTICLES,
   {
     id: "cabinet-m6",
-    title: "Espace Cabinet d'Expertise Comptable, Mandats, Révision & Visa Liasse",
+    title: "Autoriser & Partager son Dossier avec un Cabinet Comptable (Côté Entreprise)",
     category: "cabinet",
     categoryLabel: "Cabinet d'Expertise Comptable",
     route: "/parametres/cabinet",
     legalRef: "Ordre des Experts-Comptables du Bénin (OECCA) • AUDCIF OHADA",
-    summary: "Configurer l'accès de votre cabinet d'expertise comptable, partager les dossiers comptables en toute sécurité et obtenir le visa légal sur la liasse SYSCOHADA.",
-    readTime: "4 min",
+    summary: "Autoriser votre cabinet d'expertise comptable à accéder à votre espace entreprise grâce à son code d'invitation, ajuster ses permissions et révoquer l'accès à tout moment.",
+    readTime: "3 min",
     prerequisites: [
-      "Disposer d'un profil Administrateur de l'entreprise ou d'un mandat Expert-Comptable actif.",
+      "Disposer du rôle Administrateur de l'entreprise et du Code d'invitation fourni par votre cabinet.",
     ],
-    tags: ["cabinet", "expert-comptable", "révision", "oecca", "audit", "visa liasse", "mandat"],
+    tags: ["cabinet", "expert-comptable", "partage", "code invitation", "permissions", "mandat"],
     steps: [
       {
-        title: "1. Configurer le mandat du Cabinet (/parametres/cabinet)",
-        content: "Dans Paramètres → Cabinet (/parametres/cabinet), associez votre cabinet d'expertise comptable partenaire et définissez ses autorisations de révision.",
+        title: "1. Saisir le code d'invitation du Cabinet (/parametres/cabinet)",
+        content: "Dans Paramètres → Cabinet (/parametres/cabinet), saisissez le code d'invitation fourni par votre cabinet d'expertise comptable et cochez les droits que vous souhaitez lui accorder.",
       },
       {
         title: "2. Partager la comptabilité et les pièces justificatives",
-        content: "Le cabinet accède directement à vos balances, grands livres, états financiers et journaux d'audit sans échange de fichiers par clé USB ou email.",
+        content: "Le cabinet accède immédiatement à vos dossiers selon les permissions choisies, sans échange de fichiers par clé USB ou email.",
       },
       {
-        title: "3. Viser et certifier la liasse SYSCOHADA",
-        content: "Après revue des comptes annuels, l'expert-comptable appose son visa électronique certifiant la régularité et sincérité des états financiers avant dépôt DGI.",
+        title: "3. Ajuster les permissions ou révoquer l'accès",
+        content: "À tout moment, modifiez les droits accordés ou révoquez l'accès du cabinet en un clic depuis la liste des cabinets autorisés.",
       },
     ],
     expectedOutcome:
-      "Votre cabinet révise vos comptes en continu et vise votre liasse fiscale dans les délais légaux (avant le 30 avril).",
+      "Votre cabinet révise vos comptes en continu en toute sécurité et peut viser votre liasse fiscale dans les délais légaux.",
     nextGuideIds: ["compta-07-etats-financiers", "fiscalite-07-liasse"],
   },
 
@@ -967,9 +969,19 @@ export const CONTEXTUAL_ROUTE_MAP: ContextualHelpMapping[] = [
   { routePrefix: "/notes-frais", articleId: "frais-gestion" },
   { routePrefix: "/notes-de-frais", articleId: "frais-gestion" },
 
-  // --- Cabinet d'expertise (M6) ---
+  // --- Cabinet d'expertise (toutes les routes) ---
   { routePrefix: "/parametres/cabinet", articleId: "cabinet-m6" },
-  { routePrefix: "/cabinet", articleId: "cabinet-m6" },
+  { routePrefix: "/cabinet/dossiers", articleId: "cabinet-01-cockpit-dossiers" },
+  { routePrefix: "/cabinet/missions", articleId: "cabinet-02-missions-calendrier" },
+  { routePrefix: "/cabinet/calendrier", articleId: "cabinet-02-missions-calendrier" },
+  { routePrefix: "/cabinet/supervision", articleId: "cabinet-03-supervision-validations" },
+  { routePrefix: "/cabinet/validations", articleId: "cabinet-03-supervision-validations" },
+  { routePrefix: "/cabinet/communication", articleId: "cabinet-04-communication-honoraires" },
+  { routePrefix: "/cabinet/honoraires", articleId: "cabinet-04-communication-honoraires" },
+  { routePrefix: "/cabinet/collaborateurs", articleId: "cabinet-05-equipe-deontologie" },
+  { routePrefix: "/cabinet/deontologie", articleId: "cabinet-05-equipe-deontologie" },
+  { routePrefix: "/cabinet/profile", articleId: "cabinet-01-cockpit-dossiers" },
+  { routePrefix: "/cabinet", articleId: "cabinet-01-cockpit-dossiers" },
 
   // --- Rapports & BI ---
   { routePrefix: "/rapports", articleId: "reports-analyses" },

@@ -2,10 +2,10 @@
 
 import { useState } from "react";
 import Button from "@/components/ui/button/Button";
-import { useToast } from "@/shared/components/feedback";
 import {
   ErrorState,
   LoadingBlock,
+  useActionFeedback,
 } from "@/shared/components/feedback";
 import { AppError } from "@/shared/core/AppError";
 import { CopyableTenantId } from "./CopyableTenantId";
@@ -13,7 +13,7 @@ import { useCabinetInviteCode } from "../hooks/useCabinetInviteCode";
 import { useSettingsAccess } from "@/modules/parametres/hooks/useSettingsAccess";
 
 export function CabinetIdentityPanel() {
-  const toast = useToast();
+  const { showResult } = useActionFeedback();
   const { canManageSettings } = useSettingsAccess();
   const { inviteCodeQuery, regenerateMutation } = useCabinetInviteCode();
   const [confirmRegenerate, setConfirmRegenerate] = useState(false);
@@ -21,14 +21,22 @@ export function CabinetIdentityPanel() {
   const handleRegenerate = async () => {
     try {
       await regenerateMutation.mutateAsync();
-      toast.success("Nouveau code d'invitation généré.");
       setConfirmRegenerate(false);
+      await showResult({
+        variant: "success",
+        title: "Code régénéré",
+        message: "Un nouveau code d'invitation cabinet a été généré.",
+      });
     } catch (error) {
       const message =
         error instanceof AppError
           ? error.message
           : "Impossible de régénérer le code.";
-      toast.error(message);
+      await showResult({
+        variant: "error",
+        title: "Erreur",
+        message,
+      });
     }
   };
 

@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import { useValidations } from "../hooks/useValidations";
-import { ErrorState, LoadingBlock, useToast } from "@/shared/components/feedback";
+import { ErrorState, LoadingBlock, useActionFeedback } from "@/shared/components/feedback";
 import { AppError } from "@/shared/core/AppError";
 import { RequireCabinetAccess } from "./RequireCabinetAccess";
 import type {
@@ -19,7 +19,8 @@ import {
 import { Select2 } from "@/components/ui/Select2";
 
 export function ValidationsView() {
-  const toast = useToast();
+  const { showResult } = useActionFeedback();
+  const sigFileInputRef = useRef<HTMLInputElement | null>(null);
   const {
     circuitsQuery,
     submitValidationMutation,
@@ -42,9 +43,34 @@ export function ValidationsView() {
   const [methode, setMethode] = useState<CabinetMethodeSignature>(
     "SIGNATURE_ELECTRONIQUE_QUALIFIEE",
   );
-  const [empreinte, setEmpreinte] = useState(
-    "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-  );
+  const [empreinte, setEmpreinte] = useState("");
+  const [sigFileName, setSigFileName] = useState("");
+  const [isHashingFile, setIsHashingFile] = useState(false);
+
+  const handleComputeFileHash = async (file?: File | null) => {
+    if (!file) return;
+    setIsHashingFile(true);
+    try {
+      const buffer = await file.arrayBuffer();
+      const digest = await window.crypto.subtle.digest("SHA-256", buffer);
+      const hashHex = Array.from(new Uint8Array(digest))
+        .map((b) => b.toString(16).padStart(2, "0"))
+        .join("");
+      setEmpreinte(hashHex);
+      setSigFileName(file.name);
+      if (!sigObjetId.trim()) {
+        setSigObjetId(file.name);
+      }
+    } catch {
+      await showResult({
+        variant: "error",
+        title: "Calcul SHA-256 impossible",
+        message: "Impossible de calculer l'empreinte numérique de ce fichier.",
+      });
+    } finally {
+      setIsHashingFile(false);
+    }
+  };
 
   const circuits = circuitsQuery.data ?? [];
 
@@ -55,12 +81,16 @@ export function ValidationsView() {
     const cleanId = visaObjetId.trim();
 
     if (!cleanCircuitId || !cleanType || !cleanId) {
-      toast.error("Veuillez renseigner le circuit, le type et l'identifiant de l'objet.");
+      await showResult({
+        variant: "error",
+        title: "Champs obligatoires",
+        message: "Veuillez renseigner le circuit, le type et l'identifiant de l'objet.",
+      });
       return;
     }
 
     try {
-      await submitValidationMutation.mutateAsync({
+      const res: any = await submitValidationMutation.mutateAsync({
         cabinetCircuitValidationId: cleanCircuitId,
         objetType: cleanType,
         objetId: cleanId,
@@ -69,16 +99,25 @@ export function ValidationsView() {
         commentaire: commentaire.trim() || undefined,
       });
 
-      toast.success("Décision de visa enregistrée avec succès.");
       setIsVisaModalOpen(false);
       setCommentaire("");
       setVisaObjetId("");
+      await showResult({
+        variant: "success",
+        title: "Visa enregistré",
+        message:
+          res?.message || "La décision de visa a été enregistrée avec succès.",
+      });
     } catch (error) {
       const message =
         error instanceof AppError
           ? error.message
           : "Impossible d'enregistrer la décision de validation.";
-      toast.error(message);
+      await showResult({
+        variant: "error",
+        title: "Validation impossible",
+        message,
+      });
     }
   };
 
@@ -89,7 +128,12 @@ export function ValidationsView() {
     const cleanEmpreinte = empreinte.trim();
 
     if (!cleanType || !cleanId || !cleanEmpreinte) {
-      toast.error("Veuillez renseigner le type d'objet, l'identifiant et l'empreinte.");
+      await showResult({
+        variant: "error",
+        title: "Champs obligatoires",
+        message:
+          "Sélectionnez un fichier pour calculer son empreinte SHA-256 (ou saisissez-la) ainsi que le type et la référence du document.",
+      });
       return;
     }
 
@@ -101,15 +145,26 @@ export function ValidationsView() {
         empreinteDocument: cleanEmpreinte,
       });
 
-      toast.success("Signature électronique apposée avec succès.");
       setIsSignatureModalOpen(false);
       setSigObjetId("");
+      setEmpreinte("");
+      setSigFileName("");
+      if (sigFileInputRef.current) sigFileInputRef.current.value = "";
+      await showResult({
+        variant: "success",
+        title: "Signature électronique apposée",
+        message: "La signature probante a été enregistrée avec son empreinte SHA-256.",
+      });
     } catch (error) {
       const message =
         error instanceof AppError
           ? error.message
           : "Impossible d'apposer la signature électronique.";
-      toast.error(message);
+      await showResult({
+        variant: "error",
+        title: "Signature impossible",
+        message,
+      });
     }
   };
 
@@ -371,12 +426,40 @@ export function ValidationsView() {
 
                 <div>
                   <label className="block text-xs font-medium text-gray-700 dark:text-gray-300">
+                    Document à signer (calcul automatique de l&apos;empreinte SHA-256)
+                  </label>
+                  <input
+                    ref={sigFileInputRef}
+                    type="file"
+                    accept=".pdf,.xlsx,.xls,.csv,.txt,.doc,.docx,.jpg,.png"
+                    className="hidden"
+                    onChange={(e) => void handleComputeFileHash(e.target.files?.[0])}
+                  />
+                  <div className="mt-1 flex items-center justify-between gap-3 rounded-lg border border-dashed border-gray-300 bg-gray-50/70 p-3 dark:border-gray-700 dark:bg-gray-800/40">
+                    <span className="text-xs text-gray-600 dark:text-gray-300 truncate">
+                      {isHashingFile
+                        ? "Calcul de l'empreinte SHA-256..."
+                        : sigFileName || "Sélectionnez le livrable PDF/FEC/Liasse à sceller"}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => sigFileInputRef.current?.click()}
+                      className="inline-flex shrink-0 items-center rounded-lg border border-brand-300 bg-white px-3 py-1.5 text-xs font-medium text-brand-700 hover:bg-brand-50 dark:border-brand-700 dark:bg-gray-900 dark:text-brand-300 transition"
+                    >
+                      Calculer SHA-256
+                    </button>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-medium text-gray-700 dark:text-gray-300">
                     Empreinte Numérique SHA-256 du document *
                   </label>
                   <input
                     type="text"
                     value={empreinte}
                     onChange={(e) => setEmpreinte(e.target.value)}
+                    placeholder="Calculée automatiquement depuis le fichier ci-dessus..."
                     required
                     className="mt-1 w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 block font-mono"
                   />

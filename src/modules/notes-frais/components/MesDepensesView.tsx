@@ -1,9 +1,8 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import {
   useDepenses,
-  useNdfIa,
   useNdfReferentiel,
   useRapportsFrais,
 } from "../hooks/useNotesFrais";
@@ -16,7 +15,6 @@ import {
   IconReceipt,
   IconCar,
   IconHotel,
-  IconSparkles,
   IconPaperclip,
   IconAlertTriangle,
   IconClose,
@@ -32,7 +30,7 @@ export const MesDepensesView: React.FC = () => {
   const { depenses, isLoading, createDepense, deleteDepense, isCreating } = useDepenses();
   const { categories, baremesKm, baremesPerDiem } = useNdfReferentiel("BJ");
   const { rapports } = useRapportsFrais();
-  const { scannerJustificatif, isScanning } = useNdfIa();
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedCategorie, setSelectedCategorie] = useState("");
@@ -47,6 +45,8 @@ export const MesDepensesView: React.FC = () => {
   const [tauxTva, setTauxTva] = useState<number>(18);
   const [modePaiement, setModePaiement] = useState<"CARTE_PERSONNELLE" | "ESPECES" | "CARTE_AFFAIRE">("CARTE_PERSONNELLE");
   const [justificatifUrl, setJustificatifUrl] = useState("");
+  const [justificatifFileName, setJustificatifFileName] = useState("");
+  const [isDraggingFile, setIsDraggingFile] = useState(false);
 
   // Kilometrique State
   const [depart, setDepart] = useState("Cotonou");
@@ -63,24 +63,49 @@ export const MesDepensesView: React.FC = () => {
   const [calculatedPerDiemInfo, setCalculatedPerDiemInfo] = useState<string>("");
   const [appliedBaremePerDiemId, setAppliedBaremePerDiemId] = useState<string>("");
 
-  // OCR Simulator
-  const handleOcrScan = async (fileUrl: string) => {
-    try {
-      const res: any = await scannerJustificatif({ fichierUrl: fileUrl, typeFichier: "IMAGE" });
-      setMontantTtc(res.montantTtc);
-      setMontantTva(res.montantTva);
-      setTauxTva(res.tauxTva);
-      setFournisseur(res.fournisseur);
-      setDateDepense(res.date);
-      setJustificatifUrl(fileUrl);
-      const cat = categories.find(
-        (c) => c.code.toUpperCase() === res.categorieSuggeree.toUpperCase(),
-      );
-      if (cat) setSelectedCategorie(cat.id);
-    } catch (err: any) {
-      const msg = err?.message || "Impossible d'analyser le justificatif pour le moment.";
-      console.warn("Erreur handleOcrScan:", msg);
-      showResult({ variant: "error", title: "Erreur", message: msg });
+  // Téléversement réel du justificatif (image ou PDF, max 2 Mo)
+  const handleJustificatifFile = (file?: File | null) => {
+    if (!file) return;
+    const allowedTypes = ["image/jpeg", "image/png", "image/webp", "application/pdf"];
+    if (!allowedTypes.includes(file.type)) {
+      showResult({
+        variant: "error",
+        title: "Format non pris en charge",
+        message: "Sélectionnez une image (JPG, PNG, WEBP) ou un document PDF.",
+      });
+      return;
+    }
+    const maxBytes = 2 * 1024 * 1024;
+    if (file.size > maxBytes) {
+      showResult({
+        variant: "error",
+        title: "Fichier trop volumineux",
+        message: "La taille maximale autorisée pour un justificatif est de 2 Mo.",
+      });
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === "string") {
+        setJustificatifUrl(reader.result);
+        setJustificatifFileName(file.name);
+      }
+    };
+    reader.onerror = () => {
+      showResult({
+        variant: "error",
+        title: "Erreur de lecture",
+        message: "Impossible de lire le fichier sélectionné. Réessayez.",
+      });
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const clearJustificatif = () => {
+    setJustificatifUrl("");
+    setJustificatifFileName("");
+    if (fileInputRef.current) {
+      fileInputRef.current.value = "";
     }
   };
 
@@ -186,6 +211,7 @@ export const MesDepensesView: React.FC = () => {
       },
       action: async () => {
         await createDepense(payload);
+        clearJustificatif();
         setIsModalOpen(false);
       },
     });
@@ -228,7 +254,7 @@ export const MesDepensesView: React.FC = () => {
             Mes Dépenses & Reçus
           </h1>
           <p className="text-sm text-gray-500 dark:text-gray-400">
-            Saisie individuelle, scan OCR de factures et calculs kilométriques / per diem
+            Saisie individuelle, justificatifs de factures et calculs kilométriques / per diem
           </p>
         </div>
         <button
@@ -343,10 +369,23 @@ export const MesDepensesView: React.FC = () => {
                     </td>
                     <td className="px-4 py-3 text-center">
                       {dep.justificatifs && dep.justificatifs.length > 0 ? (
-                        <span className="inline-flex items-center gap-1 rounded bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300">
-                          <IconPaperclip className="size-3 text-emerald-600 dark:text-emerald-400" />
-                          Joint (OCR OK)
-                        </span>
+                        dep.justificatifs[0]?.fichierUrl?.startsWith("data:") ||
+                        dep.justificatifs[0]?.fichierUrl?.startsWith("http") ? (
+                          <a
+                            href={dep.justificatifs[0].fichierUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 rounded bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-700 hover:bg-emerald-100 dark:bg-emerald-950/40 dark:text-emerald-300 transition"
+                          >
+                            <IconPaperclip className="size-3 text-emerald-600 dark:text-emerald-400" />
+                            Voir le reçu
+                          </a>
+                        ) : (
+                          <span className="inline-flex items-center gap-1 rounded bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300">
+                            <IconPaperclip className="size-3 text-emerald-600 dark:text-emerald-400" />
+                            Joint
+                          </span>
+                        )
                       ) : (
                         <span className="rounded bg-gray-100 px-2 py-0.5 text-xs text-gray-500 dark:bg-gray-800">
                           Aucun
@@ -448,36 +487,61 @@ export const MesDepensesView: React.FC = () => {
               </button>
             </div>
 
-            {/* Simulation OCR Assistée */}
+            {/* Zone de dépôt du justificatif réel (image ou PDF) */}
             {typeSaisie === "STANDARD" && (
-              <div className="mt-4 rounded-xl border border-dashed border-brand-300 bg-brand-50/50 p-4 dark:border-brand-800 dark:bg-brand-950/20">
-                <div className="flex items-center justify-between">
+              <div
+                onDragOver={(e) => {
+                  e.preventDefault();
+                  setIsDraggingFile(true);
+                }}
+                onDragLeave={() => setIsDraggingFile(false)}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  setIsDraggingFile(false);
+                  handleJustificatifFile(e.dataTransfer.files?.[0]);
+                }}
+                className={`mt-4 rounded-xl border border-dashed p-4 transition ${
+                  isDraggingFile
+                    ? "border-brand-500 bg-brand-50 dark:bg-brand-950/40"
+                    : "border-gray-300 bg-gray-50/70 dark:border-gray-700 dark:bg-gray-800/40"
+                }`}
+              >
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp,application/pdf"
+                  className="hidden"
+                  onChange={(e) => handleJustificatifFile(e.target.files?.[0])}
+                />
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                   <div>
-                    <span className="inline-flex items-center gap-1.5 text-xs font-bold text-brand-900 dark:text-brand-300">
-                      <IconSparkles className="size-3.5 text-brand-600 dark:text-brand-400" />
-                      Scan Intelligent OCR (IA)
+                    <span className="inline-flex items-center gap-1.5 text-xs font-bold text-gray-900 dark:text-white">
+                      <IconPaperclip className="size-3.5 text-brand-600 dark:text-brand-400" />
+                      Justificatif (Reçu ou Facture)
                     </span>
-                    <p className="text-[11px] text-brand-700 dark:text-brand-400">
-                      Glissez ou simulez un reçu pour remplir automatiquement le montant, le commerçant et la TVA
+                    <p className="text-[11px] text-gray-500 dark:text-gray-400 mt-0.5">
+                      {justificatifFileName
+                        ? `Fichier joint : ${justificatifFileName}`
+                        : "Glissez-déposez un reçu ou sélectionnez un fichier (JPG, PNG, WEBP ou PDF — max. 2 Mo)"}
                     </p>
                   </div>
-                  <div className="flex gap-2">
+                  <div className="flex items-center gap-2 shrink-0">
                     <button
                       type="button"
-                      onClick={() => handleOcrScan("facture_restaurant_cotonou.jpg")}
-                      disabled={isScanning}
-                      className="inline-flex items-center justify-center gap-2 rounded-lg bg-brand-500 px-3 py-1.5 text-xs font-medium text-white hover:bg-brand-600 transition shadow-theme-xs"
+                      onClick={() => fileInputRef.current?.click()}
+                      className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-brand-300 bg-white px-3 py-1.5 text-xs font-medium text-brand-700 hover:bg-brand-50 dark:border-brand-700 dark:bg-gray-900 dark:text-brand-300 transition shadow-theme-xs"
                     >
-                      {isScanning ? "Analyse..." : "Simuler Restaurant"}
+                      {justificatifFileName ? "Changer de fichier" : "Joindre un reçu"}
                     </button>
-                    <button
-                      type="button"
-                      onClick={() => handleOcrScan("facture_hotel_diplomate.pdf")}
-                      disabled={isScanning}
-                      className="inline-flex items-center justify-center gap-2 rounded-lg border border-brand-300 bg-white px-3 py-1.5 text-xs font-medium text-brand-700 hover:bg-brand-50 dark:bg-gray-800 dark:text-brand-300 transition"
-                    >
-                      Simuler Hôtel
-                    </button>
+                    {justificatifFileName && (
+                      <button
+                        type="button"
+                        onClick={clearJustificatif}
+                        className="inline-flex items-center justify-center rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1.5 text-xs font-medium text-rose-700 hover:bg-rose-100 dark:border-rose-800 dark:bg-rose-950/30 dark:text-rose-300 transition"
+                      >
+                        Retirer
+                      </button>
+                    )}
                   </div>
                 </div>
               </div>

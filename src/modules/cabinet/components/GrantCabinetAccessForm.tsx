@@ -7,7 +7,7 @@ import Input from "@/components/form/input/InputField";
 import Label from "@/components/form/Label";
 import Button from "@/components/ui/button/Button";
 import { AppError } from "@/shared/core/AppError";
-import { useToast } from "@/shared/components/feedback";
+import { useActionFeedback } from "@/shared/components/feedback";
 import { useCabinetAccessGrant } from "../hooks/useCabinetAccessGrant";
 import { CabinetPermissionPicker } from "./CabinetPermissionPicker";
 import {
@@ -24,7 +24,7 @@ type Props = {
 };
 
 export function GrantCabinetAccessForm({ canManage }: Props) {
-  const toast = useToast();
+  const { showResult } = useActionFeedback();
   const { grantMutation } = useCabinetAccessGrant();
   const [permissions, setPermissions] = useState<CabinetScopePermissionCode[]>([
     ...DEFAULT_CABINET_SCOPE_PERMISSIONS,
@@ -42,7 +42,11 @@ export function GrantCabinetAccessForm({ canManage }: Props) {
 
   const onSubmit = handleSubmit(async (values) => {
     if (permissions.length === 0) {
-      toast.error("Sélectionnez au moins un droit à accorder.");
+      await showResult({
+        variant: "error",
+        title: "Droits requis",
+        message: "Sélectionnez au moins un droit à accorder au cabinet.",
+      });
       return;
     }
 
@@ -51,7 +55,11 @@ export function GrantCabinetAccessForm({ canManage }: Props) {
         inviteCode: values.inviteCode.trim(),
         permissions,
       });
-      toast.success("Cabinet comptable autorisé avec succès.");
+      await showResult({
+        variant: "success",
+        title: "Cabinet autorisé",
+        message: "Le cabinet comptable a été autorisé avec succès.",
+      });
       reset();
       setPermissions([...DEFAULT_CABINET_SCOPE_PERMISSIONS]);
     } catch (error) {
@@ -59,7 +67,11 @@ export function GrantCabinetAccessForm({ canManage }: Props) {
         error instanceof AppError
           ? error.message
           : "Impossible d'autoriser ce cabinet.";
-      toast.error(message);
+      await showResult({
+        variant: "error",
+        title: "Autorisation impossible",
+        message,
+      });
     }
   });
 
