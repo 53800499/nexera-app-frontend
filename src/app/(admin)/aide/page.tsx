@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import PageBreadcrumb from "@/components/common/PageBreadCrumb";
 import { HELP_ARTICLES, HelpArticle } from "@/modules/help-center";
@@ -46,6 +46,18 @@ export default function AidePage() {
   const countFiscalite = HELP_ARTICLES.filter((g) => g.category === "fiscalite").length;
   const countCompta = HELP_ARTICLES.filter((g) => g.category === "comptabilite").length;
   const countPaie = HELP_ARTICLES.filter((g) => g.category === "paie").length;
+  const countFacturation = HELP_ARTICLES.filter((g) => g.category === "facturation").length;
+  const countCabinet = HELP_ARTICLES.filter((g) => g.category === "cabinet").length;
+
+  useEffect(() => {
+    if (filteredGuides.length === 0) {
+      setActiveGuide(null);
+      return;
+    }
+    if (!activeGuide || !filteredGuides.some((g) => g.id === activeGuide.id)) {
+      setActiveGuide(filteredGuides[0]);
+    }
+  }, [selectedCategory, searchQuery]);
 
   return (
     <div className="space-y-6">
@@ -103,11 +115,11 @@ export default function AidePage() {
           { key: "comptabilite", label: `📒 Comptabilité (${countCompta})` },
           { key: "fiscalite", label: `🏛️ Fiscalité (${countFiscalite})` },
           { key: "paie", label: `👥 RH & Paie (${countPaie})` },
-          { key: "facturation", label: "🧾 Facturation & Ventes" },
+          { key: "facturation", label: `🧾 Facturation & Ventes (${countFacturation})` },
           { key: "stock", label: "📦 Stocks" },
           { key: "frais", label: "💳 Notes de Frais" },
           { key: "crm", label: "🤝 CRM & Clients" },
-          { key: "cabinet", label: "⚖️ Cabinet d'expertise" },
+          { key: "cabinet", label: `⚖️ Cabinet d'expertise (${countCabinet})` },
           { key: "rapports", label: "📊 Rapports & BI" },
         ].map((cat) => (
           <button

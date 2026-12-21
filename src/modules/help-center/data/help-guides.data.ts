@@ -249,7 +249,7 @@ export const HELP_ARTICLES: HelpArticle[] = [
       },
       {
         title: "3. Valider et Émettre définitivement",
-        content: "Cliquez sur 'Valider et Émettre'. Cette action fige définitivement la facture avec son numéro chrono officiel, décrémente les stocks et injecte la TVA collectée dans le module Fiscalité.",
+        content: "Cliquez sur 'Valider et Émettre'. Cette action fige définitivement la facture avec son numéro chrono officiel, décrémente les stocks, génère l'écriture comptable de vente, alimente la TVA collectée et enregistre automatiquement la retenue AIB (si applicable) dans Fiscalité → AIB.",
       },
       {
         title: "4. Normaliser auprès de la DGI (e-MECeF)",
@@ -261,7 +261,7 @@ export const HELP_ARTICLES: HelpArticle[] = [
       },
       {
         title: "6. Émettre un Avoir en cas d'annulation ou retour",
-        content: "Une facture validée ne peut être supprimée : cliquez sur 'Créer un Avoir'. Vous pouvez émettre un avoir total ou partiel basé sur les lignes ou sur un montant saisi, avec normalisation e-MECeF de référence.",
+        content: "Une facture validée ne peut être supprimée : cliquez sur 'Créer un Avoir'. Vous pouvez émettre un avoir total ou partiel avec normalisation e-MECeF de référence ; Nexera recalcule automatiquement la TVA collectée du mois et génère l'écriture comptable d'avoir.",
       },
     ],
     tips: "Toute facture validée alimente automatiquement le journal des ventes en comptabilité et la déclaration de TVA du mois en cours sans aucune ressaisie.",
@@ -439,8 +439,8 @@ export const HELP_ARTICLES: HelpArticle[] = [
     tags: ["notes de frais", "dépenses", "justificatifs", "missions", "cartes", "avances", "tva déductible", "remboursements"],
     steps: [
       {
-        title: "1. Déclarer une dépense avec justificatif",
-        content: "Dans Mes Dépenses (/notes-frais/mes-depenses), saisissez la date, le montant, la nature (hôtel, transport, repas) et joignez le reçu. Pour les déplacements, créez d'abord un Ordre de Mission dans Missions (/notes-frais/missions).",
+        title: "1. Déclarer une dépense avec justificatif réel",
+        content: "Dans Mes Dépenses (/notes-frais/mes-depenses), saisissez la date, le montant, le commerçant, la catégorie (hôtel, transport, repas) et téléversez votre justificatif réel (image JPG/PNG/WebP ou PDF jusqu'à 2 Mo) stocké de façon sécurisée. Pour les déplacements, créez d'abord un Ordre de Mission dans Missions (/notes-frais/missions).",
       },
       {
         title: "2. Contrôle automatique des plafonds & cartes d'entreprise",
@@ -500,6 +500,12 @@ export const HELP_ARTICLES: HelpArticle[] = [
       },
     ],
     tips: "Le tableau de bord est rafraîchi en temps réel à chaque nouvelle facture validée en Ventes ou note de frais approuvée.",
+    prerequisites: [
+      "Avoir configuré votre IFU (13 chiffres) et votre régime fiscal dans Paramètres → Entreprise.",
+    ],
+    expectedOutcome:
+      "Vous disposez d'une vision consolidée de vos échéances fiscales à venir, de votre crédit de TVA reportable et de votre charge fiscale annuelle.",
+    nextGuideIds: ["fiscalite-02-calendrier", "fiscalite-03-tva", "fiscalite-04-is"],
   },
   {
     id: "fiscalite-02-calendrier",
@@ -530,6 +536,9 @@ export const HELP_ARTICLES: HelpArticle[] = [
         content: "Cliquez sur 'Aperçu' pour ouvrir la visionneuse PDF in-app avec impression directe, ou sur 'Échéancier (PDF)' pour exporter le calendrier officiel certifié.",
       },
     ],
+    expectedOutcome:
+      "Toutes vos échéances mensuelles (TVA, AIB, ITS, VPS, CNSS au 10) et annuelles (IS, Patente, Liasse au 30 avril) sont planifiées et synchronisables par votre cabinet comptable.",
+    nextGuideIds: ["fiscalite-03-tva", "fiscalite-05-aib", "fiscalite-06-patente"],
   },
   {
     id: "fiscalite-03-tva",
@@ -560,6 +569,19 @@ export const HELP_ARTICLES: HelpArticle[] = [
         content: "Cliquez sur 'Aperçu' pour vérifier la déclaration dans la modale interactive, ou sur 'Déclaration (PDF)' pour télécharger le formulaire officiel e-TVA. Une fois réglée au Trésor, cliquez sur 'Marquer comme payée à la DGI'.",
       },
     ],
+    prerequisites: [
+      "Factures de ventes et avoirs du mois validés (/factures) et notes de frais éligibles approuvées (/notes-frais/validation).",
+    ],
+    expectedOutcome:
+      "La TVA nette due (ou le crédit reportable) est liquidée avant le 10 du mois, le formulaire PDF e-TVA est téléchargé et l'écriture de liquidation TVA est prête pour la comptabilité.",
+    troubleshooting: [
+      {
+        problem: "Une facture ou un avoir n'apparaît pas dans la TVA collectée du mois",
+        solution:
+          "Vérifiez que la facture est bien au statut ÉMISE/VALIDÉE (pas en brouillon) et que sa date d'émission appartient à la période sélectionnée.",
+      },
+    ],
+    nextGuideIds: ["fiscalite-05-aib", "compta-04-validation", "fiscalite-02-calendrier"],
   },
   {
     id: "fiscalite-04-is",
@@ -594,6 +616,12 @@ export const HELP_ARTICLES: HelpArticle[] = [
         content: "Visualisez le Bordereau d'IS via 'Aperçu', téléchargez le document PDF officiel, puis cliquez sur 'Valider & Transmettre en comptabilité' pour injecter automatiquement l'écriture d'impôt (Débit 695 / Crédit 444).",
       },
     ],
+    prerequisites: [
+      "Écritures comptables de l'exercice validées afin que le résultat comptable avant impôt soit exact.",
+    ],
+    expectedOutcome:
+      "Le résultat fiscal, l'IS définitif (avec minimum de perception) et les 4 acomptes sont calculés, le bordereau PDF est édité et l'écriture 695/444 est transmise en comptabilité.",
+    nextGuideIds: ["fiscalite-07-liasse", "compta-04-validation"],
   },
   {
     id: "fiscalite-05-aib",
@@ -628,6 +656,9 @@ export const HELP_ARTICLES: HelpArticle[] = [
         content: "Cliquez sur 'Aperçu Récap' ou 'Télécharger PDF' pour générer le registre annuel officiel au format A4 paysage avec total AIB subie, total AIB opérée, cadre de certification comptable et signatures.",
       },
     ],
+    expectedOutcome:
+      "Les retenues AIB sur vos factures sont enregistrées automatiquement, vos prestataires reçoivent leurs attestations PDF et le registre récapitulatif est prêt avant le 10 du mois.",
+    nextGuideIds: ["invoicing-factures", "fiscalite-04-is"],
   },
   {
     id: "fiscalite-06-patente",
@@ -650,10 +681,13 @@ export const HELP_ARTICLES: HelpArticle[] = [
         content: "Pour les contribuables sous régime synthétique libératoire, la TPS remplace l'impôt sur les bénéfices, la patente et le versement patronal sur salaires. Nexera désactive automatiquement les déclarations redondantes.",
       },
       {
-        title: "3. Piloter le Cycle de Vie des Déclarations Génériques",
-        content: "Créez et suivez n'importe quelle taxe locale (TFU, taxes sur véhicules, etc.) à travers les 4 statuts réglementaires : BROUILLON -> VALIDÉE -> DÉCLARÉE -> PAYÉE.",
+        title: "3. Piloter le Cycle de Vie & la Comptabilisation Automatique",
+        content: "Créez et suivez n'importe quelle taxe locale (Patente, TPS, TFU, taxes sur véhicules, etc.) à travers les 4 statuts réglementaires : BROUILLON -> VALIDÉE -> DÉCLARÉE -> PAYÉE. La validation ou le paiement génère automatiquement l'écriture comptable correspondante dans le module Comptabilité.",
       },
     ],
+    expectedOutcome:
+      "Votre Patente ou taxe locale est calculée conformément au barème CGI 2026, suivie jusqu'au paiement et comptabilisée sans double saisie.",
+    nextGuideIds: ["compta-04-validation", "fiscalite-07-liasse"],
   },
   {
     id: "fiscalite-07-liasse",
@@ -677,13 +711,19 @@ export const HELP_ARTICLES: HelpArticle[] = [
       },
       {
         title: "3. Soumettre au Visa de l'Expert-Comptable",
-        content: "Avant tout dépôt officiel, la liasse est examinée et validée par le Cabinet d'expertise comptable partenaire qui appose son visa de conformité et de certification.",
+        content: "Avant tout dépôt officiel, la liasse peut être examinée et visée par votre Cabinet d'expertise comptable partenaire : dès que le cabinet appose son visa APPROUVÉ depuis son espace, le statut de la liasse est automatiquement mis à jour côté entreprise.",
       },
       {
         title: "4. Aperçu In-App et Téléchargement PDF pour Dépôt DGI",
         content: "Cliquez sur 'Aperçu' pour contrôler la liasse dans la visionneuse intégrée, ou sur 'Liasse Fiscale (PDF)' pour exporter le dossier certifié prêt au téléversement sur le portail e-Bilan de la DGI ou au dépôt physique.",
       },
     ],
+    prerequisites: [
+      "Toutes les écritures de l'exercice validées (/comptabilite/validation) et IS calculé (/fiscalite/is).",
+    ],
+    expectedOutcome:
+      "La liasse fiscale SYSCOHADA est générée, visée par votre cabinet comptable (si mandaté) et exportée en PDF pour le dépôt DGI avant le 30 avril.",
+    nextGuideIds: ["fiscalite-08-fec", "cabinet-acces-entreprise"],
   },
   {
     id: "fiscalite-08-fec",
@@ -792,35 +832,47 @@ export const HELP_ARTICLES: HelpArticle[] = [
   // =========================================================================
   ...CABINET_HELP_ARTICLES,
   {
-    id: "cabinet-m6",
-    title: "Autoriser & Partager son Dossier avec un Cabinet Comptable (Côté Entreprise)",
+    id: "cabinet-acces-entreprise",
+    title: "Autoriser un Cabinet Comptable, Tenue Complète & Échanges Sécurisés (Côté Entreprise)",
     category: "cabinet",
     categoryLabel: "Cabinet d'Expertise Comptable",
     route: "/parametres/cabinet",
     legalRef: "Ordre des Experts-Comptables du Bénin (OECCA) • AUDCIF OHADA",
-    summary: "Autoriser votre cabinet d'expertise comptable à accéder à votre espace entreprise grâce à son code d'invitation, ajuster ses permissions et révoquer l'accès à tout moment.",
-    readTime: "3 min",
+    summary: "Autoriser votre cabinet d'expertise comptable via son code d'invitation, choisir précisément ses permissions (consultation ou tenue complète si vous n'avez pas de comptable interne), échanger des pièces/messages et révoquer l'accès à tout moment.",
+    readTime: "4 min",
     prerequisites: [
-      "Disposer du rôle Administrateur de l'entreprise et du Code d'invitation fourni par votre cabinet.",
+      "Disposer du rôle Administrateur de l'entreprise.",
+      "Disposer du Code d'invitation fourni par votre cabinet d'expertise comptable.",
     ],
-    tags: ["cabinet", "expert-comptable", "partage", "code invitation", "permissions", "mandat"],
+    tags: ["cabinet", "expert-comptable", "partage", "code invitation", "permissions", "tenue complète", "demandes de pièces", "messagerie", "mandat"],
     steps: [
       {
         title: "1. Saisir le code d'invitation du Cabinet (/parametres/cabinet)",
-        content: "Dans Paramètres → Cabinet (/parametres/cabinet), saisissez le code d'invitation fourni par votre cabinet d'expertise comptable et cochez les droits que vous souhaitez lui accorder.",
+        content: "Dans Paramètres → Cabinet (/parametres/cabinet), saisissez le code d'invitation communiqué par votre cabinet. Aucune permission n'est pré-cochée par défaut ; si ce cabinet est déjà autorisé, Nexera reconnaît automatiquement le cabinet et coche uniquement ses permissions déjà actives.",
       },
       {
-        title: "2. Partager la comptabilité et les pièces justificatives",
-        content: "Le cabinet accède immédiatement à vos dossiers selon les permissions choisies, sans échange de fichiers par clé USB ou email.",
+        title: "2. Choisir les permissions (Consultation ou Tenue complète)",
+        content: "• Mission de révision / consultation : cochez uniquement les périmètres utiles (Factures, Clients, Encaissements, Comptabilité, Fiscalité, Paie).\n• Entreprise sans comptable interne (Tenue complète) : accordez les permissions de tenue comptable et fiscale pour permettre au cabinet d'intervenir sur votre dossier en mode délégué sécurisé (chaque action du cabinet reste doublement tracée dans l'audit).",
       },
       {
-        title: "3. Ajuster les permissions ou révoquer l'accès",
-        content: "À tout moment, modifiez les droits accordés ou révoquez l'accès du cabinet en un clic depuis la liste des cabinets autorisés.",
+        title: "3. Répondre aux demandes de pièces & échanger en direct",
+        content: "Sous la liste des cabinets autorisés, utilisez le panneau « Échanges avec votre Cabinet » pour consulter et répondre aux demandes de pièces, déposer des justificatifs dans le coffre-fort partagé et discuter directement avec le cabinet via la messagerie intégrée.",
+      },
+      {
+        title: "4. Ajuster les permissions ou révoquer l'accès à tout moment",
+        content: "Vous restez propriétaire de vos données : modifiez les droits d'un cabinet ou révoquez immédiatement son accès en un clic depuis la liste des cabinets autorisés.",
       },
     ],
     expectedOutcome:
-      "Votre cabinet révise vos comptes en continu en toute sécurité et peut viser votre liasse fiscale dans les délais légaux.",
-    nextGuideIds: ["compta-07-etats-financiers", "fiscalite-07-liasse"],
+      "Votre cabinet intervient exactement dans le périmètre autorisé (révision ou tenue complète), vos échanges de pièces et messages sont centralisés, et toutes les actions sont tracées.",
+    troubleshooting: [
+      {
+        problem: "Mon cabinet me dit qu'il ne peut pas voir ma paie ou ma comptabilité",
+        solution:
+          "Vérifiez dans Paramètres → Cabinet (/parametres/cabinet) que les cases correspondantes (Comptabilité, Fiscalité, Paie) sont bien cochées et enregistrées pour ce cabinet.",
+      },
+    ],
+    nextGuideIds: ["compta-07-etats-financiers", "fiscalite-07-liasse", "cabinet-01-cockpit-dossiers"],
   },
 
   // =========================================================================
@@ -880,13 +932,13 @@ export const HELP_ARTICLES: HelpArticle[] = [
         content: "Dans Utilisateurs (/utilisateurs), cliquez sur '+ Inviter un Utilisateur', saisissez son email et assignez-lui son rôle métier.",
       },
       {
-        title: "4. Ajuster les permissions fines dans la matrice RBAC (/roles)",
-        content: "Dans Rôles (/roles/matricede-permissions), contrôlez précisément quels profils peuvent consulter, créer, valider ou supprimer des données dans chaque module.",
+        title: "4. Ajuster les permissions fines (RBAC), la 2FA & le partage Cabinet",
+        content: "Dans Rôles (/roles/matricede-permissions), contrôlez précisément qui peut consulter, créer, valider ou supprimer des données dans chaque module. Vos sessions restent actives de façon sécurisée (renouvellement automatique jusqu'à 7 jours avec jetons d'accès de 15 minutes). Pour déléguer tout ou partie de la comptabilité à un expert-comptable, utilisez Paramètres → Cabinet (/parametres/cabinet).",
       },
     ],
     expectedOutcome:
-      "L'ensemble de votre environnement (mentions légales, e-MECeF, emails, PDF et droits d'accès) est configuré une seule fois pour toute l'équipe.",
-    nextGuideIds: ["compta-01-dashboard-exercices", "invoicing-factures", "rh-employes"],
+      "L'ensemble de votre environnement (mentions légales, e-MECeF, emails, PDF, droits d'accès et éventuel partage cabinet) est configuré une seule fois pour toute l'équipe.",
+    nextGuideIds: ["compta-01-dashboard-exercices", "invoicing-factures", "rh-employes", "cabinet-acces-entreprise"],
   },
 ];
 
@@ -970,7 +1022,7 @@ export const CONTEXTUAL_ROUTE_MAP: ContextualHelpMapping[] = [
   { routePrefix: "/notes-de-frais", articleId: "frais-gestion" },
 
   // --- Cabinet d'expertise (toutes les routes) ---
-  { routePrefix: "/parametres/cabinet", articleId: "cabinet-m6" },
+  { routePrefix: "/parametres/cabinet", articleId: "cabinet-acces-entreprise" },
   { routePrefix: "/cabinet/dossiers", articleId: "cabinet-01-cockpit-dossiers" },
   { routePrefix: "/cabinet/missions", articleId: "cabinet-02-missions-calendrier" },
   { routePrefix: "/cabinet/calendrier", articleId: "cabinet-02-missions-calendrier" },

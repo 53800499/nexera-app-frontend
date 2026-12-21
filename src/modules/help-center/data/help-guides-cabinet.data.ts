@@ -28,9 +28,14 @@ export const CABINET_HELP_ARTICLES: HelpArticle[] = [
           "Consultez en temps réel le nombre de mandats actifs, les missions en retard, les points de revue bloquants, les pièces en attente et les honoraires à encaisser.",
       },
       {
-        title: "Ouvrir et réviser un dossier client (/cabinet/dossiers)",
+        title: "Ouvrir un dossier client & consulter Comptabilité, Fiscalité et Paie (/cabinet/dossiers)",
         content:
-          "Cliquez sur un dossier entreprise pour consulter ses clients, factures, encaissements, mandats et état d'avancement comptable.",
+          "Cliquez sur un dossier entreprise pour consulter ses clients, factures, encaissements, ainsi que les onglets temps réel Comptabilité (exercices, balance, écritures en attente), Fiscalité (TVA, liasse fiscale, échéances) et RH & Paie (cycles, masse salariale et charges).",
+      },
+      {
+        title: "Travailler sur un dossier en Mode Tenue Complète (Délégation)",
+        content:
+          "Si l'entreprise vous a confié la tenue complète de sa comptabilité, cliquez sur « Travailler sur ce dossier (Tenue complète) » : Nexera ouvre une session déléguée sécurisée de 2 heures identifiée par un bandeau orange permanent. Toutes vos écritures et déclarations sont doublement tracées (collaborateur cabinet + entreprise cliente) et vous revenez à l'espace Cabinet en 1 clic.",
       },
     ],
     expectedOutcome:
@@ -59,9 +64,9 @@ export const CABINET_HELP_ARTICLES: HelpArticle[] = [
           "Sélectionnez le dossier client, le type de mission, la date d'échéance et le collaborateur responsable. Suivez son avancement jusqu'à la clôture.",
       },
       {
-        title: "Piloter l'échéancier multi-dossiers (/cabinet/calendrier)",
+        title: "Synchroniser et piloter l'échéancier multi-dossiers (/cabinet/calendrier)",
         content:
-          "Visualisez l'ensemble des échéances fiscales et sociales (TVA au 10, ITS/VPS/CNSS au 10, acomptes IS, Patente et Liasse au 30 avril) regroupées par client pour éviter tout retard.",
+          "Cliquez sur « ↻ Synchroniser échéances clients » pour importer automatiquement les échéances fiscales de tous vos clients mandatés (TVA au 10, ITS/VPS/CNSS au 10, acomptes IS, Patente et Liasse au 30 avril) sans doublon, puis suivez leur avancement par dossier.",
       },
     ],
     expectedOutcome:
@@ -90,9 +95,9 @@ export const CABINET_HELP_ARTICLES: HelpArticle[] = [
           "Filtrez par module source (Comptabilité Générale, Fiscalité & Déclarations, RH & Paie, etc.) et sévérité (Bloquant, Majeur, Mineur). Chaque point bloquant empêche la validation finale tant qu'il n'est pas levé.",
       },
       {
-        title: "Apposer un Visa hiérarchique (/cabinet/validations)",
+        title: "Apposer un Visa hiérarchique sur un livrable réel (/cabinet/validations)",
         content:
-          "Cliquez sur '+ Apposer un Visa', choisissez le circuit, le type d'objet (ex. Liasse Fiscale, Cycle de Paie, Rapport de Frais) et votre décision. Un visa APPROUVÉ sur une Liasse Fiscale met automatiquement à jour le statut validé côté Fiscalité.",
+          "Cliquez sur '+ Apposer un Visa', sélectionnez le dossier client, le type d'objet et le livrable réel dans la liste déroulante (Liasse Fiscale, Cycle de Paie ou Rapport de Frais) puis votre décision. Un visa APPROUVÉ sur une Liasse Fiscale met automatiquement à jour le statut validé côté Fiscalité de l'entreprise.",
       },
       {
         title: "Signer électroniquement un livrable (SHA-256)",
@@ -149,18 +154,18 @@ export const CABINET_HELP_ARTICLES: HelpArticle[] = [
     route: "/cabinet/collaborateurs",
     legalRef: "Code de Déontologie OECCA • Secret Professionnel & Indépendance",
     summary:
-      "Administrer l'équipe du cabinet (Associés, Seniors, Juniors), répartir les dossiers et tracer les contrôles déontologiques (indépendance, conflits d'intérêts, piste d'audit).",
-    readTime: "3 min",
+      "Administrer l'équipe du cabinet (Associés, Seniors, Juniors, Stagiaires, Assistants), attribuer des habilitations fines par dossier (Consultation, Annotation, Validation, Signature) et tracer les contrôles déontologiques.",
+    readTime: "4 min",
     steps: [
       {
-        title: "Gérer les Collaborateurs et rôles (/cabinet/collaborateurs)",
+        title: "Gérer les Collaborateurs, Stagiaires & Habilitations par dossier (/cabinet/collaborateurs)",
         content:
-          "Créez les fiches collaborateurs (Associé, Collaborateur Senior, Collaborateur Junior) et rattachez-les à leur compte utilisateur Nexera pour sécuriser les circuits de visa.",
+          "Créez les fiches collaborateurs (Associé, Senior, Junior, Stagiaire, Assistant) et rattachez-les à leur compte utilisateur. Définissez pour chaque dossier client un niveau d'habilitation précis : CONSULTATION (lecture seule), ANNOTATION (saisie brouillons & points de revue), VALIDATION (validation d'écritures & déclarations) ou SIGNATURE (visas & signatures probantes). Les stagiaires, juniors et assistants ne peuvent accéder qu'aux dossiers explicitement habilités.",
       },
       {
-        title: "Assurer la conformité déontologique (/cabinet/deontologie)",
+        title: "Assurer la conformité déontologique & la double traçabilité (/cabinet/deontologie)",
         content:
-          "Consignez les vérifications d'indépendance, l'absence de conflit d'intérêts et les audits de conformité interne exigés par l'Ordre des Experts-Comptables.",
+          "Consignez les vérifications d'indépendance, l'absence de conflit d'intérêts et les audits internes exigés par l'OECCA. Chaque action effectuée en mode tenue sur un dossier client est doublement journalisée (auteur cabinet + dossier entreprise).",
       },
     ],
     expectedOutcome:
