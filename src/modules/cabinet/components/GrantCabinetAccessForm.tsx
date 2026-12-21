@@ -58,10 +58,10 @@ export function GrantCabinetAccessForm({ canManage }: Props) {
       await showResult({
         variant: "success",
         title: "Cabinet autorisé",
-        message: "Le cabinet comptable a été autorisé avec succès.",
+        message:
+          "Les droits sélectionnés ont été enregistrés. Vous pouvez les consulter ou les modifier à tout moment dans la section « Cabinets autorisés » ci-dessous.",
       });
       reset();
-      setPermissions([...DEFAULT_CABINET_SCOPE_PERMISSIONS]);
     } catch (error) {
       const message =
         error instanceof AppError

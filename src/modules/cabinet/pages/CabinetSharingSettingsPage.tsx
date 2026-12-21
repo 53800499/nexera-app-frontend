@@ -10,6 +10,7 @@ import { useAuthUser } from "@/modules/auth/hooks/useAuthUser";
 import { WORKSPACE_TYPES } from "@/modules/auth/types/user.types";
 import { AuthorizedCabinetsList } from "../components/AuthorizedCabinetsList";
 import { CabinetIdentityPanel } from "../components/CabinetIdentityPanel";
+import { CompanyCabinetExchangesPanel } from "../components/CompanyCabinetExchangesPanel";
 import { GrantCabinetAccessForm } from "../components/GrantCabinetAccessForm";
 import { RequireCabinetAccess } from "../components/RequireCabinetAccess";
 import { useCabinetAccessGrant } from "../hooks/useCabinetAccessGrant";
@@ -70,6 +71,8 @@ export default function CabinetSharingSettingsPage() {
           />
         )}
       </section>
+
+      <CompanyCabinetExchangesPanel />
     </div>
   );
 }

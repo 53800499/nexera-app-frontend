@@ -1,7 +1,8 @@
 "use client";
 
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useValidations } from "../hooks/useValidations";
+import { cabinetApi } from "../services/cabinetApi.service";
 import { ErrorState, LoadingBlock, useActionFeedback } from "@/shared/components/feedback";
 import { AppError } from "@/shared/core/AppError";
 import { RequireCabinetAccess } from "./RequireCabinetAccess";
@@ -46,6 +47,16 @@ export function ValidationsView() {
   const [empreinte, setEmpreinte] = useState("");
   const [sigFileName, setSigFileName] = useState("");
   const [isHashingFile, setIsHashingFile] = useState(false);
+  const [objetsEligibles, setObjetsEligibles] = useState<
+    { objetType: string; objetId: string; label: string; clientName: string; statut: string }[]
+  >([]);
+
+  useEffect(() => {
+    cabinetApi
+      .listObjetsEligibles()
+      .then((list) => setObjetsEligibles(list || []))
+      .catch(() => {});
+  }, []);
 
   const handleComputeFileHash = async (file?: File | null) => {
     if (!file) return;
@@ -280,6 +291,38 @@ export function ValidationsView() {
                   </Select2>
                 </div>
 
+                {objetsEligibles.length > 0 && (
+                  <div>
+                    <label className="block text-xs font-medium text-gray-700 dark:text-gray-300">
+                      Sélectionner un livrable client réel (recommandé)
+                    </label>
+                    <Select2
+                      value={visaObjetId}
+                      onChange={(e) => {
+                        const found = objetsEligibles.find((o) => o.objetId === e.target.value);
+                        if (found) {
+                          setVisaObjetType(found.objetType);
+                          setVisaObjetId(found.objetId);
+                          const matchingCircuit = circuits.find(
+                            (c) => c.typeObjetCible === found.objetType,
+                          );
+                          if (matchingCircuit && !circuitId) {
+                            setCircuitId(matchingCircuit.id);
+                          }
+                        }
+                      }}
+                      className="mt-1 block w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                    >
+                      <option value="">Choisir une liasse, paie ou note de frais...</option>
+                      {objetsEligibles.map((o) => (
+                        <option key={`visa-${o.objetType}-${o.objetId}`} value={o.objetId}>
+                          {o.label}
+                        </option>
+                      ))}
+                    </Select2>
+                  </div>
+                )}
+
                 <div>
                   <label className="block text-xs font-medium text-gray-700 dark:text-gray-300">
                     Type d'objet métier *
@@ -328,7 +371,7 @@ export function ValidationsView() {
 
                 <div>
                   <label className="block text-xs font-medium text-gray-700 dark:text-gray-300">
-                    Commentaire / Visa d'expert
+                    Commentaire / Visa d&apos;expert
                   </label>
                   <textarea
                     value={commentaire}
@@ -374,6 +417,32 @@ export function ValidationsView() {
               </p>
 
               <form onSubmit={handleApposeSignature} className="mt-4 space-y-4">
+                {objetsEligibles.length > 0 && (
+                  <div>
+                    <label className="block text-xs font-medium text-gray-700 dark:text-gray-300">
+                      Sélectionner un livrable client réel (recommandé)
+                    </label>
+                    <Select2
+                      value={sigObjetId}
+                      onChange={(e) => {
+                        const found = objetsEligibles.find((o) => o.objetId === e.target.value);
+                        if (found) {
+                          setSigObjetType(found.objetType);
+                          setSigObjetId(found.objetId);
+                        }
+                      }}
+                      className="mt-1 block w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                    >
+                      <option value="">Choisir une liasse, paie ou note de frais...</option>
+                      {objetsEligibles.map((o) => (
+                        <option key={`${o.objetType}-${o.objetId}`} value={o.objetId}>
+                          {o.label}
+                        </option>
+                      ))}
+                    </Select2>
+                  </div>
+                )}
+
                 <div>
                   <label className="block text-xs font-medium text-gray-700 dark:text-gray-300">
                     Type de document / Livrable *

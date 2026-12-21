@@ -616,4 +616,63 @@ export const cabinetApi = {
         body: JSON.stringify(payload),
       },
     ),
+
+  // ----------------------------------------------------
+  // ACCÈS DOSSIER CLIENT : COMPTABILITÉ, FISCALITÉ, PAIE
+  // ----------------------------------------------------
+  getCompanyAccounting: (companyTenantId: string) =>
+    authorizedFetch<any>(`/cabinet/companies/${companyTenantId}/accounting`),
+
+  validateCompanyEcriture: (companyTenantId: string, ecritureId: string) =>
+    authorizedFetch<{ message: string; ecriture: any }>(
+      `/cabinet/companies/${companyTenantId}/accounting/ecritures/${ecritureId}/valider`,
+      { method: "POST" },
+    ),
+
+  getCompanyTax: (companyTenantId: string) =>
+    authorizedFetch<any>(`/cabinet/companies/${companyTenantId}/tax`),
+
+  viserCompanyLiasse: (companyTenantId: string, liasseId: string) =>
+    authorizedFetch<{ message: string; liasse: any }>(
+      `/cabinet/companies/${companyTenantId}/tax/liasses/${liasseId}/viser`,
+      { method: "POST" },
+    ),
+
+  getCompanyPayroll: (companyTenantId: string) =>
+    authorizedFetch<any>(`/cabinet/companies/${companyTenantId}/payroll`),
+
+  // ----------------------------------------------------
+  // LIVRABLES ÉLIGIBLES POUR VISAS & SIGNATURES
+  // ----------------------------------------------------
+  listObjetsEligibles: () =>
+    authorizedFetch<
+      {
+        objetType: string;
+        objetId: string;
+        label: string;
+        clientName: string;
+        statut: string;
+      }[]
+    >("/cabinet/validations/objets-eligibles"),
+
+  // ----------------------------------------------------
+  // MIROIR CÔTÉ ENTREPRISE (DEMANDES & DOCUMENTS CABINET)
+  // ----------------------------------------------------
+  listDemandesEntreprise: () =>
+    authorizedFetch<any[]>("/cabinet/entreprise/demandes"),
+
+  repondreDemandeEntreprise: (
+    demandeId: string,
+    payload: { libelle?: string; fichierUrl: string },
+  ) =>
+    authorizedFetch<{ message: string; demande: any; document: any }>(
+      `/cabinet/entreprise/demandes/${demandeId}/repondre`,
+      {
+        method: "POST",
+        body: JSON.stringify(payload),
+      },
+    ),
+
+  listDocumentsEntreprise: () =>
+    authorizedFetch<any[]>("/cabinet/entreprise/documents"),
 };

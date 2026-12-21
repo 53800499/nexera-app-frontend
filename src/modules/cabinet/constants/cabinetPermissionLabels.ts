@@ -2,6 +2,9 @@ export const CABINET_SCOPE_PERMISSIONS = {
   INVOICES_READ: "cabinet.scope.invoices.read",
   PAYMENTS_READ: "cabinet.scope.payments.read",
   CLIENTS_READ: "cabinet.scope.clients.read",
+  ACCOUNTING_READ: "cabinet.scope.accounting.read",
+  TAX_READ: "cabinet.scope.tax.read",
+  PAYROLL_READ: "cabinet.scope.payroll.read",
 } as const;
 
 export type CabinetScopePermissionCode =
@@ -31,10 +34,30 @@ export const CABINET_SCOPE_PERMISSION_OPTIONS: {
     description: "Référentiel et fiches clients de l'entreprise.",
     available: true,
   },
+  {
+    code: CABINET_SCOPE_PERMISSIONS.ACCOUNTING_READ,
+    label: "Réviser la comptabilité",
+    description: "Accès à la balance, aux écritures et à la validation comptable du dossier.",
+    available: true,
+  },
+  {
+    code: CABINET_SCOPE_PERMISSIONS.TAX_READ,
+    label: "Contrôler la fiscalité & viser la liasse",
+    description: "Accès aux déclarations TVA, calcul d'IS et visa de la liasse fiscale.",
+    available: true,
+  },
+  {
+    code: CABINET_SCOPE_PERMISSIONS.PAYROLL_READ,
+    label: "Contrôler la paie & charges sociales",
+    description: "Consultation des cycles de paie, ITS, VPS et cotisations CNSS.",
+    available: true,
+  },
 ];
 
 export const DEFAULT_CABINET_SCOPE_PERMISSIONS: CabinetScopePermissionCode[] = [
   CABINET_SCOPE_PERMISSIONS.INVOICES_READ,
+  CABINET_SCOPE_PERMISSIONS.ACCOUNTING_READ,
+  CABINET_SCOPE_PERMISSIONS.TAX_READ,
 ];
 
 export function cabinetScopePermissionLabel(code: string): string {

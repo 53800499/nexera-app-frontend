@@ -11,6 +11,11 @@ import { RequireCabinetAccess } from "../components/RequireCabinetAccess";
 import { CompanyInvoicesTable } from "../components/CompanyInvoicesTable";
 import { CompanyPaymentsTable } from "../components/CompanyPaymentsTable";
 import { CompanyClientsTable } from "../components/CompanyClientsTable";
+import {
+  CompanyAccountingTab,
+  CompanyPayrollTab,
+  CompanyTaxTab,
+} from "../components/CompanyDossierExpertTabs";
 import { CabinetPermissionBadges } from "../components/CabinetPermissionBadges";
 import {
   CABINET_SCOPE_PERMISSIONS,
@@ -26,7 +31,13 @@ type Props = {
   companyTenantId: string;
 };
 
-type TabKey = "invoices" | "payments" | "clients";
+type TabKey =
+  | "invoices"
+  | "payments"
+  | "clients"
+  | "accounting"
+  | "tax"
+  | "payroll";
 
 export default function DossierDetailPage({ companyTenantId }: Props) {
   const [activeTab, setActiveTab] = useState<TabKey>("invoices");
@@ -46,14 +57,38 @@ export default function DossierDetailPage({ companyTenantId }: Props) {
     company?.permissions,
     CABINET_SCOPE_PERMISSIONS.CLIENTS_READ,
   );
+  const canViewAccounting = hasCabinetScopePermission(
+    company?.permissions,
+    CABINET_SCOPE_PERMISSIONS.ACCOUNTING_READ,
+  );
+  const canViewTax = hasCabinetScopePermission(
+    company?.permissions,
+    CABINET_SCOPE_PERMISSIONS.TAX_READ,
+  );
+  const canViewPayroll = hasCabinetScopePermission(
+    company?.permissions,
+    CABINET_SCOPE_PERMISSIONS.PAYROLL_READ,
+  );
 
   useEffect(() => {
     if (!company) return;
     if (activeTab === "invoices" && !canViewInvoices) {
-      if (canViewPayments) setActiveTab("payments");
+      if (canViewAccounting) setActiveTab("accounting");
+      else if (canViewTax) setActiveTab("tax");
+      else if (canViewPayroll) setActiveTab("payroll");
+      else if (canViewPayments) setActiveTab("payments");
       else if (canViewClients) setActiveTab("clients");
     }
-  }, [company, canViewInvoices, canViewPayments, canViewClients, activeTab]);
+  }, [
+    company,
+    canViewInvoices,
+    canViewPayments,
+    canViewClients,
+    canViewAccounting,
+    canViewTax,
+    canViewPayroll,
+    activeTab,
+  ]);
 
   const { invoicesQuery } = useCompanyInvoices({
     companyTenantId,
@@ -89,6 +124,21 @@ export default function DossierDetailPage({ companyTenantId }: Props) {
   const clientsLimit = clientsQuery.data?.limit ?? 20;
 
   const tabs: { key: TabKey; label: string; allowed: boolean }[] = [
+    {
+      key: "accounting",
+      label: "Comptabilité",
+      allowed: canViewAccounting,
+    },
+    {
+      key: "tax",
+      label: "Fiscalité & Liasse",
+      allowed: canViewTax,
+    },
+    {
+      key: "payroll",
+      label: "RH & Paie",
+      allowed: canViewPayroll,
+    },
     {
       key: "invoices",
       label: "Factures",
@@ -169,6 +219,39 @@ export default function DossierDetailPage({ companyTenantId }: Props) {
             })}
           </nav>
         </div>
+
+        {/* Contenu Comptabilité */}
+        {activeTab === "accounting" ? (
+          !canViewAccounting ? (
+            <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-100">
+              L&apos;entreprise ne vous a pas encore autorisé à réviser la comptabilité de ce dossier. Demandez-lui d&apos;activer le droit « Réviser la comptabilité » dans Paramètres → Cabinet comptable.
+            </div>
+          ) : (
+            <CompanyAccountingTab companyTenantId={companyTenantId} />
+          )
+        ) : null}
+
+        {/* Contenu Fiscalité */}
+        {activeTab === "tax" ? (
+          !canViewTax ? (
+            <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-100">
+              L&apos;entreprise ne vous a pas encore autorisé à consulter la fiscalité de ce dossier. Demandez-lui d&apos;activer le droit « Contrôler la fiscalité &amp; viser la liasse » dans Paramètres → Cabinet comptable.
+            </div>
+          ) : (
+            <CompanyTaxTab companyTenantId={companyTenantId} />
+          )
+        ) : null}
+
+        {/* Contenu Paie */}
+        {activeTab === "payroll" ? (
+          !canViewPayroll ? (
+            <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-100">
+              L&apos;entreprise ne vous a pas encore autorisé à consulter la paie de ce dossier. Demandez-lui d&apos;activer le droit « Contrôler la paie &amp; charges sociales » dans Paramètres → Cabinet comptable.
+            </div>
+          ) : (
+            <CompanyPayrollTab companyTenantId={companyTenantId} />
+          )
+        ) : null}
 
         {/* Contenu Factures */}
         {activeTab === "invoices" ? (

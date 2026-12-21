@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Button from "@/components/ui/button/Button";
 import { AppError } from "@/shared/core/AppError";
 import { useActionFeedback } from "@/shared/components/feedback";
@@ -42,6 +42,16 @@ function CabinetAccessRow({
       ? cabinet.permissions
       : DEFAULT_CABINET_SCOPE_PERMISSIONS) as CabinetScopePermissionCode[],
   );
+
+  useEffect(() => {
+    if (!isEditing) {
+      setPermissions(
+        (cabinet.permissions?.length
+          ? cabinet.permissions
+          : DEFAULT_CABINET_SCOPE_PERMISSIONS) as CabinetScopePermissionCode[],
+      );
+    }
+  }, [cabinet.permissions, isEditing]);
 
   const handleSave = async () => {
     try {
