@@ -52,6 +52,7 @@ const SEGMENT_LABELS: Record<string, string> = {
   declarations: "Déclarations",
   comptabilite: "Comptabilité",
   audit: "Journal d'audit",
+  immobilisations: "Immobilisations",
 };
 
 const MODULE_ROOTS: Record<
@@ -98,6 +99,7 @@ const MODULE_ROOTS: Record<
   },
   roles: { label: "Rôles", href: "/roles", manageKey: "canManageRoles" },
   rh: { label: "RH & Paie", href: "/rh", manageKey: "canManageRh" },
+  immobilisations: { label: "Immobilisations", href: "/immobilisations" },
 };
 
 function isDynamicSegment(segment: string): boolean {

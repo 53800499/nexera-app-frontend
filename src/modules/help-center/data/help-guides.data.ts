@@ -359,6 +359,50 @@ export const HELP_ARTICLES: HelpArticle[] = [
   },
 
   // =========================================================================
+  // 8C. IMMOBILISATIONS & AMORTISSEMENTS (SYSCOHADA CLASSE 2)
+  // =========================================================================
+  {
+    id: "immobilisations-amortissements",
+    title: "Registre des Immobilisations, Amortissements & Dotations OD (681 / 28x)",
+    category: "comptabilite",
+    categoryLabel: "Immobilisations & Amortissements",
+    route: "/immobilisations",
+    legalRef: "AUDCIF SYSCOHADA Classe 2 / 28x / 681 • Notes 3A à 3D",
+    summary:
+      "Tenir le registre des immobilisations corporelles, incorporelles et financières, calculer les tableaux d'amortissement linéaire ou dégressif au prorata temporis et comptabiliser automatiquement les dotations annuelles.",
+    readTime: "4 min",
+    prerequisites: [
+      "Un exercice comptable ouvert pour la génération automatique de l'écriture OD 681/28x.",
+    ],
+    steps: [
+      {
+        title: "1. Enregistrer une immobilisation (/immobilisations)",
+        content:
+          "Cliquez sur '+ Nouvelle Immobilisation', choisissez la catégorie SYSCOHADA (Logiciels, Bâtiments, Matériel informatique, Véhicules…), saisissez la valeur d'acquisition HT, la méthode (Linéaire ou Dégressif) et la durée d'utilité.",
+      },
+      {
+        title: "2. Consulter le tableau d'amortissement",
+        content:
+          "Cliquez sur « Plan » sur la ligne du bien pour vérifier année par année la VNC début, la dotation calculée au prorata temporis, le cumul et la VNC de fin d'exercice.",
+      },
+      {
+        title: "3. Comptabiliser les dotations annuelles (681 / 28x)",
+        content:
+          "En fin d'exercice, cliquez sur « Dotations [Année] » : Nexera transmet l'écriture OD équilibrée (Débit 681 / Crédit 28x) dans Comptabilité → File de Validation et met à jour la VNC.",
+      },
+      {
+        title: "4. Gérer une cession ou mise au rebut",
+        content:
+          "Cliquez sur « Sortir » pour enregistrer la vente ou la mise au rebut d'un bien et calculer automatiquement la plus-value ou moins-value de cession.",
+      },
+    ],
+    expectedOutcome:
+      "Votre registre d'immobilisations est conforme SYSCOHADA, vos dotations annuelles sont comptabilisées sans tableur manuel et votre VNC alimente directement le Bilan et les Notes 3A–3D.",
+    nextGuideIds: ["compta-04-validation", "compta-07-etats-financiers"],
+    tags: ["immobilisations", "amortissements", "classe 2", "681", "28x", "vnc", "cession", "linéaire", "dégressif"],
+  },
+
+  // =========================================================================
   // 9. GESTION DES STOCKS & VALORISATION CMUP
   // =========================================================================
   {
@@ -990,6 +1034,7 @@ export const CONTEXTUAL_ROUTE_MAP: ContextualHelpMapping[] = [
   { routePrefix: "/encaissements/balance-agee", articleId: "invoicing-relances" },
   { routePrefix: "/encaissements", articleId: "invoicing-encaissements" },
   { routePrefix: "/relances", articleId: "invoicing-relances" },
+  { routePrefix: "/immobilisations", articleId: "immobilisations-amortissements" },
 
   // --- Stocks (tous sous-menus) ---
   { routePrefix: "/stock/articles", articleId: "stock-gestion" },

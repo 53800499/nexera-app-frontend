@@ -69,6 +69,13 @@ export const MAIN_NAV_CONFIG: NavItemConfig[] = [
     canAccess: (p) => p.payments,
   },
   {
+    id: "immobilisations",
+    name: "Immobilisations",
+    iconKey: "building",
+    path: "/immobilisations",
+    canAccess: (p) => p.comptabilite || p.dashboard,
+  },
+  {
     id: "rh",
     name: "RH & Paie",
     iconKey: "group",
