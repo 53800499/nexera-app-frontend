@@ -6,8 +6,12 @@ import {
   AlertTriangle,
   Building2,
   CheckCircle2,
+  CircleHelp,
   CreditCard,
+  Download,
+  Eye,
   FileText,
+  Info,
   Plus,
   RefreshCw,
   Search,
@@ -23,6 +27,7 @@ import { Modal } from "@/components/ui/modal";
 import { Select2 } from "@/components/ui/Select2";
 import { Table, TableBody, TableCell, TableHeader, TableRow } from "@/components/ui/table";
 import { ErrorState, LoadingBlock, useActionFeedback } from "@/shared/components/feedback";
+import { useHelpDrawer } from "@/modules/help-center";
 import { achatsApi } from "../services/achatsApi.service";
 import type {
   AchatsSummary,
@@ -49,6 +54,7 @@ const STATUS_META: Record<
 
 export function AchatsView() {
   const { confirm, showResult } = useActionFeedback();
+  const { openHelp } = useHelpDrawer();
   const [summary, setSummary] = useState<AchatsSummary | null>(null);
   const [invoices, setInvoices] = useState<PurchaseInvoiceItem[]>([]);
   const [suppliers, setSuppliers] = useState<SupplierItem[]>([]);
@@ -58,6 +64,7 @@ export function AchatsView() {
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("ALL");
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [detailInvoice, setDetailInvoice] = useState<PurchaseInvoiceItem | null>(null);
 
   // Create Invoice Modal
   const [showCreateModal, setShowCreateModal] = useState(false);
@@ -271,12 +278,51 @@ export function AchatsView() {
     }
   };
 
+  const handleExportCsv = async () => {
+    if (invoices.length === 0) return;
+    const rows = [
+      "Numero Interne;Ref Fournisseur;Fournisseur;IFU;Date Emission;Echeance;Total HT;TVA;AIB Operee;Net a Payer;Montant Paye;Statut",
+      ...invoices.map((inv) =>
+        [
+          inv.internalNumber,
+          inv.supplierInvoiceRef.replace(/;/g, ","),
+          (inv.supplier?.name || "").replace(/;/g, ","),
+          inv.supplier?.ifu || "",
+          new Date(inv.issueDate).toISOString().slice(0, 10),
+          new Date(inv.dueDate).toISOString().slice(0, 10),
+          inv.totalHt,
+          inv.totalTva,
+          inv.aibAmount,
+          inv.netAPayer,
+          inv.amountPaid,
+          STATUS_META[inv.status]?.label || inv.status,
+        ].join(";"),
+      ),
+    ];
+    const blob = new Blob(["\uFEFF" + rows.join("\r\n")], {
+      type: "text/csv;charset=utf-8;",
+    });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.setAttribute("download", `nexera-registre-achats-${new Date().toISOString().slice(0, 10)}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+    await showResult({
+      variant: "success",
+      title: "Registre des achats exporté",
+      message: `${invoices.length} facture(s) d'achat exportée(s) au format CSV.`,
+    });
+  };
+
   return (
     <div className="space-y-6">
       <PageBreadcrumb pageTitle="Achats & Factures Fournisseurs" />
 
       {/* En-tête & Actions */}
-      <div className="rounded-2xl border border-gray-200 bg-white p-5 shadow-xs dark:border-gray-800 dark:bg-gray-900/70">
+      <div className="rounded-2xl border border-gray-200 bg-white p-5 shadow-xs dark:border-gray-800 dark:bg-gray-900/70 space-y-3">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex items-start gap-3">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600 dark:bg-brand-500/15 dark:text-brand-400">
@@ -301,6 +347,23 @@ export function AchatsView() {
             <Button
               size="sm"
               variant="outline"
+              onClick={handleExportCsv}
+              disabled={invoices.length === 0}
+              startIcon={<Download className="w-3.5 h-3.5" />}
+            >
+              Export CSV
+            </Button>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => openHelp()}
+              startIcon={<CircleHelp className="w-3.5 h-3.5 text-brand-600 dark:text-brand-400" />}
+            >
+              Guide
+            </Button>
+            <Button
+              size="sm"
+              variant="outline"
               onClick={loadAll}
               disabled={loading}
               startIcon={<RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />}
@@ -316,6 +379,13 @@ export function AchatsView() {
               Nouvelle Facture d&apos;Achat
             </Button>
           </div>
+        </div>
+
+        <div className="flex items-start gap-2 rounded-xl border border-brand-200/70 bg-brand-50/50 px-3.5 py-2.5 text-xs text-brand-800 dark:border-brand-500/25 dark:bg-brand-500/10 dark:text-brand-200">
+          <Info className="w-4 h-4 shrink-0 mt-0.5 text-brand-600 dark:text-brand-400" />
+          <span>
+            Étape 1 : Créez le fournisseur (avec IFU 13 chiffres). Étape 2 : Enregistrez la facture d&apos;achat et validez-la pour alimenter automatiquement la Comptabilité (journal ACH) et la Fiscalité (TVA déductible + AIB opérée).
+          </span>
         </div>
       </div>
 
@@ -380,7 +450,7 @@ export function AchatsView() {
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="N° interne, réf. fournisseur, nom..."
-                className="w-full h-10 rounded-lg border border-gray-300 bg-white pl-9 pr-3 text-xs text-gray-800 dark:border-gray-700 dark:bg-gray-900 dark:text-white"
+                className="w-full h-11 rounded-lg border border-gray-300 bg-white pl-9 pr-3 text-sm text-gray-800 dark:border-gray-700 dark:bg-gray-900 dark:text-white"
               />
             </div>
             <Button size="sm" variant="outline" type="submit">
@@ -474,12 +544,27 @@ export function AchatsView() {
                         )}
                       </TableCell>
                       <TableCell className="py-3 px-3">
-                        <Badge color={st.color} variant="light" size="sm">
-                          {st.label}
-                        </Badge>
+                        <div className="flex flex-col gap-1 items-start">
+                          <Badge color={st.color} variant="light" size="sm">
+                            {st.label}
+                          </Badge>
+                          {inv.accountingEntryId && (
+                            <span className="text-[10px] font-semibold text-emerald-600 dark:text-emerald-400">
+                              Compta ACH ✓
+                            </span>
+                          )}
+                        </div>
                       </TableCell>
                       <TableCell className="py-3 px-3 text-right whitespace-nowrap">
                         <div className="inline-flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => setDetailInvoice(inv)}
+                            className="inline-flex items-center gap-1 rounded-lg border border-gray-300 bg-white px-2.5 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700"
+                          >
+                            <Eye className="w-3.5 h-3.5" />
+                            Détails
+                          </button>
                           {inv.status === "DRAFT" && (
                             <>
                               <button
@@ -538,6 +623,17 @@ export function AchatsView() {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            {suppliers.length === 0 && (
+              <div className="sm:col-span-2 rounded-xl border border-amber-300 bg-amber-50 p-3 text-amber-900 flex items-center justify-between gap-2 dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-200">
+                <span>Aucun fournisseur actif trouvé. Créez d&apos;abord votre premier fournisseur.</span>
+                <Link
+                  href="/achats/fournisseurs"
+                  className="shrink-0 font-semibold underline hover:text-amber-700"
+                >
+                  Créer un fournisseur &rarr;
+                </Link>
+              </div>
+            )}
             <div className="sm:col-span-2">
               <label className="block font-medium text-gray-700 dark:text-gray-300 mb-1">
                 Fournisseur *
@@ -815,11 +911,115 @@ export function AchatsView() {
               <Button size="sm" variant="outline" type="button" onClick={() => setPayingInvoice(null)}>
                 Annuler
               </Button>
-              <Button size="sm" variant="primary" type="submit" disabled={paying}>
+              <Button
+                size="sm"
+                variant="primary"
+                type="submit"
+                disabled={paying || (payMethod === "ESPECES" && payAmount >= 100000)}
+              >
                 {paying ? "Enregistrement..." : "Confirmer le règlement"}
               </Button>
             </div>
           </form>
+        </Modal>
+      )}
+
+      {/* Modal Détail & Historique Règlements */}
+      {detailInvoice && (
+        <Modal isOpen={!!detailInvoice} onClose={() => setDetailInvoice(null)}>
+          <div className="p-5 sm:p-6 space-y-4 max-h-[85vh] overflow-y-auto text-xs">
+            <div className="flex items-start justify-between border-b border-gray-100 pb-3 dark:border-gray-800">
+              <div>
+                <h3 className="text-base font-bold text-gray-900 dark:text-white">
+                  {detailInvoice.internalNumber} — {detailInvoice.supplier?.name}
+                </h3>
+                <p className="text-[11px] text-gray-500 mt-0.5">
+                  Réf. fournisseur : {detailInvoice.supplierInvoiceRef} • Émise le{" "}
+                  {new Date(detailInvoice.issueDate).toLocaleDateString("fr-FR")}
+                </p>
+              </div>
+              <Badge color={STATUS_META[detailInvoice.status]?.color || "light"} variant="light" size="sm">
+                {STATUS_META[detailInvoice.status]?.label || detailInvoice.status}
+              </Badge>
+            </div>
+
+            <div className="space-y-2">
+              <h4 className="font-semibold uppercase tracking-wider text-[11px] text-gray-500">
+                Lignes de la facture ({detailInvoice.lines?.length || 0})
+              </h4>
+              <div className="rounded-xl border border-gray-200 dark:border-gray-800 divide-y divide-gray-100 dark:divide-gray-800">
+                {(detailInvoice.lines || []).map((l) => (
+                  <div key={l.id} className="p-3 flex items-center justify-between gap-2">
+                    <div>
+                      <span className="font-medium text-gray-900 dark:text-white block">
+                        {l.description}
+                      </span>
+                      <span className="text-[11px] text-gray-400 font-mono">
+                        Qté {l.quantity} × {formatXof(l.unitPriceHt)} • TVA {l.tvaRate}% • Cpt {l.accountNumber}
+                      </span>
+                    </div>
+                    <span className="font-mono font-semibold text-gray-900 dark:text-white">
+                      {formatXof(l.totalTtc)}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="rounded-xl bg-gray-50 dark:bg-gray-800/60 p-3.5 space-y-1">
+              <div className="flex justify-between">
+                <span>Total HT :</span>
+                <span className="font-mono font-semibold">{formatXof(detailInvoice.totalHt)}</span>
+              </div>
+              <div className="flex justify-between">
+                <span>TVA ({detailInvoice.tvaDeductible ? "Déductible" : "Non déductible"}) :</span>
+                <span className="font-mono font-semibold">{formatXof(detailInvoice.totalTva)}</span>
+              </div>
+              <div className="flex justify-between text-indigo-600 dark:text-indigo-400">
+                <span>AIB opérée ({detailInvoice.aibRate}%) :</span>
+                <span className="font-mono font-semibold">- {formatXof(detailInvoice.aibAmount)}</span>
+              </div>
+              <div className="flex justify-between border-t border-gray-200 dark:border-gray-700 pt-1.5 font-bold text-sm">
+                <span>Net à payer / Déjà payé :</span>
+                <span className="font-mono">
+                  {formatXof(detailInvoice.netAPayer)} / {formatXof(detailInvoice.amountPaid)}
+                </span>
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <h4 className="font-semibold uppercase tracking-wider text-[11px] text-gray-500">
+                Historique des règlements ({detailInvoice.payments?.length || 0})
+              </h4>
+              {detailInvoice.payments && detailInvoice.payments.length > 0 ? (
+                <div className="rounded-xl border border-gray-200 dark:border-gray-800 divide-y divide-gray-100 dark:divide-gray-800">
+                  {detailInvoice.payments.map((p) => (
+                    <div key={p.id} className="p-3 flex items-center justify-between">
+                      <div>
+                        <span className="font-medium text-gray-900 dark:text-white">
+                          {p.method} {p.reference ? `• ${p.reference}` : ""}
+                        </span>
+                        <span className="block text-[11px] text-gray-400">
+                          {new Date(p.paymentDate).toLocaleDateString("fr-FR")}
+                        </span>
+                      </div>
+                      <span className="font-mono font-bold text-emerald-600 dark:text-emerald-400">
+                        {formatXof(p.amount)}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-center text-gray-500 py-3">Aucun règlement enregistré.</p>
+              )}
+            </div>
+
+            <div className="flex justify-end pt-2 border-t border-gray-100 dark:border-gray-800">
+              <Button size="sm" variant="outline" onClick={() => setDetailInvoice(null)}>
+                Fermer
+              </Button>
+            </div>
+          </div>
         </Modal>
       )}
     </div>
