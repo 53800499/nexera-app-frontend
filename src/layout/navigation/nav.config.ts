@@ -69,6 +69,17 @@ export const MAIN_NAV_CONFIG: NavItemConfig[] = [
     canAccess: (p) => p.payments,
   },
   {
+    id: "achats",
+    name: "Achats & Fournisseurs",
+    iconKey: "file",
+    path: "/achats",
+    canAccess: (p) => p.invoices || p.comptabilite || p.dashboard,
+    subItems: [
+      { name: "Factures d'Achat", path: "/achats" },
+      { name: "Fournisseurs (401)", path: "/achats/fournisseurs" },
+    ],
+  },
+  {
     id: "rh",
     name: "RH & Paie",
     iconKey: "group",

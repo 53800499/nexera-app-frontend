@@ -359,6 +359,50 @@ export const HELP_ARTICLES: HelpArticle[] = [
   },
 
   // =========================================================================
+  // 8B. ACHATS & FOURNISSEURS (PROCURE-TO-PAY)
+  // =========================================================================
+  {
+    id: "achats-fournisseurs",
+    title: "Fournisseurs (401), Factures d'Achat, TVA Déductible & AIB Opérée",
+    category: "facturation",
+    categoryLabel: "Achats & Fournisseurs",
+    route: "/achats",
+    legalRef: "CGI Bénin Art. 130-133 (AIB 1%/3%/5%) • Plafond espèces 100 000 FCFA • SYSCOHADA 401/60x",
+    summary:
+      "Gérer vos fiches fournisseurs, enregistrer vos factures d'achat, calculer automatiquement la TVA déductible et la retenue AIB opérée, générer l'écriture au journal ACH et suivre vos règlements.",
+    readTime: "4 min",
+    prerequisites: [
+      "Créer la fiche fournisseur dans Achats → Fournisseurs (/achats/fournisseurs) avec son numéro IFU à 13 chiffres.",
+    ],
+    steps: [
+      {
+        title: "1. Créer le fournisseur (/achats/fournisseurs)",
+        content:
+          "Renseignez la raison sociale, l'IFU (13 chiffres), la catégorie et le délai de règlement. Sans IFU, Nexera applique automatiquement le taux d'AIB légal de 5% (au lieu de 1% marchandises / 3% services).",
+      },
+      {
+        title: "2. Saisir la facture d'achat (/achats)",
+        content:
+          "Sélectionnez le fournisseur, la référence de sa facture, la nature de l'achat et les lignes HT/TVA. Nexera calcule en direct la TVA déductible, la retenue AIB opérée et le Net à payer au fournisseur.",
+      },
+      {
+        title: "3. Valider pour alimenter Comptabilité & Fiscalité",
+        content:
+          "Cliquez sur « Valider » : l'écriture équilibrée (60x + 445 / 401 + 447) est envoyée au journal ACH en file de validation, la TVA déductible s'ajoute à la déclaration du mois et la retenue AIB opérée est enregistrée dans Fiscalité → AIB.",
+      },
+      {
+        title: "4. Enregistrer les règlements fournisseurs",
+        content:
+          "Cliquez sur « Régler » pour consigner un paiement total ou partiel. Tout règlement en espèces ≥ 100 000 FCFA est bloqué conformément au CGI Bénin.",
+      },
+    ],
+    expectedOutcome:
+      "Vos dettes fournisseurs (compte 401) sont à jour, votre TVA déductible est récupérée automatiquement et vos retenues AIB opérées sont prêtes avant le 10 du mois.",
+    nextGuideIds: ["fiscalite-03-tva", "fiscalite-05-aib", "compta-04-validation"],
+    tags: ["achats", "fournisseurs", "401", "factures achat", "tva déductible", "aib opérée", "règlements"],
+  },
+
+  // =========================================================================
   // 9. GESTION DES STOCKS & VALORISATION CMUP
   // =========================================================================
   {
@@ -990,6 +1034,7 @@ export const CONTEXTUAL_ROUTE_MAP: ContextualHelpMapping[] = [
   { routePrefix: "/encaissements/balance-agee", articleId: "invoicing-relances" },
   { routePrefix: "/encaissements", articleId: "invoicing-encaissements" },
   { routePrefix: "/relances", articleId: "invoicing-relances" },
+  { routePrefix: "/achats", articleId: "achats-fournisseurs" },
 
   // --- Stocks (tous sous-menus) ---
   { routePrefix: "/stock/articles", articleId: "stock-gestion" },
