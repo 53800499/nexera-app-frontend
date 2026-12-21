@@ -44,6 +44,19 @@ export function useHonoraires(params: {
     },
   });
 
+  const createNoteFromTempsMutation = useMutation({
+    mutationFn: (payload: {
+      cabinetClientMandatId: string;
+      tauxHoraire: number;
+      tauxTva?: number;
+      dateEmission?: string;
+    }) => cabinetApi.createNoteFromTemps(payload),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["cabinet", "notes-honoraires"] });
+      queryClient.invalidateQueries({ queryKey: ["cabinet", "cockpit"] });
+    },
+  });
+
   const updateNoteMutation = useMutation({
     mutationFn: ({ id, payload }: { id: string; payload: any }) =>
       cabinetApi.updateNoteHonoraires(id, payload),
@@ -59,6 +72,7 @@ export function useHonoraires(params: {
     createTempsMutation,
     updateTempsMutation,
     createNoteMutation,
+    createNoteFromTempsMutation,
     updateNoteMutation,
   };
 }

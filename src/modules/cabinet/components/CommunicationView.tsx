@@ -1,11 +1,14 @@
 "use client";
 
 import React, { useRef, useState } from "react";
+import { FolderUp, MessageSquare, Plus } from "lucide-react";
 import { useCommunication } from "../hooks/useCommunication";
 import { usePortefeuille } from "../hooks/usePortefeuille";
 import { useLinkedCompanies } from "../hooks/useLinkedCompanies";
 import { ErrorState, LoadingBlock, useActionFeedback } from "@/shared/components/feedback";
 import { RequireCabinetAccess } from "./RequireCabinetAccess";
+import { CabinetPageHeader } from "./CabinetPageHeader";
+import Button from "@/components/ui/button/Button";
 import type { CabinetStatutDemandePiece } from "../types/cabinet.types";
 import { formatTypeMandat, formatStatutDemandePiece, formatMandatSelectOption } from "../utils/cabinetLabels";
 import { Select2 } from "@/components/ui/Select2";
@@ -137,32 +140,33 @@ export function CommunicationView() {
   return (
     <RequireCabinetAccess>
       <div className="space-y-6">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
-              Demandes de Pièces & Échanges Clients
-            </h1>
-            <p className="text-sm text-gray-500 dark:text-gray-400">
-              Collecte dématérialisée, relances automatiques et coffre-fort de documents partagés
-            </p>
-          </div>
-          <div className="flex items-center gap-3">
-            <button
-              type="button"
-              onClick={() => setIsDemandeModalOpen(true)}
-              className="inline-flex items-center justify-center rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white shadow-theme-xs hover:bg-brand-600 focus:outline-hidden transition"
-            >
-              + Demander une Pièce
-            </button>
-            <button
-              type="button"
-              onClick={() => setIsDocModalOpen(true)}
-              className="inline-flex items-center justify-center rounded-lg border border-brand-500 px-4 py-2.5 text-sm font-medium text-brand-600 hover:bg-brand-50 dark:border-brand-400 dark:text-brand-400 dark:hover:bg-brand-950/30 transition"
-            >
-              📁 Déposer un Document
-            </button>
-          </div>
-        </div>
+        <CabinetPageHeader
+          pageTitle="Demandes & Échanges"
+          heading="Demandes de Pièces, Coffre-Fort & Messagerie Client"
+          description="Collecte dématérialisée des justificatifs, relances en 1 clic, messagerie directe et coffre-fort partagé par dossier."
+          guidance="Sélectionnez d'abord un dossier client ci-dessous pour créer une demande de pièce, déposer un document partagé ou envoyer un message en direct à l'entreprise."
+          icon={<MessageSquare className="w-5 h-5" />}
+          actions={
+            <>
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => setIsDocModalOpen(true)}
+                startIcon={<FolderUp className="w-3.5 h-3.5" />}
+              >
+                Déposer un Document
+              </Button>
+              <Button
+                size="sm"
+                variant="primary"
+                onClick={() => setIsDemandeModalOpen(true)}
+                startIcon={<Plus className="w-3.5 h-3.5" />}
+              >
+                Demander une Pièce
+              </Button>
+            </>
+          }
+        />
 
         {/* SÉLECTEUR DE MANDAT */}
         <div className="rounded-xl border border-gray-200 bg-white p-4 shadow-xs dark:border-gray-800 dark:bg-gray-900">

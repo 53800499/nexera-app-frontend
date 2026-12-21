@@ -1,11 +1,14 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
+import { CheckSquare, ClipboardCheck, Plus } from "lucide-react";
 import { useSupervision } from "../hooks/useSupervision";
 import { usePortefeuille } from "../hooks/usePortefeuille";
 import { useLinkedCompanies } from "../hooks/useLinkedCompanies";
-import { ErrorState, LoadingBlock } from "@/shared/components/feedback";
+import { ErrorState, LoadingBlock, useActionFeedback } from "@/shared/components/feedback";
 import { RequireCabinetAccess } from "./RequireCabinetAccess";
+import { CabinetPageHeader } from "./CabinetPageHeader";
+import Button from "@/components/ui/button/Button";
 import type {
   CabinetModuleSource,
   CabinetNiveauSeverite,
@@ -20,6 +23,19 @@ import {
   formatMandatSelectOption,
 } from "../utils/cabinetLabels";
 import { Select2 } from "@/components/ui/Select2";
+
+const OHADA_REVISION_CYCLES = [
+  { value: "cycle_tresorerie", label: "Cycle Trésorerie & Banques (Cl. 5)" },
+  { value: "cycle_clients_ventes", label: "Cycle Clients & Ventes (411 / 70)" },
+  { value: "cycle_fournisseurs_achats", label: "Cycle Fournisseurs & Achats (401 / 60)" },
+  { value: "cycle_stocks", label: "Cycle Stocks & Inventaire (Cl. 3)" },
+  { value: "cycle_immobilisations", label: "Cycle Immobilisations & Amortissements (Cl. 2)" },
+  { value: "cycle_personnel_paie", label: "Cycle Personnel, Paie & CNSS (42 / 43 / 66)" },
+  { value: "cycle_fiscalite_etat", label: "Cycle État, TVA, IS & AIB (44)" },
+  { value: "cycle_capitaux_cloture", label: "Cycle Capitaux Propres & Clôture (Cl. 1)" },
+  { value: "ecriture_comptable", label: "Écriture comptable spécifique" },
+  { value: "liasse_fiscale", label: "Liasse fiscale SYSCOHADA" },
+];
 
 export function SupervisionView() {
   const [filterModule, setFilterModule] = useState("");
@@ -45,13 +61,38 @@ export function SupervisionView() {
   const getClientName = (tenantId?: string | null) =>
     companiesQuery.data?.find((c) => c.id === tenantId)?.name;
 
+  const { showResult } = useActionFeedback();
+  const [activeTab, setActiveTab] = useState<"points" | "checklists">("points");
+  const [checkedItems, setCheckedItems] = useState<Record<string, boolean>>({});
   const [isPointModalOpen, setIsPointModalOpen] = useState(false);
   const [mandatId, setMandatId] = useState("");
   const [moduleSource, setModuleSource] = useState<CabinetModuleSource>("M3_COMPTABILITE");
-  const [objetType, setObjetType] = useState("ecriture_comptable");
-  const [objetId, setObjetId] = useState("00000000-0000-0000-0000-000000000000");
+  const [objetType, setObjetType] = useState("cycle_tresorerie");
   const [texte, setTexte] = useState("");
   const [niveau, setNiveau] = useState<CabinetNiveauSeverite>("A_CORRIGER");
+
+  const checklistStorageKey = `nexera_cabinet_checklist_${filterMandat || "global"}`;
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(checklistStorageKey);
+      setCheckedItems(saved ? JSON.parse(saved) : {});
+    } catch {
+      setCheckedItems({});
+    }
+  }, [checklistStorageKey]);
+
+  const toggleChecklistItem = (itemId: string) => {
+    setCheckedItems((prev) => {
+      const next = { ...prev, [itemId]: !prev[itemId] };
+      try {
+        localStorage.setItem(checklistStorageKey, JSON.stringify(next));
+      } catch {
+        // ignore storage quota
+      }
+      return next;
+    });
+  };
 
   const points = pointsRevueQuery.data ?? [];
   const checklists = checklistsQuery.data ?? [];
@@ -61,17 +102,35 @@ export function SupervisionView() {
     e.preventDefault();
     if (!mandatId || !texte) return;
 
-    await createPointRevueMutation.mutateAsync({
-      cabinetClientMandatId: mandatId,
-      moduleSource,
-      objetType,
-      objetId,
-      texte,
-      niveau,
-    });
+    const generatedObjetId =
+      typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+        ? crypto.randomUUID()
+        : `${Date.now()}-0000-4000-8000-000000000000`.slice(0, 36);
 
-    setIsPointModalOpen(false);
-    setTexte("");
+    try {
+      await createPointRevueMutation.mutateAsync({
+        cabinetClientMandatId: mandatId,
+        moduleSource,
+        objetType,
+        objetId: generatedObjetId,
+        texte,
+        niveau,
+      });
+
+      setIsPointModalOpen(false);
+      setTexte("");
+      await showResult({
+        variant: "success",
+        title: "Point de revue enregistré",
+        message: "L'observation de contrôle qualité a été ajoutée au dossier client.",
+      });
+    } catch (err: any) {
+      await showResult({
+        variant: "error",
+        title: "Enregistrement impossible",
+        message: err?.message || "Impossible de créer ce point de revue.",
+      });
+    }
   };
 
   const handleStatusChange = async (id: string, statut: CabinetStatutPointRevue) => {
@@ -84,21 +143,48 @@ export function SupervisionView() {
   return (
     <RequireCabinetAccess>
       <div className="space-y-6">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
-              Supervision & Points de Revue Transverses
-            </h1>
-            <p className="text-sm text-gray-500 dark:text-gray-400">
-              Contrôle qualité sans production sur les Stocks, les Ventes, la Comptabilité, la Paie, les Notes de frais et la Fiscalité
-            </p>
-          </div>
+        <CabinetPageHeader
+          pageTitle="Supervision & Revue"
+          heading="Supervision, Cycles OHADA & Checklists de Contrôle"
+          description="Contrôle qualité transverse sur les dossiers clients : points de revue par cycle SYSCOHADA et diligences normalisées."
+          guidance="Sélectionnez un dossier client pour pointer vos checklists de révision et qualifier toute anomalie bloquante avant le passage en circuit de Visa."
+          icon={<ClipboardCheck className="w-5 h-5" />}
+          actions={
+            <Button
+              size="sm"
+              variant="primary"
+              onClick={() => setIsPointModalOpen(true)}
+              startIcon={<Plus className="w-3.5 h-3.5" />}
+            >
+              Poser une Observation
+            </Button>
+          }
+        />
+
+        {/* ONGLETS SUPERVISION */}
+        <div className="flex border-b border-gray-200 dark:border-gray-800">
           <button
             type="button"
-            onClick={() => setIsPointModalOpen(true)}
-            className="inline-flex items-center justify-center rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white shadow-theme-xs hover:bg-brand-600 focus:outline-hidden transition"
+            onClick={() => setActiveTab("points")}
+            className={`border-b-2 px-4 py-2 text-sm font-semibold ${
+              activeTab === "points"
+                ? "border-indigo-500 text-indigo-600 dark:text-indigo-400"
+                : "border-transparent text-gray-500 hover:text-gray-700"
+            }`}
           >
-            + Poser une Observation
+            Points de Revue ({points.length})
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab("checklists")}
+            className={`border-b-2 px-4 py-2 text-sm font-semibold inline-flex items-center gap-1.5 ${
+              activeTab === "checklists"
+                ? "border-indigo-500 text-indigo-600 dark:text-indigo-400"
+                : "border-transparent text-gray-500 hover:text-gray-700"
+            }`}
+          >
+            <CheckSquare className="w-4 h-4" />
+            Checklists Qualité ({checklists.length})
           </button>
         </div>
 
@@ -242,41 +328,72 @@ export function SupervisionView() {
           </div>
         )}
 
-        {/* MODÈLES DE CHECKLISTS QUALITÉ DU CABINET */}
+        {/* MODÈLES DE CHECKLISTS QUALITÉ DU CABINET (INTERACTIVES PAR DOSSIER) */}
+        {activeTab === "checklists" && (
         <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-xs dark:border-gray-800 dark:bg-gray-900">
-          <h2 className="text-base font-bold text-gray-900 dark:text-white">
-            Checklists de Contrôle Qualité Référencées
-          </h2>
-          <p className="text-xs text-gray-500">
-            Modèles de diligences normalisées SYSCOHADA et audit pour les collaborateurs
-          </p>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="text-base font-bold text-gray-900 dark:text-white">
+                Checklists de Contrôle Qualité Référencées
+              </h2>
+              <p className="text-xs text-gray-500">
+                Cochez chaque diligence vérifiée pour le dossier sélectionné dans les filtres ci-dessus.
+              </p>
+            </div>
+            <span className="rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700 dark:bg-indigo-950/50 dark:text-indigo-300">
+              {Object.values(checkedItems).filter(Boolean).length} contrôle(s) pointé(s)
+            </span>
+          </div>
 
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
-            {checklists.map((c) => (
-              <div
-                key={c.id}
-                className="rounded-lg border border-gray-100 bg-gray-50/50 p-4 dark:border-gray-800 dark:bg-gray-800/30"
-              >
-                <div className="flex items-center justify-between">
-                  <h4 className="text-sm font-semibold text-gray-900 dark:text-white">
-                    {c.libelle}
-                  </h4>
-                  <span className="text-xs font-mono text-gray-400">v{c.version}</span>
+            {checklists.length === 0 ? (
+              <p className="text-xs text-gray-500 sm:col-span-2 py-6 text-center">
+                Aucune checklist configurée pour le moment.
+              </p>
+            ) : checklists.map((c) => {
+              const doneCount = c.items.filter((it) => checkedItems[it.id]).length;
+              return (
+                <div
+                  key={c.id}
+                  className="rounded-lg border border-gray-100 bg-gray-50/50 p-4 dark:border-gray-800 dark:bg-gray-800/30"
+                >
+                  <div className="flex items-center justify-between">
+                    <h4 className="text-sm font-semibold text-gray-900 dark:text-white">
+                      {c.libelle}
+                    </h4>
+                    <span className="text-xs font-mono text-indigo-600 dark:text-indigo-400">
+                      {doneCount}/{c.items.length} • v{c.version}
+                    </span>
+                  </div>
+                  <p className="mt-1 text-xs text-brand-600 dark:text-brand-400">
+                    Cible : {formatTypeMandat(c.typeMissionCible)}
+                  </p>
+                  <ul className="mt-3 space-y-2 text-xs text-gray-600 dark:text-gray-300">
+                    {c.items.map((item) => {
+                      const isChecked = Boolean(checkedItems[item.id]);
+                      return (
+                        <li key={item.id}>
+                          <label className="flex items-start gap-2 cursor-pointer">
+                            <input
+                              type="checkbox"
+                              checked={isChecked}
+                              onChange={() => toggleChecklistItem(item.id)}
+                              className="mt-0.5 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
+                            />
+                            <span className={isChecked ? "line-through text-gray-400" : ""}>
+                              {item.libelle}
+                            </span>
+                          </label>
+                        </li>
+                      );
+                    })}
+                  </ul>
                 </div>
-                <p className="mt-1 text-xs text-brand-600 dark:text-brand-400">
-                  Cible : {formatTypeMandat(c.typeMissionCible)}
-                </p>
-                <ul className="mt-3 space-y-1 text-xs text-gray-600 dark:text-gray-300">
-                  {c.items.map((item) => (
-                    <li key={item.id} className="flex items-start gap-1.5">
-                      <span className="text-brand-500">✓</span> {item.libelle}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
+        )}
 
         {/* MODAL NOUVEAU POINT DE REVUE */}
         {isPointModalOpen && (
@@ -345,16 +462,20 @@ export function SupervisionView() {
 
                 <div>
                   <label className="block text-xs font-medium text-gray-700 dark:text-gray-300">
-                    Type d'objet métier
+                    Cycle de révision OHADA / Objet métier *
                   </label>
-                  <input
-                    type="text"
+                  <Select2
                     value={objetType}
                     onChange={(e) => setObjetType(e.target.value)}
-                    placeholder="Ex: ecriture_comptable, bulletin_paie, note_frais"
                     required
-                    className="mt-1 w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 block"
-                  />
+                    className="mt-1 block w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-brand-500 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                  >
+                    {OHADA_REVISION_CYCLES.map((cycle) => (
+                      <option key={cycle.value} value={cycle.value}>
+                        {cycle.label}
+                      </option>
+                    ))}
+                  </Select2>
                 </div>
 
                 <div>

@@ -527,6 +527,17 @@ export const cabinetApi = {
       body: JSON.stringify(payload),
     }),
 
+  createNoteFromTemps: (payload: {
+    cabinetClientMandatId: string;
+    tauxHoraire: number;
+    tauxTva?: number;
+    dateEmission?: string;
+  }) =>
+    authorizedFetch<CabinetNoteHonoraires>("/cabinet/honoraires/notes/from-temps", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
   updateNoteHonoraires: (id: string, payload: any) =>
     authorizedFetch<CabinetNoteHonoraires>(`/cabinet/honoraires/notes/${id}`, {
       method: "PATCH",

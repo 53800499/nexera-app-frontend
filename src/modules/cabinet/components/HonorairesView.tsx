@@ -1,13 +1,16 @@
 "use client";
 
 import React, { useState } from "react";
+import { Calculator, Clock, FileText, Plus, Printer, X } from "lucide-react";
 import { useHonoraires } from "../hooks/useHonoraires";
 import { useMissions } from "../hooks/useMissions";
 import { usePortefeuille } from "../hooks/usePortefeuille";
 import { useLinkedCompanies } from "../hooks/useLinkedCompanies";
-import { ErrorState, LoadingBlock } from "@/shared/components/feedback";
+import { ErrorState, LoadingBlock, useActionFeedback } from "@/shared/components/feedback";
 import { RequireCabinetAccess } from "./RequireCabinetAccess";
-import type { CabinetStatutNoteHonoraires } from "../types/cabinet.types";
+import { CabinetPageHeader } from "./CabinetPageHeader";
+import Button from "@/components/ui/button/Button";
+import type { CabinetNoteHonoraires, CabinetStatutNoteHonoraires } from "../types/cabinet.types";
 import { formatTypeMandat, formatStatutNoteHonoraires, formatMandatSelectOption } from "../utils/cabinetLabels";
 import { Select2 } from "@/components/ui/Select2";
 
@@ -15,11 +18,13 @@ export function HonorairesView() {
   const [activeTab, setActiveTab] = useState<"temps" | "notes">("temps");
   const [filterMandat, setFilterMandat] = useState("");
 
+  const { showResult } = useActionFeedback();
   const {
     tempsQuery,
     notesQuery,
     createTempsMutation,
     createNoteMutation,
+    createNoteFromTempsMutation,
     updateNoteMutation,
   } = useHonoraires({
     mandatId: filterMandat || undefined,
@@ -36,6 +41,13 @@ export function HonorairesView() {
 
   const [isTempsModalOpen, setIsTempsModalOpen] = useState(false);
   const [isNoteModalOpen, setIsNoteModalOpen] = useState(false);
+  const [isFromTempsModalOpen, setIsFromTempsModalOpen] = useState(false);
+  const [previewNote, setPreviewNote] = useState<CabinetNoteHonoraires | null>(null);
+
+  // From-temps form
+  const [fromTempsMandatId, setFromTempsMandatId] = useState("");
+  const [fromTempsRate, setFromTempsRate] = useState(25000);
+  const [fromTempsTva, setFromTempsTva] = useState(18);
 
   // Temps form
   const [missionId, setMissionId] = useState("");
@@ -46,11 +58,9 @@ export function HonorairesView() {
   const [description, setDescription] = useState("");
   const [facturable, setFacturable] = useState(true);
 
-  // Note form
+  // Note form (numéro généré séquentiellement par le backend si laissé vide)
   const [mandatId, setMandatId] = useState("");
-  const [noteNumero, setNoteNumero] = useState(
-    `HON-${new Date().getFullYear()}-${String(Math.floor(Math.random() * 900) + 100)}`,
-  );
+  const [noteNumero, setNoteNumero] = useState("");
   const [dateEmission, setDateEmission] = useState(
     new Date().toISOString().split("T")[0],
   );
@@ -86,26 +96,67 @@ export function HonorairesView() {
     const tva = (montantHt * tauxTva) / 100;
     const ttc = montantHt + tva;
 
-    await createNoteMutation.mutateAsync({
-      cabinetClientMandatId: mandatId,
-      numero: noteNumero,
-      dateEmission,
-      montantTotalHt: montantHt,
-      montantTva: tva,
-      montantTotalTtc: ttc,
-      deviseCode: "XOF",
-      statut: "EMISE",
-      lignes: [
-        {
-          libelle: ligneLibelle,
-          quantite: 1,
-          prixUnitaire: montantHt,
-          montant: montantHt,
-        },
-      ],
-    });
+    try {
+      const created = await createNoteMutation.mutateAsync({
+        cabinetClientMandatId: mandatId,
+        numero: noteNumero.trim() || undefined,
+        dateEmission,
+        montantTotalHt: montantHt,
+        montantTva: tva,
+        montantTotalTtc: ttc,
+        deviseCode: "XOF",
+        statut: "EMISE",
+        lignes: [
+          {
+            libelle: ligneLibelle,
+            quantite: 1,
+            prixUnitaire: montantHt,
+            montant: montantHt,
+          },
+        ],
+      });
 
-    setIsNoteModalOpen(false);
+      setIsNoteModalOpen(false);
+      setNoteNumero("");
+      setActiveTab("notes");
+      await showResult({
+        variant: "success",
+        title: "Note d'honoraires émise",
+        message: `La note ${created.numero} (${ttc.toLocaleString("fr-FR")} XOF TTC) a été enregistrée.`,
+      });
+    } catch (err: any) {
+      await showResult({
+        variant: "error",
+        title: "Émission impossible",
+        message: err?.message || "Impossible d'émettre cette note d'honoraires.",
+      });
+    }
+  };
+
+  const handleCreateNoteFromTemps = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!fromTempsMandatId || fromTempsRate <= 0) return;
+
+    try {
+      const created = await createNoteFromTempsMutation.mutateAsync({
+        cabinetClientMandatId: fromTempsMandatId,
+        tauxHoraire: Number(fromTempsRate),
+        tauxTva: Number(fromTempsTva),
+      });
+      setIsFromTempsModalOpen(false);
+      setActiveTab("notes");
+      await showResult({
+        variant: "success",
+        title: "Note générée depuis les temps passés",
+        message: `La note ${created.numero} (${Number(created.montantTotalTtc).toLocaleString("fr-FR")} ${created.deviseCode} TTC) a été générée à partir des heures facturables.`,
+      });
+    } catch (err: any) {
+      await showResult({
+        variant: "error",
+        title: "Génération impossible",
+        message: err?.message || "Aucun temps facturable trouvé pour ce dossier.",
+      });
+    }
   };
 
   const handleStatusChange = async (id: string, statut: CabinetStatutNoteHonoraires) => {
@@ -118,32 +169,41 @@ export function HonorairesView() {
   return (
     <RequireCabinetAccess>
       <div className="space-y-6">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
-              Temps Passé & Facturation des Honoraires
-            </h1>
-            <p className="text-sm text-gray-500 dark:text-gray-400">
-              Saisie des feuilles de temps collaborateurs et émission des notes d'honoraires cabinet
-            </p>
-          </div>
-          <div className="flex items-center gap-3">
-            <button
-              type="button"
-              onClick={() => setIsTempsModalOpen(true)}
-              className="inline-flex items-center justify-center rounded-lg border border-brand-500 px-4 py-2.5 text-sm font-medium text-brand-600 hover:bg-brand-50 dark:border-brand-400 dark:text-brand-400 dark:hover:bg-brand-950/30 transition"
-            >
-              ⏱️ Déclarer du Temps
-            </button>
-            <button
-              type="button"
-              onClick={() => setIsNoteModalOpen(true)}
-              className="inline-flex items-center justify-center rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white shadow-theme-xs hover:bg-brand-600 focus:outline-hidden transition"
-            >
-              + Émettre Note d'Honoraires
-            </button>
-          </div>
-        </div>
+        <CabinetPageHeader
+          pageTitle="Temps & Honoraires"
+          heading="Temps Passé & Facturation des Honoraires"
+          description="Saisie des feuilles de temps collaborateurs, conversion en notes d'honoraires séquentielles et aperçu PDF officiel."
+          guidance="La numérotation chrono (HON-AAAA-00001) est attribuée automatiquement par le serveur. Vous pouvez aussi convertir directement les heures facturables d'un dossier en note d'honoraires."
+          icon={<FileText className="w-5 h-5" />}
+          actions={
+            <>
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => setIsTempsModalOpen(true)}
+                startIcon={<Clock className="w-3.5 h-3.5" />}
+              >
+                Déclarer du Temps
+              </Button>
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => setIsFromTempsModalOpen(true)}
+                startIcon={<Calculator className="w-3.5 h-3.5" />}
+              >
+                Facturer les Temps
+              </Button>
+              <Button
+                size="sm"
+                variant="primary"
+                onClick={() => setIsNoteModalOpen(true)}
+                startIcon={<Plus className="w-3.5 h-3.5" />}
+              >
+                Émettre une Note
+              </Button>
+            </>
+          }
+        />
 
         {/* ONGLETS NAVIGATION */}
         <div className="flex border-b border-gray-200 dark:border-gray-800">
@@ -313,10 +373,11 @@ export function HonorairesView() {
                         <td className="py-3.5 pr-4 text-right whitespace-nowrap">
                           <button
                             type="button"
-                            onClick={() => window.print()}
+                            onClick={() => setPreviewNote(n)}
                             className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700 transition shadow-theme-xs whitespace-nowrap"
                           >
-                            PDF / Reçu 🖨️
+                            <Printer className="w-3.5 h-3.5" />
+                            Aperçu / PDF
                           </button>
                         </td>
                       </tr>
@@ -463,13 +524,13 @@ export function HonorairesView() {
                 <div className="grid grid-cols-2 gap-3">
                   <div>
                     <label className="block text-xs font-medium text-gray-700 dark:text-gray-300">
-                      Numéro Facture / Note *
+                      Numéro (auto si vide)
                     </label>
                     <input
                       type="text"
                       value={noteNumero}
                       onChange={(e) => setNoteNumero(e.target.value)}
-                      required
+                      placeholder="Auto : HON-2026-00001"
                       className="mt-1 w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 block font-mono"
                     />
                   </div>
@@ -556,6 +617,177 @@ export function HonorairesView() {
                   </button>
                 </div>
               </form>
+            </div>
+          </div>
+        )}
+
+        {/* MODAL FACTURATION DES TEMPS PASSÉS */}
+        {isFromTempsModalOpen && (
+          <div className="fixed inset-0 z-99999 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
+            <div className="w-full max-w-md rounded-xl bg-white p-6 shadow-xl dark:bg-gray-900">
+              <h3 className="text-lg font-bold text-gray-900 dark:text-white">
+                Convertir les temps facturables en Note d&apos;Honoraires
+              </h3>
+              <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                Regroupe automatiquement les heures facturables par mission sur le dossier choisi avec numérotation chrono.
+              </p>
+
+              <form onSubmit={handleCreateNoteFromTemps} className="mt-4 space-y-4">
+                <div>
+                  <label className="block text-xs font-medium text-gray-700 dark:text-gray-300">
+                    Dossier Client *
+                  </label>
+                  <Select2
+                    value={fromTempsMandatId}
+                    onChange={(e) => setFromTempsMandatId(e.target.value)}
+                    required
+                    className="mt-1 block w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-brand-500 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                  >
+                    <option value="">Sélectionnez le dossier client...</option>
+                    {mandats.map((m) => (
+                      <option key={m.id} value={m.id}>
+                        {formatMandatSelectOption(m, getClientName(m.clientTenantId))}
+                      </option>
+                    ))}
+                  </Select2>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs font-medium text-gray-700 dark:text-gray-300">
+                      Taux Horaire HT (XOF) *
+                    </label>
+                    <input
+                      type="number"
+                      min="1000"
+                      step="1000"
+                      value={fromTempsRate}
+                      onChange={(e) => setFromTempsRate(Number(e.target.value))}
+                      required
+                      className="mt-1 w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-gray-700 dark:text-gray-300">
+                      Taux TVA (%)
+                    </label>
+                    <input
+                      type="number"
+                      min="0"
+                      value={fromTempsTva}
+                      onChange={(e) => setFromTempsTva(Number(e.target.value))}
+                      className="mt-1 w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
+                    />
+                  </div>
+                </div>
+
+                <div className="mt-6 flex justify-end gap-3">
+                  <Button size="sm" variant="outline" type="button" onClick={() => setIsFromTempsModalOpen(false)}>
+                    Annuler
+                  </Button>
+                  <Button size="sm" variant="primary" type="submit" disabled={createNoteFromTempsMutation.isPending}>
+                    {createNoteFromTempsMutation.isPending ? "Génération..." : "Générer la Note"}
+                  </Button>
+                </div>
+              </form>
+            </div>
+          </div>
+        )}
+
+        {/* MODAL APERÇU / IMPRESSION PDF NOTE D'HONORAIRES */}
+        {previewNote && (
+          <div className="fixed inset-0 z-99999 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs overflow-y-auto">
+            <div className="w-full max-w-2xl rounded-2xl bg-white p-6 sm:p-8 shadow-2xl text-gray-900 space-y-6">
+              <div className="flex items-start justify-between border-b border-gray-200 pb-4">
+                <div>
+                  <p className="text-xs font-semibold uppercase tracking-wider text-indigo-600">
+                    Note d&apos;Honoraires Officielle
+                  </p>
+                  <h3 className="text-xl font-bold text-gray-900 mt-0.5">
+                    {(previewNote.mandat as any)?.cabinetEntite?.raisonSociale || "Cabinet d'Expertise Comptable"}
+                  </h3>
+                  {(previewNote.mandat as any)?.cabinetEntite?.numeroInscriptionOrdre && (
+                    <p className="text-xs text-gray-500">
+                      N° Ordre OECCA : {(previewNote.mandat as any).cabinetEntite.numeroInscriptionOrdre}
+                    </p>
+                  )}
+                  {(previewNote.mandat as any)?.cabinetEntite?.adresse && (
+                    <p className="text-xs text-gray-500">
+                      {(previewNote.mandat as any).cabinetEntite.adresse}
+                    </p>
+                  )}
+                </div>
+                <div className="text-right">
+                  <p className="font-mono text-base font-bold text-gray-900">{previewNote.numero}</p>
+                  <p className="text-xs text-gray-500 mt-0.5">
+                    Émise le {new Date(previewNote.dateEmission).toLocaleDateString("fr-FR")}
+                  </p>
+                  <span className="mt-1 inline-block rounded-full bg-indigo-50 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-700">
+                    {formatStatutNoteHonoraires(previewNote.statut)}
+                  </span>
+                </div>
+              </div>
+
+              <div className="rounded-xl bg-gray-50 p-4 text-xs">
+                <p className="font-semibold text-gray-500 uppercase">Destinataire / Dossier Client</p>
+                <p className="mt-1 text-sm font-bold text-gray-900">
+                  {formatMandatSelectOption(previewNote.mandat, getClientName(previewNote.mandat?.clientTenantId))}
+                </p>
+              </div>
+
+              <table className="w-full text-left text-xs border-collapse">
+                <thead>
+                  <tr className="border-b border-gray-200 text-gray-500 uppercase">
+                    <th className="py-2 pr-3">Prestation</th>
+                    <th className="py-2 px-3 text-right">Qté</th>
+                    <th className="py-2 px-3 text-right">P.U. HT</th>
+                    <th className="py-2 pl-3 text-right">Montant HT</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-gray-100">
+                  {(previewNote.lignes || []).map((l, idx) => (
+                    <tr key={l.id || idx}>
+                      <td className="py-2.5 pr-3 font-medium text-gray-900">{l.libelle}</td>
+                      <td className="py-2.5 px-3 text-right">{l.quantite ?? 1}</td>
+                      <td className="py-2.5 px-3 text-right">
+                        {Number(l.prixUnitaire ?? l.montant).toLocaleString("fr-FR")} {previewNote.deviseCode}
+                      </td>
+                      <td className="py-2.5 pl-3 text-right font-semibold">
+                        {Number(l.montant).toLocaleString("fr-FR")} {previewNote.deviseCode}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+
+              <div className="ml-auto max-w-xs space-y-1.5 rounded-xl bg-gray-50 p-4 text-xs">
+                <div className="flex justify-between">
+                  <span className="text-gray-600">Total HT</span>
+                  <span className="font-semibold">{Number(previewNote.montantTotalHt).toLocaleString("fr-FR")} {previewNote.deviseCode}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-gray-600">TVA</span>
+                  <span className="font-semibold">{Number(previewNote.montantTva).toLocaleString("fr-FR")} {previewNote.deviseCode}</span>
+                </div>
+                <div className="flex justify-between border-t border-gray-200 pt-2 text-sm font-bold text-indigo-700">
+                  <span>Net à payer TTC</span>
+                  <span>{Number(previewNote.montantTotalTtc).toLocaleString("fr-FR")} {previewNote.deviseCode}</span>
+                </div>
+              </div>
+
+              <div className="flex items-center justify-between border-t border-gray-200 pt-4 print:hidden">
+                <p className="text-[11px] text-gray-500">
+                  Document généré par Nexera ERP • Espace Cabinet
+                </p>
+                <div className="flex items-center gap-2">
+                  <Button size="sm" variant="outline" onClick={() => setPreviewNote(null)} startIcon={<X className="w-3.5 h-3.5" />}>
+                    Fermer
+                  </Button>
+                  <Button size="sm" variant="primary" onClick={() => window.print()} startIcon={<Printer className="w-3.5 h-3.5" />}>
+                    Imprimer / PDF
+                  </Button>
+                </div>
+              </div>
             </div>
           </div>
         )}

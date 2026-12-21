@@ -1,11 +1,14 @@
 "use client";
 
 import React, { useState } from "react";
+import { AlertTriangle, ShieldCheck } from "lucide-react";
 import { useDeontologie } from "../hooks/useDeontologie";
 import { usePortefeuille } from "../hooks/usePortefeuille";
 import { useLinkedCompanies } from "../hooks/useLinkedCompanies";
 import { ErrorState, LoadingBlock } from "@/shared/components/feedback";
 import { RequireCabinetAccess } from "./RequireCabinetAccess";
+import { CabinetPageHeader } from "./CabinetPageHeader";
+import Button from "@/components/ui/button/Button";
 import type { CabinetDecisionConflit } from "../types/cabinet.types";
 import {
   formatTypeMandat,
@@ -80,23 +83,24 @@ export function DeontologieView() {
   return (
     <RequireCabinetAccess>
       <div className="space-y-6">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
-              Déontologie & Secret Professionnel
-            </h1>
-            <p className="text-sm text-gray-500 dark:text-gray-400">
-              Prévention des conflits d'intérêts et traçabilité renforcée des accès aux données sensibles
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={() => setIsConflitModalOpen(true)}
-            className="inline-flex items-center justify-center rounded-lg bg-rose-600 px-4 py-2.5 text-sm font-medium text-white shadow-theme-xs hover:bg-rose-700 focus:outline-hidden transition"
-          >
-            ⚠️ Déclarer un Conflit d'Intérêt
-          </button>
-        </div>
+        <CabinetPageHeader
+          pageTitle="Déontologie & Secret Pro"
+          heading="Déontologie OECCA & Secret Professionnel"
+          description="Prévention des conflits d'intérêts, arbitrage par l'Associé et journal d'accès inaltérable aux dossiers clients."
+          guidance="Tout collaborateur doit déclarer immédiatement un lien d'intérêt potentiel sur un mandat. L'Associé consigne ensuite sa décision d'arbitrage (retrait ou mesure de sauvegarde)."
+          icon={<ShieldCheck className="w-5 h-5" />}
+          actions={
+            <Button
+              size="sm"
+              variant="primary"
+              onClick={() => setIsConflitModalOpen(true)}
+              className="bg-rose-600 hover:bg-rose-700"
+              startIcon={<AlertTriangle className="w-3.5 h-3.5" />}
+            >
+              Déclarer un Conflit d&apos;Intérêt
+            </Button>
+          }
+        />
 
         {/* ONGLETS */}
         <div className="flex border-b border-gray-200 dark:border-gray-800">
