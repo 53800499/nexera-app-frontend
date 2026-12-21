@@ -32,6 +32,7 @@ export default function PlatformTenantsPage() {
   const [totalPages, setTotalPages] = useState(1);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('ALL');
+  const [typeFilter, setTypeFilter] = useState('ALL');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -75,6 +76,7 @@ export default function PlatformTenantsPage() {
         limit: 15,
         search: search.trim() || undefined,
         status: statusFilter,
+        type: typeFilter !== 'ALL' ? typeFilter : undefined,
       });
       setTenants(res.items);
       setTotal(res.total);
@@ -89,7 +91,7 @@ export default function PlatformTenantsPage() {
 
   useEffect(() => {
     fetchTenants(1);
-  }, [statusFilter]);
+  }, [statusFilter, typeFilter]);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -283,8 +285,19 @@ export default function PlatformTenantsPage() {
           </form>
 
           <div className="flex flex-wrap sm:flex-nowrap items-center gap-3 w-full lg:w-auto justify-between sm:justify-end">
+            <span className="text-xs text-gray-500 dark:text-gray-400 shrink-0">Type :</span>
+            <div className="w-full sm:w-44 min-w-[130px]">
+              <Select2
+                value={typeFilter}
+                onValueChange={(val) => setTypeFilter(val)}
+              >
+                <option value="ALL">Tous les types</option>
+                <option value="company">Entreprises</option>
+                <option value="cabinet">Cabinets</option>
+              </Select2>
+            </div>
             <span className="text-xs text-gray-500 dark:text-gray-400 shrink-0">Statut :</span>
-            <div className="w-full sm:w-52 min-w-[140px]">
+            <div className="w-full sm:w-48 min-w-[140px]">
               <Select2
                 value={statusFilter}
                 onValueChange={(val) => setStatusFilter(val)}
@@ -296,7 +309,7 @@ export default function PlatformTenantsPage() {
             </div>
             <div className="shrink-0">
               <Badge color="primary" variant="light" size="sm">
-                {total} entreprise{total > 1 ? 's' : ''}
+                {total} organisation{total > 1 ? 's' : ''}
               </Badge>
             </div>
           </div>
@@ -611,7 +624,14 @@ export default function PlatformTenantsPage() {
               </div>
               <div className="p-3.5 rounded-xl border border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-white/[0.02]">
                 <span className="text-gray-500 dark:text-gray-400">Type de structure :</span>
-                <p className="font-semibold text-gray-800 dark:text-white mt-1 uppercase">{selectedTenant.type}</p>
+                <p className="font-semibold text-gray-800 dark:text-white mt-1 uppercase">
+                  {selectedTenant.type === 'cabinet' ? 'Cabinet d’expertise comptable' : 'Entreprise'}
+                </p>
+                {selectedTenant.cabinetInviteCode && (
+                  <p className="text-[11px] font-mono text-brand-600 dark:text-brand-400 mt-0.5">
+                    Code invitation : {selectedTenant.cabinetInviteCode}
+                  </p>
+                )}
                 <p className="text-[11px] text-gray-400 mt-0.5">
                   Inscrite le {new Date(selectedTenant.createdAt).toLocaleDateString('fr-FR')}
                 </p>
@@ -722,6 +742,80 @@ export default function PlatformTenantsPage() {
                   </div>
                 </div>
               )}
+            </div>
+
+            {/* Relations Cabinet ↔ Entreprises */}
+            <div className="space-y-2">
+              <h4 className="font-semibold text-gray-800 dark:text-white uppercase tracking-wider text-[11px]">
+                {selectedTenant.type === 'cabinet'
+                  ? `Entreprises Clientes Mandatées (${selectedTenant.cabinetLinks?.length || 0})`
+                  : `Cabinets Comptables Autorisés (${selectedTenant.companyLinks?.length || 0})`}
+              </h4>
+              <div className="rounded-xl border border-gray-200 dark:border-gray-800 divide-y divide-gray-100 dark:divide-gray-800 max-h-48 overflow-y-auto">
+                {selectedTenant.type === 'cabinet' ? (
+                  selectedTenant.cabinetLinks && selectedTenant.cabinetLinks.length > 0 ? (
+                    selectedTenant.cabinetLinks.map((link) => (
+                      <div key={link.id} className="p-3 flex items-center justify-between gap-2">
+                        <div className="min-w-0">
+                          <span className="font-medium text-gray-900 dark:text-white block truncate">
+                            {link.companyTenant.name}
+                          </span>
+                          <span className="text-[11px] text-gray-500 dark:text-gray-400 block">
+                            {link.permissions?.length || 0} permission{(link.permissions?.length || 0) > 1 ? 's' : ''} active{(link.permissions?.length || 0) > 1 ? 's' : ''}
+                            {link.createdAt ? ` • Liée le ${new Date(link.createdAt).toLocaleDateString('fr-FR')}` : ''}
+                          </span>
+                        </div>
+                        <div className="flex items-center gap-2 shrink-0">
+                          <Badge color={link.companyTenant.status === 'SUSPENDED' ? 'error' : 'success'} variant="light" size="sm">
+                            {link.companyTenant.status === 'SUSPENDED' ? 'Suspendue' : 'Active'}
+                          </Badge>
+                          <button
+                            type="button"
+                            onClick={() => handleOpenDetail(link.companyTenant.id)}
+                            className="inline-flex items-center justify-center rounded-lg border border-gray-300 bg-white px-2.5 py-1 text-[11px] font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700 transition"
+                          >
+                            Voir fiche
+                          </button>
+                        </div>
+                      </div>
+                    ))
+                  ) : (
+                    <p className="p-4 text-center text-xs text-gray-500">
+                      Aucune entreprise cliente rattachée à ce cabinet.
+                    </p>
+                  )
+                ) : selectedTenant.companyLinks && selectedTenant.companyLinks.length > 0 ? (
+                  selectedTenant.companyLinks.map((link) => (
+                    <div key={link.id} className="p-3 flex items-center justify-between gap-2">
+                      <div className="min-w-0">
+                        <span className="font-medium text-gray-900 dark:text-white block truncate">
+                          {link.cabinetTenant.name}
+                        </span>
+                        <span className="text-[11px] text-gray-500 dark:text-gray-400 block">
+                          {link.cabinetTenant.cabinetInviteCode ? `Code ${link.cabinetTenant.cabinetInviteCode} • ` : ''}
+                          {link.permissions?.length || 0} permission{(link.permissions?.length || 0) > 1 ? 's' : ''} accordée{(link.permissions?.length || 0) > 1 ? 's' : ''}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-2 shrink-0">
+                        <Badge color={link.cabinetTenant.status === 'SUSPENDED' ? 'error' : 'success'} variant="light" size="sm">
+                          {link.cabinetTenant.status === 'SUSPENDED' ? 'Suspendu' : 'Actif'}
+                        </Badge>
+                        <button
+                          type="button"
+                          onClick={() => handleOpenDetail(link.cabinetTenant.id)}
+                          className="inline-flex items-center justify-center rounded-lg border border-gray-300 bg-white px-2.5 py-1 text-[11px] font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700 transition"
+                        >
+                          Voir fiche
+                        </button>
+                      </div>
+                    </div>
+                  ))
+                ) : (
+                  <p className="p-4 text-center text-xs text-gray-500">
+                    Aucun cabinet comptable autorisé sur cette entreprise.
+                  </p>
+                )}
+              </div>
             </div>
 
             {/* Utilisateurs du tenant */}

@@ -266,6 +266,17 @@ export const platformApi = {
   // 8. Technical Supervision (Crons, Services, Backups)
   getCrons: () => authorizedFetch<PlatformCronItem[]>('/platform/crons'),
 
+  runCron: (id: string) =>
+    authorizedFetch<{
+      success: boolean;
+      cronId: string;
+      name: string;
+      status: 'SUCCESS' | 'FAILED';
+      durationMs: number;
+      summary: string;
+      executedAt: string;
+    }>(`/platform/crons/${id}/run`, { method: 'POST' }),
+
   getExternalServices: () =>
     authorizedFetch<PlatformExternalServiceItem[]>('/platform/external-services'),
 

@@ -54,10 +54,22 @@ export interface PlatformTenantDetail extends PlatformTenant {
     createdAt: string;
   }>;
   cabinetLinks?: Array<{
-    companyTenant: { id: string; name: string };
+    id: string;
+    permissions?: string[];
+    createdAt?: string;
+    companyTenant: { id: string; name: string; status?: string; type?: string };
   }>;
   companyLinks?: Array<{
-    cabinetTenant: { id: string; name: string };
+    id: string;
+    permissions?: string[];
+    createdAt?: string;
+    cabinetTenant: {
+      id: string;
+      name: string;
+      status?: string;
+      type?: string;
+      cabinetInviteCode?: string | null;
+    };
   }>;
   auditLogs?: PlatformAuditLogItem[];
 }
@@ -176,10 +188,14 @@ export interface PlatformCronItem {
   id: string;
   name: string;
   schedule: string;
+  module?: string;
   description: string;
   lastRunAt: string | null;
-  lastStatus: 'SUCCESS' | 'FAILED' | 'PENDING' | 'IDLE' | 'ACTIVE';
-  nextRunAt: string;
+  lastStatus: 'SUCCESS' | 'FAILED' | 'NEVER_RUN' | 'PENDING' | 'IDLE' | 'ACTIVE';
+  nextRunAt: string | null;
+  lastDurationMs?: number | null;
+  lastSummary?: string | null;
+  triggeredBy?: string | null;
 }
 
 export interface PlatformExternalServiceItem {

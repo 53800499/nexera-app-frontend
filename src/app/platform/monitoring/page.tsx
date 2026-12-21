@@ -57,6 +57,7 @@ export default function PlatformMonitoringPage() {
 
   // Tab 2: Crons & Backups
   const [crons, setCrons] = useState<PlatformCronItem[]>([]);
+  const [runningCronId, setRunningCronId] = useState<string | null>(null);
   const [backups, setBackups] = useState<PlatformBackupStatus | null>(null);
   const [triggeringBackup, setTriggeringBackup] = useState(false);
 
@@ -146,6 +147,28 @@ export default function PlatformMonitoringPage() {
       setIncidents(updatedInc);
     } catch (err: any) {
       await showResult({ variant: 'error', title: 'Mise à jour impossible', message: err?.message || "Impossible de mettre à jour l'incident." });
+    }
+  };
+
+  const handleRunCron = async (cron: PlatformCronItem) => {
+    try {
+      setRunningCronId(cron.id);
+      const res = await platformApi.runCron(cron.id);
+      const updatedCrons = await platformApi.getCrons();
+      setCrons(updatedCrons);
+      await showResult({
+        variant: res.success ? 'success' : 'error',
+        title: res.success ? `Tâche exécutée (${res.durationMs} ms)` : 'Échec de la tâche',
+        message: res.summary,
+      });
+    } catch (err: any) {
+      await showResult({
+        variant: 'error',
+        title: 'Exécution impossible',
+        message: err?.message || 'Impossible de lancer cette tâche.',
+      });
+    } finally {
+      setRunningCronId(null);
     }
   };
 
@@ -532,41 +555,67 @@ export default function PlatformMonitoringPage() {
                     <TableCell isHeader className="py-3 px-4">Fréquence</TableCell>
                     <TableCell isHeader className="py-3 px-4">Dernière Exécution</TableCell>
                     <TableCell isHeader className="py-3 px-4">Dernier Statut</TableCell>
-                    <TableCell isHeader className="py-3 px-4">Prochaine Échéance</TableCell>
+                    <TableCell isHeader className="py-3 px-4 text-right">Action</TableCell>
                   </TableRow>
                 </TableHeader>
                 <TableBody className="divide-y divide-gray-100 dark:divide-gray-800 text-xs text-gray-700 dark:text-gray-300">
-                  {crons.map((cron) => (
-                    <TableRow key={cron.id} className="hover:bg-gray-50/50 dark:hover:bg-white/[0.02]">
-                      <TableCell className="py-3.5 px-4">
-                        <span className="font-semibold text-gray-900 dark:text-white block">{cron.name}</span>
-                        <span className="text-[11px] text-gray-500 dark:text-gray-400">{cron.description}</span>
-                      </TableCell>
-                      <TableCell className="py-3.5 px-4 font-mono text-[11px] text-brand-500">
-                        {cron.schedule}
-                      </TableCell>
-                      <TableCell className="py-3.5 px-4 text-gray-500 dark:text-gray-400">
-                        {formatDateTimeSafe(cron.lastRunAt || (cron as any).lastRun, 'En attente')}
-                      </TableCell>
-                      <TableCell className="py-3.5 px-4">
-                        <Badge
-                          color={
-                            String(cron.lastStatus || (cron as any).status) === 'SUCCESS' ||
-                            String(cron.lastStatus || (cron as any).status) === 'ACTIVE'
-                              ? 'success'
-                              : 'light'
-                          }
-                          variant="light"
-                          size="sm"
-                        >
-                          {cron.lastStatus || (cron as any).status || 'IDLE'}
-                        </Badge>
-                      </TableCell>
-                      <TableCell className="py-3.5 px-4 text-gray-500 dark:text-gray-400">
-                        {formatDateTimeSafe(cron.nextRunAt || (cron as any).nextRun)}
-                      </TableCell>
-                    </TableRow>
-                  ))}
+                  {crons.map((cron) => {
+                    const statusStr = String(cron.lastStatus || 'NEVER_RUN');
+                    const statusColor =
+                      statusStr === 'SUCCESS' || statusStr === 'ACTIVE'
+                        ? 'success'
+                        : statusStr === 'FAILED'
+                          ? 'error'
+                          : 'light';
+                    const statusLabel =
+                      statusStr === 'NEVER_RUN'
+                        ? 'Jamais exécutée'
+                        : statusStr === 'SUCCESS'
+                          ? 'Succès'
+                          : statusStr === 'FAILED'
+                            ? 'Échec'
+                            : statusStr;
+
+                    return (
+                      <TableRow key={cron.id} className="hover:bg-gray-50/50 dark:hover:bg-white/[0.02]">
+                        <TableCell className="py-3.5 px-4">
+                          <span className="font-semibold text-gray-900 dark:text-white block">{cron.name}</span>
+                          <span className="text-[11px] text-gray-500 dark:text-gray-400 block">{cron.description}</span>
+                          {cron.lastSummary && (
+                            <span className="text-[11px] text-brand-600 dark:text-brand-400 block mt-0.5">
+                              Résultat : {cron.lastSummary}
+                            </span>
+                          )}
+                        </TableCell>
+                        <TableCell className="py-3.5 px-4 font-mono text-[11px] text-brand-500">
+                          {cron.schedule}
+                        </TableCell>
+                        <TableCell className="py-3.5 px-4 text-gray-500 dark:text-gray-400">
+                          <div>{formatDateTimeSafe(cron.lastRunAt || (cron as any).lastRun, 'Jamais exécutée')}</div>
+                          {typeof cron.lastDurationMs === 'number' && (
+                            <div className="text-[10px] font-mono text-gray-400">
+                              Durée : {cron.lastDurationMs} ms{cron.triggeredBy ? ` • ${cron.triggeredBy}` : ''}
+                            </div>
+                          )}
+                        </TableCell>
+                        <TableCell className="py-3.5 px-4">
+                          <Badge color={statusColor} variant="light" size="sm">
+                            {statusLabel}
+                          </Badge>
+                        </TableCell>
+                        <TableCell className="py-3.5 px-4 text-right whitespace-nowrap">
+                          <button
+                            type="button"
+                            onClick={() => handleRunCron(cron)}
+                            disabled={runningCronId === cron.id}
+                            className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700 transition shadow-theme-xs"
+                          >
+                            {runningCronId === cron.id ? 'Exécution...' : 'Exécuter'}
+                          </button>
+                        </TableCell>
+                      </TableRow>
+                    );
+                  })}
                 </TableBody>
               </Table>
             </div>
@@ -625,7 +674,9 @@ export default function PlatformMonitoringPage() {
                       <div>
                         <span className="font-mono font-semibold text-gray-900 dark:text-white">{bk.id}</span>
                         <span className="text-[11px] text-gray-500 dark:text-gray-400 block mt-0.5">
-                          Type : {bk.type} • Taille : {bk.sizeMb} Mo
+                          Type : {bk.type || 'MANUAL_SNAPSHOT'}
+                          {bk.sizeMb != null ? ` • Taille : ${bk.sizeMb} Mo` : ''}
+                          {bk.triggeredBy ? ` • Par : ${bk.triggeredBy}` : ''}
                         </span>
                       </div>
                       <div className="text-right">
