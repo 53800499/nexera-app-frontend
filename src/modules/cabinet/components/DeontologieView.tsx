@@ -6,6 +6,7 @@ import { usePortefeuille } from "../hooks/usePortefeuille";
 import { useLinkedCompanies } from "../hooks/useLinkedCompanies";
 import { ErrorState, LoadingBlock } from "@/shared/components/feedback";
 import { RequireCabinetAccess } from "./RequireCabinetAccess";
+import { KycLbcFtPanel } from "./KycLbcFtPanel";
 import type { CabinetDecisionConflit } from "../types/cabinet.types";
 import {
   formatTypeMandat,
@@ -16,7 +17,7 @@ import {
 import { Select2 } from "@/components/ui/Select2";
 
 export function DeontologieView() {
-  const [activeTab, setActiveTab] = useState<"conflits" | "journal">("conflits");
+  const [activeTab, setActiveTab] = useState<"conflits" | "journal" | "kyc">("conflits");
   const [selectedMandatId, setSelectedMandatId] = useState("");
 
   const {
@@ -120,11 +121,24 @@ export function DeontologieView() {
                 : "border-transparent text-gray-500 hover:text-gray-700"
             }`}
           >
-            Journal d'Accès Secret Professionnel ({journal.length})
+            Journal d&apos;Accès Secret Professionnel ({journal.length})
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab("kyc")}
+            className={`border-b-2 px-4 py-2 text-sm font-semibold ${
+              activeTab === "kyc"
+                ? "border-brand-500 text-brand-600 dark:border-brand-400 dark:text-brand-400"
+                : "border-transparent text-gray-500 hover:text-gray-700"
+            }`}
+          >
+            Dossier KYC / LBC-FT (OECCA)
           </button>
         </div>
 
-        {activeTab === "conflits" ? (
+        {activeTab === "kyc" ? (
+          <KycLbcFtPanel mandats={mandats} getClientName={getClientName} />
+        ) : activeTab === "conflits" ? (
           <div>
             {conflitsQuery.isLoading ? (
               <LoadingBlock label="Chargement des déclarations..." />

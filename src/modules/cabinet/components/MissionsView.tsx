@@ -7,7 +7,8 @@ import { useCollaborateurs } from "../hooks/useCollaborateurs";
 import { useLinkedCompanies } from "../hooks/useLinkedCompanies";
 import { ErrorState, LoadingBlock } from "@/shared/components/feedback";
 import { RequireCabinetAccess } from "./RequireCabinetAccess";
-import type { CabinetStatutMission, CabinetTypeMission } from "../types/cabinet.types";
+import { LettreMissionPdfModal } from "./LettreMissionPdfModal";
+import type { CabinetMission, CabinetStatutMission, CabinetTypeMission } from "../types/cabinet.types";
 import {
   formatTypeMandat,
   formatTypeMission,
@@ -36,6 +37,7 @@ export function MissionsView() {
   const [isMissionModalOpen, setIsMissionModalOpen] = useState(false);
   const [isTacheModalOpen, setIsTacheModalOpen] = useState(false);
   const [selectedMissionId, setSelectedMissionId] = useState("");
+  const [lettreMissionTarget, setLettreMissionTarget] = useState<CabinetMission | null>(null);
 
   // New Mission form state
   const [mandatId, setMandatId] = useState("");
@@ -220,16 +222,25 @@ export function MissionsView() {
                   <div className="mt-4 border-t border-gray-100 pt-3 dark:border-gray-800">
                     <div className="flex items-center justify-between text-xs font-semibold text-gray-600 dark:text-gray-400">
                       <span>Tâches ({m.taches?.length || 0})</span>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setSelectedMissionId(m.id);
-                          setIsTacheModalOpen(true);
-                        }}
-                        className="text-brand-600 hover:text-brand-700 dark:text-brand-400"
-                      >
-                        + Ajouter tâche
-                      </button>
+                      <div className="flex items-center gap-3">
+                        <button
+                          type="button"
+                          onClick={() => setLettreMissionTarget(m)}
+                          className="text-indigo-600 hover:text-indigo-700 dark:text-indigo-400"
+                        >
+                          Lettre de Mission PDF
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setSelectedMissionId(m.id);
+                            setIsTacheModalOpen(true);
+                          }}
+                          className="text-brand-600 hover:text-brand-700 dark:text-brand-400"
+                        >
+                          + Ajouter tâche
+                        </button>
+                      </div>
                     </div>
 
                     <div className="mt-2 space-y-1.5">
@@ -430,6 +441,13 @@ export function MissionsView() {
             </div>
           </div>
         )}
+        <LettreMissionPdfModal
+          mission={lettreMissionTarget}
+          clientName={
+            getClientName(lettreMissionTarget?.mandat?.clientTenantId) || "Entreprise cliente"
+          }
+          onClose={() => setLettreMissionTarget(null)}
+        />
       </div>
     </RequireCabinetAccess>
   );
