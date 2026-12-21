@@ -2,6 +2,7 @@ import { HelpArticle, ContextualHelpMapping } from "../types/help-center.types";
 import { COMPTABILITE_HELP_ARTICLES } from "./help-guides-comptabilite.data";
 import { RH_HELP_ARTICLES } from "./help-guides-rh.data";
 import { CABINET_HELP_ARTICLES } from "./help-guides-cabinet.data";
+import { PLATFORM_HELP_ARTICLES } from "./help-guides-platform.data";
 
 export const HELP_ARTICLES: HelpArticle[] = [
   // =========================================================================
@@ -940,6 +941,11 @@ export const HELP_ARTICLES: HelpArticle[] = [
       "L'ensemble de votre environnement (mentions légales, e-MECeF, emails, PDF, droits d'accès et éventuel partage cabinet) est configuré une seule fois pour toute l'équipe.",
     nextGuideIds: ["compta-01-dashboard-exercices", "invoicing-factures", "rh-employes", "cabinet-acces-entreprise"],
   },
+
+  // =========================================================================
+  // 18. ADMINISTRATION PLATEFORME (SUPER ADMIN CONTROL PLANE)
+  // =========================================================================
+  ...PLATFORM_HELP_ARTICLES,
 ];
 
 // =========================================================================
@@ -1038,6 +1044,16 @@ export const CONTEXTUAL_ROUTE_MAP: ContextualHelpMapping[] = [
 
   // --- Rapports & BI ---
   { routePrefix: "/rapports", articleId: "reports-analyses" },
+
+  // --- Administration Plateforme (Super Admin) ---
+  { routePrefix: "/platform/tenants", articleId: "platform-02-tenants" },
+  { routePrefix: "/platform/users", articleId: "platform-03-users" },
+  { routePrefix: "/platform/assistance", articleId: "platform-04-assistance-jit" },
+  { routePrefix: "/platform/monitoring", articleId: "platform-05-monitoring-ops" },
+  { routePrefix: "/platform/audit", articleId: "platform-06-audit" },
+  { routePrefix: "/platform/aide", articleId: "platform-01-dashboard" },
+  { routePrefix: "/platform/dashboard", articleId: "platform-01-dashboard" },
+  { routePrefix: "/platform", articleId: "platform-01-dashboard" },
 
   // --- Paramètres, Utilisateurs, Rôles ---
   { routePrefix: "/parametres", articleId: "settings-parametres" },

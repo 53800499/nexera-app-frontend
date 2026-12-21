@@ -34,8 +34,20 @@ export const ContextualHelpDrawer: React.FC = () => {
 
   if (!isOpen) return null;
 
+  const isPlatformRoute = Boolean(pathname?.startsWith("/platform"));
+  const isCabinetRoute = Boolean(pathname?.startsWith("/cabinet"));
+  const fullScreenHelpHref = isPlatformRoute
+    ? "/platform/aide"
+    : isCabinetRoute
+      ? "/cabinet/aide"
+      : "/aide";
+
+  const searchableArticles = isPlatformRoute
+    ? HELP_ARTICLES.filter((a) => a.category === "platform")
+    : HELP_ARTICLES.filter((a) => a.category !== "platform");
+
   const filteredArticles = searchQuery.trim()
-    ? HELP_ARTICLES.filter((a) => {
+    ? searchableArticles.filter((a) => {
         const q = searchQuery.toLowerCase();
         return (
           a.title.toLowerCase().includes(q) ||
@@ -80,7 +92,7 @@ export const ContextualHelpDrawer: React.FC = () => {
 
               <div className="flex items-center gap-1.5">
                 <Link
-                  href={pathname?.startsWith("/cabinet") ? "/cabinet/aide" : "/aide"}
+                  href={fullScreenHelpHref}
                   onClick={closeHelp}
                   title="Ouvrir le Centre d'Aide en plein écran"
                   className="rounded-lg bg-white/15 p-2 text-white hover:bg-white/25 transition text-xs flex items-center gap-1 font-semibold"

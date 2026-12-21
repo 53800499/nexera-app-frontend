@@ -8,7 +8,8 @@ export type HelpCategoryKey =
   | "cabinet"
   | "rapports"
   | "comptabilite"
-  | "demarrage";
+  | "demarrage"
+  | "platform";
 
 export interface HelpStep {
   title: string;

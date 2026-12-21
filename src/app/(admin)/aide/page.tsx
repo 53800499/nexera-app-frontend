@@ -5,12 +5,16 @@ import Link from "next/link";
 import PageBreadcrumb from "@/components/common/PageBreadCrumb";
 import { HELP_ARTICLES, HelpArticle } from "@/modules/help-center";
 
+const ENTERPRISE_HELP_ARTICLES = HELP_ARTICLES.filter(
+  (g) => g.category !== "platform",
+);
+
 export default function AidePage() {
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState<string>("");
-  const [activeGuide, setActiveGuide] = useState<HelpArticle | null>(HELP_ARTICLES[0]);
+  const [activeGuide, setActiveGuide] = useState<HelpArticle | null>(ENTERPRISE_HELP_ARTICLES[0]);
 
-  const filteredGuides = HELP_ARTICLES.filter((g) => {
+  const filteredGuides = ENTERPRISE_HELP_ARTICLES.filter((g) => {
     const matchCat = selectedCategory === "all" || g.category === selectedCategory;
     const query = searchQuery.toLowerCase().trim();
     if (!query) return matchCat;
@@ -43,11 +47,11 @@ export default function AidePage() {
     );
   });
 
-  const countFiscalite = HELP_ARTICLES.filter((g) => g.category === "fiscalite").length;
-  const countCompta = HELP_ARTICLES.filter((g) => g.category === "comptabilite").length;
-  const countPaie = HELP_ARTICLES.filter((g) => g.category === "paie").length;
-  const countFacturation = HELP_ARTICLES.filter((g) => g.category === "facturation").length;
-  const countCabinet = HELP_ARTICLES.filter((g) => g.category === "cabinet").length;
+  const countFiscalite = ENTERPRISE_HELP_ARTICLES.filter((g) => g.category === "fiscalite").length;
+  const countCompta = ENTERPRISE_HELP_ARTICLES.filter((g) => g.category === "comptabilite").length;
+  const countPaie = ENTERPRISE_HELP_ARTICLES.filter((g) => g.category === "paie").length;
+  const countFacturation = ENTERPRISE_HELP_ARTICLES.filter((g) => g.category === "facturation").length;
+  const countCabinet = ENTERPRISE_HELP_ARTICLES.filter((g) => g.category === "cabinet").length;
 
   useEffect(() => {
     if (filteredGuides.length === 0) {
@@ -71,7 +75,7 @@ export default function AidePage() {
               Documentation as Code • Référentiel 2026
             </span>
             <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-400/30 text-amber-100 px-3 py-1 text-xs font-semibold backdrop-blur-md">
-              📚 {HELP_ARTICLES.length} Guides Pas-à-Pas • Autonomie Complète
+              📚 {ENTERPRISE_HELP_ARTICLES.length} Guides Pas-à-Pas • Autonomie Complète
             </span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
@@ -110,7 +114,7 @@ export default function AidePage() {
       {/* Category Filter Pills */}
       <div className="flex flex-wrap items-center gap-2 border-b border-gray-200 dark:border-gray-800 pb-3">
         {[
-          { key: "all", label: `Tous les guides (${HELP_ARTICLES.length})` },
+          { key: "all", label: `Tous les guides (${ENTERPRISE_HELP_ARTICLES.length})` },
           { key: "demarrage", label: "🚀 Prise en Main" },
           { key: "comptabilite", label: `📒 Comptabilité (${countCompta})` },
           { key: "fiscalite", label: `🏛️ Fiscalité (${countFiscalite})` },

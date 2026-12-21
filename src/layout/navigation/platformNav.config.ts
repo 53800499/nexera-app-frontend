@@ -60,5 +60,12 @@ export const PLATFORM_NAV_CONFIG: NavItemConfig<PlatformNavPermissions>[] = [
     path: "/platform/monitoring",
     canAccess: (p) => p.isSuperAdmin,
   },
+  {
+    id: "platform-aide",
+    name: "Centre d'Aide",
+    iconKey: "docs",
+    path: "/platform/aide",
+    canAccess: (p) => p.isSuperAdmin,
+  },
 ];
 
