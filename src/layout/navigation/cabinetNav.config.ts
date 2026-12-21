@@ -115,6 +115,13 @@ export const CABINET_NAV_CONFIG: NavItemConfig<CabinetNavPermissions>[] = [
     canAccess: (p) => p.deontologie,
   },
   {
+    id: "aide-cabinet",
+    name: "Centre d'Aide",
+    iconKey: "docs",
+    path: "/cabinet/aide",
+    canAccess: () => true,
+  },
+  {
     id: "profile",
     name: "Mon Profil",
     iconKey: "user",

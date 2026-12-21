@@ -80,7 +80,7 @@ export const ContextualHelpDrawer: React.FC = () => {
 
               <div className="flex items-center gap-1.5">
                 <Link
-                  href="/aide"
+                  href={pathname?.startsWith("/cabinet") ? "/cabinet/aide" : "/aide"}
                   onClick={closeHelp}
                   title="Ouvrir le Centre d'Aide en plein écran"
                   className="rounded-lg bg-white/15 p-2 text-white hover:bg-white/25 transition text-xs flex items-center gap-1 font-semibold"

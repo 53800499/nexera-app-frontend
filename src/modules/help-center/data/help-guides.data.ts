@@ -1023,16 +1023,17 @@ export const CONTEXTUAL_ROUTE_MAP: ContextualHelpMapping[] = [
 
   // --- Cabinet d'expertise (toutes les routes) ---
   { routePrefix: "/parametres/cabinet", articleId: "cabinet-acces-entreprise" },
-  { routePrefix: "/cabinet/dossiers", articleId: "cabinet-01-cockpit-dossiers" },
-  { routePrefix: "/cabinet/missions", articleId: "cabinet-02-missions-calendrier" },
-  { routePrefix: "/cabinet/calendrier", articleId: "cabinet-02-missions-calendrier" },
-  { routePrefix: "/cabinet/supervision", articleId: "cabinet-03-supervision-validations" },
-  { routePrefix: "/cabinet/validations", articleId: "cabinet-03-supervision-validations" },
-  { routePrefix: "/cabinet/communication", articleId: "cabinet-04-communication-honoraires" },
-  { routePrefix: "/cabinet/honoraires", articleId: "cabinet-04-communication-honoraires" },
-  { routePrefix: "/cabinet/collaborateurs", articleId: "cabinet-05-equipe-deontologie" },
-  { routePrefix: "/cabinet/deontologie", articleId: "cabinet-05-equipe-deontologie" },
+  { routePrefix: "/cabinet/dossiers", articleId: "cabinet-02-tenue-complete-dossier" },
+  { routePrefix: "/cabinet/missions", articleId: "cabinet-03-missions-calendrier" },
+  { routePrefix: "/cabinet/calendrier", articleId: "cabinet-03-missions-calendrier" },
+  { routePrefix: "/cabinet/supervision", articleId: "cabinet-04-supervision-revue" },
+  { routePrefix: "/cabinet/validations", articleId: "cabinet-05-validations-signatures" },
+  { routePrefix: "/cabinet/communication", articleId: "cabinet-06-communication-coffrefort" },
+  { routePrefix: "/cabinet/honoraires", articleId: "cabinet-07-temps-honoraires" },
+  { routePrefix: "/cabinet/collaborateurs", articleId: "cabinet-08-equipe-habilitations-deontologie" },
+  { routePrefix: "/cabinet/deontologie", articleId: "cabinet-08-equipe-habilitations-deontologie" },
   { routePrefix: "/cabinet/profile", articleId: "cabinet-01-cockpit-dossiers" },
+  { routePrefix: "/cabinet/aide", articleId: "cabinet-01-cockpit-dossiers" },
   { routePrefix: "/cabinet", articleId: "cabinet-01-cockpit-dossiers" },
 
   // --- Rapports & BI ---

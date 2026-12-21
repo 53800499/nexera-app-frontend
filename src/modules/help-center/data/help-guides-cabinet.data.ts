@@ -4,173 +4,338 @@ export const CABINET_HELP_ARTICLES: HelpArticle[] = [
   {
     id: "cabinet-01-cockpit-dossiers",
     chapterNumber: "Cabinet 01",
-    title: "Cockpit Cabinet, Portefeuille Clients & Mandats d'Expertise",
+    title: "Cockpit Cabinet, Code d'Invitation & Profil du Cabinet",
     category: "cabinet",
     categoryLabel: "Cabinet d'Expertise Comptable",
     route: "/cabinet",
     legalRef: "Ordre des Experts-Comptables du Bénin (OECCA) • Lettres de Mission",
     summary:
-      "Piloter l'ensemble du portefeuille clients depuis le Cockpit, partager le code d'invitation cabinet, gérer les mandats actifs et consulter chaque dossier entreprise.",
+      "Piloter l'ensemble du portefeuille clients depuis le Cockpit, communiquer votre code d'invitation cabinet aux entreprises clientes et configurer la fiche officielle du cabinet.",
     readTime: "4 min",
     prerequisites: [
-      "Disposer d'un compte espace Cabinet d'expertise comptable actif.",
-      "Transmettre le Code d'invitation cabinet (visible dans Profil Cabinet) à l'entreprise cliente.",
+      "Disposer d'un compte actif dans l'espace Cabinet d'expertise comptable.",
+      "Avoir complété la raison sociale et le numéro d'inscription à l'Ordre dans Profil Cabinet (/cabinet/profile).",
     ],
     steps: [
       {
         title: "Partager le Code d'invitation avec une entreprise cliente",
         content:
-          "Dans Profil Cabinet (/cabinet/profile), copiez le code d'invitation cabinet et transmettez-le au dirigeant de l'entreprise. Il le saisit dans Paramètres → Cabinet comptable pour vous accorder les droits de consultation/révision.",
+          "Dans Profil Cabinet (/cabinet/profile), copiez le Code d'invitation unique de votre cabinet et transmettez-le au dirigeant de l'entreprise. Il le saisit dans Paramètres → Cabinet (/parametres/cabinet) et coche les permissions souhaitées (consultation ou tenue complète).",
       },
       {
-        title: "Piloter les indicateurs depuis le Cockpit (/cabinet)",
+        title: "Piloter les alertes et KPI depuis le Cockpit (/cabinet)",
         content:
-          "Consultez en temps réel le nombre de mandats actifs, les missions en retard, les points de revue bloquants, les pièces en attente et les honoraires à encaisser.",
+          "Le Cockpit consolide en temps réel le nombre de mandats actifs, les missions en retard, les points de revue bloquants, les pièces en attente de réception et les honoraires restant à encaisser.",
       },
       {
-        title: "Ouvrir un dossier client & consulter Comptabilité, Fiscalité et Paie (/cabinet/dossiers)",
+        title: "Filtrer et accéder aux dossiers clients (/cabinet/dossiers)",
         content:
-          "Cliquez sur un dossier entreprise pour consulter ses clients, factures, encaissements, ainsi que les onglets temps réel Comptabilité (exercices, balance, écritures en attente), Fiscalité (TVA, liasse fiscale, échéances) et RH & Paie (cycles, masse salariale et charges).",
-      },
-      {
-        title: "Travailler sur un dossier en Mode Tenue Complète (Délégation)",
-        content:
-          "Si l'entreprise vous a confié la tenue complète de sa comptabilité, cliquez sur « Travailler sur ce dossier (Tenue complète) » : Nexera ouvre une session déléguée sécurisée de 2 heures identifiée par un bandeau orange permanent. Toutes vos écritures et déclarations sont doublement tracées (collaborateur cabinet + entreprise cliente) et vous revenez à l'espace Cabinet en 1 clic.",
+          "Depuis le Cockpit ou Portefeuille & Mandats (/cabinet/dossiers), ouvrez directement n'importe quel dossier client autorisé pour démarrer vos travaux.",
       },
     ],
     expectedOutcome:
-      "Chaque entreprise cliente est rattachée de manière sécurisée et son dossier est accessible sans échange de fichiers manuels.",
-    nextGuideIds: ["cabinet-02-missions-calendrier", "cabinet-03-supervision-validations"],
-    tags: ["cabinet", "cockpit", "dossiers", "mandats", "code invitation", "portefeuille"],
+      "Vos entreprises clientes sont reliées de manière sécurisée, votre portefeuille est centralisé et chaque alerte critique remonte immédiatement sur le Cockpit.",
+    troubleshooting: [
+      {
+        problem: "Une entreprise cliente n'apparaît pas dans mon portefeuille",
+        solution:
+          "Vérifiez que le dirigeant de l'entreprise a bien saisi votre Code d'invitation dans Paramètres → Cabinet (/parametres/cabinet) et validé au moins une permission. Pour un stagiaire/junior, vérifiez aussi qu'une habilitation lui a été attribuée sur ce dossier.",
+      },
+    ],
+    nextGuideIds: ["cabinet-02-tenue-complete-dossier", "cabinet-03-missions-calendrier"],
+    tips: "Dès qu'une entreprise saisit votre code d'invitation alors que votre cabinet est déjà autorisé, Nexera pré-coche automatiquement vos permissions déjà actives pour éviter tout retrait accidentel.",
+    tags: ["cabinet", "cockpit", "profil cabinet", "code invitation", "mandats", "portefeuille"],
   },
   {
-    id: "cabinet-02-missions-calendrier",
+    id: "cabinet-02-tenue-complete-dossier",
     chapterNumber: "Cabinet 02",
-    title: "Missions, Lettres de Mission & Calendrier Fiscal Consolidé Cabinet",
+    title: "Révision 360° d'un Dossier Client & Mode Tenue Complète (Délégation)",
+    category: "cabinet",
+    categoryLabel: "Cabinet d'Expertise Comptable",
+    route: "/cabinet/dossiers",
+    legalRef: "Normes OECCA • Double Traçabilité d'Audit",
+    summary:
+      "Consulter en temps réel la comptabilité, la fiscalité et la paie d'un client, ou basculer en Mode Tenue Complète (session déléguée sécurisée de 2h) pour tenir la comptabilité d'une entreprise sans comptable interne.",
+    readTime: "5 min",
+    prerequisites: [
+      "Mandat actif et permissions accordées par l'entreprise cliente (ex. Comptabilité, Fiscalité, Paie, ou Tenue complète).",
+      "Pour les stagiaires, juniors et assistants : habilitation explicite sur ce dossier dans Équipe & Habilitations (/cabinet/collaborateurs).",
+    ],
+    steps: [
+      {
+        title: "Explorer les onglets temps réel du dossier (/cabinet/dossiers)",
+        content:
+          "Ouvrez un dossier client pour consulter sans quitter l'espace Cabinet : Clients, Factures, Encaissements, Comptabilité (exercices, balance, écritures en attente), Fiscalité (déclarations TVA, liasse fiscale, échéances) et RH & Paie (cycles, masse salariale et charges sociales).",
+      },
+      {
+        title: "Activer le Mode Tenue Complète (« Travailler sur ce dossier »)",
+        content:
+          "Si l'entreprise n'a pas de comptable interne et vous a accordé les droits de tenue, cliquez sur « Travailler sur ce dossier (Tenue complète) ». Nexera ouvre une session déléguée sécurisée de 2 heures dans l'espace de l'entreprise.",
+      },
+      {
+        title: "Travailler sous bandeau de contrôle & double traçabilité",
+        content:
+          "Un bandeau orange permanent en haut de l'écran vous rappelle le nom du client sur lequel vous intervenez et votre niveau d'habilitation (ex. ANNOTATION ou VALIDATION). Chaque écriture, validation ou déclaration est doublement journalisée (votre identité cabinet + le dossier client).",
+      },
+      {
+        title: "Revenir à l'espace Cabinet en 1 clic",
+        content:
+          "Cliquez sur « Revenir à l'espace Cabinet » dans le bandeau orange dès que vos travaux sur ce dossier sont terminés : votre session cabinet est restaurée instantanément.",
+      },
+    ],
+    expectedOutcome:
+      "Vous révisez ou tenez intégralement la comptabilité et la fiscalité de vos clients depuis un seul compte cabinet, sans jamais partager de mot de passe client.",
+    troubleshooting: [
+      {
+        problem: "Le bouton « Travailler sur ce dossier » est absent ou désactivé",
+        solution:
+          "Demandez à l'entreprise d'activer les permissions de tenue comptable/fiscale dans Paramètres → Cabinet (/parametres/cabinet), et vérifiez que votre collaborateur dispose au minimum du niveau ANNOTATION sur ce dossier.",
+      },
+      {
+        problem: "L'onglet Comptabilité, Fiscalité ou Paie indique un accès non autorisé",
+        solution:
+          "L'entreprise n'a pas encore coché la permission correspondante pour votre cabinet. Invitez le dirigeant à ajuster vos droits dans Paramètres → Cabinet.",
+      },
+    ],
+    nextGuideIds: ["cabinet-03-missions-calendrier", "cabinet-04-supervision-revue", "compta-03-saisie-ecritures"],
+    warning: "Ne partagez jamais les identifiants directs d'un client : utilisez systématiquement le Mode Tenue Complète pour garantir la conformité OECCA et la piste d'audit.",
+    tags: ["dossier", "tenue complète", "délégation", "travailler sur ce dossier", "comptabilité client", "fiscalité client", "paie client"],
+  },
+  {
+    id: "cabinet-03-missions-calendrier",
+    chapterNumber: "Cabinet 03",
+    title: "Missions, Lettres de Mission & Calendrier Fiscal Consolidé",
     category: "cabinet",
     categoryLabel: "Cabinet d'Expertise Comptable",
     route: "/cabinet/missions",
-    legalRef: "Normes OECCA • CGI Bénin 2026",
+    legalRef: "Normes OECCA • CGI Bénin 2026 (Échéances du 10 et du 30 Avril)",
     summary:
-      "Planifier les missions par dossier (tenue, révision, commissariat, fiscalité), assigner les collaborateurs responsables et suivre toutes les échéances fiscales multi-clients.",
+      "Planifier les missions par client (tenue, révision, fiscalité, commissariat), assigner les collaborateurs et synchroniser automatiquement toutes les échéances fiscales multi-dossiers.",
     readTime: "4 min",
     prerequisites: [
-      "Au moins un mandat client actif dans Dossiers (/cabinet/dossiers).",
+      "Au moins un mandat client actif dans Portefeuille & Mandats (/cabinet/dossiers).",
     ],
     steps: [
       {
         title: "Créer et assigner une mission (/cabinet/missions)",
         content:
-          "Sélectionnez le dossier client, le type de mission, la date d'échéance et le collaborateur responsable. Suivez son avancement jusqu'à la clôture.",
+          "Cliquez sur '+ Nouvelle Mission', sélectionnez le dossier client, le type de mission, la date limite et le collaborateur responsable. Suivez son avancement jusqu'à la clôture.",
       },
       {
-        title: "Synchroniser et piloter l'échéancier multi-dossiers (/cabinet/calendrier)",
+        title: "Synchroniser automatiquement les échéances clients (/cabinet/calendrier)",
         content:
-          "Cliquez sur « ↻ Synchroniser échéances clients » pour importer automatiquement les échéances fiscales de tous vos clients mandatés (TVA au 10, ITS/VPS/CNSS au 10, acomptes IS, Patente et Liasse au 30 avril) sans doublon, puis suivez leur avancement par dossier.",
+          "Dans Calendrier Consolidé (/cabinet/calendrier), cliquez sur « ↻ Synchroniser échéances clients ». Nexera importe automatiquement et sans doublon toutes les obligations fiscales (TVA au 10, ITS/VPS/CNSS au 10, acomptes IS, Patente et Liasse au 30 avril) de vos clients mandatés.",
+      },
+      {
+        title: "Filtrer les priorités et éviter tout retard",
+        content:
+          "Filtrez par statut (En retard, À venir, Déclarée) ou par dossier client pour concentrer votre équipe sur les échéances critiques avant les dates légales.",
       },
     ],
     expectedOutcome:
-      "Chaque collaborateur connaît ses priorités et aucune échéance client n'est manquée.",
-    nextGuideIds: ["cabinet-03-supervision-validations", "cabinet-04-communication-honoraires"],
-    tags: ["missions", "calendrier", "échéances", "multi-clients", "planification"],
+      "Toutes les missions sont réparties clairement et aucune échéance fiscale ou sociale d'un client n'est oubliée.",
+    troubleshooting: [
+      {
+        problem: "La synchronisation calendrier renvoie 0 nouvelle échéance",
+        solution:
+          "Soit toutes les échéances clients sont déjà synchronisées, soit les entreprises clientes n'ont pas encore généré leur calendrier fiscal dans Fiscalité → Calendrier.",
+      },
+    ],
+    nextGuideIds: ["cabinet-04-supervision-revue", "cabinet-05-validations-signatures"],
+    tags: ["missions", "calendrier", "synchroniser échéances", "échéances fiscales", "multi-clients", "planification"],
   },
   {
-    id: "cabinet-03-supervision-validations",
-    chapterNumber: "Cabinet 03",
-    title: "Supervision, Points de Revue, Visas & Signatures Électroniques",
+    id: "cabinet-04-supervision-revue",
+    chapterNumber: "Cabinet 04",
+    title: "Supervision, Points de Revue Bloquants & Contrôle Qualité",
     category: "cabinet",
     categoryLabel: "Cabinet d'Expertise Comptable",
     route: "/cabinet/supervision",
-    legalRef: "Normes de Révision OHADA • Signature Électronique SHA-256",
+    legalRef: "Normes de Révision OHADA • Contrôle Qualité OECCA",
     summary:
-      "Ouvrir et résoudre les points de revue par module (Comptabilité, Fiscalité, RH & Paie, Notes de Frais), apposer le visa légal sur les liasses fiscales et sceller les livrables par empreinte SHA-256.",
-    readTime: "5 min",
+      "Ouvrir, qualifier et lever les points de revue par module (Comptabilité, Fiscalité, RH & Paie, Notes de Frais) et documenter les diligences de contrôle avant visa.",
+    readTime: "4 min",
     prerequisites: [
-      "Un dossier client en cours de révision et au moins un collaborateur configuré dans Collaborateurs (/cabinet/collaborateurs).",
+      "Un dossier client en cours de révision et des collaborateurs configurés dans Équipe & Habilitations.",
     ],
     steps: [
       {
-        title: "Enregistrer et lever les Points de Revue (/cabinet/supervision)",
+        title: "Créer un Point de Revue qualifié (/cabinet/supervision)",
         content:
-          "Filtrez par module source (Comptabilité Générale, Fiscalité & Déclarations, RH & Paie, etc.) et sévérité (Bloquant, Majeur, Mineur). Chaque point bloquant empêche la validation finale tant qu'il n'est pas levé.",
+          "Sélectionnez le dossier client, le module concerné (Comptabilité Générale, Fiscalité & Déclarations, RH & Paie, Facturation, Notes de Frais) et la sévérité (Bloquant, Majeur, Mineur).",
       },
       {
-        title: "Apposer un Visa hiérarchique sur un livrable réel (/cabinet/validations)",
+        title: "Suivre et lever les points bloquants",
         content:
-          "Cliquez sur '+ Apposer un Visa', sélectionnez le dossier client, le type d'objet et le livrable réel dans la liste déroulante (Liasse Fiscale, Cycle de Paie ou Rapport de Frais) puis votre décision. Un visa APPROUVÉ sur une Liasse Fiscale met automatiquement à jour le statut validé côté Fiscalité de l'entreprise.",
+          "Un point de sévérité « Bloquant » matérialise une anomalie empêchant la validation finale du dossier (ex. compte d'attente 471 non soldé, rapprochement bancaire incomplet). Une fois corrigé, consignez la résolution et passez le point au statut LEVÉ.",
       },
       {
-        title: "Signer électroniquement un livrable (SHA-256)",
+        title: "Préparer le passage en circuit de Visa",
         content:
-          "Cliquez sur 'Signature Probante', sélectionnez le fichier livrable (PDF/FEC/Liasse) pour calculer automatiquement son empreinte cryptographique SHA-256, puis scellez la signature.",
+          "Lorsque tous les points bloquants d'un dossier sont levés, le dossier est prêt pour le visa hiérarchique de l'Associé ou du Chef de Mission dans Validations & Visas (/cabinet/validations).",
       },
     ],
     expectedOutcome:
-      "Tous les points bloquants sont tracés et levés, la liasse fiscale porte le visa du cabinet et chaque livrable remis aux tiers dispose d'une empreinte SHA-256 probante.",
-    nextGuideIds: ["cabinet-04-communication-honoraires", "cabinet-05-equipe-deontologie"],
-    tags: ["supervision", "points de revue", "visa", "signature électronique", "sha-256", "liasse fiscale"],
+      "Chaque anomalie détectée pendant la révision est tracée, assignée et résolue avant toute certification.",
+    nextGuideIds: ["cabinet-05-validations-signatures", "cabinet-06-communication-coffrefort"],
+    tags: ["supervision", "points de revue", "bloquant", "révision", "contrôle qualité", "checklist"],
   },
   {
-    id: "cabinet-04-communication-honoraires",
-    chapterNumber: "Cabinet 04",
-    title: "Demandes de Pièces, Coffre-Fort Partagé & Facturation des Honoraires",
+    id: "cabinet-05-validations-signatures",
+    chapterNumber: "Cabinet 05",
+    title: "Circuits de Visa, Propagation Liasse Fiscale & Signatures SHA-256",
+    category: "cabinet",
+    categoryLabel: "Cabinet d'Expertise Comptable",
+    route: "/cabinet/validations",
+    legalRef: "Normes OECCA • Signature Électronique Probante SHA-256",
+    summary:
+      "Apposer un visa hiérarchique sur un livrable réel (Liasse Fiscale, Cycle de Paie, Rapport de Frais), propager automatiquement le visa sur la liasse client et sceller les PDF/FEC par empreinte SHA-256.",
+    readTime: "4 min",
+    prerequisites: [
+      "Points de revue bloquants levés dans Supervision (/cabinet/supervision).",
+      "Habilitation VALIDATION ou SIGNATURE pour le collaborateur signataire.",
+    ],
+    steps: [
+      {
+        title: "Apposer un Visa sur un livrable réel (/cabinet/validations)",
+        content:
+          "Cliquez sur '+ Apposer un Visa', choisissez le dossier client, le type de livrable (Liasse Fiscale, Cycle de Paie ou Rapport de Frais) puis sélectionnez directement le livrable dans la liste des objets réels du client.",
+      },
+      {
+        title: "Propagation automatique du Visa vers la Liasse Fiscale client",
+        content:
+          "Lorsqu'un visa APPROUVÉ est apposé sur une Liasse Fiscale, Nexera met automatiquement à jour le statut certifié de cette liasse dans l'espace Fiscalité de l'entreprise cliente.",
+      },
+      {
+        title: "Sceller un livrable par Signature Électronique (SHA-256)",
+        content:
+          "Cliquez sur « Signature Probante », sélectionnez le fichier livrable (PDF de Liasse, FEC, rapport d'audit) : son empreinte cryptographique SHA-256 est calculée automatiquement dans votre navigateur et enregistrée avec horodatage.",
+      },
+    ],
+    expectedOutcome:
+      "Les livrables remis aux clients et à la DGI sont officiellement visés et protégés contre toute altération par une empreinte SHA-256 vérifiable.",
+    troubleshooting: [
+      {
+        problem: "Aucun livrable n'apparaît dans la liste déroulante lors du visa",
+        solution:
+          "Vérifiez que l'entreprise cliente a bien généré sa liasse fiscale (ou son cycle de paie) sur l'exercice en cours.",
+      },
+    ],
+    nextGuideIds: ["cabinet-06-communication-coffrefort", "cabinet-07-temps-honoraires"],
+    tags: ["validations", "visas", "liasse fiscale", "signature électronique", "sha-256", "certification"],
+  },
+  {
+    id: "cabinet-06-communication-coffrefort",
+    chapterNumber: "Cabinet 06",
+    title: "Demandes de Pièces, Coffre-Fort Partagé & Messagerie Client",
     category: "cabinet",
     categoryLabel: "Cabinet d'Expertise Comptable",
     route: "/cabinet/communication",
     summary:
-      "Collecter les pièces justificatives auprès des clients, déposer des documents dans le coffre-fort partagé et émettre/suivre les notes d'honoraires du cabinet.",
+      "Solliciter et relancer les pièces justificatives auprès des clients, déposer des documents sécurisés dans le coffre-fort partagé et dialoguer en direct avec chaque entreprise.",
     readTime: "4 min",
     prerequisites: [
-      "Un mandat client actif.",
+      "Un mandat client actif dans Portefeuille & Mandats.",
     ],
     steps: [
       {
-        title: "Demander et relancer des pièces clients (/cabinet/communication)",
+        title: "Créer et relancer une demande de pièce (/cabinet/communication)",
         content:
-          "Créez une demande de pièce avec date limite (ex. relevés bancaires du mois) et déclenchez une relance en 1 clic si la pièce reste en attente.",
+          "Créez une demande de pièce en précisant le dossier, l'intitulé (ex. Relevés bancaires Mars 2026) et la date limite. L'entreprise la voit instantanément dans Paramètres → Cabinet → Échanges et peut y répondre.",
       },
       {
         title: "Déposer un document dans le coffre-fort partagé",
         content:
-          "Cliquez sur '+ Déposer un Document', choisissez le dossier client, sélectionnez directement le fichier (PDF, Excel, Word, Image — max. 2 Mo) et publiez-le.",
+          "Cliquez sur '+ Déposer un Document', sélectionnez le dossier client et importez directement votre fichier réel (PDF, Excel, Word, Image — max. 2 Mo). Le client peut le télécharger immédiatement.",
       },
       {
-        title: "Gérer les Notes d'Honoraires (/cabinet/honoraires)",
+        title: "Utiliser la messagerie directe par dossier",
         content:
-          "Émettez vos notes d'honoraires par mandat, suivez les règlements encaissés et les impayés directement depuis le tableau de bord Honoraires.",
+          "Échangez des précisions comptables ou fiscales directement sur le fil de discussion du dossier pour garder une trace centralisée au lieu de disperser les échanges par e-mail ou WhatsApp.",
       },
     ],
     expectedOutcome:
-      "Les échanges documentaires sont centralisés par dossier et la facturation des honoraires du cabinet est suivie de bout en bout.",
-    nextGuideIds: ["cabinet-05-equipe-deontologie"],
-    tags: ["communication", "demandes de pièces", "documents", "coffre-fort", "honoraires", "facturation cabinet"],
+      "Toutes les pièces justificatives, livrables et discussions clients sont archivés par dossier et synchronisés en temps réel entre le cabinet et l'entreprise.",
+    nextGuideIds: ["cabinet-07-temps-honoraires", "cabinet-08-equipe-habilitations-deontologie"],
+    tags: ["communication", "demandes de pièces", "documents", "coffre-fort", "messagerie", "échanges"],
   },
   {
-    id: "cabinet-05-equipe-deontologie",
-    chapterNumber: "Cabinet 05",
-    title: "Collaborateurs du Cabinet, Déontologie & Sécurité d'Accès",
+    id: "cabinet-07-temps-honoraires",
+    chapterNumber: "Cabinet 07",
+    title: "Suivi des Temps Passés & Facturation des Honoraires Cabinet",
+    category: "cabinet",
+    categoryLabel: "Cabinet d'Expertise Comptable",
+    route: "/cabinet/honoraires",
+    summary:
+      "Saisir les temps passés par collaborateur et par mission, émettre les notes d'honoraires par mandat client et suivre les encaissements et impayés du cabinet.",
+    readTime: "3 min",
+    prerequisites: [
+      "Au moins un mandat client actif et une mission en cours.",
+    ],
+    steps: [
+      {
+        title: "Consigner les temps passés par dossier (/cabinet/honoraires)",
+        content:
+          "Saisissez les heures effectuées par collaborateur sur chaque mission afin d'analyser le temps réellement consommé par rapport au forfait convenu dans la lettre de mission.",
+      },
+      {
+        title: "Émettre et suivre les Notes d'Honoraires",
+        content:
+          "Créez vos notes d'honoraires (forfait mensuel, révision annuelle, mission exceptionnelle), suivez leur statut (Émise, Payée, En retard) et enregistrez les règlements encaissés.",
+      },
+    ],
+    expectedOutcome:
+      "La rentabilité de chaque dossier est mesurée et la trésorerie d'honoraires du cabinet est suivie en temps réel.",
+    nextGuideIds: ["cabinet-08-equipe-habilitations-deontologie"],
+    tags: ["honoraires", "temps passés", "facturation cabinet", "rentabilité", "mandats", "impayés"],
+  },
+  {
+    id: "cabinet-08-equipe-habilitations-deontologie",
+    chapterNumber: "Cabinet 08",
+    title: "Équipe, Rôle Stagiaire, Habilitations par Dossier & Déontologie OECCA",
     category: "cabinet",
     categoryLabel: "Cabinet d'Expertise Comptable",
     route: "/cabinet/collaborateurs",
     legalRef: "Code de Déontologie OECCA • Secret Professionnel & Indépendance",
     summary:
-      "Administrer l'équipe du cabinet (Associés, Seniors, Juniors, Stagiaires, Assistants), attribuer des habilitations fines par dossier (Consultation, Annotation, Validation, Signature) et tracer les contrôles déontologiques.",
-    readTime: "4 min",
+      "Gérer les collaborateurs (Associés, Seniors, Juniors, Stagiaires, Assistants), cloisonner finement les droits par dossier (4 niveaux) et tracer les contrôles déontologiques.",
+    readTime: "5 min",
+    prerequisites: [
+      "Rôle Administrateur ou Associé du cabinet.",
+    ],
     steps: [
       {
-        title: "Gérer les Collaborateurs, Stagiaires & Habilitations par dossier (/cabinet/collaborateurs)",
+        title: "Créer les profils Collaborateurs & Stagiaires (/cabinet/collaborateurs)",
         content:
-          "Créez les fiches collaborateurs (Associé, Senior, Junior, Stagiaire, Assistant) et rattachez-les à leur compte utilisateur. Définissez pour chaque dossier client un niveau d'habilitation précis : CONSULTATION (lecture seule), ANNOTATION (saisie brouillons & points de revue), VALIDATION (validation d'écritures & déclarations) ou SIGNATURE (visas & signatures probantes). Les stagiaires, juniors et assistants ne peuvent accéder qu'aux dossiers explicitement habilités.",
+          "Ajoutez chaque membre de l'équipe avec son rôle exact : ASSOCIÉ, COLLABORATEUR_SENIOR, COLLABORATEUR_JUNIOR, STAGIAIRE ou ASSISTANT, et rattachez-le à son compte utilisateur Nexera.",
       },
       {
-        title: "Assurer la conformité déontologique & la double traçabilité (/cabinet/deontologie)",
+        title: "Attribuer les 4 niveaux d'habilitation par dossier client",
         content:
-          "Consignez les vérifications d'indépendance, l'absence de conflit d'intérêts et les audits internes exigés par l'OECCA. Chaque action effectuée en mode tenue sur un dossier client est doublement journalisée (auteur cabinet + dossier entreprise).",
+          "Pour chaque dossier, choisissez le niveau d'accès du collaborateur :\n• CONSULTATION : lecture seule du dossier.\n• ANNOTATION : saisie de brouillons comptables et ouverture de points de revue (sans validation définitive).\n• VALIDATION : validation d'écritures et préparation des déclarations.\n• SIGNATURE : apposition de visas et signatures électroniques SHA-256.",
+      },
+      {
+        title: "Comprendre le verrouillage strict des Stagiaires / Juniors / Assistants",
+        content:
+          "Par sécurité, les comptes STAGIAIRE, COLLABORATEUR_JUNIOR et ASSISTANT ne voient et ne peuvent ouvrir QUE les dossiers sur lesquels une habilitation explicite leur a été attribuée.",
+      },
+      {
+        title: "Consigner les contrôles déontologiques (/cabinet/deontologie)",
+        content:
+          "Enregistrez les vérifications d'indépendance, l'absence de conflit d'intérêts et les audits internes exigés par l'Ordre des Experts-Comptables.",
       },
     ],
     expectedOutcome:
-      "L'équipe du cabinet travaille avec des rôles clairement séparés et une piste d'audit conforme aux exigences déontologiques.",
-    nextGuideIds: ["cabinet-01-cockpit-dossiers"],
-    tags: ["collaborateurs", "équipe", "déontologie", "indépendance", "oecca", "profil cabinet"],
+      "Votre équipe travaille en toute sécurité avec une séparation stricte des pouvoirs par dossier, un encadrement maîtrisé des stagiaires et une conformité déontologique complète.",
+    troubleshooting: [
+      {
+        problem: "Un stagiaire obtient un message d'accès refusé sur un dossier client",
+        solution:
+          "Ouvrez Équipe & Habilitations (/cabinet/collaborateurs), sélectionnez le stagiaire et ajoutez une habilitation explicite (ex. CONSULTATION ou ANNOTATION) sur le mandat client concerné.",
+      },
+    ],
+    nextGuideIds: ["cabinet-01-cockpit-dossiers", "cabinet-02-tenue-complete-dossier"],
+    warning: "Ne confiez jamais un niveau VALIDATION ou SIGNATURE à un stagiaire sans supervision préalable d'un Chef de Mission ou Associé.",
+    tags: ["collaborateurs", "stagiaire", "habilitations", "permissions", "consultation", "annotation", "validation", "signature", "déontologie", "oecca"],
   },
 ];
