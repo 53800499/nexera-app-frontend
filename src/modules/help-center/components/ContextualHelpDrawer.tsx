@@ -35,13 +35,18 @@ export const ContextualHelpDrawer: React.FC = () => {
   if (!isOpen) return null;
 
   const filteredArticles = searchQuery.trim()
-    ? HELP_ARTICLES.filter(
-        (a) =>
-          a.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          a.summary.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          a.categoryLabel.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          a.tags.some((t) => t.toLowerCase().includes(searchQuery.toLowerCase()))
-      )
+    ? HELP_ARTICLES.filter((a) => {
+        const q = searchQuery.toLowerCase();
+        return (
+          a.title.toLowerCase().includes(q) ||
+          a.summary.toLowerCase().includes(q) ||
+          a.categoryLabel.toLowerCase().includes(q) ||
+          a.tags.some((t) => t.toLowerCase().includes(q)) ||
+          (a.troubleshooting || []).some(
+            (tr) => tr.problem.toLowerCase().includes(q) || tr.solution.toLowerCase().includes(q)
+          )
+        );
+      })
     : [];
 
   return (
@@ -188,6 +193,20 @@ export const ContextualHelpDrawer: React.FC = () => {
                   )}
                 </div>
 
+                {/* Prérequis */}
+                {activeArticle.prerequisites && activeArticle.prerequisites.length > 0 && (
+                  <div className="rounded-lg border border-blue-200/80 bg-blue-50/70 p-3 dark:border-blue-900/40 dark:bg-blue-950/20 space-y-1.5">
+                    <h4 className="text-[11px] font-bold uppercase tracking-wider text-blue-900 dark:text-blue-200">
+                      Prérequis avant de commencer
+                    </h4>
+                    <ul className="list-disc list-inside text-[11px] text-blue-900/90 dark:text-blue-200/90 space-y-1">
+                      {activeArticle.prerequisites.map((p, pIdx) => (
+                        <li key={pIdx}>{p}</li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+
                 {/* Étapes Pas-à-Pas */}
                 <div className="space-y-3">
                   <h4 className="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">
@@ -210,6 +229,38 @@ export const ContextualHelpDrawer: React.FC = () => {
                     </div>
                   ))}
                 </div>
+
+                {/* Résultat attendu */}
+                {activeArticle.expectedOutcome && (
+                  <div className="rounded-lg border border-emerald-200 bg-emerald-50/90 p-3.5 text-xs text-emerald-900 dark:border-emerald-900/40 dark:bg-emerald-950/30 dark:text-emerald-200 flex items-start gap-2">
+                    <span className="text-sm shrink-0">✅</span>
+                    <div>
+                      <span className="font-bold">Résultat attendu : </span>
+                      {activeArticle.expectedOutcome}
+                    </div>
+                  </div>
+                )}
+
+                {/* Dépannage rapide */}
+                {activeArticle.troubleshooting && activeArticle.troubleshooting.length > 0 && (
+                  <div className="space-y-2">
+                    <h4 className="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                      En cas de blocage (Que faire ?)
+                    </h4>
+                    {activeArticle.troubleshooting.map((tr, trIdx) => (
+                      <div
+                        key={trIdx}
+                        className="rounded-lg border border-amber-200/80 bg-amber-50/50 p-3 dark:border-amber-900/40 dark:bg-amber-950/20 space-y-1 text-[11px]"
+                      >
+                        <p className="font-bold text-gray-900 dark:text-white">{tr.problem}</p>
+                        <p className="text-gray-700 dark:text-gray-300 leading-relaxed">
+                          <span className="font-semibold text-amber-800 dark:text-amber-300">Que faire : </span>
+                          {tr.solution}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                )}
 
                 {/* Pro Tip */}
                 {activeArticle.tips && (
@@ -262,6 +313,32 @@ export const ContextualHelpDrawer: React.FC = () => {
                         </div>
                       );
                     })}
+                  </div>
+                )}
+
+                {/* Étapes suivantes recommandées */}
+                {activeArticle.nextGuideIds && activeArticle.nextGuideIds.length > 0 && (
+                  <div className="space-y-2 pt-1">
+                    <h4 className="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                      Étapes suivantes recommandées
+                    </h4>
+                    <div className="flex flex-wrap gap-1.5">
+                      {activeArticle.nextGuideIds.map((nextId) => {
+                        const nextArt = HELP_ARTICLES.find((a) => a.id === nextId);
+                        if (!nextArt) return null;
+                        return (
+                          <button
+                            key={nextId}
+                            type="button"
+                            onClick={() => selectArticle(nextId)}
+                            className="inline-flex items-center gap-1 rounded-lg border border-gray-200 bg-gray-50 px-2.5 py-1.5 text-[11px] font-semibold text-gray-800 hover:border-blue-400 hover:bg-blue-50 hover:text-blue-700 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 transition"
+                          >
+                            <span>{nextArt.title}</span>
+                            <span>&rarr;</span>
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
                 )}
 

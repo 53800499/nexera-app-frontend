@@ -1,4 +1,6 @@
 import { HelpArticle, ContextualHelpMapping } from "../types/help-center.types";
+import { COMPTABILITE_HELP_ARTICLES } from "./help-guides-comptabilite.data";
+import { RH_HELP_ARTICLES } from "./help-guides-rh.data";
 
 export const HELP_ARTICLES: HelpArticle[] = [
   // =========================================================================
@@ -32,6 +34,25 @@ export const HELP_ARTICLES: HelpArticle[] = [
       },
     ],
     tips: "Le numéro IFU est la clé de voûte de vos déclarations fiscales et de l'édition de vos factures normalisées.",
+    prerequisites: [
+      "Disposer de vos identifiants de connexion (email + mot de passe).",
+      "Avoir sous la main les informations légales de votre société : IFU (13 chiffres), RCCM, adresse, centre des impôts et logo.",
+    ],
+    expectedOutcome:
+      "Votre compte est sécurisé (2FA), votre entreprise est identifiée légalement et vos collaborateurs peuvent commencer à travailler chacun dans son périmètre.",
+    troubleshooting: [
+      {
+        problem: "Un menu n'apparaît pas dans ma barre latérale",
+        solution:
+          "Votre rôle n'inclut pas cette permission. Demandez à l'administrateur d'ajuster votre rôle dans Rôles (/roles/matricede-permissions).",
+      },
+      {
+        problem: "Ma session se déconnecte après inactivité",
+        solution:
+          "Les jetons d'accès sont renouvelés automatiquement jusqu'à 7 jours ; reconnectez-vous simplement si votre session a expiré.",
+      },
+    ],
+    nextGuideIds: ["settings-parametres", "compta-01-dashboard-exercices", "crm-clients"],
     warning: "Un compte sans 2FA expose vos données financières en cas de compromission d'adresse e-mail.",
     faq: [
       {
@@ -73,6 +94,12 @@ export const HELP_ARTICLES: HelpArticle[] = [
       },
     ],
     tips: "Pensez à rattacher le compte bancaire de virement préféré du client pour fluidifier la réconciliation des encaissements.",
+    prerequisites: [
+      "Avoir la raison sociale, l'adresse et le numéro IFU (13 chiffres) du client entreprise.",
+    ],
+    expectedOutcome:
+      "La fiche client est active, son taux d'AIB (1%, 3% ou 5%) est correctement déterminé et vous pouvez lui émettre des devis et factures.",
+    nextGuideIds: ["invoicing-catalogue", "invoicing-devis", "invoicing-factures"],
     warning: "La facturation d'une société sans mention de son IFU peut faire requalifier la transaction au taux de retenue AIB de 5%.",
     faq: [
       {
@@ -114,6 +141,9 @@ export const HELP_ARTICLES: HelpArticle[] = [
       },
     ],
     tips: "Renseignez systématiquement le prix d'achat unitaire pour permettre aux rapports de calculer votre marge commerciale brute en temps réel.",
+    expectedOutcome:
+      "Vos articles et prestations sont disponibles en autocomplétion lors de la création des devis, commandes et factures.",
+    nextGuideIds: ["invoicing-devis", "stock-gestion"],
   },
 
   // =========================================================================
@@ -147,6 +177,12 @@ export const HELP_ARTICLES: HelpArticle[] = [
       },
     ],
     tips: "Fixez toujours une date limite de validité pour protéger votre entreprise contre les hausses de prix de vos fournisseurs.",
+    prerequisites: [
+      "Client créé (/clients) et articles ou prestations configurés (/catalogue).",
+    ],
+    expectedOutcome:
+      "Le devis PDF est transmis au client et peut être converti en Commande en 1 clic dès réception de son accord.",
+    nextGuideIds: ["invoicing-commandes", "invoicing-factures"],
   },
 
   // =========================================================================
@@ -179,6 +215,13 @@ export const HELP_ARTICLES: HelpArticle[] = [
         content: "Cliquez sur 'Générer Facture'. La facture définitive est émise en conservant le lien vers la commande pour la piste d'audit.",
       },
     ],
+    prerequisites: [
+      "Devis accepté ou création directe d'une commande client.",
+      "Stock disponible dans l'entrepôt pour les marchandises stockables.",
+    ],
+    expectedOutcome:
+      "Le stock est réservé, le Bon de Livraison est édité et la facture associée peut être générée sans ressaisie.",
+    nextGuideIds: ["invoicing-factures", "stock-gestion"],
   },
 
   // =========================================================================
@@ -221,6 +264,25 @@ export const HELP_ARTICLES: HelpArticle[] = [
       },
     ],
     tips: "Toute facture validée alimente automatiquement le journal des ventes en comptabilité et la déclaration de TVA du mois en cours sans aucune ressaisie.",
+    prerequisites: [
+      "Client créé avec IFU renseigné (/clients).",
+      "Pour la normalisation e-MECeF : configuration NIM et jeton API DGI active dans Paramètres → e-MECeF (/parametres/emecef).",
+    ],
+    expectedOutcome:
+      "La facture dispose de son numéro chrono définitif, du cartouche/QR Code e-MECeF (si normalisée), et alimente automatiquement la Comptabilité et la TVA.",
+    troubleshooting: [
+      {
+        problem: "La normalisation e-MECeF renvoie une erreur de connexion ou de jeton",
+        solution:
+          "Vérifiez votre NIM, votre clé API SyGMEF et le mode (Test / Production) dans Paramètres → e-MECeF (/parametres/emecef).",
+      },
+      {
+        problem: "Je dois modifier une facture déjà validée",
+        solution:
+          "Une facture validée ne peut plus être modifiée ni supprimée (règle DGI). Utilisez le bouton 'Créer un Avoir' pour annuler ou corriger le montant.",
+      },
+    ],
+    nextGuideIds: ["invoicing-encaissements", "compta-05-flux-evenements", "fiscalite-03-tva"],
     warning: "La normalisation e-MECeF nécessite que votre NIM et clé d'API DGI soient actifs et rattachés à votre IFU sur le portail SyGMEF.",
   },
 
@@ -255,6 +317,12 @@ export const HELP_ARTICLES: HelpArticle[] = [
         content: "Générez et transmettez au client sa quittance officielle d'encaissement portant la référence de transaction bancaire.",
       },
     ],
+    prerequisites: [
+      "Au moins une facture émise et non totalement soldée pour ce client.",
+    ],
+    expectedOutcome:
+      "La facture passe au statut PAYÉE (ou PARTIELLEMENT PAYÉE), le reçu PDF est prêt et l'événement d'encaissement est transmis au moteur comptable.",
+    nextGuideIds: ["invoicing-relances", "compta-06-livres-lettrage-rapprochement"],
   },
 
   // =========================================================================
@@ -283,6 +351,9 @@ export const HELP_ARTICLES: HelpArticle[] = [
         content: "Pour les retards de plus de 60 jours, générez la sommation formelle de payer (PDF) avant transmission au service contentieux ou avocat.",
       },
     ],
+    expectedOutcome:
+      "Toutes les relances envoyées sont tracées dans Relances → Historique (/relances/historique) pour constituer un dossier probant en cas de contentieux.",
+    nextGuideIds: ["invoicing-encaissements", "reports-analyses"],
   },
 
   // =========================================================================
@@ -321,133 +392,78 @@ export const HELP_ARTICLES: HelpArticle[] = [
       },
     ],
     tips: "Le CMUP est recalculé automatiquement à chaque bon d'entrée sans aucune formule manuelle à tenir sur tableur.",
+    prerequisites: [
+      "Articles stockables créés dans Catalogue (/catalogue).",
+      "Au moins un entrepôt configuré dans Stocks → Entrepôts (/stock/entrepots).",
+    ],
+    expectedOutcome:
+      "Vos quantités en stock sont exactes par dépôt, les alertes de rupture (/stock/alertes) sont actives et la valorisation CMUP est prête pour le bilan.",
+    troubleshooting: [
+      {
+        problem: "Un article du catalogue n'apparaît pas dans les mouvements de stock",
+        solution:
+          "Vérifiez que sa nature dans Catalogue (/catalogue) est bien définie sur 'Produit stockable' et non 'Prestation de service'.",
+      },
+    ],
+    nextGuideIds: ["invoicing-commandes", "compta-07-etats-financiers"],
     warning: "L'inventaire physique annuel est une obligation légale d'ordre public pour la sincérité des comptes de la liasse fiscale.",
   },
 
   // =========================================================================
-  // 10. SALARIÉS & CONTRATS RH
+  // 10. COMPTABILITÉ SYSCOHADA (8 GUIDES COMPLETS)
   // =========================================================================
-  {
-    id: "rh-employes",
-    title: "Gestion des Salariés, Dossiers du Personnel & Contrats",
-    category: "paie",
-    categoryLabel: "RH & Paie",
-    route: "/rh/employes",
-    legalRef: "Code du Travail béninois • Immatriculation CNSS obligatoire",
-    summary: "Tenir le registre unique du personnel, gérer les matricules, immatriculations CNSS, situations de famille et contrats CDI/CDD/Stage.",
-    readTime: "4 min",
-    tags: ["salariés", "rh", "contrats", "cnss", "dossiers", "embauche", "enfants à charge"],
-    steps: [
-      {
-        title: "1. Créer une fiche salarié",
-        content: "Dans RH & Paie -> Salariés (/rh/employes), cliquez sur '+ Nouveau Salarié'. Saisissez l'état civil, le numéro CNSS et le numéro IFU individuel.",
-      },
-      {
-        title: "2. Renseigner la situation familiale",
-        content: "Indiquez le statut matrimonial et le nombre d'enfants à charge : ces données déterminent automatiquement les abattements d'impôt sur salaires (ITS).",
-      },
-      {
-        title: "3. Établir le contrat de travail",
-        content: "Dans Contrats (/rh/contrats), créez le contrat (CDI, CDD, Stage) avec la date d'embauche, le salaire brut contractuel et les primes permanentes.",
-      },
-    ],
-  },
+  ...COMPTABILITE_HELP_ARTICLES,
 
   // =========================================================================
-  // 11. CYCLES DE PAIE 1-CLIC & BULLETINS
+  // 11. RH & PAIE (5 GUIDES COMPLETS)
   // =========================================================================
-  {
-    id: "rh-cycle-paie",
-    title: "Exécution de la Paie Mensuelle 1-Clic, Barème ITS & Bulletins",
-    category: "paie",
-    categoryLabel: "RH & Paie",
-    route: "/rh/paie",
-    legalRef: "CGI Bénin Art. 125 (Barème ITS) • CNSS (3,6% salariale, 17,4% patronale) • VPS 4%",
-    summary: "Ouvrir le cycle mensuel, saisir les heures supplémentaires et primes, calculer les bulletins en 1-clic et imprimer les fiches de paie conformes.",
-    readTime: "5 min",
-    tags: ["paie", "salaires", "its", "vps", "cnss", "bulletins", "1-clic", "primes"],
-    steps: [
-      {
-        title: "1. Ouvrir le cycle du mois",
-        content: "Dans RH & Paie -> Cycles de Paie (/rh/paie), cliquez sur 'Ouvrir un Cycle' en sélectionnant le mois et l'année.",
-      },
-      {
-        title: "2. Saisir les variables du mois",
-        content: "Utilisez la grille de saisie en masse pour renseigner les primes exceptionnelles, commissions, heures supplémentaires bonifiées et acomptes déjà versés.",
-      },
-      {
-        title: "3. Lancer le calcul automatique 1-clic",
-        content: "Cliquez sur 'Calculer la Paie (1-Clic)'. Le barème progressif ITS Art. 125, l'abattement forfaitaire de 25%, la CNSS ouvrière (3,6%), la CNSS patronale (17,4%) et le VPS (4%) sont calculés pour chaque agent.",
-      },
-      {
-        title: "4. Valider le cycle et distribuer les bulletins",
-        content: "La validation verrouille la paie. Téléchargez les fiches de paie individuelles au format PDF ou envoyez-les par email aux collaborateurs.",
-      },
-    ],
-    tips: "La validation du cycle envoie automatiquement les échéances d'ITS et de VPS dans le calendrier fiscal sans ressaisie.",
-    warning: "Un cycle validé ne peut plus être modifié sans procédure de réouverture motivée.",
-  },
-
-  // =========================================================================
-  // 12. DÉCLARATIONS SOCIALES (CNSS) & OD DE PAIE
-  // =========================================================================
-  {
-    id: "rh-declarations",
-    title: "Déclarations Fiscales & Sociales RH et Écritures Comptables OD",
-    category: "paie",
-    categoryLabel: "RH & Paie",
-    route: "/rh/declarations",
-    legalRef: "CNSS Bénin • CGI Bénin Art. 128 (Échéance 10 du mois) • SYSCOHADA Comptes 66/42/43/44",
-    summary: "Générer les bordereaux nominatifs CNSS, déclarer l'ITS et le VPS avant le 10 du mois et transmettre l'écriture d'imputation en comptabilité.",
-    readTime: "4 min",
-    tags: ["cnss", "its", "vps", "od de paie", "comptabilité", "10 du mois", "bordereau"],
-    steps: [
-      {
-        title: "1. Générer le bordereau nominatif CNSS",
-        content: "Dans Déclarations (/rh/declarations), téléchargez le bordereau mensuel conforme avec salaires plafonnés et cotisations parts patronale et ouvrière.",
-      },
-      {
-        title: "2. Consolider l'ITS et le VPS",
-        content: "Consultez le montant total de retenue ITS et de taxe VPS à télédéclarer et reverser à la DGI avant le 10 du mois suivant.",
-      },
-      {
-        title: "3. Transmettre l'écriture au journal des Opérations Diverses",
-        content: "Dans Écritures OD (/rh/comptabilite), cliquez sur 'Transmettre au Journal OD'. L'écriture équilibrée (Débit 66/64, Crédit 42/43/44) est enregistrée en comptabilité.",
-      },
-    ],
-  },
+  ...RH_HELP_ARTICLES,
 
   // =========================================================================
   // 13. NOTES DE FRAIS, DÉPENSES & MISSIONS
   // =========================================================================
   {
     id: "frais-gestion",
-    title: "Déclaration des Notes de Frais, Justificatifs & Récupération TVA",
+    title: "Déclaration des Notes de Frais, Missions, Cartes & Récupération TVA",
     category: "frais",
     categoryLabel: "Notes de Frais",
     route: "/notes-frais",
     legalRef: "CGI Bénin (Plafond espèces 100 000 FCFA & TVA déductible)",
-    summary: "Déclarer les dépenses professionnelles avec reçus scannés, gérer les ordres de mission et avances, appliquer la validation manager et récupérer la TVA.",
+    summary: "Déclarer les dépenses professionnelles avec reçus scannés, gérer les ordres de mission, cartes d'entreprise et avances, appliquer la validation manager, récupérer la TVA et transférer vers la Paie ou la Comptabilité.",
     readTime: "4 min",
-    tags: ["notes de frais", "dépenses", "justificatifs", "missions", "avances", "tva déductible"],
+    prerequisites: [
+      "Disposer du justificatif (reçu/facture) lisible pour chaque dépense.",
+      "Politique et catégories de dépenses configurées dans Notes de Frais → Paramètres (/notes-frais/parametres).",
+    ],
+    tags: ["notes de frais", "dépenses", "justificatifs", "missions", "cartes", "avances", "tva déductible", "remboursements"],
     steps: [
       {
         title: "1. Déclarer une dépense avec justificatif",
-        content: "Dans Mes Dépenses (/notes-frais/mes-depenses), saisissez la date, le montant, la nature (hôtel, transport, repas) et photographiez le reçu avec votre smartphone.",
+        content: "Dans Mes Dépenses (/notes-frais/mes-depenses), saisissez la date, le montant, la nature (hôtel, transport, repas) et joignez le reçu. Pour les déplacements, créez d'abord un Ordre de Mission dans Missions (/notes-frais/missions).",
       },
       {
-        title: "2. Contrôle automatique des plafonds",
-        content: "Nexera contrôle que les paiements en espèces ne dépassent pas le plafond légal de 100 000 FCFA et alerte sur les dépenses hors barème.",
+        title: "2. Contrôle automatique des plafonds & cartes d'entreprise",
+        content: "Nexera contrôle que les paiements en espèces ne dépassent pas le plafond légal de 100 000 FCFA, suit les dépenses réglées par cartes société (/notes-frais/cartes) et alerte sur les dépassements de barème.",
       },
       {
         title: "3. Workflow d'approbation managériale",
-        content: "Le manager examine les justificatifs dans l'écran Validation (/notes-frais/validation) et approuve ou rejette avec motif.",
+        content: "Le manager examine les justificatifs dans Validation (/notes-frais/validation) et approuve ou rejette avec motif.",
       },
       {
-        title: "4. Remboursement et récupération automatique de TVA",
-        content: "Dès validation, la TVA déductible éligible est injectée directement dans la déclaration de TVA du mois (Module Fiscalité) et l'ordre de remboursement bancaire est créé.",
+        title: "4. Remboursement, TVA déductible & liaison Paie/Comptabilité",
+        content: "Dès validation, la TVA déductible éligible alimente automatiquement la déclaration de TVA (/fiscalite/tva), les remboursements sont suivis dans Remboursements (/notes-frais/remboursements) et peuvent être importés dans le cycle de paie mensuel (/rh/paie).",
       },
     ],
+    expectedOutcome:
+      "La dépense est validée, le collaborateur est remboursé (virement ou bulletin de paie), la TVA déductible est récupérée et l'écriture comptable est générée.",
+    troubleshooting: [
+      {
+        problem: "Ma note de frais est bloquée à la soumission",
+        solution:
+          "Vérifiez qu'un justificatif est bien joint et que les paiements en espèces ne dépassent pas le plafond légal de 100 000 FCFA.",
+      },
+    ],
+    nextGuideIds: ["rh-cycle-paie", "fiscalite-03-tva", "compta-05-flux-evenements"],
   },
 
   // =========================================================================
@@ -471,7 +487,7 @@ export const HELP_ARTICLES: HelpArticle[] = [
       },
       {
         title: "2. Suivre le Compte à Rebours des Échéances",
-        content: "La carte centrale affiche l'obligation la plus urgente (TVA du 20, ITS du 10, Patente du 31/01). Si l'échéance est imminente, l'indicateur passe en alerte orange ; si elle est dépassée, un badge rouge 'EN RETARD' invite à régulariser.",
+        content: "La carte centrale affiche l'obligation la plus urgente (TVA, AIB, ITS/VPS/CNSS du 10 du mois, acomptes IS trimestriels, Patente & Liasse du 30 avril). Si l'échéance est imminente, l'indicateur passe en alerte orange ; si elle est dépassée, un badge rouge 'EN RETARD' invite à régulariser.",
       },
       {
         title: "3. Analyser la Répartition de la Charge Fiscale",
@@ -676,23 +692,46 @@ export const HELP_ARTICLES: HelpArticle[] = [
     categoryLabel: "Fiscalité & Déclarations",
     route: "/fiscalite/fec",
     legalRef: "Arrêté Ministériel n° 1085-C/MEF/CAB/SGM/DGI/DLC/159SGG20 (Bénin)",
-    summary: "Générer et certifier le FEC à 18 colonnes normalisées obligatoire lors de tout contrôle fiscal informatisé, auditer l'équilibre Débit=Crédit et télécharger le fichier officiel.",
+    summary: "Générer et auditer le FEC à 18 colonnes normalisées directement à partir de vos écritures comptables validées, vérifier l'équilibre Débit = Crédit et télécharger le fichier homologué DGI.",
     readTime: "4 min",
-    tags: ["fec", "arrêté 1085-c", "audit", "18 colonnes", "contrôle fiscal", "écritures"],
+    prerequisites: [
+      "Votre profil contribuable fiscal (IFU à 13 chiffres) est configuré.",
+      "Les écritures de l'exercice cible sont validées définitivement dans Comptabilité → File de Validation (/comptabilite/validation).",
+    ],
+    tags: ["fec", "arrêté 1085-c", "audit", "18 colonnes", "contrôle fiscal", "écritures", "report"],
     steps: [
       {
-        title: "1. Paramétrer le Séparateur et le Format",
-        content: "Dans Export FEC (/fiscalite/fec), sélectionnez le séparateur officiel (Point-virgule ou Tabulation) et l'extension de fichier (.CSV ou .TXT).",
+        title: "1. Vérifier que vos écritures comptables sont validées",
+        content: "Le FEC extrait exclusivement les écritures comptables au statut VALIDEE (les brouillons sont exclus conformément à la norme DGI). Passez d'abord par Comptabilité → File de Validation (/comptabilite/validation) si des écritures sont encore en attente.",
       },
       {
-        title: "2. Lancer la Génération & l'Audit de Conformité",
-        content: "Cliquez sur 'Générer & Auditer le FEC'. Nexera contrôle l'égalité stricte Débit = Crédit, la chronologie des écritures et la présence des 18 champs obligatoires légaux.",
+        title: "2. Choisir la Date de Clôture, le Séparateur et le Format",
+        content: "Dans Export FEC (/fiscalite/fec), renseignez la date de clôture de l'exercice (ex. 2026-12-31) afin que Nexera sélectionne automatiquement l'exercice comptable correspondant, puis choisissez le séparateur (Point-virgule pour Excel ou Tabulation pour la DGI) et l'extension (.CSV ou .TXT).",
       },
       {
-        title: "3. Télécharger le Fichier Homologué",
-        content: "Dès validation de la conformité (badge vert), téléchargez le fichier nommé selon le standard réglementaire : FEC_[IFU]_[AAAAMMJJ].",
+        title: "3. Lancer la Génération & l'Audit de Conformité",
+        content: "Cliquez sur 'Générer & Auditer le FEC'. Nexera convertit toutes vos écritures validées sur les 18 colonnes officielles (avec libellé 'REPORT' imposé sur les écritures d'A-Nouveaux AN/RAN, comptes auxiliaires, lettrage et dates AAAAMMJJ) et contrôle l'égalité stricte Débit = Crédit.",
+      },
+      {
+        title: "4. Télécharger le Fichier Homologué",
+        content: "Dès l'affichage du badge vert 'CONFORME ARRÊTÉ 1085-C' (Écart = 0 FCFA), cliquez sur 'Télécharger le Fichier' pour obtenir le fichier nommé selon le standard légal : FEC_[IFU]_[AAAAMMJJ].csv ou .txt.",
       },
     ],
+    expectedOutcome:
+      "Un fichier FEC complet, équilibré et certifié conforme aux 18 colonnes de l'Arrêté 1085-C, prêt à être remis à l'Administration fiscale dès le début d'un contrôle.",
+    troubleshooting: [
+      {
+        problem: "Erreur : « Aucune écriture comptable validée trouvée pour l'exercice »",
+        solution:
+          "Vérifiez la date de clôture choisie et assurez-vous d'avoir validé définitivement vos écritures dans Comptabilité → File de Validation (/comptabilite/validation).",
+      },
+      {
+        problem: "Des anomalies apparaissent dans le rapport d'audit",
+        solution:
+          "Lisez le numéro de ligne et la nature de l'anomalie affichés dans l'encadré rouge, corrigez le compte ou l'écriture par extourne en comptabilité, puis relancez la génération.",
+      },
+    ],
+    nextGuideIds: ["compta-04-validation", "compta-08-fec-audit", "fiscalite-09-controles"],
   },
   {
     id: "fiscalite-09-controles",
@@ -752,28 +791,34 @@ export const HELP_ARTICLES: HelpArticle[] = [
   // =========================================================================
   {
     id: "cabinet-m6",
-    title: "Espace Cabinet d'Expertise Comptable, Révision & Visa Liasse",
+    title: "Espace Cabinet d'Expertise Comptable, Mandats, Révision & Visa Liasse",
     category: "cabinet",
     categoryLabel: "Cabinet d'Expertise Comptable",
-    route: "/cabinet",
+    route: "/parametres/cabinet",
     legalRef: "Ordre des Experts-Comptables du Bénin (OECCA) • AUDCIF OHADA",
-    summary: "Piloter le portefeuille des dossiers d'entreprises clientes, réaliser la révision comptable continue, valider les déclarations et apposer le visa légal.",
+    summary: "Configurer l'accès de votre cabinet d'expertise comptable, partager les dossiers comptables en toute sécurité et obtenir le visa légal sur la liasse SYSCOHADA.",
     readTime: "4 min",
-    tags: ["cabinet", "expert-comptable", "révision", "oecca", "audit", "visa liasse", "multi-dossiers"],
+    prerequisites: [
+      "Disposer d'un profil Administrateur de l'entreprise ou d'un mandat Expert-Comptable actif.",
+    ],
+    tags: ["cabinet", "expert-comptable", "révision", "oecca", "audit", "visa liasse", "mandat"],
     steps: [
       {
-        title: "1. Piloter le portefeuille multi-clients",
-        content: "Dans l'Espace Cabinet (/cabinet), visualisez l'état d'avancement comptable, les alertes d'échéances fiscales et le statut de la liasse de chaque client sous mandat.",
+        title: "1. Configurer le mandat du Cabinet (/parametres/cabinet)",
+        content: "Dans Paramètres → Cabinet (/parametres/cabinet), associez votre cabinet d'expertise comptable partenaire et définissez ses autorisations de révision.",
       },
       {
-        title: "2. Basculer instantanément dans un dossier",
-        content: "Cliquez sur un dossier pour entrer dans son environnement et pointer ses balances, journaux et rapprochements bancaires.",
+        title: "2. Partager la comptabilité et les pièces justificatives",
+        content: "Le cabinet accède directement à vos balances, grands livres, états financiers et journaux d'audit sans échange de fichiers par clé USB ou email.",
       },
       {
         title: "3. Viser et certifier la liasse SYSCOHADA",
-        content: "Après revue des comptes annuels, apposez le visa électronique officiel OECCA certifiant la régularité et sincérité des états financiers.",
+        content: "Après revue des comptes annuels, l'expert-comptable appose son visa électronique certifiant la régularité et sincérité des états financiers avant dépôt DGI.",
       },
     ],
+    expectedOutcome:
+      "Votre cabinet révise vos comptes en continu et vise votre liasse fiscale dans les délais légaux (avant le 30 avril).",
+    nextGuideIds: ["compta-07-etats-financiers", "fiscalite-07-liasse"],
   },
 
   // =========================================================================
@@ -809,27 +854,37 @@ export const HELP_ARTICLES: HelpArticle[] = [
   // =========================================================================
   {
     id: "settings-parametres",
-    title: "Administration Société, Gestion des Utilisateurs & Rôles RBAC",
+    title: "Administration Société, e-MECeF, Modèles Email/PDF, Utilisateurs & Rôles RBAC",
     category: "demarrage",
     categoryLabel: "Paramètres & Sécurité",
     route: "/parametres",
-    summary: "Administrer les mentions légales officielles, inviter vos collaborateurs, configurer la matrice des rôles et sécuriser les accès.",
-    readTime: "4 min",
-    tags: ["paramètres", "utilisateurs", "rôles", "rbac", "permissions", "sécurité", "invitation"],
+    summary: "Administrer la fiche société, configurer la numérotation, les taxes, e-MECeF, les modèles d'emails et PDF, inviter vos collaborateurs et sécuriser les accès via la matrice RBAC.",
+    readTime: "5 min",
+    prerequisites: [
+      "Disposer du rôle Administrateur de l'espace entreprise.",
+    ],
+    tags: ["paramètres", "entreprise", "emecef", "numérotation", "modèles email", "pdf", "utilisateurs", "rôles", "rbac", "permissions", "sécurité"],
     steps: [
       {
-        title: "1. Configurer la fiche société",
-        content: "Dans Paramètres -> Société (/parametres), mettez à jour votre IFU, RCCM, centre des impôts et coordonnées bancaires officielles.",
+        title: "1. Configurer la fiche entreprise, les taxes et la numérotation",
+        content: "Dans Paramètres (/parametres), renseignez votre IFU, RCCM et logo (/parametres/entreprise), ajustez vos taux de taxes (/parametres/taxes), devises (/parametres/devises), conditions de paiement (/parametres/conditions-paiement) et séquences de numérotation (/parametres/numerotation).",
       },
       {
-        title: "2. Inviter des collaborateurs",
-        content: "Dans Utilisateurs (/utilisateurs), cliquez sur '+ Inviter un Utilisateur' et assignez-lui son rôle initial par e-mail.",
+        title: "2. Paramétrer e-MECeF, les modèles PDF et les emails automatiques",
+        content: "Configurez votre clé API et NIM DGI dans Paramètres → e-MECeF (/parametres/emecef), personnalisez vos documents PDF (/parametres/modele-pdf) ainsi que les modèles d'emails de factures/relances (/parametres/modeles-email).",
       },
       {
-        title: "3. Définir des permissions fines (RBAC)",
-        content: "Dans Rôles (/roles), ajustez les droits de consultation, création, modification ou suppression pour chaque profil afin d'assurer un strict cloisonnement des prérogatives.",
+        title: "3. Inviter vos collaborateurs (/utilisateurs)",
+        content: "Dans Utilisateurs (/utilisateurs), cliquez sur '+ Inviter un Utilisateur', saisissez son email et assignez-lui son rôle métier.",
+      },
+      {
+        title: "4. Ajuster les permissions fines dans la matrice RBAC (/roles)",
+        content: "Dans Rôles (/roles/matricede-permissions), contrôlez précisément quels profils peuvent consulter, créer, valider ou supprimer des données dans chaque module.",
       },
     ],
+    expectedOutcome:
+      "L'ensemble de votre environnement (mentions légales, e-MECeF, emails, PDF et droits d'accès) est configuré une seule fois pour toute l'équipe.",
+    nextGuideIds: ["compta-01-dashboard-exercices", "invoicing-factures", "rh-employes"],
   },
 ];
 
@@ -837,6 +892,22 @@ export const HELP_ARTICLES: HelpArticle[] = [
 // MAPPING CONTEXTUEL EXHAUSTIF DES ROUTES ERP VERS LES GUIDES DÉDIÉS
 // =========================================================================
 export const CONTEXTUAL_ROUTE_MAP: ContextualHelpMapping[] = [
+  // --- Comptabilité SYSCOHADA (14 routes) ---
+  { routePrefix: "/comptabilite/plan-comptable", articleId: "compta-02-plan-comptable" },
+  { routePrefix: "/comptabilite/ecritures", articleId: "compta-03-saisie-ecritures" },
+  { routePrefix: "/comptabilite/validation", articleId: "compta-04-validation" },
+  { routePrefix: "/comptabilite/evenements", articleId: "compta-05-flux-evenements" },
+  { routePrefix: "/comptabilite/grand-livre", articleId: "compta-06-livres-lettrage-rapprochement" },
+  { routePrefix: "/comptabilite/balances", articleId: "compta-06-livres-lettrage-rapprochement" },
+  { routePrefix: "/comptabilite/lettrage", articleId: "compta-06-livres-lettrage-rapprochement" },
+  { routePrefix: "/comptabilite/rapprochement", articleId: "compta-06-livres-lettrage-rapprochement" },
+  { routePrefix: "/comptabilite/etats-financiers", articleId: "compta-07-etats-financiers" },
+  { routePrefix: "/comptabilite/fec", articleId: "compta-08-fec-audit" },
+  { routePrefix: "/comptabilite/audit", articleId: "compta-08-fec-audit" },
+  { routePrefix: "/comptabilite/exercices", articleId: "compta-01-dashboard-exercices" },
+  { routePrefix: "/comptabilite/migration", articleId: "compta-01-dashboard-exercices" },
+  { routePrefix: "/comptabilite", articleId: "compta-01-dashboard-exercices" },
+
   // --- Fiscalité (10 sous-menus) ---
   { routePrefix: "/fiscalite/calendrier", articleId: "fiscalite-02-calendrier" },
   { routePrefix: "/fiscalite/tva", articleId: "fiscalite-03-tva" },
@@ -856,6 +927,7 @@ export const CONTEXTUAL_ROUTE_MAP: ContextualHelpMapping[] = [
   { routePrefix: "/devis", articleId: "invoicing-devis" },
   { routePrefix: "/commandes", articleId: "invoicing-commandes" },
   { routePrefix: "/factures", articleId: "invoicing-factures" },
+  { routePrefix: "/encaissements/balance-agee", articleId: "invoicing-relances" },
   { routePrefix: "/encaissements", articleId: "invoicing-encaissements" },
   { routePrefix: "/relances", articleId: "invoicing-relances" },
 
@@ -869,20 +941,24 @@ export const CONTEXTUAL_ROUTE_MAP: ContextualHelpMapping[] = [
   { routePrefix: "/stock/valorisation", articleId: "stock-gestion" },
   { routePrefix: "/stock", articleId: "stock-gestion" },
 
-  // --- RH & Paie (tous sous-menus) ---
+  // --- RH & Paie (12 routes) ---
   { routePrefix: "/rh/employes", articleId: "rh-employes" },
   { routePrefix: "/rh/contrats", articleId: "rh-employes" },
-  { routePrefix: "/rh/temps-absences", articleId: "rh-employes" },
+  { routePrefix: "/rh/temps-absences", articleId: "rh-temps-absences" },
   { routePrefix: "/rh/paie", articleId: "rh-cycle-paie" },
   { routePrefix: "/rh/bulletins", articleId: "rh-cycle-paie" },
   { routePrefix: "/rh/declarations", articleId: "rh-declarations" },
   { routePrefix: "/rh/comptabilite", articleId: "rh-declarations" },
   { routePrefix: "/rh/solde-tout-compte", articleId: "rh-declarations" },
+  { routePrefix: "/rh/espace-collaborateur", articleId: "rh-self-service-audit" },
+  { routePrefix: "/rh/audit", articleId: "rh-self-service-audit" },
+  { routePrefix: "/rh/parametres", articleId: "rh-self-service-audit" },
   { routePrefix: "/rh", articleId: "rh-cycle-paie" },
   { routePrefix: "/paie", articleId: "rh-cycle-paie" },
 
   // --- Notes de frais (tous sous-menus) ---
   { routePrefix: "/notes-frais/mes-depenses", articleId: "frais-gestion" },
+  { routePrefix: "/notes-frais/cartes", articleId: "frais-gestion" },
   { routePrefix: "/notes-frais/rapports", articleId: "frais-gestion" },
   { routePrefix: "/notes-frais/missions", articleId: "frais-gestion" },
   { routePrefix: "/notes-frais/validation", articleId: "frais-gestion" },
@@ -892,6 +968,7 @@ export const CONTEXTUAL_ROUTE_MAP: ContextualHelpMapping[] = [
   { routePrefix: "/notes-de-frais", articleId: "frais-gestion" },
 
   // --- Cabinet d'expertise (M6) ---
+  { routePrefix: "/parametres/cabinet", articleId: "cabinet-m6" },
   { routePrefix: "/cabinet", articleId: "cabinet-m6" },
 
   // --- Rapports & BI ---

@@ -23,11 +23,29 @@ export default function AidePage() {
     const matchSteps = g.steps.some(
       (s) => s.title.toLowerCase().includes(query) || s.content.toLowerCase().includes(query)
     );
+    const matchPrereq = (g.prerequisites || []).some((p) => p.toLowerCase().includes(query));
+    const matchOutcome = (g.expectedOutcome || "").toLowerCase().includes(query);
+    const matchTrouble = (g.troubleshooting || []).some(
+      (t) => t.problem.toLowerCase().includes(query) || t.solution.toLowerCase().includes(query)
+    );
 
-    return matchCat && (matchTitle || matchSummary || matchCatLabel || matchLegal || matchTags || matchSteps);
+    return (
+      matchCat &&
+      (matchTitle ||
+        matchSummary ||
+        matchCatLabel ||
+        matchLegal ||
+        matchTags ||
+        matchSteps ||
+        matchPrereq ||
+        matchOutcome ||
+        matchTrouble)
+    );
   });
 
   const countFiscalite = HELP_ARTICLES.filter((g) => g.category === "fiscalite").length;
+  const countCompta = HELP_ARTICLES.filter((g) => g.category === "comptabilite").length;
+  const countPaie = HELP_ARTICLES.filter((g) => g.category === "paie").length;
 
   return (
     <div className="space-y-6">
@@ -41,7 +59,7 @@ export default function AidePage() {
               Documentation as Code • Référentiel 2026
             </span>
             <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-400/30 text-amber-100 px-3 py-1 text-xs font-semibold backdrop-blur-md">
-              🏛️ Module 7 Fiscalité : 10 Chapitres Complets
+              📚 {HELP_ARTICLES.length} Guides Pas-à-Pas • Autonomie Complète
             </span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
@@ -81,15 +99,16 @@ export default function AidePage() {
       <div className="flex flex-wrap items-center gap-2 border-b border-gray-200 dark:border-gray-800 pb-3">
         {[
           { key: "all", label: `Tous les guides (${HELP_ARTICLES.length})` },
-          { key: "fiscalite", label: `🏛️ Fiscalité & Déclarations (${countFiscalite})` },
+          { key: "demarrage", label: "🚀 Prise en Main" },
+          { key: "comptabilite", label: `📒 Comptabilité (${countCompta})` },
+          { key: "fiscalite", label: `🏛️ Fiscalité (${countFiscalite})` },
+          { key: "paie", label: `👥 RH & Paie (${countPaie})` },
           { key: "facturation", label: "🧾 Facturation & Ventes" },
           { key: "stock", label: "📦 Stocks" },
-          { key: "paie", label: "👥 RH & Paie" },
           { key: "frais", label: "💳 Notes de Frais" },
           { key: "crm", label: "🤝 CRM & Clients" },
           { key: "cabinet", label: "⚖️ Cabinet d'expertise" },
           { key: "rapports", label: "📊 Rapports & BI" },
-          { key: "demarrage", label: "🚀 Prise en Main" },
         ].map((cat) => (
           <button
             key={cat.key}
@@ -221,6 +240,20 @@ export default function AidePage() {
                 )}
               </div>
 
+              {/* Prerequisites */}
+              {activeGuide.prerequisites && activeGuide.prerequisites.length > 0 && (
+                <div className="rounded-xl border border-blue-200/80 bg-blue-50/70 p-4 dark:border-blue-900/40 dark:bg-blue-950/20 space-y-2">
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-blue-900 dark:text-blue-200">
+                    Prérequis avant de commencer
+                  </h3>
+                  <ul className="list-disc list-inside text-xs text-blue-900/90 dark:text-blue-200/90 space-y-1">
+                    {activeGuide.prerequisites.map((item, pIdx) => (
+                      <li key={pIdx}>{item}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
               {/* Step-by-Step Instructions */}
               <div className="space-y-4">
                 <h3 className="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">
@@ -243,6 +276,42 @@ export default function AidePage() {
                   </div>
                 ))}
               </div>
+
+              {/* Expected Outcome */}
+              {activeGuide.expectedOutcome && (
+                <div className="rounded-xl border border-emerald-200 bg-emerald-50/80 p-4 text-xs text-emerald-900 dark:border-emerald-900/40 dark:bg-emerald-950/20 dark:text-emerald-200">
+                  <div className="flex items-start gap-2.5">
+                    <span className="text-base shrink-0">✅</span>
+                    <div>
+                      <span className="font-bold">Résultat attendu : </span>
+                      {activeGuide.expectedOutcome}
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* Troubleshooting */}
+              {activeGuide.troubleshooting && activeGuide.troubleshooting.length > 0 && (
+                <div className="space-y-2.5">
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                    En cas de blocage (Que faire ?)
+                  </h3>
+                  {activeGuide.troubleshooting.map((item, tIdx) => (
+                    <div
+                      key={tIdx}
+                      className="rounded-lg border border-amber-200/80 bg-amber-50/40 p-3.5 dark:border-amber-900/40 dark:bg-amber-950/15 space-y-1"
+                    >
+                      <p className="text-xs font-bold text-gray-900 dark:text-white">
+                        Blocage : {item.problem}
+                      </p>
+                      <p className="text-xs text-gray-700 dark:text-gray-300 leading-relaxed">
+                        <span className="font-semibold text-amber-800 dark:text-amber-300">Que faire : </span>
+                        {item.solution}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              )}
 
               {/* Pro Tip */}
               {activeGuide.tips && (
@@ -289,6 +358,35 @@ export default function AidePage() {
                       </p>
                     </div>
                   ))}
+                </div>
+              )}
+
+              {/* Next Recommended Steps in Workflow */}
+              {activeGuide.nextGuideIds && activeGuide.nextGuideIds.length > 0 && (
+                <div className="space-y-2.5 pt-2">
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                    Étapes suivantes recommandées
+                  </h3>
+                  <div className="flex flex-wrap gap-2">
+                    {activeGuide.nextGuideIds.map((nextId) => {
+                      const nextGuide = HELP_ARTICLES.find((a) => a.id === nextId);
+                      if (!nextGuide) return null;
+                      return (
+                        <button
+                          key={nextId}
+                          type="button"
+                          onClick={() => {
+                            setSelectedCategory("all");
+                            setActiveGuide(nextGuide);
+                          }}
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-xs font-semibold text-gray-800 hover:border-blue-400 hover:bg-blue-50 hover:text-blue-700 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:border-blue-500 dark:hover:bg-blue-950/30 transition"
+                        >
+                          <span>{nextGuide.title}</span>
+                          <span>&rarr;</span>
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
               )}
 
