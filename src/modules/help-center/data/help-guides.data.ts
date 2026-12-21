@@ -664,7 +664,7 @@ export const HELP_ARTICLES: HelpArticle[] = [
     legalRef: "SYSCOHADA Révisé • CGI Bénin Art. 50 • Échéance 30 Avril",
     summary: "Compiler automatiquement la liasse financière (Système Normal ou SMT), faire certifier les comptes par le Cabinet d'expertise comptable, prévisualiser dans la visionneuse in-app et exporter le PDF officiel.",
     readTime: "5 min",
-    tags: ["liasse fiscale", "syscohada", "bilan", "compte de résultat", "visa cabinet", "m6", "pdf liasse"],
+    tags: ["liasse fiscale", "syscohada", "bilan", "compte de résultat", "visa cabinet", "cabinet", "pdf liasse"],
     steps: [
       {
         title: "1. Sélectionner le Système Comptable SYSCOHADA",
@@ -676,7 +676,7 @@ export const HELP_ARTICLES: HelpArticle[] = [
       },
       {
         title: "3. Soumettre au Visa de l'Expert-Comptable",
-        content: "Avant tout dépôt officiel, la liasse est examinée et validée par le Cabinet comptable partenaire (Module 6) qui appose son visa de conformité et de certification.",
+        content: "Avant tout dépôt officiel, la liasse est examinée et validée par le Cabinet d'expertise comptable partenaire qui appose son visa de conformité et de certification.",
       },
       {
         title: "4. Aperçu In-App et Téléchargement PDF pour Dépôt DGI",

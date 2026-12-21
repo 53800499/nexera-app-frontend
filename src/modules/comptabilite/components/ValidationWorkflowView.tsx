@@ -8,6 +8,7 @@ import type { ComptaEcriture } from "../types/comptabilite.types";
 import { CheckStampIcon, CheckCircleIcon, XCircleIcon } from "./ComptaIcons";
 import {
   formatEcritureLibelle,
+  formatEcritureOrigine,
   formatPieceRef,
   getEcritureStatutBadge,
 } from "../utils/ecritureFormat";
@@ -345,7 +346,7 @@ export const ValidationWorkflowView: React.FC = () => {
                           )}
                         </div>
                         <p className="mt-1 text-[11px] text-gray-500">
-                          {new Date(e.dateEcriture).toLocaleDateString("fr-FR")} • Réf: {formatPieceRef(e.pieceRef)} • Origine: {e.origine}
+                          {new Date(e.dateEcriture).toLocaleDateString("fr-FR")} • Réf: {formatPieceRef(e.pieceRef)} • Origine: {formatEcritureOrigine(e.origine)}
                         </p>
                         {/* Aperçu des comptes */}
                         {e.lignes && e.lignes.length > 0 && (

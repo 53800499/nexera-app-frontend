@@ -133,7 +133,7 @@ export default function AidePage() {
             <span>{filteredGuides.length} Guide(s) trouvé(s)</span>
             {selectedCategory === "fiscalite" && (
               <span className="text-amber-600 dark:text-amber-400 font-semibold">
-                Suite Module 7 Complète
+                Guide Fiscalité Complet
               </span>
             )}
           </div>

@@ -111,12 +111,12 @@ export function SupervisionView() {
               className="w-full rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs text-gray-900 focus:border-brand-500 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-white"
             >
               <option value="">Tous les modules sources</option>
-              <option value="M1_STOCK">Stocks & Achats (Module 1)</option>
-              <option value="M2_GESTION_COMMERCIALE">Facturation & Ventes (Module 2)</option>
-              <option value="M3_COMPTABILITE">Comptabilité Générale (Module 3)</option>
-              <option value="M4_RH_PAIE">Ressources Humaines & Paie (Module 4)</option>
-              <option value="M5_NOTES_FRAIS">Notes de Frais (Module 5)</option>
-              <option value="M7_FISCALITE">Fiscalité & Déclarations (Module 7)</option>
+              <option value="M1_STOCK">Stocks & Achats</option>
+              <option value="M2_GESTION_COMMERCIALE">Facturation & Ventes</option>
+              <option value="M3_COMPTABILITE">Comptabilité Générale</option>
+              <option value="M4_RH_PAIE">Ressources Humaines & Paie</option>
+              <option value="M5_NOTES_FRAIS">Notes de Frais</option>
+              <option value="M7_FISCALITE">Fiscalité & Déclarations</option>
             </Select2>
           </div>
 
@@ -319,12 +319,12 @@ export function SupervisionView() {
                       onChange={(e) => setModuleSource(e.target.value as CabinetModuleSource)}
                       className="mt-1 block w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-brand-500 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-white"
                     >
-                      <option value="M3_COMPTABILITE">Module 3 : Comptabilité SYSCOHADA</option>
-                      <option value="M4_RH_PAIE">Module 4 : RH & Paie</option>
-                      <option value="M5_NOTES_FRAIS">Module 5 : Notes de Frais</option>
-                      <option value="M7_FISCALITE">Module 7 : Fiscalité & Liasses</option>
-                      <option value="M1_STOCK">Module 1 : Stocks & Achats</option>
-                      <option value="M2_GESTION_COMMERCIALE">Module 2 : Ventes & Facturation</option>
+                      <option value="M3_COMPTABILITE">Comptabilité SYSCOHADA</option>
+                      <option value="M4_RH_PAIE">RH & Paie</option>
+                      <option value="M5_NOTES_FRAIS">Notes de Frais</option>
+                      <option value="M7_FISCALITE">Fiscalité & Liasses</option>
+                      <option value="M1_STOCK">Stocks & Achats</option>
+                      <option value="M2_GESTION_COMMERCIALE">Ventes & Facturation</option>
                     </Select2>
                   </div>
                   <div>

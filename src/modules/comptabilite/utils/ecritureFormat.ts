@@ -19,7 +19,31 @@ const EVENT_LABELS: Record<string, string> = {
   "fiscalite.tva.payee": "Règlement de la TVA",
   "fiscalite.is.valide": "Validation impôt sur les sociétés (IS)",
   "fiscalite.is.acompte_paye": "Acompte impôt sur les sociétés (IS)",
+  "fiscalite.autre_taxe.validee": "Constatation taxe locale / Patente / TPS",
+  "fiscalite.autre_taxe.payee": "Règlement taxe locale / Patente / TPS",
 };
+
+const ORIGINE_LABELS: Record<string, string> = {
+  MANUELLE: "Saisie manuelle",
+  M1: "Facturation & Ventes",
+  M2: "Stocks & Inventaires",
+  M3: "Comptabilité",
+  M4: "RH & Paie",
+  M5: "Notes de Frais",
+  M6: "Cabinet d'Expertise",
+  M7: "Fiscalité & Trésorerie",
+  MOTEUR_REGLES: "Automatique",
+  IMPORT: "Import",
+  EXTOURNE: "Contre-passation",
+  CLOTURE: "Clôture d'exercice",
+  MIGRATION: "Reprise / Migration",
+};
+
+export function formatEcritureOrigine(origine?: string | null): string {
+  if (!origine) return "Saisie manuelle";
+  const key = String(origine).trim().toUpperCase();
+  return ORIGINE_LABELS[key] ?? origine;
+}
 
 const UUID_REGEX =
   /\s*[-—]?\s*([0-9a-f]{8})-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi;
@@ -43,6 +67,8 @@ const EVENT_DESCRIPTIONS: Record<string, string> = {
   "fiscalite.tva.payee": "Déclenchée lors du règlement de la TVA",
   "fiscalite.is.valide": "Déclenchée lors de la validation du calcul de l'IS",
   "fiscalite.is.acompte_paye": "Déclenchée lors du paiement d'un acompte d'IS",
+  "fiscalite.autre_taxe.validee": "Déclenchée lors de la validation d'une taxe locale (Patente, TPS, TFU)",
+  "fiscalite.autre_taxe.payee": "Déclenchée lors du règlement d'une taxe locale (Patente, TPS, TFU)",
 };
 
 export function formatEventCodeLabel(typeEvenement?: string | null): string {
