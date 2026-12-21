@@ -5,7 +5,7 @@ import PageBreadcrumb from '@/components/common/PageBreadCrumb';
 import ComponentCard from '@/components/common/ComponentCard';
 import Button from '@/components/ui/button/Button';
 import Badge from '@/components/ui/badge/Badge';
-import { LoadingBlock } from '@/shared/components/feedback';
+import { LoadingBlock, useActionFeedback } from '@/shared/components/feedback';
 import { Modal } from '@/components/ui/modal';
 import { Table, TableHeader, TableBody, TableRow, TableCell } from '@/components/ui/table';
 import { Select2 } from '@/components/ui/Select2';
@@ -42,6 +42,7 @@ function formatDateTimeSafe(dateVal: any, fallback = 'Jamais') {
 }
 
 export default function PlatformUsersPage() {
+  const { confirm, showResult } = useActionFeedback();
   const [users, setUsers] = useState<PlatformUserItem[]>([]);
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
@@ -121,7 +122,13 @@ export default function PlatformUsersPage() {
   const handleToggleStatus = async (user: PlatformUserItem) => {
     const nextState = !user.isActive;
     const actionLabel = nextState ? 'débloquer' : 'bloquer';
-    if (!confirm(`Souhaitez-vous vraiment ${actionLabel} le compte de « ${user.email} » ?`)) {
+    const ok = await confirm({
+      title: `${nextState ? 'Débloquer' : 'Bloquer'} cet utilisateur ?`,
+      message: `Souhaitez-vous vraiment ${actionLabel} le compte de « ${user.email} » ?`,
+      confirmLabel: nextState ? 'Débloquer' : 'Bloquer',
+      variant: nextState ? 'default' : 'danger',
+    });
+    if (!ok) {
       return;
     }
 
@@ -131,7 +138,7 @@ export default function PlatformUsersPage() {
       setFeedback(res.message);
       fetchUsers(page);
     } catch (err: any) {
-      alert(`Erreur : ${err.message}`);
+      await showResult({ variant: 'error', title: 'Action impossible', message: err?.message || 'Erreur lors de la mise à jour.' });
     } finally {
       setProcessingId(null);
     }
@@ -139,11 +146,15 @@ export default function PlatformUsersPage() {
 
   const handleToggleSuperAdmin = async (user: PlatformUserItem) => {
     const nextStatus = !user.isSuperAdmin;
-    const actionText = nextStatus
-      ? `Promouvoir « ${user.email} » au rôle de SUPER ADMINISTRATEUR Nexera ?\nAttention : Cet utilisateur aura les pleins pouvoirs sur toute la plateforme.`
-      : `Révoquer les droits Super Admin de « ${user.email} » ?`;
-
-    if (!confirm(actionText)) return;
+    const ok = await confirm({
+      title: nextStatus ? 'Promouvoir en Super Administrateur ?' : 'Révoquer les droits Super Admin ?',
+      message: nextStatus
+        ? `Promouvoir « ${user.email} » au rôle de SUPER ADMINISTRATEUR Nexera ? Cet utilisateur aura les pleins pouvoirs sur toute la plateforme.`
+        : `Révoquer les droits Super Admin de « ${user.email} » ?`,
+      confirmLabel: nextStatus ? 'Promouvoir' : 'Révoquer',
+      variant: 'danger',
+    });
+    if (!ok) return;
 
     try {
       setProcessingId(user.id);
@@ -151,14 +162,20 @@ export default function PlatformUsersPage() {
       setFeedback(res.message);
       fetchUsers(page);
     } catch (err: any) {
-      alert(`Erreur : ${err.message}`);
+      await showResult({ variant: 'error', title: 'Action impossible', message: err?.message || 'Erreur lors de la mise à jour.' });
     } finally {
       setProcessingId(null);
     }
   };
 
   const handleRevokeSessions = async (user: { id: string; email: string }) => {
-    if (!confirm(`Forcer la déconnexion immédiate de « ${user.email} » sur tous ses appareils ?`)) {
+    const ok = await confirm({
+      title: 'Déconnecter tous les appareils ?',
+      message: `Forcer la déconnexion immédiate de « ${user.email} » sur tous ses appareils ?`,
+      confirmLabel: 'Déconnecter',
+      variant: 'danger',
+    });
+    if (!ok) {
       return;
     }
 
@@ -167,14 +184,20 @@ export default function PlatformUsersPage() {
       const res = await platformApi.revokeUserSessions(user.id, 'Déconnexion forcée par le Super Admin');
       setFeedback(res.message);
     } catch (err: any) {
-      alert(`Erreur : ${err.message}`);
+      await showResult({ variant: 'error', title: 'Action impossible', message: err?.message || 'Erreur lors de la révocation.' });
     } finally {
       setProcessingId(null);
     }
   };
 
   const handleReset2FA = async (user: { id: string; email: string }) => {
-    if (!confirm(`Réinitialiser l'authentification à deux facteurs (2FA) pour « ${user.email} » ?\nCette action est utile si l'utilisateur a perdu son smartphone.`)) {
+    const ok = await confirm({
+      title: 'Réinitialiser la 2FA ?',
+      message: `Réinitialiser l'authentification à deux facteurs (2FA) pour « ${user.email} » ? Utile si l'utilisateur a perdu son smartphone.`,
+      confirmLabel: 'Réinitialiser la 2FA',
+      variant: 'danger',
+    });
+    if (!ok) {
       return;
     }
 
@@ -184,7 +207,7 @@ export default function PlatformUsersPage() {
       setFeedback(res.message);
       fetchUsers(page);
     } catch (err: any) {
-      alert(`Erreur : ${err.message}`);
+      await showResult({ variant: 'error', title: 'Action impossible', message: err?.message || 'Erreur lors de la réinitialisation 2FA.' });
     } finally {
       setProcessingId(null);
     }
@@ -207,7 +230,7 @@ export default function PlatformUsersPage() {
     e.preventDefault();
     if (!resetModalUser) return;
     if (resetMethod === 'MANUAL' && resetManualPassword.length < 8) {
-      alert('Le mot de passe doit comporter au moins 8 caractères.');
+      await showResult({ variant: 'error', title: 'Mot de passe trop court', message: 'Le mot de passe doit comporter au moins 8 caractères.' });
       return;
     }
 
@@ -220,7 +243,7 @@ export default function PlatformUsersPage() {
       setResetResult(res);
       setFeedback(res.message);
     } catch (err: any) {
-      alert(`Erreur : ${err.message}`);
+      await showResult({ variant: 'error', title: 'Réinitialisation impossible', message: err?.message || 'Erreur lors de la réinitialisation.' });
     } finally {
       setResettingPassword(false);
     }
@@ -265,7 +288,7 @@ export default function PlatformUsersPage() {
         logs: activityLogs,
       });
     } catch (err: any) {
-      alert(`Erreur lors du chargement de l'activité : ${err.message}`);
+      await showResult({ variant: 'error', title: 'Erreur de chargement', message: err?.message || "Erreur lors du chargement de l'activité." });
     } finally {
       setLoadingActivity(false);
     }

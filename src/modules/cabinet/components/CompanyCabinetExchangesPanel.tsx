@@ -9,6 +9,10 @@ export function CompanyCabinetExchangesPanel() {
   const { showResult } = useActionFeedback();
   const [demandes, setDemandes] = useState<any[]>([]);
   const [documents, setDocuments] = useState<any[]>([]);
+  const [messages, setMessages] = useState<any[]>([]);
+  const [mandats, setMandats] = useState<any[]>([]);
+  const [newMessage, setNewMessage] = useState("");
+  const [isSendingMessage, setIsSendingMessage] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [uploadingId, setUploadingId] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -17,14 +21,39 @@ export function CompanyCabinetExchangesPanel() {
   const loadData = async () => {
     setIsLoading(true);
     try {
-      const [dems, docs] = await Promise.all([
+      const [dems, docs, msgData] = await Promise.all([
         cabinetApi.listDemandesEntreprise().catch(() => []),
         cabinetApi.listDocumentsEntreprise().catch(() => []),
+        cabinetApi.listMessagesEntreprise().catch(() => ({ mandats: [], messages: [] })),
       ]);
       setDemandes(dems || []);
       setDocuments(docs || []);
+      setMessages(msgData?.messages || []);
+      setMandats(msgData?.mandats || []);
     } finally {
       setIsLoading(false);
+    }
+  };
+
+  const handleSendMessage = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newMessage.trim()) return;
+    setIsSendingMessage(true);
+    try {
+      await cabinetApi.sendMessageEntreprise({
+        mandatId: mandats[0]?.id,
+        contenu: newMessage.trim(),
+      });
+      setNewMessage("");
+      await loadData();
+    } catch (err: any) {
+      await showResult({
+        variant: "error",
+        title: "Envoi impossible",
+        message: err?.message || "Impossible d'envoyer le message au cabinet.",
+      });
+    } finally {
+      setIsSendingMessage(false);
     }
   };
 
@@ -203,6 +232,69 @@ export function CompanyCabinetExchangesPanel() {
               </div>
             ))}
           </div>
+        )}
+      </section>
+
+      {/* Messagerie directe avec le cabinet */}
+      <section className="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-gray-900 lg:p-6 space-y-4">
+        <div>
+          <h3 className="text-base font-medium text-gray-800 dark:text-white/90">
+            Messagerie avec votre cabinet ({messages.length})
+          </h3>
+          <p className="mt-1 text-sm text-gray-500">
+            Échangez directement par écrit avec votre expert-comptable dans le fil sécurisé du dossier.
+          </p>
+        </div>
+
+        <div className="max-h-72 overflow-y-auto space-y-2.5 rounded-xl border border-gray-100 bg-gray-50/60 p-3 dark:border-gray-800 dark:bg-gray-800/30">
+          {messages.length === 0 ? (
+            <p className="py-4 text-center text-xs text-gray-500">
+              Aucun message échangé pour le moment.
+            </p>
+          ) : (
+            messages.map((msg) => {
+              const isClient = msg.auteurType === "CONTACT_CLIENT";
+              return (
+                <div
+                  key={msg.id}
+                  className={`flex flex-col ${isClient ? "items-end" : "items-start"}`}
+                >
+                  <div
+                    className={`max-w-[85%] rounded-xl px-3.5 py-2 text-xs ${
+                      isClient
+                        ? "bg-brand-500 text-white"
+                        : "bg-white text-gray-800 border border-gray-200 dark:bg-gray-900 dark:text-gray-200 dark:border-gray-700"
+                    }`}
+                  >
+                    <p className={`text-[10px] font-semibold mb-0.5 ${isClient ? "text-brand-100" : "text-gray-500"}`}>
+                      {msg.auteurNom || (isClient ? "Votre entreprise" : "Cabinet")} •{" "}
+                      {msg.dateEnvoi ? new Date(msg.dateEnvoi).toLocaleString("fr-FR") : ""}
+                    </p>
+                    <p className="whitespace-pre-line">{msg.contenu}</p>
+                  </div>
+                </div>
+              );
+            })
+          )}
+        </div>
+
+        {mandats.length > 0 && (
+          <form onSubmit={handleSendMessage} className="flex gap-2">
+            <input
+              type="text"
+              value={newMessage}
+              onChange={(e) => setNewMessage(e.target.value)}
+              placeholder="Écrire un message à votre cabinet comptable..."
+              className="flex-1 h-11 rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
+            />
+            <button
+              type="submit"
+              disabled={isSendingMessage || !newMessage.trim()}
+              className="inline-flex items-center justify-center rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-600 disabled:opacity-50 transition"
+            >
+              {isSendingMessage ? "Envoi..." : "Envoyer"}
+            </button>
+          </form>
         )}
       </section>
     </div>

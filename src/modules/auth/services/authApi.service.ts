@@ -207,10 +207,11 @@ export class AuthApiService {
       return session;
     }
 
-    // Ne pas écraser la session scopée "Mode Tenue Cabinet" par le profil du tenant cabinet
+    // Ne pas écraser une session scopée "Mode Tenue Cabinet" ou "Assistance JIT Super Admin"
     if (
       typeof window !== "undefined" &&
-      sessionStorage.getItem("nexera_cabinet_return_session")
+      (sessionStorage.getItem("nexera_cabinet_return_session") ||
+        sessionStorage.getItem("nexera_assistance_info"))
     ) {
       return session;
     }

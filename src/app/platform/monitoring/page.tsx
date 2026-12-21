@@ -6,6 +6,7 @@ import ComponentCard from '@/components/common/ComponentCard';
 import Badge from '@/components/ui/badge/Badge';
 import Button from '@/components/ui/button/Button';
 import { Modal } from '@/components/ui/modal';
+import { useActionFeedback } from '@/shared/components/feedback';
 import { Table, TableHeader, TableBody, TableRow, TableCell } from '@/components/ui/table';
 import { Select2 } from '@/components/ui/Select2';
 import { platformApi } from '@/modules/platform/services/platformApi.service';
@@ -46,6 +47,7 @@ function formatDateTimeSafe(dateVal: any, fallback = '—') {
 }
 
 export default function PlatformMonitoringPage() {
+  const { confirm, showResult } = useActionFeedback();
   const [activeTab, setActiveTab] = useState<'health' | 'crons_backups' | 'maintenance_broadcast'>('health');
 
   // Tab 1: Health & Incidents
@@ -131,7 +133,7 @@ export default function PlatformMonitoringPage() {
       const updatedInc = await platformApi.getIncidents();
       setIncidents(updatedInc);
     } catch (err: any) {
-      alert(`Erreur : ${err.message}`);
+      await showResult({ variant: 'error', title: 'Erreur', message: err?.message || "Impossible de créer l'incident." });
     } finally {
       setSubmittingIncident(false);
     }
@@ -143,7 +145,7 @@ export default function PlatformMonitoringPage() {
       const updatedInc = await platformApi.getIncidents();
       setIncidents(updatedInc);
     } catch (err: any) {
-      alert(`Erreur de mise à jour : ${err.message}`);
+      await showResult({ variant: 'error', title: 'Mise à jour impossible', message: err?.message || "Impossible de mettre à jour l'incident." });
     }
   };
 
@@ -151,11 +153,11 @@ export default function PlatformMonitoringPage() {
     try {
       setTriggeringBackup(true);
       const res = await platformApi.triggerBackup();
-      alert(`Instantané déclenché avec succès (ID: ${res.backup.id})`);
       const updatedBkp = await platformApi.getBackups();
       setBackups(updatedBkp);
+      await showResult({ variant: 'success', title: 'Instantané déclenché', message: `Instantané déclenché avec succès (ID : ${res.backup.id}).` });
     } catch (err: any) {
-      alert(`Erreur de déclenchement : ${err.message}`);
+      await showResult({ variant: 'error', title: 'Déclenchement impossible', message: err?.message || "Impossible de déclencher l'instantané." });
     } finally {
       setTriggeringBackup(false);
     }
@@ -164,11 +166,15 @@ export default function PlatformMonitoringPage() {
   const handleToggleMaintenance = async () => {
     if (!maintenance) return;
     const nextState = !maintenance.enabled;
-    const confirmText = nextState
-      ? 'ACTIVER LE MODE MAINTENANCE ?\nLes utilisateurs réguliers ne pourront plus se connecter à l’ERP.'
-      : 'DÉSACTIVER LE MODE MAINTENANCE et rétablir l’accès général ?';
-
-    if (!confirm(confirmText)) return;
+    const ok = await confirm({
+      title: nextState ? 'Activer le mode maintenance ?' : 'Désactiver le mode maintenance ?',
+      message: nextState
+        ? "Les utilisateurs réguliers ne pourront plus se connecter à l'ERP tant que la maintenance est active."
+        : "Rétablir immédiatement l'accès général à l'ERP pour tous les utilisateurs ?",
+      confirmLabel: nextState ? 'Activer la maintenance' : 'Rétablir l’accès',
+      variant: nextState ? 'danger' : 'default',
+    });
+    if (!ok) return;
 
     try {
       setSavingMaintenance(true);
@@ -177,9 +183,13 @@ export default function PlatformMonitoringPage() {
         message: maintenanceMsg || undefined,
       });
       setMaintenance(res.maintenance);
-      alert(nextState ? 'Mode maintenance ACTIVÉ' : 'Mode maintenance DÉSACTIVÉ');
+      await showResult({
+        variant: 'success',
+        title: nextState ? 'Mode maintenance activé' : 'Mode maintenance désactivé',
+        message: nextState ? "L'ERP est maintenant en maintenance." : "L'accès général à l'ERP est rétabli.",
+      });
     } catch (err: any) {
-      alert(`Erreur : ${err.message}`);
+      await showResult({ variant: 'error', title: 'Action impossible', message: err?.message || 'Erreur lors du changement de mode maintenance.' });
     } finally {
       setSavingMaintenance(false);
     }
@@ -194,9 +204,9 @@ export default function PlatformMonitoringPage() {
         message: maintenanceMsg,
       });
       setMaintenance(res.maintenance);
-      alert('Message de maintenance mis à jour');
+      await showResult({ variant: 'success', title: 'Message enregistré', message: 'Le message de maintenance a été mis à jour.' });
     } catch (err: any) {
-      alert(`Erreur : ${err.message}`);
+      await showResult({ variant: 'error', title: 'Erreur', message: err?.message || 'Impossible de mettre à jour le message.' });
     } finally {
       setSavingMaintenance(false);
     }
@@ -218,9 +228,13 @@ export default function PlatformMonitoringPage() {
       setNewBroadcastMessage('');
       const updated = await platformApi.listBroadcasts();
       setBroadcasts(updated);
-      alert('Message de diffusion globale publié et activé sur l’ensemble de l’ERP !');
+      await showResult({
+        variant: 'success',
+        title: 'Annonce publiée',
+        message: 'Le message de diffusion globale est actif sur l’ensemble de l’ERP.',
+      });
     } catch (err: any) {
-      alert(`Erreur : ${err.message}`);
+      await showResult({ variant: 'error', title: 'Publication impossible', message: err?.message || 'Impossible de publier ce message.' });
     } finally {
       setCreatingBroadcast(false);
     }
@@ -232,17 +246,23 @@ export default function PlatformMonitoringPage() {
       const updated = await platformApi.listBroadcasts();
       setBroadcasts(updated);
     } catch (err: any) {
-      alert(`Erreur : ${err.message}`);
+      await showResult({ variant: 'error', title: 'Erreur', message: err?.message || 'Impossible de modifier ce message.' });
     }
   };
 
   const handleDeleteBroadcast = async (id: string) => {
-    if (!confirm('Supprimer définitivement ce message diffusé ?')) return;
+    const ok = await confirm({
+      title: 'Supprimer ce message ?',
+      message: 'Ce message diffusé sera définitivement supprimé.',
+      confirmLabel: 'Supprimer',
+      variant: 'danger',
+    });
+    if (!ok) return;
     try {
       await platformApi.deleteBroadcast(id);
       setBroadcasts(broadcasts.filter((b) => b.id !== id));
     } catch (err: any) {
-      alert(`Erreur : ${err.message}`);
+      await showResult({ variant: 'error', title: 'Suppression impossible', message: err?.message || 'Impossible de supprimer ce message.' });
     }
   };
 

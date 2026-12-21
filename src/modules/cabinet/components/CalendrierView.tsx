@@ -4,15 +4,18 @@ import React, { useState } from "react";
 import { useMissions } from "../hooks/useMissions";
 import { usePortefeuille } from "../hooks/usePortefeuille";
 import { useLinkedCompanies } from "../hooks/useLinkedCompanies";
-import { ErrorState, LoadingBlock } from "@/shared/components/feedback";
+import { ErrorState, LoadingBlock, useActionFeedback } from "@/shared/components/feedback";
+import { cabinetApi } from "../services/cabinetApi.service";
 import { RequireCabinetAccess } from "./RequireCabinetAccess";
 import type { CabinetStatutEcheance } from "../types/cabinet.types";
 import { formatTypeMandat, formatStatutEcheance, formatMandatSelectOption } from "../utils/cabinetLabels";
 import { Select2 } from "@/components/ui/Select2";
 
 export function CalendrierView() {
+  const { showResult } = useActionFeedback();
   const [filterMandat, setFilterMandat] = useState("");
   const [filterStatut, setFilterStatut] = useState("");
+  const [isSyncing, setIsSyncing] = useState(false);
 
   const { calendrierQuery, createEcheanceMutation, updateEcheanceMutation } = useMissions({
     mandatId: filterMandat || undefined,
@@ -58,6 +61,27 @@ export function CalendrierView() {
     });
   };
 
+  const handleSyncClients = async () => {
+    setIsSyncing(true);
+    try {
+      const res = await cabinetApi.synchroniserEcheancesClients();
+      await calendrierQuery.refetch();
+      await showResult({
+        variant: "success",
+        title: "Synchronisation terminée",
+        message: res.message,
+      });
+    } catch (err: any) {
+      await showResult({
+        variant: "error",
+        title: "Synchronisation impossible",
+        message: err?.message || "Impossible de synchroniser les échéances clients.",
+      });
+    } finally {
+      setIsSyncing(false);
+    }
+  };
+
   return (
     <RequireCabinetAccess>
       <div className="space-y-6">
@@ -71,13 +95,23 @@ export function CalendrierView() {
               Vue transversale multi-dossiers des échéances fiscales, sociales et clôtures
             </p>
           </div>
-          <button
-            type="button"
-            onClick={() => setIsModalOpen(true)}
-            className="inline-flex items-center justify-center rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white shadow-theme-xs hover:bg-brand-600 focus:outline-hidden transition"
-          >
-            + Ajouter une Échéance
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              disabled={isSyncing}
+              onClick={handleSyncClients}
+              className="inline-flex items-center justify-center rounded-lg border border-brand-500 px-4 py-2.5 text-sm font-medium text-brand-600 hover:bg-brand-50 disabled:opacity-50 dark:border-brand-400 dark:text-brand-400 dark:hover:bg-brand-950/30 transition"
+            >
+              {isSyncing ? "Synchronisation..." : "↻ Synchroniser échéances clients"}
+            </button>
+            <button
+              type="button"
+              onClick={() => setIsModalOpen(true)}
+              className="inline-flex items-center justify-center rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white shadow-theme-xs hover:bg-brand-600 focus:outline-hidden transition"
+            >
+              + Ajouter une Échéance
+            </button>
+          </div>
         </div>
 
         {/* FILTRES */}

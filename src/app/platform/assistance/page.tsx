@@ -5,7 +5,7 @@ import PageBreadcrumb from '@/components/common/PageBreadCrumb';
 import ComponentCard from '@/components/common/ComponentCard';
 import Button from '@/components/ui/button/Button';
 import Badge from '@/components/ui/badge/Badge';
-import { LoadingBlock } from '@/shared/components/feedback';
+import { LoadingBlock, useActionFeedback } from '@/shared/components/feedback';
 import { Table, TableHeader, TableBody, TableRow, TableCell } from '@/components/ui/table';
 import { Select2 } from '@/components/ui/Select2';
 import { platformApi } from '@/modules/platform/services/platformApi.service';
@@ -27,6 +27,7 @@ import {
 } from 'lucide-react';
 
 export default function PlatformAssistancePage() {
+  const { confirm, showResult } = useActionFeedback();
   const [sessions, setSessions] = useState<PlatformAssistanceSessionItem[]>([]);
   const [tenants, setTenants] = useState<PlatformTenant[]>([]);
   const [loading, setLoading] = useState(true);
@@ -67,7 +68,11 @@ export default function PlatformAssistancePage() {
   const handleInitiate = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!tenantId || !ticketRef.trim() || !justification.trim()) {
-      alert('Veuillez remplir tous les champs obligatoires.');
+      await showResult({
+        variant: 'error',
+        title: 'Champs obligatoires',
+        message: 'Veuillez remplir tous les champs obligatoires (organisation, ticket et justification).',
+      });
       return;
     }
 
@@ -86,7 +91,11 @@ export default function PlatformAssistancePage() {
       setJustification('');
       await loadData();
     } catch (err: any) {
-      alert(`Erreur d'initiation : ${err.message}`);
+      await showResult({
+        variant: 'error',
+        title: "Erreur d'initiation",
+        message: err?.message || "Impossible d'initier la session d'assistance.",
+      });
     } finally {
       setSubmitting(false);
     }
@@ -94,14 +103,20 @@ export default function PlatformAssistancePage() {
 
   const handleJoinSession = (session: PlatformAssistanceSessionItem) => {
     if (!session.sessionToken) {
-      alert("Le jeton de session n'est plus disponible. Veuillez révoquer puis initier une nouvelle session.");
+      void showResult({
+        variant: 'error',
+        title: 'Jeton indisponible',
+        message: "Le jeton de session n'est plus disponible. Veuillez révoquer puis initier une nouvelle session.",
+      });
       return;
     }
 
     const tokenStorage = new TokenStorageService();
     const currentAccess = tokenStorage.getAccessToken();
     const currentRefresh = tokenStorage.getRefreshToken();
-    const currentUser = useAuthStore.getState().user;
+    const currentUser = useAuthStore.getState().user || tokenStorage.getStoredUser();
+    const targetTenant = tenants.find((t) => t.id === session.tenantId);
+    const isCabinetTarget = targetTenant?.type === 'cabinet';
 
     // 1. Sauvegarder les identifiants Super Admin en sessionStorage
     if (currentAccess) {
@@ -112,7 +127,8 @@ export default function PlatformAssistancePage() {
         'nexera_assistance_info',
         JSON.stringify({
           ticketRef: session.ticketRef,
-          tenantName: session.tenantName || session.tenantId,
+          tenantName: session.tenantName || targetTenant?.name || session.tenantId,
+          tenantType: isCabinetTarget ? 'cabinet' : 'company',
           sessionId: session.id,
         })
       );
@@ -125,36 +141,48 @@ export default function PlatformAssistancePage() {
       expiresAt: new Date(session.expiresAt).getTime(),
     });
 
-    // 3. Mettre à jour l'utilisateur actif dans authStore avec le tenant ciblé
-    useAuthStore.getState().setUser({
+    // 3. Mettre à jour l'utilisateur actif dans localStorage + authStore avec le bon espace (entreprise ou cabinet)
+    const actingUser = {
       id: currentUser?.id || session.adminUserId || 'superadmin',
       email: currentUser?.email || session.adminEmail,
       firstName: currentUser?.firstName || 'Support',
       lastName: currentUser?.lastName || 'Plateforme',
       tenantId: session.tenantId,
-      tenantType: 'company',
+      tenantType: (isCabinetTarget ? 'cabinet' : 'company') as 'cabinet' | 'company',
       role: 'SUPER_ADMIN' as any,
       roles: ['SUPER_ADMIN', 'PLATFORM_SUPPORT'],
       permissions: ['*'],
-      workspace: 'entreprise' as any,
+      workspace: (isCabinetTarget ? 'cabinet' : 'entreprise') as any,
       isSuperAdmin: true,
-    });
+    };
+    tokenStorage.setStoredUser(actingUser);
+    useAuthStore.getState().setUser(actingUser);
 
-    // 4. Rediriger directement vers l'espace de travail de l'entreprise
-    window.location.href = '/';
+    // 4. Rediriger directement vers l'espace de travail de l'entreprise ou du cabinet
+    window.location.href = isCabinetTarget ? '/cabinet' : '/';
   };
 
   const handleRevoke = async (session: PlatformAssistanceSessionItem) => {
-    if (!confirm(`Confirmez-vous la révocation immédiate de la session ${session.ticketRef} ?`)) {
+    const ok = await confirm({
+      title: 'Révoquer la session ?',
+      message: `Confirmez-vous la révocation immédiate de la session ${session.ticketRef} ?`,
+      confirmLabel: 'Révoquer',
+      variant: 'danger',
+    });
+    if (!ok) {
       return;
     }
 
     try {
       const res = await platformApi.revokeAssistance(session.id);
       setFeedback(res.message);
-      loadData();
+      await loadData();
     } catch (err: any) {
-      alert(`Erreur de révocation : ${err.message}`);
+      await showResult({
+        variant: 'error',
+        title: 'Révocation impossible',
+        message: err?.message || 'Impossible de révoquer cette session.',
+      });
     }
   };
 

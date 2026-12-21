@@ -48,6 +48,14 @@ export const cabinetApi = {
   listAuthorizedCabinets: () =>
     authorizedFetch<AuthorizedCabinet[]>("/cabinet/access"),
 
+  lookupCabinetByInviteCode: (inviteCode: string) =>
+    authorizedFetch<{
+      found: boolean;
+      cabinetName?: string;
+      alreadyAuthorized: boolean;
+      permissions: string[];
+    }>(`/cabinet/access/lookup?inviteCode=${encodeURIComponent(inviteCode)}`),
+
   grantCabinetAccess: (payload: GrantCabinetAccessPayload) =>
     authorizedFetch<{ message: string }>("/cabinet/access", {
       method: "POST",
@@ -332,6 +340,15 @@ export const cabinetApi = {
         body: JSON.stringify(payload),
       },
     ),
+
+  synchroniserEcheancesClients: () =>
+    authorizedFetch<{
+      message: string;
+      synchronisees: number;
+      totalClients: number;
+    }>("/cabinet/missions/calendrier-consolide/synchroniser", {
+      method: "POST",
+    }),
 
   updateEcheance: (id: string, payload: any) =>
     authorizedFetch<CabinetEcheanceConsolidee>(
@@ -691,4 +708,15 @@ export const cabinetApi = {
 
   listDocumentsEntreprise: () =>
     authorizedFetch<any[]>("/cabinet/entreprise/documents"),
+
+  listMessagesEntreprise: () =>
+    authorizedFetch<{ mandats: any[]; messages: any[] }>(
+      "/cabinet/entreprise/messages",
+    ),
+
+  sendMessageEntreprise: (payload: { mandatId?: string; contenu: string }) =>
+    authorizedFetch<any>("/cabinet/entreprise/messages", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
 };

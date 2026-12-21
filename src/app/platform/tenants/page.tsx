@@ -4,7 +4,7 @@ import React, { useEffect, useState } from 'react';
 import PageBreadcrumb from '@/components/common/PageBreadCrumb';
 import ComponentCard from '@/components/common/ComponentCard';
 import Badge from '@/components/ui/badge/Badge';
-import { LoadingBlock } from '@/shared/components/feedback';
+import { LoadingBlock, useActionFeedback } from '@/shared/components/feedback';
 import Button from '@/components/ui/button/Button';
 import { Modal } from '@/components/ui/modal';
 import { Table, TableHeader, TableBody, TableRow, TableCell } from '@/components/ui/table';
@@ -14,15 +14,18 @@ import type { PlatformTenant, PlatformTenantDetail, CreateTenantByAdminPayload }
 import { Building2, Download, Plus, Search, ShieldAlert, Users, HardDrive } from 'lucide-react';
 
 const AVAILABLE_MODULES = [
-  { id: 'billing', label: 'Facturation & Devis' },
-  { id: 'accounting', label: 'Comptabilité & Banque' },
+  { id: 'billing', label: 'Facturation & Ventes' },
+  { id: 'accounting', label: 'Comptabilité SYSCOHADA' },
+  { id: 'tax', label: 'Fiscalité & Déclarations' },
+  { id: 'hr', label: 'RH & Paie' },
+  { id: 'expenses', label: 'Notes de Frais' },
+  { id: 'stock', label: 'Stocks & Inventaires' },
   { id: 'crm', label: 'CRM & Clients' },
-  { id: 'hr', label: 'Ressources Humaines' },
-  { id: 'immo', label: 'Gestion Immobilière' },
-  { id: 'projects', label: 'Projets & Chantiers' },
+  { id: 'cabinet', label: 'Espace Cabinet' },
 ];
 
 export default function PlatformTenantsPage() {
+  const { confirm, showResult } = useActionFeedback();
   const [tenants, setTenants] = useState<PlatformTenant[]>([]);
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
@@ -103,7 +106,7 @@ export default function PlatformTenantsPage() {
       setQuotaModules(detail.activeModules ?? ['billing', 'accounting']);
       setEditingQuotas(false);
     } catch (err: any) {
-      alert(`Impossible de charger les détails : ${err.message}`);
+      await showResult({ variant: 'error', title: 'Erreur de chargement', message: err?.message || 'Impossible de charger les détails.' });
     } finally {
       setLoadingDetail(false);
     }
@@ -126,8 +129,9 @@ export default function PlatformTenantsPage() {
       });
       setEditingQuotas(false);
       fetchTenants(page);
+      await showResult({ variant: 'success', title: 'Quotas mis à jour', message: 'Les quotas et modules actifs ont été enregistrés.' });
     } catch (err: any) {
-      alert(`Erreur lors de la mise à jour des quotas : ${err.message}`);
+      await showResult({ variant: 'error', title: 'Mise à jour impossible', message: err?.message || 'Erreur lors de la mise à jour des quotas.' });
     } finally {
       setSavingQuotas(false);
     }
@@ -136,7 +140,7 @@ export default function PlatformTenantsPage() {
   const handleCreateSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!createForm.name.trim() || !createForm.adminEmail.trim()) {
-      alert('Veuillez renseigner le nom et l’e-mail de l’administrateur.');
+      await showResult({ variant: 'error', title: 'Champs requis', message: 'Veuillez renseigner le nom et l’e-mail de l’administrateur.' });
       return;
     }
 
@@ -156,9 +160,9 @@ export default function PlatformTenantsPage() {
         adminPassword: '',
       });
       fetchTenants(1);
-      alert('Entreprise et compte administrateur créés avec succès !');
+      await showResult({ variant: 'success', title: 'Organisation créée', message: 'Organisation et compte administrateur créés avec succès.' });
     } catch (err: any) {
-      alert(`Erreur lors de la création : ${err.message}`);
+      await showResult({ variant: 'error', title: 'Création impossible', message: err?.message || 'Erreur lors de la création.' });
     } finally {
       setCreating(false);
     }
@@ -176,7 +180,7 @@ export default function PlatformTenantsPage() {
       link.click();
       document.body.removeChild(link);
     } catch (err: any) {
-      alert(`Erreur lors de l'exportation CSV : ${err.message}`);
+      await showResult({ variant: 'error', title: 'Export impossible', message: err?.message || "Erreur lors de l'exportation CSV." });
     }
   };
 
@@ -190,15 +194,21 @@ export default function PlatformTenantsPage() {
       setSuspendingId(null);
       setSuspendReason('');
       fetchTenants(page);
+      await showResult({ variant: 'success', title: 'Organisation suspendue', message: 'La suspension a été appliquée immédiatement.' });
     } catch (err: any) {
-      alert(`Erreur lors de la suspension : ${err.message}`);
+      await showResult({ variant: 'error', title: 'Suspension impossible', message: err?.message || 'Erreur lors de la suspension.' });
     } finally {
       setProcessing(false);
     }
   };
 
   const handleActivate = async (tenant: PlatformTenant) => {
-    if (!confirm(`Confirmez-vous la réactivation immédiate de « ${tenant.name} » ?`)) {
+    const ok = await confirm({
+      title: 'Réactiver cette organisation ?',
+      message: `Confirmez-vous la réactivation immédiate de « ${tenant.name} » ?`,
+      confirmLabel: 'Réactiver',
+    });
+    if (!ok) {
       return;
     }
 
@@ -206,8 +216,9 @@ export default function PlatformTenantsPage() {
       setProcessing(true);
       await platformApi.activateTenant(tenant.id);
       fetchTenants(page);
+      await showResult({ variant: 'success', title: 'Organisation réactivée', message: `« ${tenant.name} » est de nouveau active.` });
     } catch (err: any) {
-      alert(`Erreur lors de la réactivation : ${err.message}`);
+      await showResult({ variant: 'error', title: 'Réactivation impossible', message: err?.message || 'Erreur lors de la réactivation.' });
     } finally {
       setProcessing(false);
     }

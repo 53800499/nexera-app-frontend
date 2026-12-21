@@ -1,13 +1,14 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import Input from "@/components/form/input/InputField";
 import Label from "@/components/form/Label";
 import Button from "@/components/ui/button/Button";
 import { AppError } from "@/shared/core/AppError";
 import { useActionFeedback } from "@/shared/components/feedback";
+import { cabinetApi } from "../services/cabinetApi.service";
 import { useCabinetAccessGrant } from "../hooks/useCabinetAccessGrant";
 import { CabinetPermissionPicker } from "./CabinetPermissionPicker";
 import {
@@ -26,19 +27,65 @@ type Props = {
 export function GrantCabinetAccessForm({ canManage }: Props) {
   const { showResult } = useActionFeedback();
   const { grantMutation } = useCabinetAccessGrant();
-  const [permissions, setPermissions] = useState<CabinetScopePermissionCode[]>([
-    ...DEFAULT_CABINET_SCOPE_PERMISSIONS,
-  ]);
+  const [permissions, setPermissions] = useState<CabinetScopePermissionCode[]>([]);
+  const [lookupInfo, setLookupInfo] = useState<{
+    cabinetName?: string;
+    alreadyAuthorized: boolean;
+  } | null>(null);
 
   const {
     register,
     handleSubmit,
+    watch,
     reset,
     formState: { errors },
   } = useForm<Pick<GrantCabinetAccessFormValues, "inviteCode">>({
     resolver: zodResolver(grantCabinetAccessSchema.pick({ inviteCode: true })),
     defaultValues: { inviteCode: "" },
   });
+
+  const watchedCode = watch("inviteCode");
+
+  useEffect(() => {
+    const code = (watchedCode || "").trim();
+    if (code.length < 8) {
+      setLookupInfo(null);
+      setPermissions([]);
+      return;
+    }
+
+    let cancelled = false;
+    const timer = window.setTimeout(async () => {
+      try {
+        const res = await cabinetApi.lookupCabinetByInviteCode(code);
+        if (cancelled) return;
+        if (res.found) {
+          setLookupInfo({
+            cabinetName: res.cabinetName,
+            alreadyAuthorized: res.alreadyAuthorized,
+          });
+          if (res.alreadyAuthorized && res.permissions.length > 0) {
+            setPermissions(res.permissions as CabinetScopePermissionCode[]);
+          } else {
+            setPermissions([]);
+          }
+        } else {
+          setLookupInfo(null);
+          setPermissions([]);
+        }
+      } catch {
+        if (!cancelled) {
+          setLookupInfo(null);
+          setPermissions([]);
+        }
+      }
+    }, 350);
+
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [watchedCode]);
 
   const onSubmit = handleSubmit(async (values) => {
     if (permissions.length === 0) {
@@ -102,6 +149,19 @@ export function GrantCabinetAccessForm({ canManage }: Props) {
           Demandez ce code à votre expert-comptable (Paramètres → Code
           d&apos;invitation cabinet).
         </p>
+        {lookupInfo && (
+          <div
+            className={`mt-2 rounded-lg border px-3 py-2 text-xs font-medium ${
+              lookupInfo.alreadyAuthorized
+                ? "border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/30 dark:text-emerald-300"
+                : "border-blue-200 bg-blue-50 text-blue-800 dark:border-blue-800 dark:bg-blue-950/30 dark:text-blue-300"
+            }`}
+          >
+            {lookupInfo.alreadyAuthorized
+              ? `✓ Cabinet « ${lookupInfo.cabinetName} » déjà autorisé : ses permissions actives ont été pré-cochées ci-dessous.`
+              : `✓ Cabinet identifié : « ${lookupInfo.cabinetName} ». Sélectionnez les droits à lui accorder.`}
+          </div>
+        )}
       </div>
 
       <CabinetPermissionPicker
