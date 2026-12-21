@@ -69,6 +69,7 @@ function resolveWorkspace(
 function mapApiResponse(
   response: AuthApiResponse,
   targetSpace?: "platform" | "cabinet" | "entreprise",
+  currentWorkspace?: AuthUser["workspace"],
 ): AuthSession {
   const primaryAppRole = response.user.roles[0] ?? "CEO";
   const role = APP_ROLE_TO_USER_ROLE[primaryAppRole] ?? USER_ROLES.DIRIGEANT;
@@ -82,6 +83,7 @@ function mapApiResponse(
     response.user.roles,
     isSuperAdmin,
     targetSpace,
+    currentWorkspace,
   );
 
   const user: AuthUser = {
@@ -185,7 +187,8 @@ export class AuthApiService {
         refreshToken: true,
       });
 
-      const session = mapApiResponse(response);
+      const currentWorkspace = tokenStorage.getStoredUser()?.workspace;
+      const session = mapApiResponse(response, undefined, currentWorkspace);
       persistSession(session);
       return session;
     } catch (error) {

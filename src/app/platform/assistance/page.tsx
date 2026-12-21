@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import PageBreadcrumb from '@/components/common/PageBreadCrumb';
+import { PlatformPageHeader } from '@/modules/platform/components/PlatformPageHeader';
 import ComponentCard from '@/components/common/ComponentCard';
 import Button from '@/components/ui/button/Button';
 import Badge from '@/components/ui/badge/Badge';
@@ -61,7 +61,15 @@ export default function PlatformAssistancePage() {
     }
   };
 
+  const [fromEntrepriseNotice, setFromEntrepriseNotice] = useState(false);
+
   useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('from') === 'entreprise') {
+        setFromEntrepriseNotice(true);
+      }
+    }
     loadData();
   }, []);
 
@@ -191,7 +199,42 @@ export default function PlatformAssistancePage() {
 
   return (
     <div className="space-y-6">
-      <PageBreadcrumb pageTitle="Assistance Contrôlée & Support JIT (Just-In-Time)" />
+      <PlatformPageHeader
+        pageTitle="Assistance Contrôlée & Support JIT (Just-In-Time)"
+        heading="Sessions d'Assistance Contrôlée (Entreprises & Cabinets)"
+        description="Ouvrez une session d'assistance éphémère (15 à 60 min) dans l'espace d'une entreprise ou d'un cabinet avec ticket et justification obligatoires."
+        guidance="Étape 1 : Sélectionnez l'organisation (Entreprise ou Cabinet), saisissez la référence du ticket et le motif. Étape 2 : Cliquez sur « Se connecter à l'espace » pour intervenir, puis révoquez la session dès la résolution."
+        icon={<ShieldAlert className="w-5 h-5" />}
+        actions={
+          <Button
+            size="sm"
+            variant="primary"
+            onClick={loadData}
+            disabled={loading}
+            startIcon={<RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />}
+          >
+            Actualiser
+          </Button>
+        }
+      />
+
+      {fromEntrepriseNotice && (
+        <div className="rounded-xl border border-amber-500/40 bg-amber-500/10 p-4 text-xs sm:text-sm text-amber-900 dark:text-amber-200 flex items-start justify-between gap-3">
+          <div className="flex items-start gap-2.5">
+            <AlertTriangle className="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+            <span>
+              <strong>Sélection d&apos;organisation requise :</strong> votre compte Super Administrateur n&apos;est rattaché à aucune entreprise propre. Choisissez une entreprise ou un cabinet ci-dessous pour ouvrir une session d&apos;assistance JIT sécurisée et accéder à son espace.
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setFromEntrepriseNotice(false)}
+            className="font-bold text-amber-700 hover:text-amber-900 dark:text-amber-300"
+          >
+            &times;
+          </button>
+        </div>
+      )}
 
       {feedback && (
         <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-4 text-sm text-emerald-800 dark:text-emerald-300 flex justify-between items-center">
@@ -227,17 +270,17 @@ export default function PlatformAssistancePage() {
             <form onSubmit={handleInitiate} className="space-y-4 pt-2">
               <div>
                 <label className="text-xs font-semibold text-gray-700 dark:text-gray-300 block mb-1.5">
-                  Entreprise cliente * :
+                  Organisation cible (Entreprise ou Cabinet) * :
                 </label>
                 <Select2
                   required
                   searchable
-                  placeholder="Sélectionner une entreprise cliente..."
+                  placeholder="Sélectionner une entreprise ou un cabinet..."
                   value={tenantId}
                   onValueChange={(val) => setTenantId(val)}
                   options={tenants.map((t) => ({
                     value: t.id,
-                    label: `${t.name} (${t.type})`,
+                    label: `${t.name} (${t.type === 'cabinet' ? 'Cabinet' : 'Entreprise'})`,
                   }))}
                 />
               </div>

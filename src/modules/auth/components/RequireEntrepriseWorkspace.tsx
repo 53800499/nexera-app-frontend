@@ -46,7 +46,22 @@ export function RequireEntrepriseWorkspace({ children }: Props) {
       user.isSuperAdmin &&
       !isSharedAdminPath
     ) {
-      router.replace("/platform/dashboard");
+      if (user.tenantId && user.tenantId !== "platform") {
+        const nextUser = {
+          ...user,
+          workspace:
+            user.tenantType === "cabinet"
+              ? WORKSPACE_TYPES.CABINET
+              : WORKSPACE_TYPES.ENTREPRISE,
+        };
+        tokenStorage.setStoredUser(nextUser);
+        useAuthStore.getState().setUser(nextUser);
+        if (nextUser.workspace === WORKSPACE_TYPES.CABINET) {
+          router.replace("/cabinet");
+        }
+        return;
+      }
+      router.replace("/platform/assistance?from=entreprise");
       return;
     }
     if (
@@ -54,7 +69,7 @@ export function RequireEntrepriseWorkspace({ children }: Props) {
       (!user.tenantId || user.tenantId === "platform") &&
       !isSharedAdminPath
     ) {
-      router.replace("/platform/assistance");
+      router.replace("/platform/assistance?from=entreprise");
       return;
     }
   }, [isSessionReady, isSharedAdminPath, router, user]);
@@ -76,7 +91,16 @@ export function RequireEntrepriseWorkspace({ children }: Props) {
     user.isSuperAdmin &&
     !isSharedAdminPath
   ) {
-    return <LoadingBlock fullScreen label="Redirection vers la console Super Admin..." />;
+    return (
+      <LoadingBlock
+        fullScreen
+        label={
+          user.tenantId && user.tenantId !== "platform"
+            ? "Bascule vers l'espace entreprise..."
+            : "Redirection vers l'assistance JIT..."
+        }
+      />
+    );
   }
 
   if (

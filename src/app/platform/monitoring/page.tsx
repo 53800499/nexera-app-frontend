@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import PageBreadcrumb from '@/components/common/PageBreadCrumb';
+import { PlatformPageHeader } from '@/modules/platform/components/PlatformPageHeader';
 import ComponentCard from '@/components/common/ComponentCard';
 import Badge from '@/components/ui/badge/Badge';
 import Button from '@/components/ui/button/Button';
@@ -291,45 +291,44 @@ export default function PlatformMonitoringPage() {
 
   return (
     <div className="space-y-6">
-      {/* Shared Breadcrumb & Top Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <PageBreadcrumb pageTitle="Supervision Technique & Opérations" />
-
-        <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 w-full sm:w-auto">
-          {maintenance?.enabled && (
-            <div className="w-full sm:w-auto flex justify-center">
+      <PlatformPageHeader
+        pageTitle="Supervision Technique & Opérations"
+        heading="Santé Système, Incidents, Crons & Maintenance"
+        description="Surveillez la latence PostgreSQL, Brevo et le runtime, exécutez les crons, déclenchez des sauvegardes ou diffusez des annonces globales."
+        guidance="Avant d'activer le Mode Maintenance (onglet 3), publiez d'abord une Diffusion Globale pour prévenir les entreprises et cabinets connectés."
+        icon={<Activity className="w-5 h-5" />}
+        actions={
+          <>
+            {maintenance?.enabled && (
               <Badge color="error" variant="solid" size="sm">
                 <Power className="w-3.5 h-3.5 mr-1" />
-                MODE MAINTENANCE ACTIF
+                MAINTENANCE ACTIVE
               </Badge>
-            </div>
-          )}
-
-          <Button
-            size="sm"
-            variant="outline"
-            onClick={() => setShowIncidentModal(true)}
-            className="text-error-600 border-error-300 hover:bg-error-50 dark:text-error-400 w-full sm:w-auto justify-center"
-          >
-            <AlertTriangle className="w-4 h-4 mr-1.5" />
-            Déclarer un Incident
-          </Button>
-
-          <Button
-            size="sm"
-            variant="primary"
-            onClick={loadAll}
-            disabled={loading}
-            className="w-full sm:w-auto justify-center"
-          >
-            <RefreshCw className={`w-4 h-4 mr-1.5 ${loading ? 'animate-spin' : ''}`} />
-            {loading ? 'Chargement...' : 'Actualiser'}
-          </Button>
-        </div>
-      </div>
+            )}
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => setShowIncidentModal(true)}
+              className="text-rose-600 border-rose-300 hover:bg-rose-50 dark:text-rose-400"
+              startIcon={<AlertTriangle className="w-3.5 h-3.5" />}
+            >
+              Déclarer un Incident
+            </Button>
+            <Button
+              size="sm"
+              variant="primary"
+              onClick={loadAll}
+              disabled={loading}
+              startIcon={<RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />}
+            >
+              {loading ? 'Chargement...' : 'Actualiser'}
+            </Button>
+          </>
+        }
+      />
 
       {error && (
-        <div className="rounded-xl border border-error-200 bg-error-50 dark:border-error-800 dark:bg-error-500/10 p-4 text-sm text-error-700 dark:text-error-400">
+        <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 p-4 text-sm text-rose-800 dark:text-rose-300">
           <strong>Erreur :</strong> {error}
         </div>
       )}

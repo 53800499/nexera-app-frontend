@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
-import PageBreadcrumb from '@/components/common/PageBreadCrumb';
+import { PlatformPageHeader } from '@/modules/platform/components/PlatformPageHeader';
 import ComponentCard from '@/components/common/ComponentCard';
 import Button from '@/components/ui/button/Button';
 import Badge from '@/components/ui/badge/Badge';
@@ -53,7 +53,41 @@ export default function PlatformDashboardPage() {
 
   return (
     <div className="space-y-6">
-      <PageBreadcrumb pageTitle="Vue d'Ensemble de la Plateforme SaaS" />
+      <PlatformPageHeader
+        pageTitle="Vue d'Ensemble de la Plateforme SaaS"
+        heading="Pilotage Central de la Plateforme (Control Plane)"
+        description="Supervision temps réel de l'infrastructure multi-tenant, des entreprises, des cabinets et de la sécurité globale."
+        guidance="Commencez ici pour repérer les alertes critiques (incidents ouverts, comptes bloqués, sessions JIT actives), puis utilisez les raccourcis ci-contre pour intervenir."
+        icon={<Server className="w-5 h-5" />}
+        actions={
+          <>
+            <Link href="/platform/tenants">
+              <Button size="sm" variant="outline" startIcon={<Building2 className="w-3.5 h-3.5 text-brand-600 dark:text-brand-400" />}>
+                Organisations
+              </Button>
+            </Link>
+            <Link href="/platform/users">
+              <Button size="sm" variant="outline" startIcon={<Users className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" />}>
+                Utilisateurs
+              </Button>
+            </Link>
+            <Link href="/platform/assistance">
+              <Button size="sm" variant="outline" startIcon={<ShieldCheck className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />}>
+                Assistance JIT
+              </Button>
+            </Link>
+            <Button
+              size="sm"
+              variant="primary"
+              onClick={loadData}
+              disabled={loading}
+              startIcon={<RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />}
+            >
+              Actualiser
+            </Button>
+          </>
+        }
+      />
 
       {error && (
         <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 p-4 text-sm text-rose-800 dark:text-rose-300 flex items-center gap-2">
@@ -61,44 +95,6 @@ export default function PlatformDashboardPage() {
           <span>{error}</span>
         </div>
       )}
-
-      {/* Action Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 p-4 rounded-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900/60 shadow-xs">
-        <div>
-          <h2 className="text-sm font-semibold text-gray-900 dark:text-white">
-            Pilotage Central de la Plateforme (Control Plane)
-          </h2>
-          <p className="text-xs text-gray-500 dark:text-gray-400">
-            Supervision temps réel de l&apos;infrastructure multi-tenant, gestion des entreprises et sécurité globale.
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <Link href="/platform/tenants">
-            <Button size="sm" variant="outline" startIcon={<Building2 className="w-3.5 h-3.5 text-brand-600 dark:text-brand-400" />}>
-              Entreprises
-            </Button>
-          </Link>
-          <Link href="/platform/users">
-            <Button size="sm" variant="outline" startIcon={<Users className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" />}>
-              Utilisateurs
-            </Button>
-          </Link>
-          <Link href="/platform/monitoring">
-            <Button size="sm" variant="outline" startIcon={<Activity className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />}>
-              Santé &amp; Incidents
-            </Button>
-          </Link>
-          <Button
-            size="sm"
-            variant="primary"
-            onClick={loadData}
-            disabled={loading}
-            startIcon={<RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />}
-          >
-            Actualiser
-          </Button>
-        </div>
-      </div>
 
       {/* KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">

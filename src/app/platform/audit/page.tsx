@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import PageBreadcrumb from '@/components/common/PageBreadCrumb';
+import { PlatformPageHeader } from '@/modules/platform/components/PlatformPageHeader';
 import ComponentCard from '@/components/common/ComponentCard';
 import Button from '@/components/ui/button/Button';
 import Badge from '@/components/ui/badge/Badge';
@@ -72,7 +72,29 @@ export default function PlatformAuditPage() {
 
   return (
     <div className="space-y-6">
-      <PageBreadcrumb pageTitle="Journal d’Audit Plateforme (Append-Only)" />
+      <PlatformPageHeader
+        pageTitle="Journal d’Audit Plateforme (Append-Only)"
+        heading="Piste d'Audit & Traçabilité Inaltérable"
+        description="Consignation immuable de toutes les actions Super Admin : organisations, utilisateurs, sessions JIT, crons, sauvegardes et maintenance."
+        guidance="Filtrez par type d'action ou recherchez un e-mail / identifiant d'organisation, puis cliquez sur une ligne pour consulter l'adresse IP et les détails techniques complets."
+        icon={<FileText className="w-5 h-5" />}
+        actions={
+          <>
+            <Badge variant="light" color="primary">
+              {total} entrée{total > 1 ? 's' : ''}
+            </Badge>
+            <Button
+              size="sm"
+              variant="primary"
+              onClick={() => fetchLogs(page)}
+              disabled={loading}
+              startIcon={<RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />}
+            >
+              Actualiser
+            </Button>
+          </>
+        }
+      />
 
       {error && (
         <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 p-4 text-sm text-rose-800 dark:text-rose-300 flex items-center gap-2">

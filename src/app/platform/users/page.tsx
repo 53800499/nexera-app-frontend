@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import PageBreadcrumb from '@/components/common/PageBreadCrumb';
+import { PlatformPageHeader } from '@/modules/platform/components/PlatformPageHeader';
 import ComponentCard from '@/components/common/ComponentCard';
 import Button from '@/components/ui/button/Button';
 import Badge from '@/components/ui/badge/Badge';
@@ -296,7 +296,24 @@ export default function PlatformUsersPage() {
 
   return (
     <div className="space-y-6">
-      <PageBreadcrumb pageTitle="Annuaire Global des Utilisateurs" />
+      <PlatformPageHeader
+        pageTitle="Annuaire Global des Utilisateurs"
+        heading="Annuaire & Sécurité des Comptes Utilisateurs"
+        description="Recherchez un utilisateur dans toute entreprise ou cabinet, débloquez un compte, forcez la déconnexion ou réinitialisez la 2FA / mot de passe."
+        guidance="Vérifiez toujours l'identité du demandeur avant un Reset 2FA ou une réinitialisation manuelle de mot de passe. Chaque intervention est consignée dans le Journal d'Audit."
+        icon={<Users className="w-5 h-5" />}
+        actions={
+          <Button
+            size="sm"
+            variant="primary"
+            onClick={() => fetchUsers(page)}
+            disabled={loading}
+            startIcon={<RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />}
+          >
+            Actualiser
+          </Button>
+        }
+      />
 
       {feedback && (
         <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-4 text-sm text-emerald-800 dark:text-emerald-300 flex justify-between items-center">

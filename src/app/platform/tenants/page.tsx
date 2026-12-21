@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import PageBreadcrumb from '@/components/common/PageBreadCrumb';
+import { PlatformPageHeader } from '@/modules/platform/components/PlatformPageHeader';
 import ComponentCard from '@/components/common/ComponentCard';
 import Badge from '@/components/ui/badge/Badge';
 import { LoadingBlock, useActionFeedback } from '@/shared/components/feedback';
@@ -243,24 +243,26 @@ export default function PlatformTenantsPage() {
 
   return (
     <div className="space-y-6">
-      {/* Page Breadcrumb & Header Action Buttons */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <PageBreadcrumb pageTitle="Gestion des Entreprises (Tenants)" />
-
-        <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 w-full sm:w-auto">
-          <Button size="sm" variant="outline" onClick={handleExportCsv} className="w-full sm:w-auto justify-center">
-            <Download className="w-4 h-4 mr-1.5" />
-            Export CSV
-          </Button>
-          <Button size="sm" variant="primary" onClick={() => setShowCreateModal(true)} className="w-full sm:w-auto justify-center">
-            <Plus className="w-4 h-4 mr-1.5" />
-            Créer une entreprise
-          </Button>
-        </div>
-      </div>
+      <PlatformPageHeader
+        pageTitle="Organisations (Entreprises & Cabinets)"
+        heading="Gestion des Organisations Multi-Tenant"
+        description="Créez des entreprises ou cabinets, ajustez les quotas et modules Nexera, et vérifiez les liaisons Cabinet ↔ Entreprises."
+        guidance="Cliquez sur « Détails & Quotas » d'une organisation pour inspecter ses modules activés, son code d'invitation cabinet et ses relations Cabinet ↔ Entreprises sans ouvrir d'assistance JIT."
+        icon={<Building2 className="w-5 h-5" />}
+        actions={
+          <>
+            <Button size="sm" variant="outline" onClick={handleExportCsv} startIcon={<Download className="w-3.5 h-3.5" />}>
+              Export CSV
+            </Button>
+            <Button size="sm" variant="primary" onClick={() => setShowCreateModal(true)} startIcon={<Plus className="w-3.5 h-3.5" />}>
+              Nouvelle organisation
+            </Button>
+          </>
+        }
+      />
 
       {error && (
-        <div className="rounded-xl border border-error-200 bg-error-50 dark:border-error-800 dark:bg-error-500/10 p-4 text-sm text-error-700 dark:text-error-400">
+        <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 p-4 text-sm text-rose-800 dark:text-rose-300">
           <strong>Erreur :</strong> {error}
         </div>
       )}
@@ -334,14 +336,14 @@ export default function PlatformTenantsPage() {
             <TableBody className="divide-y divide-gray-100 dark:divide-gray-800 text-xs text-gray-700 dark:text-gray-300">
               {loading ? (
                 <TableRow>
-                  <TableCell colSpan={6} className="py-6 text-center text-gray-500">
+                  <TableCell colSpan={7} className="py-6 text-center text-gray-500">
                     <LoadingBlock bare size="md" label="Chargement en cours" />
                   </TableCell>
                 </TableRow>
               ) : tenants.length === 0 ? (
                 <TableRow>
-                  <TableCell className="py-12 text-center text-gray-500">
-                    Aucune entreprise ne correspond aux critères de recherche.
+                  <TableCell colSpan={7} className="py-12 text-center text-gray-500">
+                    Aucune organisation ne correspond aux critères de recherche.
                   </TableCell>
                 </TableRow>
               ) : (
