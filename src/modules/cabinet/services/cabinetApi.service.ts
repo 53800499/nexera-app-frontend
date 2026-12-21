@@ -641,6 +641,22 @@ export const cabinetApi = {
   getCompanyPayroll: (companyTenantId: string) =>
     authorizedFetch<any>(`/cabinet/companies/${companyTenantId}/payroll`),
 
+  enterCompanyWorkspace: (companyTenantId: string) =>
+    authorizedFetch<{
+      accessToken: string;
+      expiresAt: number;
+      company: { id: string; name: string };
+      actingAsCabinetTenantId: string;
+      actingCabinetRoleCode?: string;
+      actingCabinetRoleLabel?: string;
+      actingCabinetNiveau?: string;
+      actingCollaborateurNom?: string;
+      permissions: string[];
+      roles: string[];
+    }>(`/cabinet/companies/${companyTenantId}/enter-workspace`, {
+      method: "POST",
+    }),
+
   // ----------------------------------------------------
   // LIVRABLES ÉLIGIBLES POUR VISAS & SIGNATURES
   // ----------------------------------------------------

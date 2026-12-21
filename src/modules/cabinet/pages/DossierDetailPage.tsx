@@ -5,7 +5,9 @@ import Link from "next/link";
 import {
   ErrorState,
   LoadingBlock,
+  useActionFeedback,
 } from "@/shared/components/feedback";
+import { enterClientDossierWorkspace } from "../utils/cabinetWorkspaceSwitch";
 import { Pagination } from "@/shared/components/table";
 import { RequireCabinetAccess } from "../components/RequireCabinetAccess";
 import { CompanyInvoicesTable } from "../components/CompanyInvoicesTable";
@@ -69,6 +71,28 @@ export default function DossierDetailPage({ companyTenantId }: Props) {
     company?.permissions,
     CABINET_SCOPE_PERMISSIONS.PAYROLL_READ,
   );
+  const canFullManagement = hasCabinetScopePermission(
+    company?.permissions,
+    CABINET_SCOPE_PERMISSIONS.FULL_MANAGEMENT,
+  );
+  const { showResult } = useActionFeedback();
+  const [isEnteringWorkspace, setIsEnteringWorkspace] = useState(false);
+
+  const handleEnterWorkspace = async () => {
+    setIsEnteringWorkspace(true);
+    try {
+      await enterClientDossierWorkspace(companyTenantId);
+    } catch (err: any) {
+      setIsEnteringWorkspace(false);
+      await showResult({
+        variant: "error",
+        title: "Accès tenue complète impossible",
+        message:
+          err?.message ||
+          "Impossible de basculer sur le dossier de cette entreprise.",
+      });
+    }
+  };
 
   useEffect(() => {
     if (!company) return;
@@ -166,13 +190,32 @@ export default function DossierDetailPage({ companyTenantId }: Props) {
           >
             ← Retour aux dossiers clients
           </Link>
-          <h1 className="mt-2 text-2xl font-semibold text-gray-800 dark:text-white/90">
-            {company?.name ?? "Dossier client"}
-          </h1>
-          <p className="text-sm text-gray-500">
-            Dossier entreprise — consultation selon les droits accordés par le
-            client.
-          </p>
+          <div className="mt-2 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h1 className="text-2xl font-semibold text-gray-800 dark:text-white/90">
+                {company?.name ?? "Dossier client"}
+              </h1>
+              <p className="text-sm text-gray-500">
+                Dossier entreprise — consultation et révision selon les droits accordés par le client.
+              </p>
+            </div>
+            {canFullManagement ? (
+              <button
+                type="button"
+                disabled={isEnteringWorkspace}
+                onClick={handleEnterWorkspace}
+                className="inline-flex items-center justify-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white shadow-theme-xs hover:bg-brand-600 disabled:opacity-50 transition shrink-0"
+              >
+                {isEnteringWorkspace
+                  ? "Ouverture du dossier..."
+                  : "Travailler sur ce dossier (Tenue complète) →"}
+              </button>
+            ) : (
+              <span className="inline-flex items-center rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-xs text-gray-600 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300">
+                Mode consultation uniquement (demandez le droit « Tenue complète » pour saisir)
+              </span>
+            )}
+          </div>
           {company?.permissions?.length ? (
             <div className="mt-3">
               <p className="mb-2 text-xs font-medium uppercase tracking-wide text-gray-500">

@@ -12,6 +12,7 @@ import { OrdersOfflineProvider } from "@/modules/commandes/offline/components/Or
 import { InvoicesOfflineProvider } from "@/modules/factures/offline/components/InvoicesOfflineProvider";
 import { StockOfflineProvider } from "@/modules/stock/offline/components/StockOfflineProvider";
 import { HelpDrawerProvider, ContextualHelpDrawer } from "@/modules/help-center";
+import { CabinetActingBanner } from "@/modules/cabinet/components/CabinetActingBanner";
 import React from "react";
 
 export default function AdminLayout({
@@ -36,6 +37,7 @@ export default function AdminLayout({
           <div
             className={`flex-1 transition-all duration-300 ease-in-out ${mainContentMargin}`}
           >
+            <CabinetActingBanner />
             <AppHeader />
             <div className="p-4 mx-auto max-w-(--breakpoint-2xl) md:p-6">
               <CrmOfflineProvider>

@@ -52,6 +52,7 @@ export class TokenStorageService {
     localStorage.removeItem(REFRESH_KEY);
     localStorage.removeItem(EXPIRES_KEY);
     localStorage.removeItem(env.userStorageKey);
+    sessionStorage.removeItem("nexera_cabinet_return_session");
 
     deleteCookie(env.authCookieName);
     deleteCookie(env.refreshCookieName);

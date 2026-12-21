@@ -5,6 +5,7 @@ export const CABINET_SCOPE_PERMISSIONS = {
   ACCOUNTING_READ: "cabinet.scope.accounting.read",
   TAX_READ: "cabinet.scope.tax.read",
   PAYROLL_READ: "cabinet.scope.payroll.read",
+  FULL_MANAGEMENT: "cabinet.scope.full_management",
 } as const;
 
 export type CabinetScopePermissionCode =
@@ -50,6 +51,13 @@ export const CABINET_SCOPE_PERMISSION_OPTIONS: {
     code: CABINET_SCOPE_PERMISSIONS.PAYROLL_READ,
     label: "Contrôler la paie & charges sociales",
     description: "Consultation des cycles de paie, ITS, VPS et cotisations CNSS.",
+    available: true,
+  },
+  {
+    code: CABINET_SCOPE_PERMISSIONS.FULL_MANAGEMENT,
+    label: "Tenue complète (Comptabilité, Fiscalité & Paie en écriture)",
+    description:
+      "Recommandé si vous n'avez pas de comptable interne : autorise le cabinet à saisir les écritures, gérer le plan comptable, établir TVA/IS/Liasse/FEC et piloter la paie sur votre dossier (sans accès à vos utilisateurs ni paramètres de sécurité).",
     available: true,
   },
 ];

@@ -35,6 +35,69 @@ async function runRefresh(): Promise<boolean> {
       return false;
     }
 
+    // Si une session "Mode Tenue Cabinet" est active, renouveler le jeton scopé du dossier client
+    // afin de ne jamais basculer silencieusement sur le tenant du cabinet.
+    if (typeof window !== "undefined") {
+      const rawReturn = sessionStorage.getItem("nexera_cabinet_return_session");
+      if (rawReturn) {
+        try {
+          const saved = JSON.parse(rawReturn);
+          const updatedReturn = {
+            ...saved,
+            accessToken: body.access_token,
+            refreshToken: body.refresh_token,
+            expiresAt: Date.now() + ACCESS_TOKEN_TTL_MS,
+          };
+          sessionStorage.setItem(
+            "nexera_cabinet_return_session",
+            JSON.stringify(updatedReturn),
+          );
+
+          const reEnter = await fetchWithOfflineGuard(
+            `${env.apiBaseUrl}/cabinet/companies/${saved.companyId}/enter-workspace`,
+            {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${body.access_token}`,
+              },
+            },
+          );
+
+          if (reEnter.ok) {
+            const scoped = await reEnter.json();
+            tokenStorage.setTokens(
+              {
+                accessToken: scoped.accessToken,
+                refreshToken: body.refresh_token,
+                expiresAt: scoped.expiresAt || Date.now() + 2 * 60 * 60 * 1000,
+              },
+              false,
+            );
+            return true;
+          }
+
+          // Accès révoqué par le client : retour propre à l'espace cabinet
+          tokenStorage.setTokens(
+            {
+              accessToken: body.access_token,
+              refreshToken: body.refresh_token,
+              expiresAt: Date.now() + ACCESS_TOKEN_TTL_MS,
+            },
+            false,
+          );
+          if (saved.user) {
+            tokenStorage.setStoredUser(saved.user);
+          }
+          sessionStorage.removeItem("nexera_cabinet_return_session");
+          window.location.href = "/cabinet";
+          return false;
+        } catch {
+          return false;
+        }
+      }
+    }
+
     tokenStorage.setTokens(
       {
         accessToken: body.access_token,

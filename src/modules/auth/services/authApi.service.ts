@@ -207,6 +207,14 @@ export class AuthApiService {
       return session;
     }
 
+    // Ne pas écraser la session scopée "Mode Tenue Cabinet" par le profil du tenant cabinet
+    if (
+      typeof window !== "undefined" &&
+      sessionStorage.getItem("nexera_cabinet_return_session")
+    ) {
+      return session;
+    }
+
     try {
       const profile = await authorizedFetch<ProfileResponse>("/profile");
       const permissionsChanged = !haveSamePermissions(
