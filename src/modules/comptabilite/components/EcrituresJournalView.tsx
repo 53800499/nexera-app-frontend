@@ -27,6 +27,7 @@ import {
 } from "../utils/ecritureFormat";
 import { formatComptaErrorMessage } from "../utils/comptaErrorGuide";
 import { authorizedFetch } from "@/shared/http/authorizedFetch";
+import { QuickCreateCompteModal } from "./QuickCreateCompteModal";
 
 interface NouvelleLigne {
   compteId: string;
@@ -50,6 +51,9 @@ export const EcrituresJournalView: React.FC = () => {
   >([]);
   const [modelesSaisie, setModelesSaisie] = useState<ComptaModeleSaisie[]>([]);
   const [showJournauxModal, setShowJournauxModal] = useState(false);
+  const [quickCompteTarget, setQuickCompteTarget] = useState<
+    { mode: "create" | "edit"; lineIndex: number } | null
+  >(null);
   const [newJournalCode, setNewJournalCode] = useState("");
   const [newJournalLibelle, setNewJournalLibelle] = useState("");
   const [newJournalType, setNewJournalType] = useState<string>("OD");
@@ -1480,18 +1484,34 @@ export const EcrituresJournalView: React.FC = () => {
 
             {/* Tableau des lignes */}
             <div className="mt-6">
-              <div className="flex items-center justify-between pb-2">
+              <div className="flex flex-wrap items-center justify-between gap-2 pb-2">
                 <span className="text-xs font-bold text-gray-800 dark:text-gray-200">
                   Lignes d'Écriture ({lignes.length})
                 </span>
-                <button
-                  type="button"
-                  onClick={ajouterLigne}
-                  className="inline-flex items-center gap-1 rounded-lg bg-blue-50 px-3 py-1.5 text-xs font-medium text-blue-600 hover:bg-blue-100 dark:bg-blue-950 dark:text-blue-300 justify-center transition"
-                >
-                  <PlusIcon className="w-3.5 h-3.5" />
-                  Ajouter Ligne
-                </button>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const emptyIdx = lignes.findIndex((l) => !l.compteId);
+                      setQuickCompteTarget({
+                        mode: "create",
+                        lineIndex: emptyIdx >= 0 ? emptyIdx : 0,
+                      });
+                    }}
+                    className="inline-flex items-center gap-1 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-medium text-emerald-700 hover:bg-emerald-100 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300 justify-center transition"
+                  >
+                    <PlusIcon className="w-3.5 h-3.5" />
+                    Créer un compte
+                  </button>
+                  <button
+                    type="button"
+                    onClick={ajouterLigne}
+                    className="inline-flex items-center gap-1 rounded-lg bg-blue-50 px-3 py-1.5 text-xs font-medium text-blue-600 hover:bg-blue-100 dark:bg-blue-950 dark:text-blue-300 justify-center transition"
+                  >
+                    <PlusIcon className="w-3.5 h-3.5" />
+                    Ajouter Ligne
+                  </button>
+                </div>
               </div>
 
               <div className="space-y-2 mt-2">
@@ -1951,6 +1971,20 @@ export const EcrituresJournalView: React.FC = () => {
                     <PlusIcon className="w-3.5 h-3.5" />
                     Ajouter Ligne
                   </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const emptyIdx = editLignes.findIndex((l) => !l.compteId);
+                      setQuickCompteTarget({
+                        mode: "edit",
+                        lineIndex: emptyIdx >= 0 ? emptyIdx : 0,
+                      });
+                    }}
+                    className="inline-flex items-center gap-1 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-medium text-emerald-700 hover:bg-emerald-100 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300 justify-center transition"
+                  >
+                    <PlusIcon className="w-3.5 h-3.5" />
+                    Créer un compte
+                  </button>
                 </div>
 
                 <div className="space-y-2">
@@ -2096,6 +2130,49 @@ export const EcrituresJournalView: React.FC = () => {
           </div>
         </div>
       )}
+
+      {/* Modal Création Rapide de Compte SYSCOHADA depuis la saisie */}
+      <QuickCreateCompteModal
+        isOpen={Boolean(quickCompteTarget)}
+        existingComptes={comptes}
+        onClose={() => setQuickCompteTarget(null)}
+        onCreatedOrSelected={(created) => {
+          setComptes((prev) => {
+            if (prev.some((c) => c.id === created.id)) return prev;
+            return [...prev, created].sort((a, b) =>
+              (a.numero || "").localeCompare(b.numero || ""),
+            );
+          });
+          if (!quickCompteTarget) return;
+          if (quickCompteTarget.mode === "create") {
+            setLignes((prev) => {
+              const copy = [...prev];
+              if (copy[quickCompteTarget.lineIndex]) {
+                copy[quickCompteTarget.lineIndex] = {
+                  ...copy[quickCompteTarget.lineIndex],
+                  compteId: created.id,
+                  compteNumero: created.numero || created.numeroCompte || "",
+                  compteIntitule: created.intitule || created.libelle || "",
+                };
+              }
+              return copy;
+            });
+          } else {
+            setEditLignes((prev) => {
+              const copy = [...prev];
+              if (copy[quickCompteTarget.lineIndex]) {
+                copy[quickCompteTarget.lineIndex] = {
+                  ...copy[quickCompteTarget.lineIndex],
+                  compteId: created.id,
+                  compteNumero: created.numero || created.numeroCompte || "",
+                  compteIntitule: created.intitule || created.libelle || "",
+                };
+              }
+              return copy;
+            });
+          }
+        }}
+      />
     </div>
   );
 };
