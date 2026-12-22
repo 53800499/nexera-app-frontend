@@ -23,9 +23,17 @@ import { useHelpDrawer } from "@/modules/help-center";
 interface RecurringItem {
   id: string;
   frequency: string;
-  nextExecutionDate: string;
+  nextExecution?: string;
+  nextExecutionDate?: string;
   endDate?: string | null;
   isActive: boolean;
+  invoice?: {
+    id: string;
+    number: string;
+    totalTtc: number;
+    currency?: string;
+    client?: { name: string };
+  };
   templateInvoice?: {
     id: string;
     number: string;
@@ -245,18 +253,21 @@ export function RecurringInvoicesView() {
                         ? it.isActive
                         : !it.isActive,
                   )
-                  .map((item) => (
+                  .map((item) => {
+                    const tpl = item.templateInvoice || item.invoice;
+                    const nextDate = item.nextExecutionDate || item.nextExecution;
+                    return (
                   <tr key={item.id} className="hover:bg-gray-50/50 dark:hover:bg-gray-800/30">
                     <td className="px-3 py-3">
                       <p className="font-semibold text-gray-900 dark:text-white">
-                        {item.templateInvoice?.client?.name || item.client?.name || "Client"}
+                        {tpl?.client?.name || item.client?.name || "Client"}
                       </p>
-                      {item.templateInvoice?.id ? (
+                      {tpl?.id ? (
                         <Link
-                          href={`/factures/${item.templateInvoice.id}`}
+                          href={`/factures/${tpl.id}`}
                           className="inline-flex items-center gap-1 font-mono text-[11px] text-brand-600 hover:underline dark:text-brand-400"
                         >
-                          Modèle : {item.templateInvoice.number}
+                          Modèle : {tpl.number}
                           <ExternalLink className="h-3 w-3" />
                         </Link>
                       ) : (
@@ -269,12 +280,12 @@ export function RecurringInvoicesView() {
                       {FREQ_LABELS[item.frequency] || item.frequency}
                     </td>
                     <td className="px-3 py-3 font-mono">
-                      {item.nextExecutionDate
-                        ? new Date(item.nextExecutionDate).toLocaleDateString("fr-FR")
+                      {nextDate
+                        ? new Date(nextDate).toLocaleDateString("fr-FR")
                         : "—"}
                     </td>
                     <td className="px-3 py-3 text-right font-mono font-semibold">
-                      {formatXof(item.templateInvoice?.totalTtc)}
+                      {formatXof(tpl?.totalTtc)}
                     </td>
                     <td className="px-3 py-3 text-center">
                       <span
@@ -318,7 +329,8 @@ export function RecurringInvoicesView() {
                       </div>
                     </td>
                   </tr>
-                ))}
+                    );
+                  })}
               </tbody>
             </table>
           </div>
