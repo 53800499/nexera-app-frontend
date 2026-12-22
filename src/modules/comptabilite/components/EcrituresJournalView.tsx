@@ -967,10 +967,11 @@ export const EcrituresJournalView: React.FC = () => {
                           type="button"
                           onClick={() => setDetailEcriture(e)}
                           title="Consulter le détail de l'écriture"
-                          aria-label="Détail"
-                          className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-600 hover:bg-gray-50 hover:text-gray-900 disabled:opacity-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700 transition shadow-theme-xs"
+                          aria-label="Détails"
+                          className="inline-flex items-center justify-center gap-1 rounded-lg border border-gray-200 bg-white px-2.5 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 hover:text-gray-900 disabled:opacity-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700 transition shadow-theme-xs"
                         >
                           <EyeIcon className="w-3.5 h-3.5" />
+                          <span>Détails</span>
                         </button>
                         {e.statut === "VALIDEE" &&
                           !e.estContrePassee &&
@@ -982,7 +983,7 @@ export const EcrituresJournalView: React.FC = () => {
                               onClick={() => handleContrepasser(e)}
                               title="Contre-passer (Extourne EF-015)"
                               aria-label="Contre-passer"
-                              className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-amber-200 bg-amber-50/70 px-3 py-1.5 text-xs font-medium text-amber-800 hover:bg-amber-100 disabled:opacity-50 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-300 dark:hover:bg-amber-500/20 transition shadow-theme-xs whitespace-nowrap"
+                              className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-amber-200 bg-amber-50/70 px-2.5 py-1.5 text-xs font-medium text-amber-800 hover:bg-amber-100 disabled:opacity-50 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-300 dark:hover:bg-amber-500/20 transition shadow-theme-xs whitespace-nowrap"
                             >
                               Extourner
                             </button>
@@ -992,56 +993,58 @@ export const EcrituresJournalView: React.FC = () => {
                             <button
                               type="button"
                               onClick={() => openEdit(e)}
-                              title="Modifier l'écriture"
+                              title="Modifier l'écriture en brouillon"
                               aria-label="Modifier"
-                              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-brand-200 bg-brand-50/70 text-brand-600 hover:bg-brand-100 disabled:opacity-50 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-400 dark:hover:bg-brand-500/20 transition shadow-theme-xs"
+                              className="inline-flex items-center justify-center gap-1 rounded-lg border border-brand-200 bg-brand-50/70 px-2.5 py-1.5 text-xs font-medium text-brand-700 hover:bg-brand-100 disabled:opacity-50 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-300 dark:hover:bg-brand-500/20 transition shadow-theme-xs"
                             >
                               <PencilSquareIcon className="w-3.5 h-3.5" />
+                              <span>Modifier</span>
                             </button>
-                            {e.statut === "BROUILLON" && (
-                              <button
-                                type="button"
-                                disabled={processingEcritureId === e.id}
-                                onClick={async () => {
-                                  setProcessingEcritureId(e.id);
-                                  useActionFeedbackStore
-                                    .getState()
-                                    .startLoading("Soumission de l'écriture au circuit de validation...");
-                                  try {
-                                    await comptabiliteApi.soumettreValidation(e.id);
-                                    await chargerEcritures();
-                                    useActionFeedbackStore.getState().stopLoading();
-                                    showResult({
-                                      variant: "success",
-                                      title: "Écriture soumise",
-                                      message: "L'écriture a été soumise au circuit de validation.",
-                                    });
-                                  } catch (err: any) {
-                                    useActionFeedbackStore.getState().stopLoading();
-                                    showResult({
-                                      variant: "error",
-                                      title: "Erreur soumission",
-                                      message: err.message || "Erreur lors de la transmission.",
-                                    });
-                                  } finally {
-                                    setProcessingEcritureId(null);
-                                  }
-                                }}
-                                title="Soumettre au circuit de validation"
-                                aria-label="Soumettre"
-                                className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-emerald-200 bg-emerald-50/70 text-emerald-600 hover:bg-emerald-100 disabled:opacity-50 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-400 dark:hover:bg-emerald-500/20 transition shadow-theme-xs"
-                              >
-                                <PaperAirplaneIcon className="w-3.5 h-3.5" />
-                              </button>
-                            )}
                             <button
                               type="button"
+                              disabled={processingEcritureId === e.id}
+                              onClick={async () => {
+                                setProcessingEcritureId(e.id);
+                                useActionFeedbackStore
+                                  .getState()
+                                  .startLoading("Soumission de l'écriture au circuit de validation...");
+                                try {
+                                  await comptabiliteApi.soumettreValidation(e.id);
+                                  await chargerEcritures();
+                                  useActionFeedbackStore.getState().stopLoading();
+                                  showResult({
+                                    variant: "success",
+                                    title: "Écriture soumise",
+                                    message: "L'écriture a été soumise au circuit de validation.",
+                                  });
+                                } catch (err: any) {
+                                  useActionFeedbackStore.getState().stopLoading();
+                                  showResult({
+                                    variant: "error",
+                                    title: "Erreur soumission",
+                                    message: err.message || "Erreur lors de la transmission.",
+                                  });
+                                } finally {
+                                  setProcessingEcritureId(null);
+                                }
+                              }}
+                              title="Soumettre au circuit de validation"
+                              aria-label="Soumettre"
+                              className="inline-flex items-center justify-center gap-1 rounded-lg border border-emerald-200 bg-emerald-50/70 px-2.5 py-1.5 text-xs font-medium text-emerald-700 hover:bg-emerald-100 disabled:opacity-50 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300 dark:hover:bg-emerald-500/20 transition shadow-theme-xs"
+                            >
+                              <PaperAirplaneIcon className="w-3.5 h-3.5" />
+                              <span>Soumettre</span>
+                            </button>
+                            <button
+                              type="button"
+                              disabled={processingEcritureId === e.id}
                               onClick={() => handleDeleteEcriture(e)}
                               title="Supprimer définitivement l'écriture brouillon"
                               aria-label="Supprimer"
-                              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-rose-200 bg-rose-50/70 text-rose-600 hover:bg-rose-100 disabled:opacity-50 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-400 dark:hover:bg-rose-500/20 transition shadow-theme-xs"
+                              className="inline-flex items-center justify-center gap-1 rounded-lg border border-rose-200 bg-rose-50/70 px-2.5 py-1.5 text-xs font-medium text-rose-700 hover:bg-rose-100 disabled:opacity-50 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300 dark:hover:bg-rose-500/20 transition shadow-theme-xs"
                             >
                               <TrashIcon className="w-3.5 h-3.5" />
+                              <span>Supprimer</span>
                             </button>
                           </>
                         )}
@@ -1852,41 +1855,56 @@ export const EcrituresJournalView: React.FC = () => {
                     Modifier
                   </button>
                 )}
-                {detailEcriture.statut === "BROUILLON" && (
-                  <button
-                    disabled={processingEcritureId === detailEcriture.id}
-                    onClick={async () => {
-                      const targetId = detailEcriture.id;
-                      setProcessingEcritureId(targetId);
-                      useActionFeedbackStore
-                        .getState()
-                        .startLoading("Soumission de l'écriture au circuit de validation...");
-                      try {
-                        await comptabiliteApi.soumettreValidation(targetId);
+                {(detailEcriture.statut === "BROUILLON" || detailEcriture.statut === "REJETEE") && (
+                  <>
+                    <button
+                      disabled={processingEcritureId === detailEcriture.id}
+                      onClick={async () => {
+                        const targetId = detailEcriture.id;
+                        setProcessingEcritureId(targetId);
+                        useActionFeedbackStore
+                          .getState()
+                          .startLoading("Soumission de l'écriture au circuit de validation...");
+                        try {
+                          await comptabiliteApi.soumettreValidation(targetId);
+                          setDetailEcriture(null);
+                          await chargerEcritures();
+                          useActionFeedbackStore.getState().stopLoading();
+                          showResult({
+                            variant: "success",
+                            title: "Écriture soumise",
+                            message: "L'écriture a été soumise au circuit de validation.",
+                          });
+                        } catch (err: any) {
+                          useActionFeedbackStore.getState().stopLoading();
+                          showResult({
+                            variant: "error",
+                            title: "Erreur soumission",
+                            message: err.message || "Erreur lors de la transmission.",
+                          });
+                        } finally {
+                          setProcessingEcritureId(null);
+                        }
+                      }}
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-emerald-500 justify-center transition"
+                    >
+                      <PaperAirplaneIcon className="w-3.5 h-3.5" />
+                      Soumettre
+                    </button>
+                    <button
+                      type="button"
+                      disabled={processingEcritureId === detailEcriture.id}
+                      onClick={() => {
+                        const target = detailEcriture;
                         setDetailEcriture(null);
-                        await chargerEcritures();
-                        useActionFeedbackStore.getState().stopLoading();
-                        showResult({
-                          variant: "success",
-                          title: "Écriture soumise",
-                          message: "L'écriture a été soumise au circuit de validation.",
-                        });
-                      } catch (err: any) {
-                        useActionFeedbackStore.getState().stopLoading();
-                        showResult({
-                          variant: "error",
-                          title: "Erreur soumission",
-                          message: err.message || "Erreur lors de la transmission.",
-                        });
-                      } finally {
-                        setProcessingEcritureId(null);
-                      }
-                    }}
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-emerald-500 justify-center transition"
-                  >
-                    <PaperAirplaneIcon className="w-3.5 h-3.5" />
-                    Soumettre
-                  </button>
+                        void handleDeleteEcriture(target);
+                      }}
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-rose-300 bg-rose-50 px-3 py-1.5 text-xs font-medium text-rose-700 hover:bg-rose-100 dark:border-rose-500/40 dark:bg-rose-500/10 dark:text-rose-300 justify-center transition"
+                    >
+                      <TrashIcon className="w-3.5 h-3.5" />
+                      Supprimer
+                    </button>
+                  </>
                 )}
               </div>
               <button
