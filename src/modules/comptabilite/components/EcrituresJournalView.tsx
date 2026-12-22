@@ -191,11 +191,22 @@ export const EcrituresJournalView: React.FC = () => {
 
   const handleCompteChange = (index: number, compteId: string) => {
     const c = comptes.find((item) => item.id === compteId);
+    const nextLabel = c?.intitule || c?.libelle || "";
     setLignes((prev) => {
       const copy = [...prev];
-      copy[index].compteId = compteId;
-      copy[index].compteNumero = c?.numero || "";
-      copy[index].compteIntitule = c?.intitule || "";
+      const prevLine = copy[index];
+      const prevIntitule = prevLine.compteIntitule || "";
+      const shouldAutofill =
+        !prevLine.libelleLigne?.trim() ||
+        prevLine.libelleLigne.trim() === prevIntitule.trim() ||
+        (libelle.trim() !== "" && prevLine.libelleLigne.trim() === libelle.trim());
+      copy[index] = {
+        ...prevLine,
+        compteId,
+        compteNumero: c?.numero || "",
+        compteIntitule: nextLabel,
+        libelleLigne: shouldAutofill ? nextLabel : prevLine.libelleLigne,
+      };
       return copy;
     });
   };
@@ -377,11 +388,22 @@ export const EcrituresJournalView: React.FC = () => {
 
   const handleCompteChangeEdit = (index: number, compteId: string) => {
     const c = comptes.find((item) => item.id === compteId);
+    const nextLabel = c?.intitule || c?.libelle || "";
     setEditLignes((prev) => {
       const copy = [...prev];
-      copy[index].compteId = compteId;
-      copy[index].compteNumero = c?.numero || "";
-      copy[index].compteIntitule = c?.intitule || "";
+      const prevLine = copy[index];
+      const prevIntitule = prevLine.compteIntitule || "";
+      const shouldAutofill =
+        !prevLine.libelleLigne?.trim() ||
+        prevLine.libelleLigne.trim() === prevIntitule.trim() ||
+        (editLibelle.trim() !== "" && prevLine.libelleLigne.trim() === editLibelle.trim());
+      copy[index] = {
+        ...prevLine,
+        compteId,
+        compteNumero: c?.numero || "",
+        compteIntitule: nextLabel,
+        libelleLigne: shouldAutofill ? nextLabel : prevLine.libelleLigne,
+      };
       return copy;
     });
   };
@@ -2173,11 +2195,15 @@ export const EcrituresJournalView: React.FC = () => {
             setLignes((prev) => {
               const copy = [...prev];
               if (copy[quickCompteTarget.lineIndex]) {
+                const nextLabel = created.intitule || created.libelle || "";
                 copy[quickCompteTarget.lineIndex] = {
                   ...copy[quickCompteTarget.lineIndex],
                   compteId: created.id,
                   compteNumero: created.numero || created.numeroCompte || "",
-                  compteIntitule: created.intitule || created.libelle || "",
+                  compteIntitule: nextLabel,
+                  libelleLigne: copy[quickCompteTarget.lineIndex].libelleLigne?.trim()
+                    ? copy[quickCompteTarget.lineIndex].libelleLigne
+                    : nextLabel,
                 };
               }
               return copy;
@@ -2186,11 +2212,15 @@ export const EcrituresJournalView: React.FC = () => {
             setEditLignes((prev) => {
               const copy = [...prev];
               if (copy[quickCompteTarget.lineIndex]) {
+                const nextLabel = created.intitule || created.libelle || "";
                 copy[quickCompteTarget.lineIndex] = {
                   ...copy[quickCompteTarget.lineIndex],
                   compteId: created.id,
                   compteNumero: created.numero || created.numeroCompte || "",
-                  compteIntitule: created.intitule || created.libelle || "",
+                  compteIntitule: nextLabel,
+                  libelleLigne: copy[quickCompteTarget.lineIndex].libelleLigne?.trim()
+                    ? copy[quickCompteTarget.lineIndex].libelleLigne
+                    : nextLabel,
                 };
               }
               return copy;
