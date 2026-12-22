@@ -412,6 +412,7 @@ export const ExercicesClotureView: React.FC = () => {
         <div className="border-b border-gray-200 bg-gray-50/75 p-3.5 font-bold text-xs uppercase tracking-wider text-gray-700 dark:border-gray-800 dark:bg-gray-800/50 dark:text-gray-300">
           Liste des Exercices Comptables
         </div>
+        <div className="overflow-x-auto">
         <table className="w-full text-left text-xs">
           <thead>
             <tr className="border-b border-gray-100 text-gray-500 dark:border-gray-800">
@@ -517,6 +518,7 @@ export const ExercicesClotureView: React.FC = () => {
             })}
           </tbody>
         </table>
+        </div>
       </div>
 
       {/* Periods 12-month Grid */}

@@ -212,6 +212,7 @@ export const GrandLivreView: React.FC = () => {
               </div>
 
               {/* Transactions Table */}
+              <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
                   <tr className="border-b border-gray-100 text-gray-500 dark:border-gray-800">
@@ -267,6 +268,7 @@ export const GrandLivreView: React.FC = () => {
                   ))}
                 </tbody>
               </table>
+              </div>
             </div>
           ))}
         </div>

@@ -298,10 +298,10 @@ export default function StockMovementDetailsPage({ id }: { id: string }) {
               {canManageStock && movement.status === "draft" ? (
                 <div className="flex items-center gap-2">
                   <Button
-                    variant="outline"
+                    variant="danger"
+                    title="Supprimer définitivement ce brouillon de mouvement"
                     disabled={isBusy}
                     onClick={handleDeleteDraft}
-                    className="border-red-200 text-red-600 hover:bg-red-50 hover:text-red-700 dark:border-red-900/50 dark:text-red-400 dark:hover:bg-red-950/20"
                   >
                     Supprimer le brouillon
                   </Button>
