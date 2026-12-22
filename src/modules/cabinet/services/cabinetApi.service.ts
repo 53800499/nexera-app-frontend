@@ -730,4 +730,15 @@ export const cabinetApi = {
       method: "POST",
       body: JSON.stringify(payload),
     }),
+
+  // ----------------------------------------------------
+  // DOSSIERS KYC / LBC-FT (CONFORMITÉ OECCA)
+  // ----------------------------------------------------
+  listKycDossiers: () => authorizedFetch<any[]>("/cabinet/deontologie/kyc"),
+
+  upsertKycDossier: (payload: any) =>
+    authorizedFetch<any>("/cabinet/deontologie/kyc", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
 };
