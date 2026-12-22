@@ -1,7 +1,8 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import Link from "next/link";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   ArrowDownLeft,
   ArrowUpRight,
@@ -17,6 +18,8 @@ import { Modal } from "@/components/ui/modal";
 import { Select2 } from "@/components/ui/Select2";
 import { ErrorState, LoadingBlock, useActionFeedback } from "@/shared/components/feedback";
 import { authorizedFetch } from "@/shared/http/authorizedFetch";
+import { useAuthStore } from "@/modules/auth/store/authStore";
+import { TENANT_QUERY_KEYS } from "@/shared/query/tenantQueryKeys";
 
 interface CashMovement {
   id: string;
@@ -65,9 +68,20 @@ const formatXof = (val?: number | null) =>
 
 export function JournalCaisseMobileMoneyTab() {
   const { showResult } = useActionFeedback();
-  const [sessions, setSessions] = useState<CashSession[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const tenantId = useAuthStore((s) => s.user?.tenantId) || "anonymous";
+  const queryClient = useQueryClient();
+
+  const sessionsQuery = useQuery<CashSession[]>({
+    queryKey: TENANT_QUERY_KEYS.tresorerieCaisses(tenantId),
+    queryFn: () => authorizedFetch<CashSession[]>("/dashboard/tresorerie/caisses"),
+    enabled: tenantId !== "anonymous",
+  });
+
+  const sessions = sessionsQuery.data ?? [];
+  const loading = sessionsQuery.isLoading;
+  const error = sessionsQuery.error
+    ? (sessionsQuery.error as any)?.message || "Impossible de charger les sessions de caisse."
+    : null;
 
   // Open session modal
   const [showOpenModal, setShowOpenModal] = useState(false);
@@ -91,21 +105,10 @@ export function JournalCaisseMobileMoneyTab() {
   const [closeNotes, setCloseNotes] = useState("");
 
   const load = async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const list = await authorizedFetch<CashSession[]>("/dashboard/tresorerie/caisses");
-      setSessions(list);
-    } catch (err: any) {
-      setError(err?.message || "Impossible de charger les sessions de caisse.");
-    } finally {
-      setLoading(false);
-    }
+    await queryClient.invalidateQueries({
+      queryKey: TENANT_QUERY_KEYS.tresorerieAll(tenantId),
+    });
   };
-
-  useEffect(() => {
-    void load();
-  }, []);
 
   const handleOpenSession = async (e: React.FormEvent) => {
     e.preventDefault();

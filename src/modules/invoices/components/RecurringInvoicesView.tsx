@@ -1,7 +1,8 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import Link from "next/link";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   CalendarClock,
   CircleHelp,
@@ -18,6 +19,8 @@ import Button from "@/components/ui/button/Button";
 import { Select2 } from "@/components/ui/Select2";
 import { ErrorState, LoadingBlock, useActionFeedback } from "@/shared/components/feedback";
 import { authorizedFetch } from "@/shared/http/authorizedFetch";
+import { useAuthStore } from "@/modules/auth/store/authStore";
+import { TENANT_QUERY_KEYS } from "@/shared/query/tenantQueryKeys";
 import { useHelpDrawer } from "@/modules/help-center";
 
 interface RecurringItem {
@@ -66,30 +69,33 @@ const formatXof = (val?: number | null) =>
 export function RecurringInvoicesView() {
   const { openHelp } = useHelpDrawer();
   const { confirm, showResult } = useActionFeedback();
-  const [items, setItems] = useState<RecurringItem[]>([]);
+  const tenantId = useAuthStore((s) => s.user?.tenantId) || "anonymous";
+  const queryClient = useQueryClient();
   const [statusFilter, setStatusFilter] = useState<"ALL" | "ACTIVE" | "PAUSED">("ALL");
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [runningBatch, setRunningBatch] = useState(false);
 
-  const load = async () => {
-    setLoading(true);
-    setError(null);
-    try {
+  const recurringQuery = useQuery<RecurringItem[]>({
+    queryKey: TENANT_QUERY_KEYS.recurringInvoices(tenantId, 50),
+    queryFn: async () => {
       const res = await authorizedFetch<any>("/invoices/recurring?limit=50");
-      const list = Array.isArray(res) ? res : res?.data || res?.items || [];
-      setItems(list);
-    } catch (err: any) {
-      setError(err?.message || "Impossible de charger les abonnements et factures récurrentes.");
-    } finally {
-      setLoading(false);
-    }
-  };
+      return Array.isArray(res) ? res : res?.data || res?.items || [];
+    },
+    enabled: tenantId !== "anonymous",
+  });
 
-  useEffect(() => {
-    void load();
-  }, []);
+  const items = recurringQuery.data ?? [];
+  const loading = recurringQuery.isLoading;
+  const error = recurringQuery.error
+    ? (recurringQuery.error as any)?.message ||
+      "Impossible de charger les abonnements et factures récurrentes."
+    : null;
+
+  const load = async () => {
+    await queryClient.invalidateQueries({
+      queryKey: TENANT_QUERY_KEYS.recurringInvoicesAll(tenantId),
+    });
+  };
 
   const handleRunDueJob = async () => {
     setRunningBatch(true);

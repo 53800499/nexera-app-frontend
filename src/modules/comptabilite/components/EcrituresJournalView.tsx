@@ -1,7 +1,10 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { LoadingBlock, useActionFeedback, useActionFeedbackStore } from "@/shared/components/feedback";
+import { useAuthStore } from "@/modules/auth/store/authStore";
+import { TENANT_QUERY_KEYS } from "@/shared/query/tenantQueryKeys";
 import { comptabiliteApi } from "../services/comptabiliteApi.service";
 import type {
   ComptaCompte,
@@ -43,13 +46,22 @@ interface NouvelleLigne {
 
 export const EcrituresJournalView: React.FC = () => {
   const { confirm, showResult } = useActionFeedback();
+  const tenantId = useAuthStore((s) => s.user?.tenantId) || "anonymous";
   const [ecritures, setEcritures] = useState<ComptaEcriture[]>([]);
   const [journaux, setJournaux] = useState<ComptaJournal[]>([]);
   const [exercices, setExercices] = useState<ComptaExercice[]>([]);
   const [comptes, setComptes] = useState<ComptaCompte[]>([]);
-  const [sectionsAnalytiques, setSectionsAnalytiques] = useState<
-    Array<{ id: string; code: string; libelle: string; actif?: boolean }>
-  >([]);
+  const sectionsQuery = useQuery<Array<{ id: string; code: string; libelle: string; actif?: boolean }>>({
+    queryKey: TENANT_QUERY_KEYS.analytiqueSections(tenantId),
+    queryFn: async () => {
+      const list = await authorizedFetch<Array<{ id: string; code: string; libelle: string; actif?: boolean }>>(
+        "/compta/analytique/sections",
+      );
+      return Array.isArray(list) ? list.filter((s) => s.actif !== false) : [];
+    },
+    enabled: tenantId !== "anonymous",
+  });
+  const sectionsAnalytiques = sectionsQuery.data ?? [];
   const [modelesSaisie, setModelesSaisie] = useState<ComptaModeleSaisie[]>([]);
   const [showJournauxModal, setShowJournauxModal] = useState(false);
   const [quickCompteTarget, setQuickCompteTarget] = useState<
@@ -112,11 +124,6 @@ export const EcrituresJournalView: React.FC = () => {
 
   useEffect(() => {
     initialiser();
-    authorizedFetch<Array<{ id: string; code: string; libelle: string; actif?: boolean }>>(
-      "/compta/analytique/sections",
-    )
-      .then((list) => setSectionsAnalytiques(Array.isArray(list) ? list.filter((s) => s.actif !== false) : []))
-      .catch(() => {});
   }, []);
 
   useEffect(() => {

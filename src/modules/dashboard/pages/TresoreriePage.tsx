@@ -1,7 +1,8 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import Link from "next/link";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   ArrowDownLeft,
   ArrowUpRight,
@@ -18,6 +19,8 @@ import ComponentCard from "@/components/common/ComponentCard";
 import Button from "@/components/ui/button/Button";
 import { ErrorState, LoadingBlock } from "@/shared/components/feedback";
 import { authorizedFetch } from "@/shared/http/authorizedFetch";
+import { useAuthStore } from "@/modules/auth/store/authStore";
+import { TENANT_QUERY_KEYS } from "@/shared/query/tenantQueryKeys";
 import { useHelpDrawer } from "@/modules/help-center";
 import {
   ImportReleveBancaireTab,
@@ -78,29 +81,28 @@ const formatDate = (iso?: string | null) => {
 
 export default function TresoreriePage() {
   const { openHelp } = useHelpDrawer();
+  const tenantId = useAuthStore((s) => s.user?.tenantId) || "anonymous";
+  const queryClient = useQueryClient();
   const [activeTab, setActiveTab] = useState<"previsionnel" | "caisses" | "import">("previsionnel");
-  const [data, setData] = useState<TresorerieForecast | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+
+  const forecastQuery = useQuery<TresorerieForecast>({
+    queryKey: TENANT_QUERY_KEYS.tresorerieForecast(tenantId),
+    queryFn: () => authorizedFetch<TresorerieForecast>("/dashboard/tresorerie"),
+    enabled: tenantId !== "anonymous",
+  });
+
+  const data = forecastQuery.data ?? null;
+  const isLoading = forecastQuery.isLoading;
+  const error = forecastQuery.error
+    ? (forecastQuery.error as any)?.message ||
+      "Impossible de charger le tableau de trésorerie et le prévisionnel."
+    : null;
 
   const load = async () => {
-    setIsLoading(true);
-    setError(null);
-    try {
-      const res = await authorizedFetch<TresorerieForecast>("/dashboard/tresorerie");
-      setData(res);
-    } catch (err: any) {
-      setError(
-        err?.message || "Impossible de charger le tableau de trésorerie et le prévisionnel.",
-      );
-    } finally {
-      setIsLoading(false);
-    }
+    await queryClient.invalidateQueries({
+      queryKey: TENANT_QUERY_KEYS.tresorerieAll(tenantId),
+    });
   };
-
-  useEffect(() => {
-    void load();
-  }, []);
 
   const handleExportCsv = () => {
     if (!data) return;

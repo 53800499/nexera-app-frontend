@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   BarChart3,
   CircleHelp,
@@ -18,6 +19,8 @@ import { Modal } from "@/components/ui/modal";
 import { Select2 } from "@/components/ui/Select2";
 import { ErrorState, LoadingBlock, useActionFeedback } from "@/shared/components/feedback";
 import { authorizedFetch } from "@/shared/http/authorizedFetch";
+import { useAuthStore } from "@/modules/auth/store/authStore";
+import { TENANT_QUERY_KEYS } from "@/shared/query/tenantQueryKeys";
 import { useHelpDrawer } from "@/modules/help-center";
 
 interface AnalytiqueSectionRow {
@@ -74,13 +77,28 @@ const formatXof = (val?: number | null) =>
 export function AnalytiqueBudgetsView() {
   const { openHelp } = useHelpDrawer();
   const { showResult } = useActionFeedback();
+  const tenantId = useAuthStore((s) => s.user?.tenantId) || "anonymous";
+  const queryClient = useQueryClient();
 
   const currentYear = new Date().getFullYear();
   const [annee, setAnnee] = useState<number>(currentYear);
   const [axeFilter, setAxeFilter] = useState<string>("ALL");
-  const [data, setData] = useState<AnalytiqueDashboard | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+
+  const analytiqueQuery = useQuery<AnalytiqueDashboard>({
+    queryKey: TENANT_QUERY_KEYS.analytiqueBudgets(tenantId, annee),
+    queryFn: () =>
+      authorizedFetch<AnalytiqueDashboard>(
+        `/compta/analytique/tableau-bord?annee=${annee}`,
+      ),
+    enabled: tenantId !== "anonymous",
+  });
+
+  const data = analytiqueQuery.data ?? null;
+  const loading = analytiqueQuery.isLoading;
+  const error = analytiqueQuery.error
+    ? (analytiqueQuery.error as any)?.message ||
+      "Impossible de charger le tableau de bord analytique & budgets."
+    : null;
 
   // Modal Section
   const [showSectionModal, setShowSectionModal] = useState(false);
@@ -97,23 +115,10 @@ export function AnalytiqueBudgetsView() {
   const [savingBudget, setSavingBudget] = useState(false);
 
   const load = async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const res = await authorizedFetch<AnalytiqueDashboard>(
-        `/compta/analytique/tableau-bord?annee=${annee}`,
-      );
-      setData(res);
-    } catch (err: any) {
-      setError(err?.message || "Impossible de charger le tableau de bord analytique & budgets.");
-    } finally {
-      setLoading(false);
-    }
+    await queryClient.invalidateQueries({
+      queryKey: TENANT_QUERY_KEYS.analytiqueAll(tenantId),
+    });
   };
-
-  useEffect(() => {
-    void load();
-  }, [annee]);
 
   const handleCreateSection = async (e: React.FormEvent) => {
     e.preventDefault();

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   BellRing,
   Building2,
@@ -24,6 +25,8 @@ import { authorizedFetch } from "@/shared/http/authorizedFetch";
 import { useLinkedCompanies } from "../hooks/useLinkedCompanies";
 import { enterOwnCabinetInternalWorkspace } from "../utils/cabinetWorkspaceSwitch";
 import { exportStructuredPdf } from "@/shared/utils/exportGenericPdf";
+import { useAuthStore } from "@/modules/auth/store/authStore";
+import { TENANT_QUERY_KEYS } from "@/shared/query/tenantQueryKeys";
 
 const INPUT_CLASS =
   "w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90";
@@ -57,6 +60,8 @@ type TabKey =
 
 export function CabinetSuiteView() {
   const { showResult } = useActionFeedback();
+  const cabinetTenantId = useAuthStore((s) => s.user?.tenantId) || "anonymous";
+  const queryClient = useQueryClient();
   const { companiesQuery } = useLinkedCompanies();
   const companies = companiesQuery.data ?? [];
 
@@ -64,8 +69,6 @@ export function CabinetSuiteView() {
   const [switchingOwn, setSwitchingOwn] = useState(false);
 
   // --- Onglet 1 : Rentabilité, Balance âgée & Config e-MECeF ---
-  const [rentabilite, setRentabilite] = useState<any>(null);
-  const [balanceAgee, setBalanceAgee] = useState<any>(null);
   const [emecefCfg, setEmecefCfg] = useState<any>({
     nim: "",
     ifuCabinet: "",
@@ -74,10 +77,8 @@ export function CabinetSuiteView() {
     tauxHoraireDefaut: 25000,
     coutHoraireDefaut: 10000,
   });
-  const [loadingTab1, setLoadingTab1] = useState(true);
 
   // --- Onglet 2 : Groupes & Consolidation ---
-  const [groupes, setGroupes] = useState<any[]>([]);
   const [newGrpCode, setNewGrpCode] = useState("");
   const [newGrpNom, setNewGrpNom] = useState("");
   const [newGrpHolding, setNewGrpHolding] = useState("");
@@ -89,14 +90,12 @@ export function CabinetSuiteView() {
 
   // --- Onglet 3 : Dossier Permanent ---
   const [permCompanyId, setPermCompanyId] = useState("");
-  const [permDocs, setPermDocs] = useState<any[]>([]);
   const [permRubrique, setPermRubrique] = useState("STATUTS");
   const [permTitre, setPermTitre] = useState("");
   const [permRef, setPermRef] = useState("");
   const [permDate, setPermDate] = useState("");
 
   // --- Onglet 4 : Secrétariat Juridique (AGO) ---
-  const [assemblees, setAssemblees] = useState<any[]>([]);
   const [agoCompanyId, setAgoCompanyId] = useState("");
   const [agoAnnee, setAgoAnnee] = useState(new Date().getFullYear() - 1);
   const [agoResultat, setAgoResultat] = useState(0);
@@ -118,58 +117,79 @@ export function CabinetSuiteView() {
   >([]);
   const [repriseSubmitting, setRepriseSubmitting] = useState(false);
 
-  const loadTab1 = async () => {
-    setLoadingTab1(true);
-    try {
+  const hasCabinet = cabinetTenantId !== "anonymous";
+
+  const tab1Query = useQuery<{ rent: any; bal: any; cfg: any }>({
+    queryKey: TENANT_QUERY_KEYS.cabinetSuiteTab1(cabinetTenantId),
+    queryFn: async () => {
       const [rent, bal, cfg] = await Promise.all([
         authorizedFetch("/cabinet/suite/rentabilite"),
         authorizedFetch("/cabinet/suite/honoraires/balance-agee"),
         authorizedFetch("/cabinet/suite/emecef-config"),
       ]);
-      setRentabilite(rent);
-      setBalanceAgee(bal);
-      if (cfg) setEmecefCfg(cfg);
-    } catch {
-      // silent
-    } finally {
-      setLoadingTab1(false);
-    }
-  };
-
-  const loadGroupes = async () => {
-    try {
-      const list = await authorizedFetch<any[]>("/cabinet/suite/groupes");
-      setGroupes(Array.isArray(list) ? list : []);
-    } catch {
-      // silent
-    }
-  };
-
-  const loadPermanent = async (cid?: string) => {
-    try {
-      const q = cid ? `?companyTenantId=${encodeURIComponent(cid)}` : "";
-      const list = await authorizedFetch<any[]>(`/cabinet/suite/dossier-permanent${q}`);
-      setPermDocs(Array.isArray(list) ? list : []);
-    } catch {
-      // silent
-    }
-  };
-
-  const loadAssemblees = async () => {
-    try {
-      const list = await authorizedFetch<any[]>("/cabinet/suite/juridique");
-      setAssemblees(Array.isArray(list) ? list : []);
-    } catch {
-      // silent
-    }
-  };
+      return { rent, bal, cfg };
+    },
+    enabled: hasCabinet && activeTab === "rentabilite",
+  });
+  const rentabilite = tab1Query.data?.rent ?? null;
+  const balanceAgee = tab1Query.data?.bal ?? null;
+  const loadingTab1 = tab1Query.isLoading;
 
   useEffect(() => {
-    void loadTab1();
-    void loadGroupes();
-    void loadPermanent();
-    void loadAssemblees();
-  }, []);
+    if (tab1Query.data?.cfg) setEmecefCfg(tab1Query.data.cfg);
+  }, [tab1Query.data?.cfg]);
+
+  const groupesQuery = useQuery<any[]>({
+    queryKey: TENANT_QUERY_KEYS.cabinetSuiteGroupes(cabinetTenantId),
+    queryFn: async () => {
+      const list = await authorizedFetch<any[]>("/cabinet/suite/groupes");
+      return Array.isArray(list) ? list : [];
+    },
+    enabled: hasCabinet && activeTab === "groupes",
+  });
+  const groupes = groupesQuery.data ?? [];
+
+  const permanentQuery = useQuery<any[]>({
+    queryKey: TENANT_QUERY_KEYS.cabinetSuitePermanent(cabinetTenantId, permCompanyId || "ALL"),
+    queryFn: async () => {
+      const q = permCompanyId ? `?companyTenantId=${encodeURIComponent(permCompanyId)}` : "";
+      const list = await authorizedFetch<any[]>(`/cabinet/suite/dossier-permanent${q}`);
+      return Array.isArray(list) ? list : [];
+    },
+    enabled: hasCabinet && activeTab === "permanent",
+  });
+  const permDocs = permanentQuery.data ?? [];
+
+  const assembleesQuery = useQuery<any[]>({
+    queryKey: TENANT_QUERY_KEYS.cabinetSuiteJuridique(cabinetTenantId),
+    queryFn: async () => {
+      const list = await authorizedFetch<any[]>("/cabinet/suite/juridique");
+      return Array.isArray(list) ? list : [];
+    },
+    enabled: hasCabinet && activeTab === "juridique",
+  });
+  const assemblees = assembleesQuery.data ?? [];
+
+  const loadTab1 = async () => {
+    await queryClient.invalidateQueries({
+      queryKey: TENANT_QUERY_KEYS.cabinetSuiteTab1(cabinetTenantId),
+    });
+  };
+  const loadGroupes = async () => {
+    await queryClient.invalidateQueries({
+      queryKey: TENANT_QUERY_KEYS.cabinetSuiteGroupes(cabinetTenantId),
+    });
+  };
+  const loadPermanent = async (cid?: string) => {
+    await queryClient.invalidateQueries({
+      queryKey: TENANT_QUERY_KEYS.cabinetSuitePermanent(cabinetTenantId, cid || permCompanyId || "ALL"),
+    });
+  };
+  const loadAssemblees = async () => {
+    await queryClient.invalidateQueries({
+      queryKey: TENANT_QUERY_KEYS.cabinetSuiteJuridique(cabinetTenantId),
+    });
+  };
 
   const handleEnterOwnWorkspace = async () => {
     setSwitchingOwn(true);

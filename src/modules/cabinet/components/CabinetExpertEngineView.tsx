@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   AlertTriangle,
   BarChart3,
@@ -21,6 +22,8 @@ import { Select2 } from "@/components/ui/Select2";
 import { LoadingBlock, useActionFeedback } from "@/shared/components/feedback";
 import { authorizedFetch } from "@/shared/http/authorizedFetch";
 import { exportStructuredPdf } from "@/shared/utils/exportGenericPdf";
+import { useAuthStore } from "@/modules/auth/store/authStore";
+import { TENANT_QUERY_KEYS } from "@/shared/query/tenantQueryKeys";
 
 const INPUT_CLASS =
   "w-full h-10 rounded-lg border border-gray-300 bg-white px-3 py-2 text-xs sm:text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90";
@@ -58,15 +61,13 @@ const getCompanyName = (c: CompanyOption) =>
 
 export function CabinetExpertEngineView({ companies }: { companies: CompanyOption[] }) {
   const { showResult } = useActionFeedback();
+  const cabinetTenantId = useAuthStore((s) => s.user?.tenantId) || "anonymous";
+  const queryClient = useQueryClient();
   const [companyId, setCompanyId] = useState<string>("");
   const [annee, setAnnee] = useState<number>(new Date().getFullYear());
   const [subTab, setSubTab] = useState<SubTab>("audit");
 
-  // 1. Audit controls
-  const [auditData, setAuditData] = useState<any>(null);
-  const [loadingAudit, setLoadingAudit] = useState(false);
-
-  // 2. Passage fiscal IS
+  // 2. Passage fiscal IS (form state)
   const [pfData, setPfData] = useState<any>(null);
   const [reintegrations, setReintegrations] = useState<Array<{ code: string; libelle: string; montant: number }>>([]);
   const [deductions, setDeductions] = useState<Array<{ code: string; libelle: string; montant: number }>>([]);
@@ -80,8 +81,7 @@ export function CabinetExpertEngineView({ companies }: { companies: CompanyOptio
   const [newDedAmt, setNewDedAmt] = useState(0);
   const [savingPf, setSavingPf] = useState(false);
 
-  // 3. Workpapers & Circularisations
-  const [workpapers, setWorkpapers] = useState<any[]>([]);
+  // 3. Workpapers & Circularisations (form state)
   const [wpType, setWpType] = useState<"WORKPAPER" | "CIRCULARISATION">("WORKPAPER");
   const [wpCycle, setWpCycle] = useState("TRESORERIE");
   const [wpCompte, setWpCompte] = useState("");
@@ -91,16 +91,14 @@ export function CabinetExpertEngineView({ companies }: { companies: CompanyOptio
   const [wpConfirme, setWpConfirme] = useState("");
   const [wpComment, setWpComment] = useState("");
 
-  // 4. Attestations scellées SHA-256
-  const [attestations, setAttestations] = useState<any[]>([]);
+  // 4. Attestations scellées SHA-256 (form state)
   const [attMission, setAttMission] = useState("PRESENTATION");
   const [attSignataire, setAttSignataire] = useState("");
   const [attOrdre, setAttOrdre] = useState("");
   const [attReserve, setAttReserve] = useState("");
   const [previewAtt, setPreviewAtt] = useState<any>(null);
 
-  // 5. Pré-compta OCR, Cut-Off, Règles bancaires, Lettrage
-  const [pieces, setPieces] = useState<any[]>([]);
+  // 5. Pré-compta OCR, Cut-Off, Règles bancaires, Lettrage (form state)
   const [ocrText, setOcrText] = useState("");
   const [ocrFournisseur, setOcrFournisseur] = useState("");
   const [ocrNumFac, setOcrNumFac] = useState("");
@@ -114,16 +112,11 @@ export function CabinetExpertEngineView({ companies }: { companies: CompanyOptio
   const [cutLibelle, setCutLibelle] = useState("");
   const [cutExtourne, setCutExtourne] = useState(true);
 
-  const [regles, setRegles] = useState<any[]>([]);
   const [regMotCle, setRegMotCle] = useState("");
   const [regSens, setRegSens] = useState("DEBIT");
   const [regCompte, setRegCompte] = useState("6052");
   const [regTva, setRegTva] = useState(18);
   const [runningLettrage, setRunningLettrage] = useState(false);
-
-  // 6. Plaquette de gestion
-  const [plaquette, setPlaquette] = useState<any>(null);
-  const [loadingPlaquette, setLoadingPlaquette] = useState(false);
 
   useEffect(() => {
     if (!companyId && companies.length > 0) {
@@ -131,86 +124,94 @@ export function CabinetExpertEngineView({ companies }: { companies: CompanyOptio
     }
   }, [companies, companyId]);
 
-  const loadAudit = async (cid: string, yr: number) => {
-    setLoadingAudit(true);
-    try {
-      const res = await authorizedFetch(`/cabinet/expert/${cid}/audit-controls?annee=${yr}`);
-      setAuditData(res);
-    } catch {
-      setAuditData(null);
-    } finally {
-      setLoadingAudit(false);
-    }
-  };
+  const canQuery = cabinetTenantId !== "anonymous" && Boolean(companyId);
 
-  const loadPassageFiscal = async (cid: string, yr: number) => {
-    try {
-      const res: any = await authorizedFetch(`/cabinet/expert/${cid}/passage-fiscal?annee=${yr}`);
-      setPfData(res);
-      setReintegrations(Array.isArray(res?.reintegrationsJson) ? res.reintegrationsJson : []);
-      setDeductions(Array.isArray(res?.deductionsJson) ? res.deductionsJson : []);
-      setDeficits(Array.isArray(res?.deficitsAnterieursJson) ? res.deficitsAnterieursJson : []);
-      setTauxIs(Number(res?.tauxIs ?? 30));
-      setAcomptesIs(Number(res?.acomptesVerses ?? 0));
-      setImfIs(Number(res?.impotMinimumForfaitaire ?? 250000));
-    } catch {
-      setPfData(null);
-    }
-  };
+  const auditQuery = useQuery<any>({
+    queryKey: TENANT_QUERY_KEYS.cabinetExpertAudit(cabinetTenantId, companyId, annee),
+    queryFn: () => authorizedFetch(`/cabinet/expert/${companyId}/audit-controls?annee=${annee}`),
+    enabled: canQuery && subTab === "audit",
+  });
+  const auditData = auditQuery.data ?? null;
+  const loadingAudit = auditQuery.isLoading;
 
-  const loadWorkpapers = async (cid: string, yr: number) => {
-    try {
-      const res: any = await authorizedFetch(`/cabinet/expert/${cid}/workpapers?annee=${yr}`);
-      setWorkpapers(Array.isArray(res) ? res : []);
-    } catch {
-      setWorkpapers([]);
-    }
-  };
-
-  const loadAttestations = async (cid: string) => {
-    try {
-      const res: any = await authorizedFetch(`/cabinet/expert/${cid}/attestations`);
-      setAttestations(Array.isArray(res) ? res : []);
-    } catch {
-      setAttestations([]);
-    }
-  };
-
-  const loadAutomatisation = async (cid: string) => {
-    try {
-      const [p, r] = await Promise.all([
-        authorizedFetch(`/cabinet/expert/${cid}/precompta`),
-        authorizedFetch(`/cabinet/expert/${cid}/regles-bancaires`),
-      ]);
-      setPieces(Array.isArray(p) ? p : []);
-      setRegles(Array.isArray(r) ? r : []);
-    } catch {
-      setPieces([]);
-      setRegles([]);
-    }
-  };
-
-  const loadPlaquette = async (cid: string, yr: number) => {
-    setLoadingPlaquette(true);
-    try {
-      const res = await authorizedFetch(`/cabinet/expert/${cid}/plaquette?annee=${yr}`);
-      setPlaquette(res);
-    } catch {
-      setPlaquette(null);
-    } finally {
-      setLoadingPlaquette(false);
-    }
-  };
+  const fiscalQuery = useQuery<any>({
+    queryKey: TENANT_QUERY_KEYS.cabinetExpertFiscal(cabinetTenantId, companyId, annee),
+    queryFn: () => authorizedFetch(`/cabinet/expert/${companyId}/passage-fiscal?annee=${annee}`),
+    enabled: canQuery && subTab === "fiscal",
+  });
 
   useEffect(() => {
-    if (!companyId) return;
-    if (subTab === "audit") void loadAudit(companyId, annee);
-    else if (subTab === "fiscal") void loadPassageFiscal(companyId, annee);
-    else if (subTab === "workpapers") void loadWorkpapers(companyId, annee);
-    else if (subTab === "attestations") void loadAttestations(companyId);
-    else if (subTab === "automatisation") void loadAutomatisation(companyId);
-    else if (subTab === "plaquette") void loadPlaquette(companyId, annee);
-  }, [companyId, annee, subTab]);
+    const res = fiscalQuery.data;
+    if (!res) return;
+    setPfData(res);
+    setReintegrations(Array.isArray(res?.reintegrationsJson) ? res.reintegrationsJson : []);
+    setDeductions(Array.isArray(res?.deductionsJson) ? res.deductionsJson : []);
+    setDeficits(Array.isArray(res?.deficitsAnterieursJson) ? res.deficitsAnterieursJson : []);
+    setTauxIs(Number(res?.tauxIs ?? 30));
+    setAcomptesIs(Number(res?.acomptesVerses ?? 0));
+    setImfIs(Number(res?.impotMinimumForfaitaire ?? 250000));
+  }, [fiscalQuery.data]);
+
+  const workpapersQuery = useQuery<any[]>({
+    queryKey: TENANT_QUERY_KEYS.cabinetExpertWorkpapers(cabinetTenantId, companyId, annee),
+    queryFn: async () => {
+      const res: any = await authorizedFetch(`/cabinet/expert/${companyId}/workpapers?annee=${annee}`);
+      return Array.isArray(res) ? res : [];
+    },
+    enabled: canQuery && subTab === "workpapers",
+  });
+  const workpapers = workpapersQuery.data ?? [];
+
+  const attestationsQuery = useQuery<any[]>({
+    queryKey: TENANT_QUERY_KEYS.cabinetExpertAttestations(cabinetTenantId, companyId),
+    queryFn: async () => {
+      const res: any = await authorizedFetch(`/cabinet/expert/${companyId}/attestations`);
+      return Array.isArray(res) ? res : [];
+    },
+    enabled: canQuery && subTab === "attestations",
+  });
+  const attestations = attestationsQuery.data ?? [];
+
+  const autoQuery = useQuery<{ pieces: any[]; regles: any[] }>({
+    queryKey: TENANT_QUERY_KEYS.cabinetExpertAutomatisation(cabinetTenantId, companyId),
+    queryFn: async () => {
+      const [p, r] = await Promise.all([
+        authorizedFetch(`/cabinet/expert/${companyId}/precompta`),
+        authorizedFetch(`/cabinet/expert/${companyId}/regles-bancaires`),
+      ]);
+      return {
+        pieces: Array.isArray(p) ? p : [],
+        regles: Array.isArray(r) ? r : [],
+      };
+    },
+    enabled: canQuery && subTab === "automatisation",
+  });
+  const pieces = autoQuery.data?.pieces ?? [];
+  const regles = autoQuery.data?.regles ?? [];
+
+  const plaquetteQuery = useQuery<any>({
+    queryKey: TENANT_QUERY_KEYS.cabinetExpertPlaquette(cabinetTenantId, companyId, annee),
+    queryFn: () => authorizedFetch(`/cabinet/expert/${companyId}/plaquette?annee=${annee}`),
+    enabled: canQuery && subTab === "plaquette",
+  });
+  const plaquette = plaquetteQuery.data ?? null;
+  const loadingPlaquette = plaquetteQuery.isLoading;
+
+  const loadWorkpapers = async (cid: string, yr: number) => {
+    await queryClient.invalidateQueries({
+      queryKey: TENANT_QUERY_KEYS.cabinetExpertWorkpapers(cabinetTenantId, cid, yr),
+    });
+  };
+  const loadAttestations = async (cid: string) => {
+    await queryClient.invalidateQueries({
+      queryKey: TENANT_QUERY_KEYS.cabinetExpertAttestations(cabinetTenantId, cid),
+    });
+  };
+  const loadAutomatisation = async (cid: string) => {
+    await queryClient.invalidateQueries({
+      queryKey: TENANT_QUERY_KEYS.cabinetExpertAutomatisation(cabinetTenantId, cid),
+    });
+  };
 
   // --- Handlers ---
   const handleSavePassageFiscal = async (statut: "BROUILLON" | "VALIDE") => {
