@@ -1,7 +1,9 @@
 "use client";
 
+import { ChevronDown, ChevronUp, ShieldCheck } from "lucide-react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMemo, useState } from "react";
+import { groupPermissionEntries } from "../utils/permissionLabels";
 import {
   Controller,
   useForm,
@@ -88,6 +90,7 @@ export function UserForm(props: Props) {
     props;
   const { showResult } = useActionFeedback();
   const [formError, setFormError] = useState<string | null>(null);
+  const [expandedRoleIds, setExpandedRoleIds] = useState<Record<string, boolean>>({});
   const defaultValues =
     mode === "create"
       ? (props as CreateProps).defaultValues
@@ -223,6 +226,7 @@ export function UserForm(props: Props) {
             <Input
               {...register("email")}
               type="email"
+              placeholder="Ex : jean.dupont@entreprise.bj"
               error={Boolean(errors.email)}
               hint={errors.email?.message}
             />
@@ -249,6 +253,7 @@ export function UserForm(props: Props) {
             <Label>Prénom</Label>
             <Input
               {...register("firstName")}
+              placeholder="Ex : Jean"
               error={Boolean(errors.firstName)}
               hint={errors.firstName?.message}
             />
@@ -257,6 +262,7 @@ export function UserForm(props: Props) {
             <Label>Nom</Label>
             <Input
               {...register("lastName")}
+              placeholder="Ex : Dupont"
               error={Boolean(errors.lastName)}
               hint={errors.lastName?.message}
             />
@@ -265,57 +271,167 @@ export function UserForm(props: Props) {
       </section>
 
       <section className="space-y-4" data-form-field="roleIds">
-        <h2 className="text-sm font-semibold text-gray-800 dark:text-white/90">
-          Rôles
-        </h2>
+        <div>
+          <h2 className="text-sm font-semibold text-gray-800 dark:text-white/90">
+            Rôles &amp; Permissions attribuées
+          </h2>
+          <p className="mt-0.5 text-xs text-gray-500">
+            Cochez un ou plusieurs rôles et dépliez leur détail pour vérifier les droits exacts accordés à cet utilisateur.
+          </p>
+        </div>
         <Controller
           name="roleIds"
           control={control}
-          render={({ field }) => (
-            <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
-              {roles.length === 0 ? (
-                <p className="text-sm text-gray-500">
-                  Aucun rôle disponible. Créez d&apos;abord un rôle dans
-                  Paramètres → Rôles.
-                </p>
-              ) : (
-                roles.map((role) => {
-                  const checked = (field.value ?? []).includes(role.id);
-                  return (
-                    <label
-                      key={role.id}
-                      className={`flex cursor-pointer items-center gap-3 rounded-xl border px-3 py-2.5 text-sm transition-colors ${
-                        checked
-                          ? "border-brand-300 bg-brand-50 dark:border-brand-500/40 dark:bg-brand-500/10"
-                          : "border-gray-200 dark:border-gray-700"
-                      }`}
-                    >
-                      <input
-                        type="checkbox"
-                        checked={checked}
-                        onChange={(event) => {
-                          const current = field.value ?? [];
-                          field.onChange(
-                            event.target.checked
-                              ? [...current, role.id]
-                              : current.filter((id) => id !== role.id),
-                          );
-                        }}
-                      />
+          render={({ field }) => {
+            const selectedIds = field.value ?? [];
+            const selectedRoles = roles.filter((r) => selectedIds.includes(r.id));
+            const cumulativePerms = groupPermissionEntries(
+              selectedRoles.flatMap((r) =>
+                (r.permissions || [])
+                  .map((p) => p.permission)
+                  .filter((p): p is { code: string; description?: string | null } => Boolean(p?.code)),
+              ),
+            );
+
+            return (
+              <div className="space-y-4">
+                <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                  {roles.length === 0 ? (
+                    <p className="text-sm text-gray-500">
+                      Aucun rôle disponible. Créez d&apos;abord un rôle dans
+                      Paramètres → Rôles.
+                    </p>
+                  ) : (
+                    roles.map((role) => {
+                      const checked = selectedIds.includes(role.id);
+                      const rolePerms = (role.permissions || [])
+                        .map((p) => p.permission)
+                        .filter((p): p is { code: string; description?: string | null } => Boolean(p?.code));
+                      const grouped = groupPermissionEntries(rolePerms);
+                      const isExpanded = Boolean(expandedRoleIds[role.id]);
+
+                      return (
+                        <div
+                          key={role.id}
+                          className={`rounded-xl border transition-colors ${
+                            checked
+                              ? "border-brand-300 bg-brand-50/70 dark:border-brand-500/40 dark:bg-brand-500/10"
+                              : "border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-900/40"
+                          }`}
+                        >
+                          <label className="flex cursor-pointer items-start gap-3 px-3.5 py-3 text-sm">
+                            <input
+                              type="checkbox"
+                              checked={checked}
+                              className="mt-1 h-4 w-4 rounded border-gray-300 text-brand-600 focus:ring-brand-500"
+                              onChange={(event) => {
+                                const current = field.value ?? [];
+                                field.onChange(
+                                  event.target.checked
+                                    ? [...current, role.id]
+                                    : current.filter((id) => id !== role.id),
+                                );
+                              }}
+                            />
+                            <div className="min-w-0 flex-1">
+                              <div className="flex flex-wrap items-center justify-between gap-2">
+                                <span className="font-semibold text-gray-900 dark:text-white/90">
+                                  {role.name}
+                                </span>
+                                <span className="rounded-full bg-gray-100 px-2 py-0.5 text-[11px] font-medium text-gray-600 dark:bg-gray-800 dark:text-gray-300">
+                                  {rolePerms.length} permission{rolePerms.length > 1 ? "s" : ""}
+                                </span>
+                              </div>
+                              <p className="mt-0.5 text-xs text-gray-500 dark:text-gray-400">
+                                {role.description || `Code rôle : ${role.code}`}
+                              </p>
+                            </div>
+                          </label>
+
+                          {rolePerms.length > 0 && (
+                            <div className="border-t border-gray-100 px-3.5 py-2 dark:border-gray-800">
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setExpandedRoleIds((prev) => ({
+                                    ...prev,
+                                    [role.id]: !prev[role.id],
+                                  }))
+                                }
+                                className="inline-flex items-center gap-1 text-xs font-medium text-brand-600 hover:underline dark:text-brand-400"
+                              >
+                                {isExpanded ? (
+                                  <>
+                                    <ChevronUp className="h-3.5 w-3.5" />
+                                    Masquer le détail des permissions
+                                  </>
+                                ) : (
+                                  <>
+                                    <ChevronDown className="h-3.5 w-3.5" />
+                                    Voir le détail des permissions ({rolePerms.length})
+                                  </>
+                                )}
+                              </button>
+
+                              {isExpanded && (
+                                <div className="mt-2.5 space-y-2 pb-1">
+                                  {grouped.map((g) => (
+                                    <div key={g.groupLabel} className="text-xs">
+                                      <p className="font-semibold text-gray-700 dark:text-gray-300">
+                                        {g.groupLabel}
+                                      </p>
+                                      <ul className="mt-1 flex flex-wrap gap-1.5">
+                                        {g.items.map((perm) => (
+                                          <li
+                                            key={perm.code}
+                                            title={perm.code}
+                                            className="rounded-md border border-gray-200 bg-white px-2 py-0.5 text-[11px] text-gray-700 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300"
+                                          >
+                                            {perm.label}
+                                          </li>
+                                        ))}
+                                      </ul>
+                                    </div>
+                                  ))}
+                                </div>
+                              )}
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })
+                  )}
+                </div>
+
+                {/* Aperçu cumulé en temps réel */}
+                {selectedRoles.length > 0 && cumulativePerms.length > 0 && (
+                  <div className="rounded-xl border border-emerald-200 bg-emerald-50/50 p-4 dark:border-emerald-500/30 dark:bg-emerald-500/10 space-y-2.5">
+                    <div className="flex items-center gap-2 text-xs font-semibold text-emerald-800 dark:text-emerald-300">
+                      <ShieldCheck className="h-4 w-4 shrink-0" />
                       <span>
-                        <span className="font-medium text-gray-800 dark:text-white/90">
-                          {role.name}
-                        </span>
-                        <span className="mt-0.5 block text-xs text-gray-500">
-                          {role.code}
-                        </span>
+                        Aperçu des accès cumulés ({selectedRoles.map((r) => r.name).join(" + ")})
                       </span>
-                    </label>
-                  );
-                })
-              )}
-            </div>
-          )}
+                    </div>
+                    <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                      {cumulativePerms.map((g) => (
+                        <div
+                          key={g.groupLabel}
+                          className="rounded-lg border border-emerald-200/70 bg-white/90 p-2.5 text-xs dark:border-emerald-500/20 dark:bg-gray-900/60"
+                        >
+                          <p className="font-semibold text-gray-800 dark:text-white/90">
+                            {g.groupLabel} ({g.items.length})
+                          </p>
+                          <p className="mt-1 text-[11px] text-gray-600 dark:text-gray-300 leading-relaxed">
+                            {g.items.map((i) => i.label).join(" • ")}
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            );
+          }}
         />
         {errors.roleIds ? (
           <p className="text-xs text-red-600">{errors.roleIds.message}</p>

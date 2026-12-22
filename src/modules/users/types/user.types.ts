@@ -2,6 +2,16 @@ export type RoleSummary = {
   id: string;
   code: string;
   name: string;
+  description?: string | null;
+  permissions?: Array<{
+    id?: string;
+    permissionId?: string;
+    permission?: {
+      id?: string;
+      code: string;
+      description?: string | null;
+    };
+  }>;
 };
 
 export type UserTenant = {

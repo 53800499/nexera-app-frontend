@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
+import PageBreadcrumb from "@/components/common/PageBreadCrumb";
 import Input from "@/components/form/input/InputField";
 import {
   ErrorState,
@@ -33,7 +34,7 @@ export default function UsersListPage() {
 
   const filteredUsers = useMemo(() => {
     const users = usersQuery.data ?? [];
-    const normalized = query.trim().toLowerCase();
+    const normalized = search.trim().toLowerCase();
 
     return users.filter((user) => {
       const matchesSearch =
@@ -51,7 +52,7 @@ export default function UsersListPage() {
 
       return matchesSearch && matchesStatus;
     });
-  }, [usersQuery.data, query, statusFilter]);
+  }, [usersQuery.data, search, statusFilter]);
 
   const stats = useMemo(() => {
     const users = usersQuery.data ?? [];
@@ -117,22 +118,31 @@ export default function UsersListPage() {
   return (
     <RequireUserAccess>
       <div className="space-y-6">
+        <PageBreadcrumb pageTitle="Utilisateurs" />
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h1 className="text-2xl font-semibold text-gray-800 dark:text-white/90">
               Utilisateurs
             </h1>
             <p className="text-sm text-gray-500">
-              Gérez les comptes, les rôles et les accès de votre organisation.
+              Gérez les comptes, les rôles et les permissions détaillées de votre organisation.
             </p>
           </div>
           {canManageUsers ? (
-            <Link
-              href="/utilisateurs/nouveau"
-              className="inline-flex items-center justify-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-600 transition shadow-theme-xs"
-            >
-              Nouvel utilisateur
-            </Link>
+            <div className="flex flex-wrap items-center gap-2">
+              <Link
+                href="/roles"
+                className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200 dark:hover:bg-gray-800 transition shadow-theme-xs"
+              >
+                Gérer les rôles
+              </Link>
+              <Link
+                href="/utilisateurs/nouveau"
+                className="inline-flex items-center justify-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-600 transition shadow-theme-xs"
+              >
+                Nouvel utilisateur
+              </Link>
+            </div>
           ) : null}
         </div>
 
