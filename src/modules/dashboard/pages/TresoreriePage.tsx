@@ -1,0 +1,438 @@
+"use client";
+
+import React, { useEffect, useState } from "react";
+import Link from "next/link";
+import {
+  ArrowDownLeft,
+  ArrowUpRight,
+  CircleHelp,
+  Download,
+  Info,
+  Landmark,
+  RefreshCw,
+  TrendingUp,
+  Wallet,
+} from "lucide-react";
+import PageBreadcrumb from "@/components/common/PageBreadCrumb";
+import ComponentCard from "@/components/common/ComponentCard";
+import Button from "@/components/ui/button/Button";
+import { ErrorState, LoadingBlock } from "@/shared/components/feedback";
+import { authorizedFetch } from "@/shared/http/authorizedFetch";
+import { useHelpDrawer } from "@/modules/help-center";
+
+interface TresorerieForecast {
+  generatedAt: string;
+  soldeBanques: number;
+  soldeCaisses: number;
+  soldeActuel: number;
+  encaissements30j: number;
+  decaissements30j: number;
+  fluxNet30j: number;
+  soldePrevisionnel90j: number;
+  comptesTresorerie: Array<{
+    numeroCompte: string;
+    libelle: string;
+    solde: number;
+  }>;
+  horizons: Array<{
+    key: "ECHU" | "J0_30" | "J31_60" | "J61_90";
+    label: string;
+    entrees: number;
+    sorties: number;
+    fluxNet: number;
+    soldeCumule: number;
+  }>;
+  echeancesEntrees: Array<{
+    id: string;
+    reference: string;
+    tiers: string;
+    dueDate: string;
+    montant: number;
+  }>;
+  echeancesSorties: Array<{
+    id: string;
+    reference: string;
+    tiers: string;
+    dueDate: string;
+    montant: number;
+  }>;
+}
+
+const formatCurrency = (val?: number | null) =>
+  new Intl.NumberFormat("fr-FR", {
+    style: "currency",
+    currency: "XOF",
+    maximumFractionDigits: 0,
+  }).format(Number(val || 0));
+
+const formatDate = (iso?: string | null) => {
+  if (!iso) return "—";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "—";
+  return d.toLocaleDateString("fr-FR");
+};
+
+export default function TresoreriePage() {
+  const { openHelp } = useHelpDrawer();
+  const [data, setData] = useState<TresorerieForecast | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const load = async () => {
+    setIsLoading(true);
+    setError(null);
+    try {
+      const res = await authorizedFetch<TresorerieForecast>("/dashboard/tresorerie");
+      setData(res);
+    } catch (err: any) {
+      setError(
+        err?.message || "Impossible de charger le tableau de trésorerie et le prévisionnel.",
+      );
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    void load();
+  }, []);
+
+  const handleExportCsv = () => {
+    if (!data) return;
+    const header = [
+      "Horizon",
+      "Entrees Prevues (FCFA)",
+      "Sorties Prevues (FCFA)",
+      "Flux Net (FCFA)",
+      "Solde Cumule Projete (FCFA)",
+    ];
+    const rows = data.horizons.map((h) => [
+      h.label,
+      String(h.entrees),
+      String(h.sorties),
+      String(h.fluxNet),
+      String(h.soldeCumule),
+    ]);
+    const csv = [header, ...rows]
+      .map((line) => line.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(";"))
+      .join("\n");
+    const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `previsionnel-tresorerie-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  return (
+    <div className="space-y-6">
+      <PageBreadcrumb pageTitle="Trésorerie & Prévisionnel" />
+
+      {/* En-tête & Actions */}
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h1 className="text-2xl font-semibold text-gray-900 dark:text-white">
+            Trésorerie Classe 5 & Prévisionnel 30 / 60 / 90 jours
+          </h1>
+          <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
+            Pilotage en temps réel des soldes Banques/Caisses et projection des encaissements clients vs décaissements fournisseurs.
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button variant="outline" size="sm" onClick={() => openHelp()}>
+            <CircleHelp className="h-4 w-4" />
+            Guide
+          </Button>
+          <Button variant="outline" size="sm" onClick={load} disabled={isLoading}>
+            <RefreshCw className={`h-4 w-4 ${isLoading ? "animate-spin" : ""}`} />
+            Actualiser
+          </Button>
+          <Button
+            variant="primary"
+            size="sm"
+            onClick={handleExportCsv}
+            disabled={!data || isLoading}
+          >
+            <Download className="h-4 w-4" />
+            Exporter CSV
+          </Button>
+        </div>
+      </div>
+
+      {/* Bandeau de guidage */}
+      <div className="flex items-start gap-3 rounded-xl border border-brand-200 bg-brand-50/60 px-4 py-3 text-xs text-brand-900 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-100">
+        <Info className="mt-0.5 h-4 w-4 shrink-0 text-brand-600 dark:text-brand-400" />
+        <p>
+          Le solde actuel est calculé depuis vos écritures comptables validées de{" "}
+          <strong>Classe 5 (Banques 52x / 53x et Caisses 57x)</strong>. La projection à 90 jours
+          croise automatiquement vos{" "}
+          <Link href="/factures" className="underline font-semibold">
+            factures clients impayées
+          </Link>{" "}
+          et vos{" "}
+          <Link href="/achats" className="underline font-semibold">
+            factures fournisseurs (401) à régler
+          </Link>
+          .
+        </p>
+      </div>
+
+      {isLoading ? (
+        <LoadingBlock label="Calcul du solde Classe 5 et des projections de trésorerie..." />
+      ) : error ? (
+        <ErrorState
+          title="Erreur de chargement"
+          message={error}
+          onRetry={load}
+        />
+      ) : data ? (
+        <>
+          {/* 4 KPIs */}
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-xs dark:border-gray-800 dark:bg-gray-900">
+              <div className="flex items-center justify-between">
+                <p className="text-xs font-medium uppercase tracking-wide text-gray-500">
+                  Solde Actuel (Cl. 5)
+                </p>
+                <Landmark className="h-4 w-4 text-brand-500" />
+              </div>
+              <p className="mt-2 text-2xl font-bold text-gray-900 dark:text-white">
+                {formatCurrency(data.soldeActuel)}
+              </p>
+              <p className="mt-1 text-xs text-gray-500">
+                Banques : {formatCurrency(data.soldeBanques)} • Caisses :{" "}
+                {formatCurrency(data.soldeCaisses)}
+              </p>
+            </div>
+
+            <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-xs dark:border-gray-800 dark:bg-gray-900">
+              <div className="flex items-center justify-between">
+                <p className="text-xs font-medium uppercase tracking-wide text-gray-500">
+                  Flux Net (30 derniers j)
+                </p>
+                <Wallet className="h-4 w-4 text-emerald-500" />
+              </div>
+              <p
+                className={`mt-2 text-2xl font-bold ${
+                  data.fluxNet30j >= 0
+                    ? "text-emerald-600 dark:text-emerald-400"
+                    : "text-rose-600 dark:text-rose-400"
+                }`}
+              >
+                {data.fluxNet30j > 0 ? "+" : ""}
+                {formatCurrency(data.fluxNet30j)}
+              </p>
+              <p className="mt-1 text-xs text-gray-500">
+                +{formatCurrency(data.encaissements30j)} / -{formatCurrency(data.decaissements30j)}
+              </p>
+            </div>
+
+            <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-xs dark:border-gray-800 dark:bg-gray-900">
+              <div className="flex items-center justify-between">
+                <p className="text-xs font-medium uppercase tracking-wide text-gray-500">
+                  Solde Prévisionnel 90j
+                </p>
+                <TrendingUp className="h-4 w-4 text-indigo-500" />
+              </div>
+              <p
+                className={`mt-2 text-2xl font-bold ${
+                  data.soldePrevisionnel90j >= 0
+                    ? "text-gray-900 dark:text-white"
+                    : "text-rose-600 dark:text-rose-400"
+                }`}
+              >
+                {formatCurrency(data.soldePrevisionnel90j)}
+              </p>
+              <p className="mt-1 text-xs text-gray-500">
+                Incluant créances & dettes échues + 90j
+              </p>
+            </div>
+
+            <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-xs dark:border-gray-800 dark:bg-gray-900">
+              <div className="flex items-center justify-between">
+                <p className="text-xs font-medium uppercase tracking-wide text-gray-500">
+                  Échéances Suivies
+                </p>
+                <ArrowDownLeft className="h-4 w-4 text-amber-500" />
+              </div>
+              <p className="mt-2 text-2xl font-bold text-gray-900 dark:text-white">
+                {data.echeancesEntrees.length + data.echeancesSorties.length}
+              </p>
+              <p className="mt-1 text-xs text-gray-500">
+                {data.echeancesEntrees.length} clients • {data.echeancesSorties.length} fournisseurs
+              </p>
+            </div>
+          </div>
+
+          {/* Tableau Prévisionnel par Horizon */}
+          <ComponentCard
+            title="Plan de Trésorerie Prévisionnel par Horizon"
+            desc="Projection cumulée à partir du solde comptable validé en Classe 5."
+          >
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-sm">
+                <thead className="border-b border-gray-100 bg-gray-50 text-xs uppercase text-gray-500 dark:border-gray-800 dark:bg-gray-800/50 dark:text-gray-400">
+                  <tr>
+                    <th className="px-4 py-3">Horizon</th>
+                    <th className="px-4 py-3 text-right">Entrées prévues (Clients)</th>
+                    <th className="px-4 py-3 text-right">Sorties prévues (Fournisseurs)</th>
+                    <th className="px-4 py-3 text-right">Flux Net</th>
+                    <th className="px-4 py-3 text-right">Solde Cumulé Projeté</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
+                  {data.horizons.map((h) => (
+                    <tr key={h.key} className="hover:bg-gray-50/70 dark:hover:bg-gray-800/30">
+                      <td className="px-4 py-3 font-medium text-gray-900 dark:text-white">
+                        {h.key === "ECHU" ? (
+                          <span className="inline-flex items-center gap-2">
+                            <span className="h-2 w-2 rounded-full bg-amber-500" />
+                            {h.label}
+                          </span>
+                        ) : (
+                          h.label
+                        )}
+                      </td>
+                      <td className="px-4 py-3 text-right font-mono text-emerald-600 dark:text-emerald-400">
+                        +{formatCurrency(h.entrees)}
+                      </td>
+                      <td className="px-4 py-3 text-right font-mono text-rose-600 dark:text-rose-400">
+                        -{formatCurrency(h.sorties)}
+                      </td>
+                      <td
+                        className={`px-4 py-3 text-right font-mono font-semibold ${
+                          h.fluxNet >= 0
+                            ? "text-emerald-600 dark:text-emerald-400"
+                            : "text-rose-600 dark:text-rose-400"
+                        }`}
+                      >
+                        {h.fluxNet > 0 ? "+" : ""}
+                        {formatCurrency(h.fluxNet)}
+                      </td>
+                      <td
+                        className={`px-4 py-3 text-right font-mono font-bold ${
+                          h.soldeCumule >= 0
+                            ? "text-gray-900 dark:text-white"
+                            : "text-rose-600 dark:text-rose-400"
+                        }`}
+                      >
+                        {formatCurrency(h.soldeCumule)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </ComponentCard>
+
+          {/* Détail des comptes Classe 5 */}
+          {data.comptesTresorerie.length > 0 && (
+            <ComponentCard
+              title="Détail des Comptes de Trésorerie (Classe 5)"
+              desc="Soldes issus des écritures comptables validées."
+            >
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                {data.comptesTresorerie.map((c) => (
+                  <div
+                    key={c.numeroCompte}
+                    className="flex items-center justify-between rounded-lg border border-gray-200 bg-gray-50/50 px-4 py-3 dark:border-gray-800 dark:bg-gray-800/30"
+                  >
+                    <div>
+                      <p className="font-mono text-xs font-semibold text-brand-600 dark:text-brand-400">
+                        {c.numeroCompte}
+                      </p>
+                      <p className="text-xs text-gray-600 dark:text-gray-300">{c.libelle}</p>
+                    </div>
+                    <p
+                      className={`font-mono text-sm font-bold ${
+                        c.solde >= 0
+                          ? "text-gray-900 dark:text-white"
+                          : "text-rose-600 dark:text-rose-400"
+                      }`}
+                    >
+                      {formatCurrency(c.solde)}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </ComponentCard>
+          )}
+
+          {/* 2 Colonnes : Prochaines Entrées vs Prochaines Sorties */}
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+            <ComponentCard
+              title="Encaissements Attendus (Clients)"
+              desc={`${data.echeancesEntrees.length} facture(s) client(s) en attente de règlement`}
+            >
+              {data.echeancesEntrees.length === 0 ? (
+                <p className="py-6 text-center text-sm text-gray-500">
+                  Aucune créance client ouverte.
+                </p>
+              ) : (
+                <div className="divide-y divide-gray-100 dark:divide-gray-800">
+                  {data.echeancesEntrees.map((item) => (
+                    <div
+                      key={item.id}
+                      className="flex items-center justify-between py-2.5 text-xs"
+                    >
+                      <div className="flex items-center gap-2.5">
+                        <ArrowDownLeft className="h-4 w-4 text-emerald-500 shrink-0" />
+                        <div>
+                          <p className="font-semibold text-gray-900 dark:text-white">
+                            {item.tiers}
+                          </p>
+                          <p className="text-gray-500">
+                            {item.reference} • Échéance {formatDate(item.dueDate)}
+                          </p>
+                        </div>
+                      </div>
+                      <span className="font-mono font-semibold text-emerald-600 dark:text-emerald-400">
+                        +{formatCurrency(item.montant)}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </ComponentCard>
+
+            <ComponentCard
+              title="Décaissements Prévus (Fournisseurs 401)"
+              desc={`${data.echeancesSorties.length} facture(s) d'achat à régler`}
+            >
+              {data.echeancesSorties.length === 0 ? (
+                <p className="py-6 text-center text-sm text-gray-500">
+                  Aucune dette fournisseur ouverte.
+                </p>
+              ) : (
+                <div className="divide-y divide-gray-100 dark:divide-gray-800">
+                  {data.echeancesSorties.map((item) => (
+                    <div
+                      key={item.id}
+                      className="flex items-center justify-between py-2.5 text-xs"
+                    >
+                      <div className="flex items-center gap-2.5">
+                        <ArrowUpRight className="h-4 w-4 text-rose-500 shrink-0" />
+                        <div>
+                          <p className="font-semibold text-gray-900 dark:text-white">
+                            {item.tiers}
+                          </p>
+                          <p className="text-gray-500">
+                            {item.reference} • Échéance {formatDate(item.dueDate)}
+                          </p>
+                        </div>
+                      </div>
+                      <span className="font-mono font-semibold text-rose-600 dark:text-rose-400">
+                        -{formatCurrency(item.montant)}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </ComponentCard>
+          </div>
+        </>
+      ) : null}
+    </div>
+  );
+}

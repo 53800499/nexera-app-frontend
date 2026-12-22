@@ -669,6 +669,28 @@ export const cabinetApi = {
   getCompanyPayroll: (companyTenantId: string) =>
     authorizedFetch<any>(`/cabinet/companies/${companyTenantId}/payroll`),
 
+  getCompanyFeuillesMaitresses: (companyTenantId: string) =>
+    authorizedFetch<{
+      exerciceN: { id: string; code: string; statut: string } | null;
+      exerciceN1: { id: string; code: string; statut: string } | null;
+      cycles: Array<{
+        code: string;
+        label: string;
+        soldeN: number;
+        soldeN1: number;
+        variation: number;
+        variationPct: number | null;
+        nbLignesN: number;
+        comptes: Array<{
+          numeroCompte: string;
+          libelle: string;
+          soldeN: number;
+          soldeN1: number;
+          variation: number;
+        }>;
+      }>;
+    }>(`/cabinet/companies/${companyTenantId}/feuilles-maitresses`),
+
   enterCompanyWorkspace: (companyTenantId: string) =>
     authorizedFetch<{
       accessToken: string;

@@ -471,3 +471,305 @@ export function CompanyPayrollTab({ companyTenantId }: { companyTenantId: string
     </div>
   );
 }
+
+export function CompanyFeuillesMaitressesTab({ companyTenantId }: { companyTenantId: string }) {
+  const [data, setData] = useState<{
+    exerciceN: { id: string; code: string; statut: string } | null;
+    exerciceN1: { id: string; code: string; statut: string } | null;
+    cycles: Array<{
+      code: string;
+      label: string;
+      soldeN: number;
+      soldeN1: number;
+      variation: number;
+      variationPct: number | null;
+      nbLignesN: number;
+      comptes: Array<{
+        numeroCompte: string;
+        libelle: string;
+        soldeN: number;
+        soldeN1: number;
+        variation: number;
+      }>;
+    }>;
+  } | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [seuilSignification, setSeuilSignification] = useState<number>(500000);
+  const [onlySignificant, setOnlySignificant] = useState(false);
+  const [expandedCycles, setExpandedCycles] = useState<Record<string, boolean>>({});
+
+  const load = async () => {
+    setIsLoading(true);
+    setError(null);
+    try {
+      const res = await cabinetApi.getCompanyFeuillesMaitresses(companyTenantId);
+      setData(res);
+    } catch (err: any) {
+      setError(err?.message || "Impossible de charger les feuilles maîtresses de révision.");
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    void load();
+  }, [companyTenantId]);
+
+  const toggleCycle = (code: string) => {
+    setExpandedCycles((prev) => ({ ...prev, [code]: !prev[code] }));
+  };
+
+  if (isLoading) {
+    return <LoadingBlock label="Calcul des feuilles maîtresses par cycles OHADA..." />;
+  }
+  if (error) {
+    return <ErrorState title="Feuilles Maîtresses" message={error} onRetry={load} />;
+  }
+  if (!data?.exerciceN) {
+    return (
+      <div className="rounded-xl border border-dashed border-gray-300 p-8 text-center text-sm text-gray-500 dark:border-gray-700">
+        Aucun exercice comptable validé n&apos;est disponible pour établir les feuilles maîtresses sur ce dossier.
+      </div>
+    );
+  }
+
+  const allCycles = data.cycles || [];
+  const significantCount = allCycles.filter((c) => Math.abs(c.variation) >= seuilSignification).length;
+  const visibleCycles = onlySignificant
+    ? allCycles.filter((c) => Math.abs(c.variation) >= seuilSignification)
+    : allCycles;
+
+  const handleExportCsv = () => {
+    const header = [
+      "Cycle",
+      "Compte",
+      "Libelle",
+      `Solde ${data.exerciceN?.code || "N"}`,
+      `Solde ${data.exerciceN1?.code || "N-1"}`,
+      "Variation",
+      "Significatif",
+    ];
+    const rows: string[][] = [];
+    for (const c of visibleCycles) {
+      const isSig = Math.abs(c.variation) >= seuilSignification ? "OUI" : "NON";
+      rows.push([
+        c.label,
+        "TOTAL CYCLE",
+        c.code,
+        String(c.soldeN),
+        String(c.soldeN1),
+        String(c.variation),
+        isSig,
+      ]);
+      for (const acc of c.comptes) {
+        rows.push([
+          c.code,
+          acc.numeroCompte,
+          acc.libelle,
+          String(acc.soldeN),
+          String(acc.soldeN1),
+          String(acc.variation),
+          Math.abs(acc.variation) >= seuilSignification ? "OUI" : "NON",
+        ]);
+      }
+    }
+    const csv = [header, ...rows]
+      .map((line) => line.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(";"))
+      .join("\n");
+    const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `feuilles-maitresses-${data.exerciceN?.code || "N"}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  return (
+    <div className="space-y-5">
+      {/* Bandeau de guidage & paramètres de révision */}
+      <div className="rounded-xl border border-brand-200 bg-brand-50/60 p-4 dark:border-brand-500/30 dark:bg-brand-500/10">
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+          <div>
+            <h3 className="text-sm font-semibold text-gray-900 dark:text-white">
+              Feuilles Maîtresses de Révision — Comparatif {data.exerciceN.code} vs{" "}
+              {data.exerciceN1 ? data.exerciceN1.code : "Aucun N-1"}
+            </h3>
+            <p className="mt-0.5 text-xs text-gray-600 dark:text-gray-300">
+              Synthèse par cycle SYSCOHADA sur écritures validées uniquement. Ajustez votre seuil de signification pour cibler les variations significatives.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-3">
+            <label className="flex items-center gap-2 text-xs font-medium text-gray-700 dark:text-gray-300">
+              <span>Seuil (FCFA)</span>
+              <input
+                type="number"
+                min={0}
+                step={50000}
+                value={seuilSignification}
+                onChange={(e) => setSeuilSignification(Math.max(0, Number(e.target.value) || 0))}
+                className="h-11 w-36 rounded-lg border border-gray-300 bg-white px-3 text-sm font-medium text-gray-900 focus:border-brand-500 focus:outline-none dark:border-gray-700 dark:bg-gray-900 dark:text-white"
+              />
+            </label>
+            <label className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 text-xs font-medium text-gray-700 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300">
+              <input
+                type="checkbox"
+                checked={onlySignificant}
+                onChange={(e) => setOnlySignificant(e.target.checked)}
+                className="h-4 w-4 rounded border-gray-300 text-brand-600 focus:ring-brand-500"
+              />
+              <span>Écarts significatifs ({significantCount})</span>
+            </label>
+            <button
+              type="button"
+              onClick={handleExportCsv}
+              className="h-11 rounded-lg border border-gray-300 bg-white px-4 text-xs font-semibold text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200 dark:hover:bg-gray-800"
+            >
+              Exporter CSV
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Tableau des 11 cycles OHADA */}
+      <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-xs dark:border-gray-800 dark:bg-gray-900">
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-xs">
+            <thead className="bg-gray-50 text-gray-500 dark:bg-gray-800/60 dark:text-gray-400">
+              <tr>
+                <th className="px-4 py-3">Cycle SYSCOHADA</th>
+                <th className="px-4 py-3 text-right">Solde {data.exerciceN.code}</th>
+                <th className="px-4 py-3 text-right">
+                  Solde {data.exerciceN1 ? data.exerciceN1.code : "N-1"}
+                </th>
+                <th className="px-4 py-3 text-right">Variation</th>
+                <th className="px-4 py-3 text-right">Var. %</th>
+                <th className="px-4 py-3 text-center">Seuil</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
+              {visibleCycles.length === 0 ? (
+                <tr>
+                  <td colSpan={6} className="px-4 py-8 text-center text-gray-500">
+                    Aucun cycle ne dépasse le seuil de signification de {formatCurrency(seuilSignification)}.
+                  </td>
+                </tr>
+              ) : (
+                visibleCycles.map((cycle) => {
+                  const isSignificant = Math.abs(cycle.variation) >= seuilSignification;
+                  const isOpen = Boolean(expandedCycles[cycle.code]);
+                  return (
+                    <React.Fragment key={cycle.code}>
+                      <tr
+                        onClick={() => toggleCycle(cycle.code)}
+                        className="cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-800/40"
+                      >
+                        <td className="px-4 py-3 font-semibold text-gray-900 dark:text-white">
+                          <span className="mr-2 inline-block w-4 text-gray-400">
+                            {isOpen ? "▾" : "▸"}
+                          </span>
+                          {cycle.label}
+                          <span className="ml-2 text-[11px] font-normal text-gray-400">
+                            ({cycle.comptes.length} comptes)
+                          </span>
+                        </td>
+                        <td className="px-4 py-3 text-right font-mono font-semibold text-gray-900 dark:text-white">
+                          {formatCurrency(cycle.soldeN)}
+                        </td>
+                        <td className="px-4 py-3 text-right font-mono text-gray-600 dark:text-gray-300">
+                          {formatCurrency(cycle.soldeN1)}
+                        </td>
+                        <td
+                          className={`px-4 py-3 text-right font-mono font-semibold ${
+                            cycle.variation > 0
+                              ? "text-emerald-600 dark:text-emerald-400"
+                              : cycle.variation < 0
+                                ? "text-rose-600 dark:text-rose-400"
+                                : "text-gray-500"
+                          }`}
+                        >
+                          {cycle.variation > 0 ? "+" : ""}
+                          {formatCurrency(cycle.variation)}
+                        </td>
+                        <td className="px-4 py-3 text-right font-mono text-gray-600 dark:text-gray-300">
+                          {cycle.variationPct !== null
+                            ? `${cycle.variationPct > 0 ? "+" : ""}${cycle.variationPct}%`
+                            : "—"}
+                        </td>
+                        <td className="px-4 py-3 text-center">
+                          {isSignificant ? (
+                            <span className="inline-flex rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-semibold text-amber-800 dark:bg-amber-500/20 dark:text-amber-300">
+                              Significatif
+                            </span>
+                          ) : (
+                            <span className="inline-flex rounded-full bg-gray-100 px-2.5 py-0.5 text-[11px] font-medium text-gray-500 dark:bg-gray-800 dark:text-gray-400">
+                              Sous seuil
+                            </span>
+                          )}
+                        </td>
+                      </tr>
+                      {isOpen &&
+                        (cycle.comptes.length === 0 ? (
+                          <tr className="bg-gray-50/70 dark:bg-gray-800/30">
+                            <td colSpan={6} className="px-10 py-2.5 text-gray-400 italic">
+                              Aucun mouvement validé sur ce cycle.
+                            </td>
+                          </tr>
+                        ) : (
+                          cycle.comptes.map((acc) => {
+                            const accSig = Math.abs(acc.variation) >= seuilSignification;
+                            return (
+                              <tr
+                                key={`${cycle.code}-${acc.numeroCompte}`}
+                                className="bg-gray-50/60 dark:bg-gray-800/25"
+                              >
+                                <td className="px-10 py-2 text-gray-700 dark:text-gray-300">
+                                  <span className="mr-2 font-mono font-semibold text-brand-600 dark:text-brand-400">
+                                    {acc.numeroCompte}
+                                  </span>
+                                  {acc.libelle}
+                                </td>
+                                <td className="px-4 py-2 text-right font-mono text-gray-800 dark:text-gray-200">
+                                  {formatCurrency(acc.soldeN)}
+                                </td>
+                                <td className="px-4 py-2 text-right font-mono text-gray-500 dark:text-gray-400">
+                                  {formatCurrency(acc.soldeN1)}
+                                </td>
+                                <td
+                                  className={`px-4 py-2 text-right font-mono ${
+                                    acc.variation > 0
+                                      ? "text-emerald-600 dark:text-emerald-400"
+                                      : acc.variation < 0
+                                        ? "text-rose-600 dark:text-rose-400"
+                                        : "text-gray-400"
+                                  }`}
+                                >
+                                  {acc.variation > 0 ? "+" : ""}
+                                  {formatCurrency(acc.variation)}
+                                </td>
+                                <td className="px-4 py-2 text-right text-gray-400">—</td>
+                                <td className="px-4 py-2 text-center">
+                                  {accSig ? (
+                                    <span className="text-[11px] font-semibold text-amber-600 dark:text-amber-400">
+                                      À justifier
+                                    </span>
+                                  ) : (
+                                    <span className="text-[11px] text-gray-400">OK</span>
+                                  )}
+                                </td>
+                              </tr>
+                            );
+                          })
+                        ))}
+                    </React.Fragment>
+                  );
+                })
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  );
+}
