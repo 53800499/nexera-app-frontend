@@ -451,7 +451,7 @@ export const ReferentielsRhPanel: React.FC = () => {
         <form onSubmit={handleCreateHoliday} className="space-y-4">
           <h3 className="text-lg font-bold text-gray-900 dark:text-white">Nouveau Jour Férié</h3>
           <div>
-            <label className="block text-xs font-semibold mb-1">Date *</label>
+            <label className="block text-xs font-semibold mb-1">Date <span className="text-rose-500">*</span></label>
             <input
               type="date"
               required
@@ -461,7 +461,7 @@ export const ReferentielsRhPanel: React.FC = () => {
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold mb-1">Libellé *</label>
+            <label className="block text-xs font-semibold mb-1">Libellé <span className="text-rose-500">*</span></label>
             <input
               type="text"
               required
@@ -495,7 +495,7 @@ export const ReferentielsRhPanel: React.FC = () => {
           <h3 className="text-lg font-bold text-gray-900 dark:text-white">Nouveau Type d&apos;Absence</h3>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-semibold mb-1">Code *</label>
+              <label className="block text-xs font-semibold mb-1">Code <span className="text-rose-500">*</span></label>
               <input
                 type="text"
                 required
@@ -518,7 +518,7 @@ export const ReferentielsRhPanel: React.FC = () => {
             </div>
           </div>
           <div>
-            <label className="block text-xs font-semibold mb-1">Libellé *</label>
+            <label className="block text-xs font-semibold mb-1">Libellé <span className="text-rose-500">*</span></label>
             <input
               type="text"
               required
@@ -561,7 +561,7 @@ export const ReferentielsRhPanel: React.FC = () => {
         <form onSubmit={handleCreateConv} className="space-y-4">
           <h3 className="text-lg font-bold text-gray-900 dark:text-white">Nouvelle Convention Collective</h3>
           <div>
-            <label className="block text-xs font-semibold mb-1">Code *</label>
+            <label className="block text-xs font-semibold mb-1">Code <span className="text-rose-500">*</span></label>
             <input
               type="text"
               required
@@ -572,7 +572,7 @@ export const ReferentielsRhPanel: React.FC = () => {
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold mb-1">Libellé *</label>
+            <label className="block text-xs font-semibold mb-1">Libellé <span className="text-rose-500">*</span></label>
             <input
               type="text"
               required
@@ -608,7 +608,7 @@ export const ReferentielsRhPanel: React.FC = () => {
           <h3 className="text-lg font-bold text-gray-900 dark:text-white">Ajouter une Catégorie &amp; Grille</h3>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-semibold mb-1">Code *</label>
+              <label className="block text-xs font-semibold mb-1">Code <span className="text-rose-500">*</span></label>
               <input
                 type="text"
                 required
@@ -630,7 +630,7 @@ export const ReferentielsRhPanel: React.FC = () => {
             </div>
           </div>
           <div>
-            <label className="block text-xs font-semibold mb-1">Libellé *</label>
+            <label className="block text-xs font-semibold mb-1">Libellé <span className="text-rose-500">*</span></label>
             <input
               type="text"
               required
@@ -642,7 +642,7 @@ export const ReferentielsRhPanel: React.FC = () => {
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-semibold mb-1">Salaire Min Mensuel (FCFA) *</label>
+              <label className="block text-xs font-semibold mb-1">Salaire Min Mensuel (FCFA) <span className="text-rose-500">*</span></label>
               <input
                 type="number"
                 min={0}

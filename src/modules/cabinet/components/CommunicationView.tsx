@@ -455,7 +455,7 @@ export function CommunicationView() {
               <form onSubmit={handleCreateDemande} className="mt-4 space-y-4">
                 <div>
                   <label className="block text-xs font-medium text-gray-700 dark:text-gray-300">
-                    Dossier Client concerné *
+                    Dossier Client concerné <span className="text-rose-500">*</span>
                   </label>
                   <Select2
                     value={selectedMandatId}
@@ -474,7 +474,7 @@ export function CommunicationView() {
 
                 <div>
                   <label className="block text-xs font-medium text-gray-700 dark:text-gray-300">
-                    Libellé de la pièce attendue *
+                    Libellé de la pièce attendue <span className="text-rose-500">*</span>
                   </label>
                   <input
                     type="text"
@@ -530,7 +530,7 @@ export function CommunicationView() {
               <form onSubmit={handleAddDocument} className="mt-4 space-y-4">
                 <div>
                   <label className="block text-xs font-medium text-gray-700 dark:text-gray-300">
-                    Dossier Client destinataire *
+                    Dossier Client destinataire <span className="text-rose-500">*</span>
                   </label>
                   <Select2
                     value={selectedMandatId}
@@ -549,7 +549,7 @@ export function CommunicationView() {
 
                 <div>
                   <label className="block text-xs font-medium text-gray-700 dark:text-gray-300">
-                    Titre du document *
+                    Titre du document <span className="text-rose-500">*</span>
                   </label>
                   <input
                     type="text"
@@ -563,7 +563,7 @@ export function CommunicationView() {
 
                 <div>
                   <label className="block text-xs font-medium text-gray-700 dark:text-gray-300">
-                    Fichier à partager (PDF, Image, Excel, Word — max. 2 Mo) *
+                    Fichier à partager (PDF, Image, Excel, Word — max. 2 Mo) <span className="text-rose-500">*</span>
                   </label>
                   <input
                     ref={docFileInputRef}

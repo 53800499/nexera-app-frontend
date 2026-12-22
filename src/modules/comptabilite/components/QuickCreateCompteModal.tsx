@@ -186,7 +186,7 @@ export const QuickCreateCompteModal: React.FC<QuickCreateCompteModalProps> = ({
 
           <div>
             <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300">
-              Numéro de compte imputable *
+              Numéro de compte imputable <span className="text-rose-500">*</span>
             </label>
             <input
               type="text"
@@ -236,7 +236,7 @@ export const QuickCreateCompteModal: React.FC<QuickCreateCompteModalProps> = ({
 
           <div>
             <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300">
-              Intitulé du compte *
+              Intitulé du compte <span className="text-rose-500">*</span>
             </label>
             <input
               type="text"

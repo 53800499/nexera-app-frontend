@@ -738,7 +738,7 @@ export default function PlatformUsersPage() {
                         <div className="mt-3 pt-2.5 border-t border-gray-200 dark:border-gray-800 space-y-2">
                           <div className="flex items-center justify-between">
                             <label className="text-[11px] font-semibold text-gray-700 dark:text-gray-300">
-                              Nouveau mot de passe (min 8 car.) *
+                              Nouveau mot de passe (min 8 car.) <span className="text-rose-500">*</span>
                             </label>
                             <button
                               type="button"

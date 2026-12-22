@@ -449,7 +449,7 @@ export function AnalytiqueBudgetsView() {
           </h3>
           <div className="space-y-3">
             <div>
-              <label className="block font-medium mb-1">Code Section *</label>
+              <label className="block font-medium mb-1">Code Section <span className="text-rose-500">*</span></label>
               <input
                 type="text"
                 required
@@ -461,7 +461,7 @@ export function AnalytiqueBudgetsView() {
               />
             </div>
             <div>
-              <label className="block font-medium mb-1">Libellé *</label>
+              <label className="block font-medium mb-1">Libellé <span className="text-rose-500">*</span></label>
               <input
                 type="text"
                 required

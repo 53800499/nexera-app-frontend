@@ -433,7 +433,7 @@ export function HonorairesView() {
               <form onSubmit={handleCreateTemps} className="mt-4 space-y-4">
                 <div>
                   <label className="block text-xs font-medium text-gray-700 dark:text-gray-300">
-                    Mission associée *
+                    Mission associée <span className="text-rose-500">*</span>
                   </label>
                   <Select2
                     value={missionId}
@@ -453,7 +453,7 @@ export function HonorairesView() {
                 <div className="grid grid-cols-2 gap-3">
                   <div>
                     <label className="block text-xs font-medium text-gray-700 dark:text-gray-300">
-                      Date de prestation *
+                      Date de prestation <span className="text-rose-500">*</span>
                     </label>
                     <input
                       type="date"
@@ -465,7 +465,7 @@ export function HonorairesView() {
                   </div>
                   <div>
                     <label className="block text-xs font-medium text-gray-700 dark:text-gray-300">
-                      Durée en heures *
+                      Durée en heures <span className="text-rose-500">*</span>
                     </label>
                     <input
                       type="number"
@@ -537,7 +537,7 @@ export function HonorairesView() {
               <form onSubmit={handleCreateNote} className="mt-4 space-y-4">
                 <div>
                   <label className="block text-xs font-medium text-gray-700 dark:text-gray-300">
-                    Mandat Client Bénéficiaire *
+                    Mandat Client Bénéficiaire <span className="text-rose-500">*</span>
                   </label>
                   <Select2
                     value={mandatId}
@@ -569,7 +569,7 @@ export function HonorairesView() {
                   </div>
                   <div>
                     <label className="block text-xs font-medium text-gray-700 dark:text-gray-300">
-                      Date d'Émission *
+                      Date d'Émission <span className="text-rose-500">*</span>
                     </label>
                     <input
                       type="date"
@@ -583,7 +583,7 @@ export function HonorairesView() {
 
                 <div>
                   <label className="block text-xs font-medium text-gray-700 dark:text-gray-300">
-                    Libellé de la prestation principale *
+                    Libellé de la prestation principale <span className="text-rose-500">*</span>
                   </label>
                   <input
                     type="text"
@@ -597,7 +597,7 @@ export function HonorairesView() {
                 <div className="grid grid-cols-2 gap-3">
                   <div>
                     <label className="block text-xs font-medium text-gray-700 dark:text-gray-300">
-                      Montant Total HT (XOF) *
+                      Montant Total HT (XOF) <span className="text-rose-500">*</span>
                     </label>
                     <input
                       type="number"
@@ -668,7 +668,7 @@ export function HonorairesView() {
               <form onSubmit={handleCreateNoteFromTemps} className="mt-4 space-y-4">
                 <div>
                   <label className="block text-xs font-medium text-gray-700 dark:text-gray-300">
-                    Dossier Client *
+                    Dossier Client <span className="text-rose-500">*</span>
                   </label>
                   <Select2
                     value={fromTempsMandatId}
@@ -688,7 +688,7 @@ export function HonorairesView() {
                 <div className="grid grid-cols-2 gap-3">
                   <div>
                     <label className="block text-xs font-medium text-gray-700 dark:text-gray-300">
-                      Taux Horaire HT (XOF) *
+                      Taux Horaire HT (XOF) <span className="text-rose-500">*</span>
                     </label>
                     <input
                       type="number"

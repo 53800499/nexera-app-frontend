@@ -276,7 +276,7 @@ export function MissionsView() {
               <form onSubmit={handleCreateMission} className="mt-4 space-y-4">
                 <div>
                   <label className="block text-xs font-medium text-gray-700 dark:text-gray-300">
-                    Mandat Client Associé *
+                    Mandat Client Associé <span className="text-rose-500">*</span>
                   </label>
                   <Select2
                     value={mandatId}
@@ -295,7 +295,7 @@ export function MissionsView() {
 
                 <div>
                   <label className="block text-xs font-medium text-gray-700 dark:text-gray-300">
-                    Libellé de la mission *
+                    Libellé de la mission <span className="text-rose-500">*</span>
                   </label>
                   <input
                     type="text"
@@ -379,7 +379,7 @@ export function MissionsView() {
               <form onSubmit={handleCreateTache} className="mt-4 space-y-4">
                 <div>
                   <label className="block text-xs font-medium text-gray-700 dark:text-gray-300">
-                    Libellé de la tâche *
+                    Libellé de la tâche <span className="text-rose-500">*</span>
                   </label>
                   <input
                     type="text"

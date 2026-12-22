@@ -1003,7 +1003,7 @@ export const TempsAbsencesView: React.FC = () => {
             </p>
           </div>
           <div>
-            <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Salarié *</label>
+            <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Salarié <span className="text-rose-500">*</span></label>
             <Select2
               required
               value={releveForm.employeId}
@@ -1019,7 +1019,7 @@ export const TempsAbsencesView: React.FC = () => {
             </Select2>
           </div>
           <div>
-            <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Date *</label>
+            <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Date <span className="text-rose-500">*</span></label>
             <input
               type="date"
               required
@@ -1134,7 +1134,7 @@ export const TempsAbsencesView: React.FC = () => {
             </p>
           </div>
           <div>
-            <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Salarié *</label>
+            <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Salarié <span className="text-rose-500">*</span></label>
             <Select2
               required
               value={absenceForm.employeId}
@@ -1150,7 +1150,7 @@ export const TempsAbsencesView: React.FC = () => {
             </Select2>
           </div>
           <div>
-            <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Type d'Absence *</label>
+            <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Type d'Absence <span className="text-rose-500">*</span></label>
             <Select2
               required
               value={absenceForm.typeAbsenceId}
@@ -1167,7 +1167,7 @@ export const TempsAbsencesView: React.FC = () => {
           </div>
           <div className="grid grid-cols-2 gap-3 text-xs">
             <div>
-              <label className="block font-medium mb-1 text-gray-700 dark:text-gray-300">Date de début *</label>
+              <label className="block font-medium mb-1 text-gray-700 dark:text-gray-300">Date de début <span className="text-rose-500">*</span></label>
               <input
                 type="date"
                 required
@@ -1177,7 +1177,7 @@ export const TempsAbsencesView: React.FC = () => {
               />
             </div>
             <div>
-              <label className="block font-medium mb-1 text-gray-700 dark:text-gray-300">Date de fin *</label>
+              <label className="block font-medium mb-1 text-gray-700 dark:text-gray-300">Date de fin <span className="text-rose-500">*</span></label>
               <input
                 type="date"
                 required
@@ -1188,7 +1188,7 @@ export const TempsAbsencesView: React.FC = () => {
             </div>
           </div>
           <div>
-            <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Nombre de jours ouvrables *</label>
+            <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Nombre de jours ouvrables <span className="text-rose-500">*</span></label>
             <input
               type="number"
               min={0.5}
@@ -1369,7 +1369,7 @@ export const TempsAbsencesView: React.FC = () => {
             <p className="text-xs text-gray-500">Définition des horaires collectifs de référence par établissement</p>
           </div>
           <div>
-            <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Établissement *</label>
+            <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Établissement <span className="text-rose-500">*</span></label>
             <Select2
               required
               value={planningForm.etablissementId}
@@ -1384,7 +1384,7 @@ export const TempsAbsencesView: React.FC = () => {
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Code *</label>
+              <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Code <span className="text-rose-500">*</span></label>
               <input
                 type="text"
                 required
@@ -1395,7 +1395,7 @@ export const TempsAbsencesView: React.FC = () => {
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Heures / semaine *</label>
+              <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Heures / semaine <span className="text-rose-500">*</span></label>
               <input
                 type="number"
                 min={1}
@@ -1408,7 +1408,7 @@ export const TempsAbsencesView: React.FC = () => {
             </div>
           </div>
           <div>
-            <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Libellé *</label>
+            <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Libellé <span className="text-rose-500">*</span></label>
             <input
               type="text"
               required
@@ -1481,7 +1481,7 @@ export const TempsAbsencesView: React.FC = () => {
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">
-                Date d&apos;effet *
+                Date d&apos;effet <span className="text-rose-500">*</span>
               </label>
               <input
                 type="date"

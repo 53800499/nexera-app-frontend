@@ -325,7 +325,7 @@ export const MissionsAvancesView: React.FC = () => {
             <form onSubmit={handleCreateMission} className="mt-4 space-y-4">
               <div>
                 <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300">
-                  Salarié en mission *
+                  Salarié en mission <span className="text-rose-500">*</span>
                 </label>
                 <Select2
                   required
@@ -343,7 +343,7 @@ export const MissionsAvancesView: React.FC = () => {
               </div>
               <div>
                 <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300">
-                  Objet de la mission *
+                  Objet de la mission <span className="text-rose-500">*</span>
                 </label>
                 <input
                   type="text"
@@ -369,7 +369,7 @@ export const MissionsAvancesView: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300">
-                    Date début *
+                    Date début <span className="text-rose-500">*</span>
                   </label>
                   <input
                     type="date"
@@ -381,7 +381,7 @@ export const MissionsAvancesView: React.FC = () => {
                 </div>
                 <div>
                   <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300">
-                    Date fin *
+                    Date fin <span className="text-rose-500">*</span>
                   </label>
                   <input
                     type="date"
@@ -430,7 +430,7 @@ export const MissionsAvancesView: React.FC = () => {
             <form onSubmit={handleCreateAvance} className="mt-4 space-y-4">
               <div>
                 <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300">
-                  Salarié bénéficiaire *
+                  Salarié bénéficiaire <span className="text-rose-500">*</span>
                 </label>
                 <Select2
                   required
@@ -465,7 +465,7 @@ export const MissionsAvancesView: React.FC = () => {
               </div>
               <div>
                 <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300">
-                  Montant de l'avance (FCFA) *
+                  Montant de l'avance (FCFA) <span className="text-rose-500">*</span>
                 </label>
                 <input
                   type="number"
@@ -477,7 +477,7 @@ export const MissionsAvancesView: React.FC = () => {
               </div>
               <div>
                 <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300">
-                  Date de versement *
+                  Date de versement <span className="text-rose-500">*</span>
                 </label>
                 <input
                   type="date"

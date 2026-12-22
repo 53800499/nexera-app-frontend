@@ -189,7 +189,7 @@ export const ContratRuptureModal: React.FC<Props> = ({
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
             <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wider mb-1.5">
-              Type / Motif Juridique de Rupture *
+              Type / Motif Juridique de Rupture <span className="text-rose-500">*</span>
             </label>
             <Select2
               value={typeRupture}
@@ -225,7 +225,7 @@ export const ContratRuptureModal: React.FC<Props> = ({
             </div>
             <div>
               <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wider mb-1.5">
-                Date Fin Effet *
+                Date Fin Effet <span className="text-rose-500">*</span>
               </label>
               <input
                 type="date"

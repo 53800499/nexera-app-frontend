@@ -667,7 +667,7 @@ export function AchatsView() {
             )}
             <div className="sm:col-span-2">
               <label className="block font-medium text-gray-700 dark:text-gray-300 mb-1">
-                Fournisseur *
+                Fournisseur <span className="text-rose-500">*</span>
               </label>
               <Select2 value={supplierId} onValueChange={setSupplierId} searchable placeholder="Choisir un fournisseur...">
                 <option value="">Sélectionner un fournisseur...</option>
@@ -681,7 +681,7 @@ export function AchatsView() {
 
             <div>
               <label className="block font-medium text-gray-700 dark:text-gray-300 mb-1">
-                Référence Facture Fournisseur *
+                Référence Facture Fournisseur <span className="text-rose-500">*</span>
               </label>
               <input
                 type="text"
@@ -707,7 +707,7 @@ export function AchatsView() {
 
             <div>
               <label className="block font-medium text-gray-700 dark:text-gray-300 mb-1">
-                Date d&apos;émission *
+                Date d&apos;émission <span className="text-rose-500">*</span>
               </label>
               <input
                 type="date"
@@ -893,7 +893,7 @@ export function AchatsView() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block font-medium mb-1">Date du règlement *</label>
+                <label className="block font-medium mb-1">Date du règlement <span className="text-rose-500">*</span></label>
                 <input
                   type="date"
                   required
@@ -903,7 +903,7 @@ export function AchatsView() {
                 />
               </div>
               <div>
-                <label className="block font-medium mb-1">Montant (FCFA) *</label>
+                <label className="block font-medium mb-1">Montant (FCFA) <span className="text-rose-500">*</span></label>
                 <input
                   type="number"
                   min="1"
@@ -914,7 +914,7 @@ export function AchatsView() {
                 />
               </div>
               <div>
-                <label className="block font-medium mb-1">Mode de règlement *</label>
+                <label className="block font-medium mb-1">Mode de règlement <span className="text-rose-500">*</span></label>
                 <Select2
                   value={payMethod}
                   onValueChange={(v) => setPayMethod(v as PurchasePaymentMethod)}

@@ -551,7 +551,7 @@ export const MesDepensesView: React.FC = () => {
               <div>
                 <div className="flex items-center justify-between">
                   <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300">
-                    Rapport de Frais Cible (Dossier d'imputation) *
+                    Rapport de Frais Cible (Dossier d'imputation) <span className="text-rose-500">*</span>
                   </label>
                   <a
                     href="/notes-frais/rapports"
@@ -731,7 +731,7 @@ export const MesDepensesView: React.FC = () => {
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
                   <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300">
-                    Catégorie de Dépense *
+                    Catégorie de Dépense <span className="text-rose-500">*</span>
                   </label>
                   <Select2
                     value={selectedCategorie}
@@ -748,7 +748,7 @@ export const MesDepensesView: React.FC = () => {
 
                 <div>
                   <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300">
-                    Date de la dépense *
+                    Date de la dépense <span className="text-rose-500">*</span>
                   </label>
                   <input
                     type="date"
@@ -774,7 +774,7 @@ export const MesDepensesView: React.FC = () => {
 
                 <div>
                   <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300">
-                    Mode de Paiement *
+                    Mode de Paiement <span className="text-rose-500">*</span>
                   </label>
                   <Select2
                     value={modePaiement}
@@ -789,7 +789,7 @@ export const MesDepensesView: React.FC = () => {
 
                 <div>
                   <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300">
-                    Montant TTC (FCFA) *
+                    Montant TTC (FCFA) <span className="text-rose-500">*</span>
                   </label>
                   <input
                     type="number"

@@ -1014,7 +1014,7 @@ export const ParametresNdfView: React.FC = () => {
 
               <div>
                 <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300">
-                  Libellé du type de frais *
+                  Libellé du type de frais <span className="text-rose-500">*</span>
                 </label>
                 <input
                   type="text"
@@ -1029,7 +1029,7 @@ export const ParametresNdfView: React.FC = () => {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300">
-                    Taux TVA par défaut (%) *
+                    Taux TVA par défaut (%) <span className="text-rose-500">*</span>
                   </label>
                   <input
                     type="number"
@@ -1103,7 +1103,7 @@ export const ParametresNdfView: React.FC = () => {
             <form onSubmit={handleCreatePolitique} className="mt-4 space-y-4">
               <div>
                 <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300">
-                  Catégorie de Dépense *
+                  Catégorie de Dépense <span className="text-rose-500">*</span>
                 </label>
                 <Select2
                   required
@@ -1136,7 +1136,7 @@ export const ParametresNdfView: React.FC = () => {
               </div>
               <div>
                 <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300">
-                  Plafond Maximal Autorisé (FCFA) *
+                  Plafond Maximal Autorisé (FCFA) <span className="text-rose-500">*</span>
                 </label>
                 <input
                   type="number"
@@ -1148,7 +1148,7 @@ export const ParametresNdfView: React.FC = () => {
               </div>
               <div>
                 <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300">
-                  Date de début d'application *
+                  Date de début d'application <span className="text-rose-500">*</span>
                 </label>
                 <input
                   type="date"
@@ -1192,7 +1192,7 @@ export const ParametresNdfView: React.FC = () => {
             <form onSubmit={handleSaveBaremeKm} className="mt-4 space-y-4">
               <div>
                 <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300">
-                  Type de Véhicule *
+                  Type de Véhicule <span className="text-rose-500">*</span>
                 </label>
                 <Select2
                   value={kmTypeVehicule}
@@ -1208,7 +1208,7 @@ export const ParametresNdfView: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300">
-                    Puissance Min (CV) *
+                    Puissance Min (CV) <span className="text-rose-500">*</span>
                   </label>
                   <input
                     type="number"
@@ -1235,7 +1235,7 @@ export const ParametresNdfView: React.FC = () => {
 
               <div>
                 <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300">
-                  Taux par Kilomètre (FCFA / km) *
+                  Taux par Kilomètre (FCFA / km) <span className="text-rose-500">*</span>
                 </label>
                 <input
                   type="number"
@@ -1249,7 +1249,7 @@ export const ParametresNdfView: React.FC = () => {
 
               <div>
                 <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300">
-                  Date de Début de Validité *
+                  Date de Début de Validité <span className="text-rose-500">*</span>
                 </label>
                 <input
                   type="date"
@@ -1308,7 +1308,7 @@ export const ParametresNdfView: React.FC = () => {
             <form onSubmit={handleSaveBaremePerDiem} className="mt-4 space-y-4">
               <div>
                 <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300">
-                  Zone Géographique de Destination *
+                  Zone Géographique de Destination <span className="text-rose-500">*</span>
                 </label>
                 <input
                   type="text"
@@ -1335,7 +1335,7 @@ export const ParametresNdfView: React.FC = () => {
 
               <div>
                 <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300">
-                  Forfait Journalier (FCFA / jour) *
+                  Forfait Journalier (FCFA / jour) <span className="text-rose-500">*</span>
                 </label>
                 <input
                   type="number"
@@ -1373,7 +1373,7 @@ export const ParametresNdfView: React.FC = () => {
 
               <div>
                 <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300">
-                  Date de Début de Validité *
+                  Date de Début de Validité <span className="text-rose-500">*</span>
                 </label>
                 <input
                   type="date"

@@ -269,7 +269,7 @@ export function CollaborateursView() {
               <form onSubmit={handleCreateCollab} className="mt-4 space-y-4">
                 <div>
                   <label className="block text-xs font-medium text-gray-700 dark:text-gray-300">
-                    Nom & Prénoms *
+                    Nom & Prénoms <span className="text-rose-500">*</span>
                   </label>
                   <input
                     type="text"
@@ -283,7 +283,7 @@ export function CollaborateursView() {
 
                 <div>
                   <label className="block text-xs font-medium text-gray-700 dark:text-gray-300">
-                    Adresse Email professionnelle *
+                    Adresse Email professionnelle <span className="text-rose-500">*</span>
                   </label>
                   <input
                     type="email"
@@ -297,7 +297,7 @@ export function CollaborateursView() {
 
                 <div>
                   <label className="block text-xs font-medium text-gray-700 dark:text-gray-300">
-                    Rôle Interne *
+                    Rôle Interne <span className="text-rose-500">*</span>
                   </label>
                   <Select2
                     value={roleId}
@@ -359,7 +359,7 @@ export function CollaborateursView() {
               <form onSubmit={handleCreateHabilitation} className="mt-4 space-y-4">
                 <div>
                   <label className="block text-xs font-medium text-gray-700 dark:text-gray-300">
-                    Collaborateur à habiliter *
+                    Collaborateur à habiliter <span className="text-rose-500">*</span>
                   </label>
                   <Select2
                     value={habCollabId}
@@ -378,7 +378,7 @@ export function CollaborateursView() {
 
                 <div>
                   <label className="block text-xs font-medium text-gray-700 dark:text-gray-300">
-                    Niveau d'Accès Accordé *
+                    Niveau d'Accès Accordé <span className="text-rose-500">*</span>
                   </label>
                   <Select2
                     value={niveauAcces}

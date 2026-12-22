@@ -156,7 +156,7 @@ export const AjusterSoldeCongeModal: React.FC<AjusterSoldeCongeModalProps> = ({
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">
-              Droits Acquis de Base (2 j/mois) *
+              Droits Acquis de Base (2 j/mois) <span className="text-rose-500">*</span>
             </label>
             <input
               type="number"
@@ -217,7 +217,7 @@ export const AjusterSoldeCongeModal: React.FC<AjusterSoldeCongeModalProps> = ({
 
           <div>
             <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">
-              Jours Consommés (Déjà pris) *
+              Jours Consommés (Déjà pris) <span className="text-rose-500">*</span>
             </label>
             <input
               type="number"
@@ -249,7 +249,7 @@ export const AjusterSoldeCongeModal: React.FC<AjusterSoldeCongeModalProps> = ({
         {/* Motif d'audit */}
         <div>
           <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">
-            Motif de la régularisation *
+            Motif de la régularisation <span className="text-rose-500">*</span>
           </label>
           <textarea
             required

@@ -204,7 +204,7 @@ export const ContratFormModal: React.FC<Props> = ({
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
           <div className="md:col-span-2">
             <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5">
-              Salarié Bénéficiaire *
+              Salarié Bénéficiaire <span className="text-rose-500">*</span>
             </label>
             <Select2
               required
@@ -223,7 +223,7 @@ export const ContratFormModal: React.FC<Props> = ({
 
           <div>
             <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5">
-              Type de Contrat *
+              Type de Contrat <span className="text-rose-500">*</span>
             </label>
             <Select2
               value={formData.typeContrat}
@@ -241,7 +241,7 @@ export const ContratFormModal: React.FC<Props> = ({
 
           <div>
             <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5">
-              Établissement *
+              Établissement <span className="text-rose-500">*</span>
             </label>
             <Select2
               value={formData.etablissementId}
@@ -258,7 +258,7 @@ export const ContratFormModal: React.FC<Props> = ({
 
           <div>
             <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5">
-              Poste / Emploi *
+              Poste / Emploi <span className="text-rose-500">*</span>
             </label>
             <Select2
               value={formData.posteId}
@@ -275,7 +275,7 @@ export const ContratFormModal: React.FC<Props> = ({
 
           <div>
             <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5">
-              Salaire de Base Mensuel Brut (FCFA) *
+              Salaire de Base Mensuel Brut (FCFA) <span className="text-rose-500">*</span>
             </label>
             <input
               type="number"
@@ -290,7 +290,7 @@ export const ContratFormModal: React.FC<Props> = ({
 
           <div>
             <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5">
-              Date d'effet (Début) *
+              Date d'effet (Début) <span className="text-rose-500">*</span>
             </label>
             <input
               type="date"
@@ -304,7 +304,7 @@ export const ContratFormModal: React.FC<Props> = ({
           {formData.typeContrat === "CDD" && (
             <div>
               <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5">
-                Date de fin prévue (Terme CDD) *
+                Date de fin prévue (Terme CDD) <span className="text-rose-500">*</span>
               </label>
               <input
                 type="date"

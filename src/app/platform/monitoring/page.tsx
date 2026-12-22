@@ -772,7 +772,7 @@ export default function PlatformMonitoringPage() {
               <h4 className="font-semibold text-gray-800 dark:text-white">Diffuser une nouvelle annonce :</h4>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 <div className="sm:col-span-2 space-y-1">
-                  <label className="block font-medium text-gray-700 dark:text-gray-300">Titre de l'annonce *</label>
+                  <label className="block font-medium text-gray-700 dark:text-gray-300">Titre de l'annonce <span className="text-rose-500">*</span></label>
                   <input
                     type="text"
                     required
@@ -805,7 +805,7 @@ export default function PlatformMonitoringPage() {
                   </Button>
                 </div>
                 <div className="col-span-1 sm:col-span-2 lg:col-span-4 space-y-1">
-                  <label className="block font-medium text-gray-700 dark:text-gray-300">Message détaillé *</label>
+                  <label className="block font-medium text-gray-700 dark:text-gray-300">Message détaillé <span className="text-rose-500">*</span></label>
                   <textarea
                     required
                     rows={2}

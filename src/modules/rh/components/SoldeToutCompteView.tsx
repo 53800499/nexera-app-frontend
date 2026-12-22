@@ -323,7 +323,7 @@ export const SoldeToutCompteView: React.FC = () => {
             </p>
           </div>
           <div>
-            <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Salarié *</label>
+            <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Salarié <span className="text-rose-500">*</span></label>
             <Select2
               required
               value={form.employeId}
@@ -339,7 +339,7 @@ export const SoldeToutCompteView: React.FC = () => {
             </Select2>
           </div>
           <div>
-            <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Date d'Établissement *</label>
+            <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Date d'Établissement <span className="text-rose-500">*</span></label>
             <input
               type="date"
               required

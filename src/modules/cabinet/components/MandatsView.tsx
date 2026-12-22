@@ -234,7 +234,7 @@ export function MandatsView() {
               <form onSubmit={handleCreateMandat} className="mt-5 space-y-4">
                 <div>
                   <label className="block text-xs font-medium text-gray-700 dark:text-gray-300">
-                    Entreprise Cliente (Dossier) *
+                    Entreprise Cliente (Dossier) <span className="text-rose-500">*</span>
                   </label>
                   <Select2
                     value={selectedCompanyId}
@@ -253,7 +253,7 @@ export function MandatsView() {
 
                 <div>
                   <label className="block text-xs font-medium text-gray-700 dark:text-gray-300">
-                    Type de Mandat *
+                    Type de Mandat <span className="text-rose-500">*</span>
                   </label>
                   <Select2
                     value={typeMandat}
@@ -273,7 +273,7 @@ export function MandatsView() {
                 <div className="grid grid-cols-2 gap-3">
                   <div>
                     <label className="block text-xs font-medium text-gray-700 dark:text-gray-300">
-                      Date de Début *
+                      Date de Début <span className="text-rose-500">*</span>
                     </label>
                     <input
                       type="date"
@@ -413,7 +413,7 @@ export function MandatsView() {
 
               <form onSubmit={handleCreateClientInvite} className="space-y-3 text-xs">
                 <div>
-                  <label className="block font-medium mb-1">Raison Sociale *</label>
+                  <label className="block font-medium mb-1">Raison Sociale <span className="text-rose-500">*</span></label>
                   <input
                     type="text"
                     required
@@ -425,7 +425,7 @@ export function MandatsView() {
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="block font-medium mb-1">Nom du Dirigeant *</label>
+                    <label className="block font-medium mb-1">Nom du Dirigeant <span className="text-rose-500">*</span></label>
                     <input
                       type="text"
                       required
@@ -436,7 +436,7 @@ export function MandatsView() {
                     />
                   </div>
                   <div>
-                    <label className="block font-medium mb-1">E-mail du Dirigeant *</label>
+                    <label className="block font-medium mb-1">E-mail du Dirigeant <span className="text-rose-500">*</span></label>
                     <input
                       type="email"
                       required

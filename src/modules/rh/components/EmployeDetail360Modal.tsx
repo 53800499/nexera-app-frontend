@@ -524,7 +524,7 @@ export const EmployeDetail360Modal: React.FC<Props> = ({
                   <div className="font-bold text-brand-700 dark:text-brand-300">Nouveau mode de versement salaire</div>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                     <div>
-                      <label className="block font-semibold mb-1">Mode de règlement *</label>
+                      <label className="block font-semibold mb-1">Mode de règlement <span className="text-rose-500">*</span></label>
                       <Select2
                         value={bankForm.modePaiement}
                         onChange={(e) => setBankForm({ ...bankForm, modePaiement: e.target.value })}
@@ -540,7 +540,7 @@ export const EmployeDetail360Modal: React.FC<Props> = ({
                     {bankForm.modePaiement === "VIREMENT_BANCAIRE" && (
                       <>
                         <div>
-                          <label className="block font-semibold mb-1">Nom de la Banque *</label>
+                          <label className="block font-semibold mb-1">Nom de la Banque <span className="text-rose-500">*</span></label>
                           <input
                             type="text"
                             required
@@ -551,7 +551,7 @@ export const EmployeDetail360Modal: React.FC<Props> = ({
                           />
                         </div>
                         <div>
-                          <label className="block font-semibold mb-1">Numéro de Compte / IBAN *</label>
+                          <label className="block font-semibold mb-1">Numéro de Compte / IBAN <span className="text-rose-500">*</span></label>
                           <input
                             type="text"
                             required
@@ -577,7 +577,7 @@ export const EmployeDetail360Modal: React.FC<Props> = ({
                     {bankForm.modePaiement === "MOBILE_MONEY" && (
                       <>
                         <div>
-                          <label className="block font-semibold mb-1">Opérateur *</label>
+                          <label className="block font-semibold mb-1">Opérateur <span className="text-rose-500">*</span></label>
                           <Select2
                             value={bankForm.operateurMobileMoney}
                             onChange={(e) => setBankForm({ ...bankForm, operateurMobileMoney: e.target.value })}
@@ -589,7 +589,7 @@ export const EmployeDetail360Modal: React.FC<Props> = ({
                           </Select2>
                         </div>
                         <div>
-                          <label className="block font-semibold mb-1">Numéro Mobile Money *</label>
+                          <label className="block font-semibold mb-1">Numéro Mobile Money <span className="text-rose-500">*</span></label>
                           <input
                             type="tel"
                             required
@@ -681,7 +681,7 @@ export const EmployeDetail360Modal: React.FC<Props> = ({
                   <div className="font-bold text-brand-700 dark:text-brand-300">Nouvelle personne à charge fiscale</div>
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                     <div>
-                      <label className="block font-semibold mb-1">Nom et prénoms *</label>
+                      <label className="block font-semibold mb-1">Nom et prénoms <span className="text-rose-500">*</span></label>
                       <input
                         type="text"
                         required
@@ -692,7 +692,7 @@ export const EmployeDetail360Modal: React.FC<Props> = ({
                       />
                     </div>
                     <div>
-                      <label className="block font-semibold mb-1">Lien de parenté *</label>
+                      <label className="block font-semibold mb-1">Lien de parenté <span className="text-rose-500">*</span></label>
                       <Select2
                         value={dependantForm.lienParente}
                         onChange={(e) => setDependantForm({ ...dependantForm, lienParente: e.target.value })}
@@ -790,7 +790,7 @@ export const EmployeDetail360Modal: React.FC<Props> = ({
                   <div className="font-bold text-brand-700 dark:text-brand-300">Enregistrer une promotion ou changement de poste</div>
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                     <div>
-                      <label className="block font-semibold mb-1">Établissement *</label>
+                      <label className="block font-semibold mb-1">Établissement <span className="text-rose-500">*</span></label>
                       <Select2
                         required
                         value={affectationForm.etablissementId}
@@ -805,7 +805,7 @@ export const EmployeDetail360Modal: React.FC<Props> = ({
                     </div>
 
                     <div>
-                      <label className="block font-semibold mb-1">Département *</label>
+                      <label className="block font-semibold mb-1">Département <span className="text-rose-500">*</span></label>
                       <Select2
                         required
                         value={affectationForm.departementId}
@@ -820,7 +820,7 @@ export const EmployeDetail360Modal: React.FC<Props> = ({
                     </div>
 
                     <div>
-                      <label className="block font-semibold mb-1">Poste *</label>
+                      <label className="block font-semibold mb-1">Poste <span className="text-rose-500">*</span></label>
                       <Select2
                         required
                         value={affectationForm.posteId}
@@ -835,7 +835,7 @@ export const EmployeDetail360Modal: React.FC<Props> = ({
                     </div>
 
                     <div>
-                      <label className="block font-semibold mb-1">Date de Prise de Fonction *</label>
+                      <label className="block font-semibold mb-1">Date de Prise de Fonction <span className="text-rose-500">*</span></label>
                       <input
                         type="date"
                         required
@@ -953,7 +953,7 @@ export const EmployeDetail360Modal: React.FC<Props> = ({
                   <div className="font-bold text-brand-700 dark:text-brand-300">Déposer un document au coffre RH</div>
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                     <div>
-                      <label className="block font-semibold mb-1">Titre du document *</label>
+                      <label className="block font-semibold mb-1">Titre du document <span className="text-rose-500">*</span></label>
                       <input
                         type="text"
                         required

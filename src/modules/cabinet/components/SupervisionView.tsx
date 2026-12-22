@@ -409,7 +409,7 @@ export function SupervisionView() {
               <form onSubmit={handleCreatePoint} className="mt-4 space-y-4">
                 <div>
                   <label className="block text-xs font-medium text-gray-700 dark:text-gray-300">
-                    Dossier Client *
+                    Dossier Client <span className="text-rose-500">*</span>
                   </label>
                   <Select2
                     value={mandatId}
@@ -429,7 +429,7 @@ export function SupervisionView() {
                 <div className="grid grid-cols-2 gap-3">
                   <div>
                     <label className="block text-xs font-medium text-gray-700 dark:text-gray-300">
-                      Module Source *
+                      Module Source <span className="text-rose-500">*</span>
                     </label>
                     <Select2
                       value={moduleSource}
@@ -446,7 +446,7 @@ export function SupervisionView() {
                   </div>
                   <div>
                     <label className="block text-xs font-medium text-gray-700 dark:text-gray-300">
-                      Degré de sévérité *
+                      Degré de sévérité <span className="text-rose-500">*</span>
                     </label>
                     <Select2
                       value={niveau}
@@ -462,7 +462,7 @@ export function SupervisionView() {
 
                 <div>
                   <label className="block text-xs font-medium text-gray-700 dark:text-gray-300">
-                    Cycle de révision OHADA / Objet métier *
+                    Cycle de révision OHADA / Objet métier <span className="text-rose-500">*</span>
                   </label>
                   <Select2
                     value={objetType}
@@ -480,7 +480,7 @@ export function SupervisionView() {
 
                 <div>
                   <label className="block text-xs font-medium text-gray-700 dark:text-gray-300">
-                    Commentaire / Anomalie constatée *
+                    Commentaire / Anomalie constatée <span className="text-rose-500">*</span>
                   </label>
                   <textarea
                     value={texte}

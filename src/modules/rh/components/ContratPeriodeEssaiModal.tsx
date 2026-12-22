@@ -287,7 +287,7 @@ export const ContratPeriodeEssaiModal: React.FC<Props> = ({
               </div>
               <div>
                 <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5">
-                  Date Fin Prolongée *
+                  Date Fin Prolongée <span className="text-rose-500">*</span>
                 </label>
                 <input
                   type="date"
@@ -371,7 +371,7 @@ export const ContratPeriodeEssaiModal: React.FC<Props> = ({
 
             <div>
               <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5">
-                Motif de la rupture d'essai *
+                Motif de la rupture d'essai <span className="text-rose-500">*</span>
               </label>
               <textarea
                 rows={2}

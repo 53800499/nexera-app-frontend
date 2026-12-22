@@ -465,7 +465,7 @@ export default function PlatformTenantsPage() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
             <div className="sm:col-span-2 space-y-1">
-              <label className="block text-gray-700 dark:text-gray-300 font-medium">Raison sociale / Nom *</label>
+              <label className="block text-gray-700 dark:text-gray-300 font-medium">Raison sociale / Nom <span className="text-rose-500">*</span></label>
               <input
                 type="text"
                 required
@@ -545,7 +545,7 @@ export default function PlatformTenantsPage() {
             </h4>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="space-y-1">
-                <label className="block text-gray-700 dark:text-gray-300 font-medium">Prénom *</label>
+                <label className="block text-gray-700 dark:text-gray-300 font-medium">Prénom <span className="text-rose-500">*</span></label>
                 <input
                   type="text"
                   required
@@ -555,7 +555,7 @@ export default function PlatformTenantsPage() {
                 />
               </div>
               <div className="space-y-1">
-                <label className="block text-gray-700 dark:text-gray-300 font-medium">Nom *</label>
+                <label className="block text-gray-700 dark:text-gray-300 font-medium">Nom <span className="text-rose-500">*</span></label>
                 <input
                   type="text"
                   required
@@ -565,7 +565,7 @@ export default function PlatformTenantsPage() {
                 />
               </div>
               <div className="sm:col-span-2 space-y-1">
-                <label className="block text-gray-700 dark:text-gray-300 font-medium">E-mail de connexion *</label>
+                <label className="block text-gray-700 dark:text-gray-300 font-medium">E-mail de connexion <span className="text-rose-500">*</span></label>
                 <input
                   type="email"
                   required

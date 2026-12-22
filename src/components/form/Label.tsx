@@ -5,9 +5,34 @@ interface LabelProps {
   htmlFor?: string;
   children: ReactNode;
   className?: string;
+  required?: boolean;
 }
 
-const Label: FC<LabelProps> = ({ htmlFor, children, className }) => {
+const Label: FC<LabelProps> = ({ htmlFor, children, className, required }) => {
+  const renderChildren = () => {
+    if (typeof children === "string" && /\s*\*\s*$/.test(children)) {
+      const base = children.replace(/\s*\*\s*$/, "");
+      return (
+        <>
+          {base}
+          <span className="ml-0.5 text-rose-500" aria-hidden="true">
+            *
+          </span>
+        </>
+      );
+    }
+    return (
+      <>
+        {children}
+        {required ? (
+          <span className="ml-0.5 text-rose-500" aria-hidden="true">
+            *
+          </span>
+        ) : null}
+      </>
+    );
+  };
+
   return (
     <label
       htmlFor={htmlFor}
@@ -19,7 +44,7 @@ const Label: FC<LabelProps> = ({ htmlFor, children, className }) => {
         className
       )}
     >
-      {children}
+      {renderChildren()}
     </label>
   );
 };

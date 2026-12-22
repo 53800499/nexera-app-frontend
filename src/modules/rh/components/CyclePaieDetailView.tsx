@@ -950,7 +950,7 @@ export const CyclePaieDetailView: React.FC<Props> = ({ cycleId }) => {
             Ajouter un Élément Variable
           </h2>
           <div>
-            <label className="block text-xs font-medium mb-1">Salarié *</label>
+            <label className="block text-xs font-medium mb-1">Salarié <span className="text-rose-500">*</span></label>
             <Select2
               required
               value={varForm.employeId}
@@ -966,7 +966,7 @@ export const CyclePaieDetailView: React.FC<Props> = ({ cycleId }) => {
             </Select2>
           </div>
           <div>
-            <label className="block text-xs font-medium mb-1">Rubrique de Paie *</label>
+            <label className="block text-xs font-medium mb-1">Rubrique de Paie <span className="text-rose-500">*</span></label>
             <Select2
               required
               value={varForm.rubriquePaieId}
@@ -982,7 +982,7 @@ export const CyclePaieDetailView: React.FC<Props> = ({ cycleId }) => {
             </Select2>
           </div>
           <div>
-            <label className="block text-xs font-medium mb-1">Montant (FCFA) *</label>
+            <label className="block text-xs font-medium mb-1">Montant (FCFA) <span className="text-rose-500">*</span></label>
             <input
               type="number"
               min={0}
@@ -1032,7 +1032,7 @@ export const CyclePaieDetailView: React.FC<Props> = ({ cycleId }) => {
             Rémunération Exceptionnelle (Art. 126 CGI)
           </h2>
           <div>
-            <label className="block text-xs font-medium mb-1">Salarié *</label>
+            <label className="block text-xs font-medium mb-1">Salarié <span className="text-rose-500">*</span></label>
             <Select2
               required
               value={excepForm.employeId}
@@ -1048,7 +1048,7 @@ export const CyclePaieDetailView: React.FC<Props> = ({ cycleId }) => {
             </Select2>
           </div>
           <div>
-            <label className="block text-xs font-medium mb-1">Type de rémunération *</label>
+            <label className="block text-xs font-medium mb-1">Type de rémunération <span className="text-rose-500">*</span></label>
             <Select2
               value={excepForm.typeRemuneration}
               onChange={(e) => setExcepForm({ ...excepForm, typeRemuneration: e.target.value })}
@@ -1063,7 +1063,7 @@ export const CyclePaieDetailView: React.FC<Props> = ({ cycleId }) => {
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-medium mb-1">Montant Brut (FCFA) *</label>
+              <label className="block text-xs font-medium mb-1">Montant Brut (FCFA) <span className="text-rose-500">*</span></label>
               <input
                 type="number"
                 min={0}
@@ -1074,7 +1074,7 @@ export const CyclePaieDetailView: React.FC<Props> = ({ cycleId }) => {
               />
             </div>
             <div>
-              <label className="block text-xs font-medium mb-1">Abattement (%) *</label>
+              <label className="block text-xs font-medium mb-1">Abattement (%) <span className="text-rose-500">*</span></label>
               <input
                 type="number"
                 min={0}
@@ -1088,7 +1088,7 @@ export const CyclePaieDetailView: React.FC<Props> = ({ cycleId }) => {
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-medium mb-1">Année concernée *</label>
+              <label className="block text-xs font-medium mb-1">Année concernée <span className="text-rose-500">*</span></label>
               <input
                 type="number"
                 min={2020}
@@ -1145,7 +1145,7 @@ export const CyclePaieDetailView: React.FC<Props> = ({ cycleId }) => {
             </p>
           </div>
           <div>
-            <label className="block text-xs font-medium mb-1">Rubrique de Paie appliquée *</label>
+            <label className="block text-xs font-medium mb-1">Rubrique de Paie appliquée <span className="text-rose-500">*</span></label>
             <Select2
               required
               value={batchRubriqueId}

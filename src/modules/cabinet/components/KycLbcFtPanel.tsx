@@ -377,7 +377,7 @@ export function KycLbcFtPanel({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="sm:col-span-2">
-              <label className="block font-medium mb-1">Dossier Client (Mandat) *</label>
+              <label className="block font-medium mb-1">Dossier Client (Mandat) <span className="text-rose-500">*</span></label>
               <Select2 value={mandatId} onValueChange={setMandatId}>
                 <option value="">Sélectionner un mandat...</option>
                 {mandats.map((m) => (
@@ -389,7 +389,7 @@ export function KycLbcFtPanel({
             </div>
 
             <div className="sm:col-span-2">
-              <label className="block font-medium mb-1">Nom &amp; Prénoms du Dirigeant *</label>
+              <label className="block font-medium mb-1">Nom &amp; Prénoms du Dirigeant <span className="text-rose-500">*</span></label>
               <input
                 type="text"
                 required
@@ -421,7 +421,7 @@ export function KycLbcFtPanel({
 
             <div className="sm:col-span-2">
               <label className="block font-medium mb-1">
-                Bénéficiaires effectifs (&ge; 25 % du capital) *
+                Bénéficiaires effectifs (&ge; 25 % du capital) <span className="text-rose-500">*</span>
               </label>
               <textarea
                 required

@@ -213,7 +213,7 @@ export const CreerCompteErpModal: React.FC<CreerCompteErpModalProps> = ({
             {/* Email de connexion */}
             <div>
               <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5">
-                Adresse Email de Connexion *
+                Adresse Email de Connexion <span className="text-rose-500">*</span>
               </label>
               <div className="relative">
                 <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-gray-400">

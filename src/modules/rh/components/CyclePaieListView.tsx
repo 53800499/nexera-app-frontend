@@ -259,7 +259,7 @@ export const CyclePaieListView: React.FC = () => {
             </p>
           </div>
           <div>
-            <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Établissement *</label>
+            <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Établissement <span className="text-rose-500">*</span></label>
             <Select2
               required
               value={openForm.etablissementId}
@@ -275,7 +275,7 @@ export const CyclePaieListView: React.FC = () => {
           </div>
           <div className="grid grid-cols-2 gap-3 text-sm">
             <div>
-              <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Mois *</label>
+              <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Mois <span className="text-rose-500">*</span></label>
               <Select2
                 value={openForm.mois}
                 onChange={(e) => setOpenForm({ ...openForm, mois: parseInt(e.target.value, 10) })}
@@ -302,7 +302,7 @@ export const CyclePaieListView: React.FC = () => {
               </Select2>
             </div>
             <div>
-              <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Année *</label>
+              <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Année <span className="text-rose-500">*</span></label>
               <input
                 type="number"
                 value={openForm.annee}

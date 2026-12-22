@@ -388,7 +388,7 @@ export function JournalCaisseMobileMoneyTab() {
               </Select2>
             </div>
             <div>
-              <label className="block font-medium mb-1">Code *</label>
+              <label className="block font-medium mb-1">Code <span className="text-rose-500">*</span></label>
               <input
                 type="text"
                 required
@@ -398,7 +398,7 @@ export function JournalCaisseMobileMoneyTab() {
               />
             </div>
             <div className="sm:col-span-2">
-              <label className="block font-medium mb-1">Libellé *</label>
+              <label className="block font-medium mb-1">Libellé <span className="text-rose-500">*</span></label>
               <input
                 type="text"
                 required
@@ -455,7 +455,7 @@ export function JournalCaisseMobileMoneyTab() {
                 </Select2>
               </div>
               <div>
-                <label className="block font-medium mb-1">Montant (FCFA) *</label>
+                <label className="block font-medium mb-1">Montant (FCFA) <span className="text-rose-500">*</span></label>
                 <input
                   type="number"
                   min={1}
@@ -466,7 +466,7 @@ export function JournalCaisseMobileMoneyTab() {
                 />
               </div>
               <div className="sm:col-span-2">
-                <label className="block font-medium mb-1">Libellé / Motif *</label>
+                <label className="block font-medium mb-1">Libellé / Motif <span className="text-rose-500">*</span></label>
                 <input
                   type="text"
                   required
@@ -509,7 +509,7 @@ export function JournalCaisseMobileMoneyTab() {
               Solde théorique calculé : <strong>{formatXof(closeSession.soldeTheorique)}</strong>
             </p>
             <div>
-              <label className="block font-medium mb-1">Solde réel compté (FCFA) *</label>
+              <label className="block font-medium mb-1">Solde réel compté (FCFA) <span className="text-rose-500">*</span></label>
               <input
                 type="number"
                 min={0}

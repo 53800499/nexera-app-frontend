@@ -326,7 +326,7 @@ export const EspaceCollaborateurView: React.FC = () => {
             <h2 className="text-lg font-bold text-gray-900 dark:text-white">Nouvelle Demande d&apos;Absence</h2>
           </div>
           <div>
-            <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Type d&apos;absence *</label>
+            <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Type d&apos;absence <span className="text-rose-500">*</span></label>
             <Select2
               required
               value={leaveForm.typeAbsenceId}
@@ -341,7 +341,7 @@ export const EspaceCollaborateurView: React.FC = () => {
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Date de début *</label>
+              <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Date de début <span className="text-rose-500">*</span></label>
               <input
                 type="date"
                 required
@@ -351,7 +351,7 @@ export const EspaceCollaborateurView: React.FC = () => {
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Date de fin *</label>
+              <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Date de fin <span className="text-rose-500">*</span></label>
               <input
                 type="date"
                 required
@@ -362,7 +362,7 @@ export const EspaceCollaborateurView: React.FC = () => {
             </div>
           </div>
           <div>
-            <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Nombre de jours ouvrables *</label>
+            <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Nombre de jours ouvrables <span className="text-rose-500">*</span></label>
             <input
               type="number"
               min={0.5}

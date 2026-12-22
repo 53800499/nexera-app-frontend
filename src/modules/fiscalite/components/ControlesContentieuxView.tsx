@@ -544,7 +544,7 @@ export const ControlesContentieuxView: React.FC = () => {
 
               <div>
                 <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">
-                  Objet et motifs de la contestation *
+                  Objet et motifs de la contestation <span className="text-rose-500">*</span>
                 </label>
                 <textarea
                   rows={4}

@@ -280,7 +280,7 @@ export function DeontologieView() {
               <form onSubmit={handleDeclareConflit} className="mt-4 space-y-4">
                 <div>
                   <label className="block text-xs font-medium text-gray-700 dark:text-gray-300">
-                    Dossier Client Concerné *
+                    Dossier Client Concerné <span className="text-rose-500">*</span>
                   </label>
                   <Select2
                     value={mandatId}
@@ -299,7 +299,7 @@ export function DeontologieView() {
 
                 <div>
                   <label className="block text-xs font-medium text-gray-700 dark:text-gray-300">
-                    Nature du conflit (Lien personnel, intérêts financiers, etc.) *
+                    Nature du conflit (Lien personnel, intérêts financiers, etc.) <span className="text-rose-500">*</span>
                   </label>
                   <textarea
                     value={natureConflit}
@@ -343,7 +343,7 @@ export function DeontologieView() {
               <form onSubmit={handleArbitrer} className="mt-4 space-y-4">
                 <div>
                   <label className="block text-xs font-medium text-gray-700 dark:text-gray-300">
-                    Décision de l'Associé *
+                    Décision de l'Associé <span className="text-rose-500">*</span>
                   </label>
                   <Select2
                     value={decision}

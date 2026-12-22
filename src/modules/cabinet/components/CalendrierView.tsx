@@ -257,7 +257,7 @@ export function CalendrierView() {
               <form onSubmit={handleCreateEcheance} className="mt-4 space-y-4">
                 <div>
                   <label className="block text-xs font-medium text-gray-700 dark:text-gray-300">
-                    Dossier Client associé *
+                    Dossier Client associé <span className="text-rose-500">*</span>
                   </label>
                   <Select2
                     value={mandatId}
@@ -276,7 +276,7 @@ export function CalendrierView() {
 
                 <div>
                   <label className="block text-xs font-medium text-gray-700 dark:text-gray-300">
-                    Libellé de l'échéance *
+                    Libellé de l'échéance <span className="text-rose-500">*</span>
                   </label>
                   <input
                     type="text"
@@ -290,7 +290,7 @@ export function CalendrierView() {
 
                 <div>
                   <label className="block text-xs font-medium text-gray-700 dark:text-gray-300">
-                    Date Limite Légale / Contractuelle *
+                    Date Limite Légale / Contractuelle <span className="text-rose-500">*</span>
                   </label>
                   <input
                     type="date"

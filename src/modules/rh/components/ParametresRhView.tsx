@@ -1315,7 +1315,7 @@ export const ParametresRhView: React.FC = () => {
             </p>
           </div>
           <div>
-            <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Code Établissement *</label>
+            <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Code Établissement <span className="text-rose-500">*</span></label>
             <input
               type="text"
               required
@@ -1326,7 +1326,7 @@ export const ParametresRhView: React.FC = () => {
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Raison Sociale *</label>
+            <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Raison Sociale <span className="text-rose-500">*</span></label>
             <input
               type="text"
               required
@@ -1440,7 +1440,7 @@ export const ParametresRhView: React.FC = () => {
             </p>
           </div>
           <div>
-            <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Établissement de rattachement *</label>
+            <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Établissement de rattachement <span className="text-rose-500">*</span></label>
             <Select2
               required
               value={deptForm.etablissementId}
@@ -1455,7 +1455,7 @@ export const ParametresRhView: React.FC = () => {
             </Select2>
           </div>
           <div>
-            <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Code *</label>
+            <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Code <span className="text-rose-500">*</span></label>
             <input
               type="text"
               required
@@ -1466,7 +1466,7 @@ export const ParametresRhView: React.FC = () => {
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Libellé *</label>
+            <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Libellé <span className="text-rose-500">*</span></label>
             <input
               type="text"
               required
@@ -1528,7 +1528,7 @@ export const ParametresRhView: React.FC = () => {
             </p>
           </div>
           <div>
-            <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Département *</label>
+            <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Département <span className="text-rose-500">*</span></label>
             <Select2
               required
               value={posteForm.departementId}
@@ -1543,7 +1543,7 @@ export const ParametresRhView: React.FC = () => {
             </Select2>
           </div>
           <div>
-            <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Code *</label>
+            <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Code <span className="text-rose-500">*</span></label>
             <input
               type="text"
               required
@@ -1554,7 +1554,7 @@ export const ParametresRhView: React.FC = () => {
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Intitulé du Poste *</label>
+            <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Intitulé du Poste <span className="text-rose-500">*</span></label>
             <input
               type="text"
               required
@@ -1634,7 +1634,7 @@ export const ParametresRhView: React.FC = () => {
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Code Rubrique *</label>
+              <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Code Rubrique <span className="text-rose-500">*</span></label>
               <input
                 type="text"
                 required
@@ -1645,7 +1645,7 @@ export const ParametresRhView: React.FC = () => {
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Type de Rubrique *</label>
+              <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Type de Rubrique <span className="text-rose-500">*</span></label>
               <Select2
                 value={rubriqueForm.typeRubrique}
                 onChange={(e) => setRubriqueForm({ ...rubriqueForm, typeRubrique: e.target.value })}
@@ -1662,7 +1662,7 @@ export const ParametresRhView: React.FC = () => {
             </div>
           </div>
           <div>
-            <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Libellé complet *</label>
+            <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Libellé complet <span className="text-rose-500">*</span></label>
             <input
               type="text"
               required

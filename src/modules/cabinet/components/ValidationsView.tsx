@@ -274,7 +274,7 @@ export function ValidationsView() {
               <form onSubmit={handleSubmitVisa} className="mt-4 space-y-4">
                 <div>
                   <label className="block text-xs font-medium text-gray-700 dark:text-gray-300">
-                    Circuit de validation applicable *
+                    Circuit de validation applicable <span className="text-rose-500">*</span>
                   </label>
                   <Select2
                     value={circuitId}
@@ -325,7 +325,7 @@ export function ValidationsView() {
 
                 <div>
                   <label className="block text-xs font-medium text-gray-700 dark:text-gray-300">
-                    Type d'objet métier *
+                    Type d'objet métier <span className="text-rose-500">*</span>
                   </label>
                   <input
                     type="text"
@@ -338,7 +338,7 @@ export function ValidationsView() {
 
                 <div>
                   <label className="block text-xs font-medium text-gray-700 dark:text-gray-300">
-                    ID / Référence de l'objet métier *
+                    ID / Référence de l'objet métier <span className="text-rose-500">*</span>
                   </label>
                   <input
                     type="text"
@@ -352,7 +352,7 @@ export function ValidationsView() {
 
                 <div>
                   <label className="block text-xs font-medium text-gray-700 dark:text-gray-300">
-                    Décision de validation *
+                    Décision de validation <span className="text-rose-500">*</span>
                   </label>
                   <Select2
                     value={decision}
@@ -445,7 +445,7 @@ export function ValidationsView() {
 
                 <div>
                   <label className="block text-xs font-medium text-gray-700 dark:text-gray-300">
-                    Type de document / Livrable *
+                    Type de document / Livrable <span className="text-rose-500">*</span>
                   </label>
                   <input
                     type="text"
@@ -458,7 +458,7 @@ export function ValidationsView() {
 
                 <div>
                   <label className="block text-xs font-medium text-gray-700 dark:text-gray-300">
-                    ID / Référence du document *
+                    ID / Référence du document <span className="text-rose-500">*</span>
                   </label>
                   <input
                     type="text"
@@ -472,7 +472,7 @@ export function ValidationsView() {
 
                 <div>
                   <label className="block text-xs font-medium text-gray-700 dark:text-gray-300">
-                    Niveau de Signature *
+                    Niveau de Signature <span className="text-rose-500">*</span>
                   </label>
                   <Select2
                     value={methode}
@@ -522,7 +522,7 @@ export function ValidationsView() {
 
                 <div>
                   <label className="block text-xs font-medium text-gray-700 dark:text-gray-300">
-                    Empreinte Numérique SHA-256 du document *
+                    Empreinte Numérique SHA-256 du document <span className="text-rose-500">*</span>
                   </label>
                   <input
                     type="text"

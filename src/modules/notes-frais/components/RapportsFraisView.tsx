@@ -264,7 +264,7 @@ export const RapportsFraisView: React.FC = () => {
             <form onSubmit={handleCreate} className="mt-4 space-y-4">
               <div>
                 <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300">
-                  Salarié déclarant *
+                  Salarié déclarant <span className="text-rose-500">*</span>
                 </label>
                 <Select2
                   required
@@ -283,7 +283,7 @@ export const RapportsFraisView: React.FC = () => {
 
               <div>
                 <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300">
-                  Objet / Intitulé du rapport *
+                  Objet / Intitulé du rapport <span className="text-rose-500">*</span>
                 </label>
                 <input
                   type="text"
@@ -298,7 +298,7 @@ export const RapportsFraisView: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300">
-                    Début Période *
+                    Début Période <span className="text-rose-500">*</span>
                   </label>
                   <input
                     type="date"
@@ -310,7 +310,7 @@ export const RapportsFraisView: React.FC = () => {
                 </div>
                 <div>
                   <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300">
-                    Fin Période *
+                    Fin Période <span className="text-rose-500">*</span>
                   </label>
                   <input
                     type="date"

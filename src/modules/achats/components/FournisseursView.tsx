@@ -380,7 +380,7 @@ export function FournisseursView() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="sm:col-span-2">
-              <label className="block font-medium mb-1">Raison sociale / Nom *</label>
+              <label className="block font-medium mb-1">Raison sociale / Nom <span className="text-rose-500">*</span></label>
               <input
                 type="text"
                 required

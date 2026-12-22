@@ -591,7 +591,7 @@ export function ImmobilisationsView() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="sm:col-span-2">
-              <label className="block font-medium mb-1">Désignation du bien *</label>
+              <label className="block font-medium mb-1">Désignation du bien <span className="text-rose-500">*</span></label>
               <input
                 type="text"
                 required
@@ -614,7 +614,7 @@ export function ImmobilisationsView() {
             </div>
 
             <div>
-              <label className="block font-medium mb-1">Date d&apos;acquisition *</label>
+              <label className="block font-medium mb-1">Date d&apos;acquisition <span className="text-rose-500">*</span></label>
               <input
                 type="date"
                 required
@@ -625,7 +625,7 @@ export function ImmobilisationsView() {
             </div>
 
             <div>
-              <label className="block font-medium mb-1">Valeur d&apos;acquisition HT (FCFA) *</label>
+              <label className="block font-medium mb-1">Valeur d&apos;acquisition HT (FCFA) <span className="text-rose-500">*</span></label>
               <input
                 type="number"
                 min="1"
@@ -791,7 +791,7 @@ export function ImmobilisationsView() {
                 </Select2>
               </div>
               <div>
-                <label className="block font-medium mb-1">Date de sortie *</label>
+                <label className="block font-medium mb-1">Date de sortie <span className="text-rose-500">*</span></label>
                 <input
                   type="date"
                   required
@@ -802,7 +802,7 @@ export function ImmobilisationsView() {
               </div>
               {disposalMode === "DISPOSED" && (
                 <div className="sm:col-span-2">
-                  <label className="block font-medium mb-1">Prix de cession HT (FCFA) *</label>
+                  <label className="block font-medium mb-1">Prix de cession HT (FCFA) <span className="text-rose-500">*</span></label>
                   <input
                     type="number"
                     min="0"
@@ -842,7 +842,7 @@ export function ImmobilisationsView() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="sm:col-span-2">
-                <label className="block font-medium mb-1">Désignation *</label>
+                <label className="block font-medium mb-1">Désignation <span className="text-rose-500">*</span></label>
                 <input
                   type="text"
                   required

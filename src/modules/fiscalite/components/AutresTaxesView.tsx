@@ -536,7 +536,7 @@ export const AutresTaxesView: React.FC = () => {
                 </div>
                 <div>
                   <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">
-                    Montant Dû (FCFA) *
+                    Montant Dû (FCFA) <span className="text-rose-500">*</span>
                   </label>
                   <input
                     type="number"

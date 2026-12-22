@@ -1269,7 +1269,7 @@ export const VeilleReferentielView: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">
-                    Type de source *
+                    Type de source <span className="text-rose-500">*</span>
                   </label>
                   <Select2
                     value={sourceForm.typeSource}
@@ -1288,7 +1288,7 @@ export const VeilleReferentielView: React.FC = () => {
 
                 <div>
                   <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">
-                    Référence formelle *
+                    Référence formelle <span className="text-rose-500">*</span>
                   </label>
                   <input
                     type="text"
@@ -1303,7 +1303,7 @@ export const VeilleReferentielView: React.FC = () => {
 
               <div>
                 <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">
-                  Titre &amp; Objet du texte *
+                  Titre &amp; Objet du texte <span className="text-rose-500">*</span>
                 </label>
                 <input
                   type="text"
@@ -1318,7 +1318,7 @@ export const VeilleReferentielView: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">
-                    Date de publication *
+                    Date de publication <span className="text-rose-500">*</span>
                   </label>
                   <input
                     type="date"
@@ -1330,7 +1330,7 @@ export const VeilleReferentielView: React.FC = () => {
                 </div>
                 <div>
                   <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">
-                    Entrée en vigueur *
+                    Entrée en vigueur <span className="text-rose-500">*</span>
                   </label>
                   <input
                     type="date"
@@ -1555,7 +1555,7 @@ export const VeilleReferentielView: React.FC = () => {
                 <div className="grid grid-cols-2 gap-3">
                   <div>
                     <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">
-                      Type d'Impôt *
+                      Type d'Impôt <span className="text-rose-500">*</span>
                     </label>
                     <Select2
                       value={baremeForm.taxTypeId}
@@ -1574,7 +1574,7 @@ export const VeilleReferentielView: React.FC = () => {
 
                   <div>
                     <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">
-                      Source Réglementaire *
+                      Source Réglementaire <span className="text-rose-500">*</span>
                     </label>
                     <Select2
                       value={baremeForm.sourceReglementaireId}
@@ -1595,7 +1595,7 @@ export const VeilleReferentielView: React.FC = () => {
 
               <div>
                 <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">
-                  Libellé du Barème *
+                  Libellé du Barème <span className="text-rose-500">*</span>
                 </label>
                 <input
                   type="text"
@@ -1622,7 +1622,7 @@ export const VeilleReferentielView: React.FC = () => {
                 </div>
                 <div>
                   <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">
-                    Taux par Défaut (%) *
+                    Taux par Défaut (%) <span className="text-rose-500">*</span>
                   </label>
                   <input
                     type="number"
@@ -1638,7 +1638,7 @@ export const VeilleReferentielView: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">
-                    Date début validité *
+                    Date début validité <span className="text-rose-500">*</span>
                   </label>
                   <input
                     type="date"
@@ -1805,7 +1805,7 @@ export const VeilleReferentielView: React.FC = () => {
               {!editingParametre && (
                 <div>
                   <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">
-                    Code Paramètre *
+                    Code Paramètre <span className="text-rose-500">*</span>
                   </label>
                   <input
                     type="text"
@@ -1820,7 +1820,7 @@ export const VeilleReferentielView: React.FC = () => {
 
               <div>
                 <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">
-                  Description / Libellé *
+                  Description / Libellé <span className="text-rose-500">*</span>
                 </label>
                 <input
                   type="text"
@@ -1835,7 +1835,7 @@ export const VeilleReferentielView: React.FC = () => {
               <div className="grid grid-cols-3 gap-3">
                 <div>
                   <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">
-                    Type de valeur *
+                    Type de valeur <span className="text-rose-500">*</span>
                   </label>
                   <Select2
                     value={parametreForm.typeValeur}
@@ -1851,7 +1851,7 @@ export const VeilleReferentielView: React.FC = () => {
 
                 <div>
                   <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">
-                    Valeur *
+                    Valeur <span className="text-rose-500">*</span>
                   </label>
                   <input
                     type="text"
@@ -1898,7 +1898,7 @@ export const VeilleReferentielView: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">
-                    Date début validité *
+                    Date début validité <span className="text-rose-500">*</span>
                   </label>
                   <input
                     type="date"
@@ -2043,7 +2043,7 @@ export const VeilleReferentielView: React.FC = () => {
               {!editingRegime && (
                 <div>
                   <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">
-                    Code Régime *
+                    Code Régime <span className="text-rose-500">*</span>
                   </label>
                   <input
                     type="text"
@@ -2058,7 +2058,7 @@ export const VeilleReferentielView: React.FC = () => {
 
               <div>
                 <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">
-                  Libellé du Régime *
+                  Libellé du Régime <span className="text-rose-500">*</span>
                 </label>
                 <input
                   type="text"
@@ -2086,7 +2086,7 @@ export const VeilleReferentielView: React.FC = () => {
 
                 <div>
                   <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">
-                    Obligation Comptable *
+                    Obligation Comptable <span className="text-rose-500">*</span>
                   </label>
                   <Select2
                     value={regimeForm.obligationComptable}
@@ -2103,7 +2103,7 @@ export const VeilleReferentielView: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">
-                    Date début validité *
+                    Date début validité <span className="text-rose-500">*</span>
                   </label>
                   <input
                     type="date"

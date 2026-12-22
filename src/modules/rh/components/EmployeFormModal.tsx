@@ -193,7 +193,7 @@ export const EmployeFormModal: React.FC<Props> = ({
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
           <div>
             <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">
-              Nom de famille *
+              Nom de famille <span className="text-rose-500">*</span>
             </label>
             <input
               type="text"
@@ -207,7 +207,7 @@ export const EmployeFormModal: React.FC<Props> = ({
 
           <div>
             <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">
-              Prénoms *
+              Prénoms <span className="text-rose-500">*</span>
             </label>
             <input
               type="text"
@@ -277,7 +277,7 @@ export const EmployeFormModal: React.FC<Props> = ({
 
           <div>
             <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">
-              Date d'Entrée dans l'Entreprise *
+              Date d'Entrée dans l'Entreprise <span className="text-rose-500">*</span>
             </label>
             <input
               type="date"

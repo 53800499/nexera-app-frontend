@@ -361,7 +361,7 @@ export const RemboursementsView: React.FC = () => {
             <form onSubmit={handlePayer} className="mt-4 space-y-4">
               <div>
                 <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300">
-                  Date effective du virement *
+                  Date effective du virement <span className="text-rose-500">*</span>
                 </label>
                 <input
                   type="date"
@@ -373,7 +373,7 @@ export const RemboursementsView: React.FC = () => {
               </div>
               <div>
                 <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300">
-                  Référence bancaire de transaction *
+                  Référence bancaire de transaction <span className="text-rose-500">*</span>
                 </label>
                 <input
                   type="text"
@@ -417,7 +417,7 @@ export const RemboursementsView: React.FC = () => {
             <form onSubmit={handleBasculerPaie} className="mt-4 space-y-4">
               <div>
                 <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300">
-                  Cycle de paie cible (YYYY-MM) *
+                  Cycle de paie cible (YYYY-MM) <span className="text-rose-500">*</span>
                 </label>
                 <input
                   type="month"
@@ -457,7 +457,7 @@ export const RemboursementsView: React.FC = () => {
             <form onSubmit={handleCreateCarte} className="mt-4 space-y-4">
               <div>
                 <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300">
-                  Collaborateur Porteur *
+                  Collaborateur Porteur <span className="text-rose-500">*</span>
                 </label>
                 <Select2
                   required
@@ -475,7 +475,7 @@ export const RemboursementsView: React.FC = () => {
               </div>
               <div>
                 <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300">
-                  4 Derniers chiffres du numéro *
+                  4 Derniers chiffres du numéro <span className="text-rose-500">*</span>
                 </label>
                 <input
                   type="text"
