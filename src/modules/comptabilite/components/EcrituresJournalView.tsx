@@ -543,15 +543,17 @@ export const EcrituresJournalView: React.FC = () => {
 
   const handleSaveJournal = async (ev: React.FormEvent) => {
     ev.preventDefault();
-    if (!newJournalLibelle.trim() || (!editingJournalId && !newJournalCode.trim())) return;
+    if (!newJournalLibelle.trim() || !newJournalCode.trim()) return;
     useActionFeedbackStore
       .getState()
       .startLoading("Enregistrement du journal comptable...");
     try {
       if (editingJournalId) {
         await comptabiliteApi.updateJournal(editingJournalId, {
+          codeJournal: newJournalCode.trim().toUpperCase(),
           libelle: newJournalLibelle.trim(),
-          compteTresorerieId: newJournalCompteId || undefined,
+          typeJournal: newJournalType,
+          compteTresorerieId: newJournalCompteId || "",
         });
       } else {
         await comptabiliteApi.createJournal({
@@ -564,6 +566,7 @@ export const EcrituresJournalView: React.FC = () => {
       setEditingJournalId(null);
       setNewJournalCode("");
       setNewJournalLibelle("");
+      setNewJournalType("OD");
       setNewJournalCompteId("");
       const jList = await comptabiliteApi.getJournaux();
       setJournaux(jList);
@@ -1058,11 +1061,10 @@ export const EcrituresJournalView: React.FC = () => {
                 type="text"
                 placeholder="Code (ex: BQ2)"
                 maxLength={5}
-                disabled={Boolean(editingJournalId)}
-                required={!editingJournalId}
+                required
                 value={newJournalCode}
                 onChange={(e) => setNewJournalCode(e.target.value.toUpperCase())}
-                className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 font-mono uppercase disabled:bg-gray-200"
+                className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 font-mono uppercase"
               />
               <input
                 type="text"
@@ -1074,7 +1076,6 @@ export const EcrituresJournalView: React.FC = () => {
               />
               <Select2
                 value={newJournalType}
-                disabled={Boolean(editingJournalId)}
                 onChange={(e) => setNewJournalType(e.target.value)}
                 className="rounded border border-gray-300 p-2 text-xs dark:border-gray-700 dark:bg-gray-800 dark:text-white"
               >
@@ -1100,7 +1101,7 @@ export const EcrituresJournalView: React.FC = () => {
                 {editingJournalId && (
                   <button
                     type="button"
-                    onClick={() => { setEditingJournalId(null); setNewJournalCode(""); setNewJournalLibelle(""); setNewJournalCompteId(""); }}
+                    onClick={() => { setEditingJournalId(null); setNewJournalCode(""); setNewJournalLibelle(""); setNewJournalType("OD"); setNewJournalCompteId(""); }}
                     className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-3 py-1.5 text-xs text-gray-600 font-medium transition shadow-theme-xs dark:text-gray-300"
                   >
                     Annuler édition
@@ -1129,7 +1130,9 @@ export const EcrituresJournalView: React.FC = () => {
                       <td className="px-3 py-2 font-mono font-bold">{j.codeJournal}</td>
                       <td className="px-3 py-2">{j.libelle}</td>
                       <td className="px-3 py-2">{j.typeJournal}</td>
-                      <td className="px-3 py-2 font-mono">{j.compteTresorerie?.numero || "—"}</td>
+                      <td className="px-3 py-2 font-mono">
+                        {j.compteTresorerie?.numero || (j.compteTresorerie as any)?.numeroCompte || "—"}
+                      </td>
                       <td className="px-3 py-2 text-right whitespace-nowrap">
                         <button
                           type="button"

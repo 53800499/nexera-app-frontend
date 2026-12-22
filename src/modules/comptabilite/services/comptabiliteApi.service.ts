@@ -291,11 +291,25 @@ export const comptabiliteApi = {
     });
   },
 
-  updateJournal: (id: string, data: { libelle?: string; compteTresorerieId?: string; moduleSourceDefaut?: string }) =>
-    comptaFetch<ComptaJournal>(`/compta/journaux-exercices/journaux/${id}`, {
+  updateJournal: (
+    id: string,
+    data: {
+      codeJournal?: string;
+      libelle?: string;
+      typeJournal?: string;
+      compteTresorerieId?: string;
+      moduleSourceDefaut?: string;
+    },
+  ) => {
+    const typeJournal = data.typeJournal === "OPERATIONS_DIVERSES" ? "OD" : data.typeJournal;
+    return comptaFetch<ComptaJournal>(`/compta/journaux-exercices/journaux/${id}`, {
       method: "PUT",
-      body: JSON.stringify(data),
-    }),
+      body: JSON.stringify({
+        ...data,
+        ...(typeJournal !== undefined ? { typeJournal } : {}),
+      }),
+    });
+  },
 
   getExercices: async () => {
     const res = await comptaFetch<any>("/compta/journaux-exercices/exercices");
