@@ -739,25 +739,19 @@ export const ParametresRhView: React.FC = () => {
                           <div className="inline-flex items-center justify-end gap-1.5">
                             <button
                               onClick={() => openDetails("etablissement", etab)}
-                              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-brand-200 bg-brand-50/70 text-brand-600 hover:bg-brand-100 disabled:opacity-50 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-400 dark:hover:bg-brand-500/20 transition shadow-theme-xs"
+                              className="inline-flex gap-1.5 px-2.5 py-1.5 text-xs font-medium whitespace-nowrap items-center justify-center rounded-lg border border-brand-200 bg-brand-50/70 text-brand-600 hover:bg-brand-100 disabled:opacity-50 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-400 dark:hover:bg-brand-500/20 transition shadow-theme-xs"
                               title="Voir les détails 360°"
-                            >
-                              <EyeIcon className="h-5 w-5 shrink-0" />
-                            </button>
+                            ><EyeIcon className="h-5 w-5 shrink-0" /> <span>Détails</span></button>
                             <button
                               onClick={() => openEditEtabModal(etab)}
-                              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-brand-200 bg-brand-50/70 text-brand-600 hover:bg-brand-100 disabled:opacity-50 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-400 dark:hover:bg-brand-500/20 transition shadow-theme-xs"
+                              className="inline-flex gap-1.5 px-2.5 py-1.5 text-xs font-medium whitespace-nowrap items-center justify-center rounded-lg border border-brand-200 bg-brand-50/70 text-brand-600 hover:bg-brand-100 disabled:opacity-50 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-400 dark:hover:bg-brand-500/20 transition shadow-theme-xs"
                               title="Modifier"
-                            >
-                              <PencilIcon className="h-5 w-5 shrink-0" />
-                            </button>
+                            ><PencilIcon className="h-5 w-5 shrink-0" /> <span>Modifier</span></button>
                             <button
                               onClick={() => handleDeleteEtab(etab)}
-                              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-rose-200 bg-rose-50/70 text-rose-600 hover:bg-rose-100 disabled:opacity-50 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-400 dark:hover:bg-rose-500/20 transition shadow-theme-xs"
+                              className="inline-flex gap-1.5 px-2.5 py-1.5 text-xs font-medium whitespace-nowrap items-center justify-center rounded-lg border border-rose-200 bg-rose-50/70 text-rose-600 hover:bg-rose-100 disabled:opacity-50 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-400 dark:hover:bg-rose-500/20 transition shadow-theme-xs"
                               title="Supprimer"
-                            >
-                              <TrashBinIcon className="h-5 w-5 shrink-0" />
-                            </button>
+                            ><TrashBinIcon className="h-5 w-5 shrink-0" /> <span>Supprimer</span></button>
                           </div>
                         </td>
                       </tr>
@@ -839,25 +833,19 @@ export const ParametresRhView: React.FC = () => {
                           <div className="inline-flex items-center justify-end gap-1.5">
                             <button
                               onClick={() => openDetails("departement", dept)}
-                              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-brand-200 bg-brand-50/70 text-brand-600 hover:bg-brand-100 disabled:opacity-50 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-400 dark:hover:bg-brand-500/20 transition shadow-theme-xs"
+                              className="inline-flex gap-1.5 px-2.5 py-1.5 text-xs font-medium whitespace-nowrap items-center justify-center rounded-lg border border-brand-200 bg-brand-50/70 text-brand-600 hover:bg-brand-100 disabled:opacity-50 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-400 dark:hover:bg-brand-500/20 transition shadow-theme-xs"
                               title="Voir les détails"
-                            >
-                              <EyeIcon className="h-5 w-5 shrink-0" />
-                            </button>
+                            ><EyeIcon className="h-5 w-5 shrink-0" /> <span>Détails</span></button>
                             <button
                               onClick={() => openEditDeptModal(dept)}
-                              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-brand-200 bg-brand-50/70 text-brand-600 hover:bg-brand-100 disabled:opacity-50 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-400 dark:hover:bg-brand-500/20 transition shadow-theme-xs"
+                              className="inline-flex gap-1.5 px-2.5 py-1.5 text-xs font-medium whitespace-nowrap items-center justify-center rounded-lg border border-brand-200 bg-brand-50/70 text-brand-600 hover:bg-brand-100 disabled:opacity-50 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-400 dark:hover:bg-brand-500/20 transition shadow-theme-xs"
                               title="Modifier"
-                            >
-                              <PencilIcon className="h-5 w-5 shrink-0" />
-                            </button>
+                            ><PencilIcon className="h-5 w-5 shrink-0" /> <span>Modifier</span></button>
                             <button
                               onClick={() => handleDeleteDept(dept)}
-                              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-rose-200 bg-rose-50/70 text-rose-600 hover:bg-rose-100 disabled:opacity-50 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-400 dark:hover:bg-rose-500/20 transition shadow-theme-xs"
+                              className="inline-flex gap-1.5 px-2.5 py-1.5 text-xs font-medium whitespace-nowrap items-center justify-center rounded-lg border border-rose-200 bg-rose-50/70 text-rose-600 hover:bg-rose-100 disabled:opacity-50 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-400 dark:hover:bg-rose-500/20 transition shadow-theme-xs"
                               title="Supprimer"
-                            >
-                              <TrashBinIcon className="h-5 w-5 shrink-0" />
-                            </button>
+                            ><TrashBinIcon className="h-5 w-5 shrink-0" /> <span>Supprimer</span></button>
                           </div>
                         </td>
                       </tr>
@@ -955,25 +943,19 @@ export const ParametresRhView: React.FC = () => {
                           <div className="inline-flex items-center justify-end gap-1.5">
                             <button
                               onClick={() => openDetails("poste", p)}
-                              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-brand-200 bg-brand-50/70 text-brand-600 hover:bg-brand-100 disabled:opacity-50 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-400 dark:hover:bg-brand-500/20 transition shadow-theme-xs"
+                              className="inline-flex gap-1.5 px-2.5 py-1.5 text-xs font-medium whitespace-nowrap items-center justify-center rounded-lg border border-brand-200 bg-brand-50/70 text-brand-600 hover:bg-brand-100 disabled:opacity-50 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-400 dark:hover:bg-brand-500/20 transition shadow-theme-xs"
                               title="Voir les détails"
-                            >
-                              <EyeIcon className="h-5 w-5 shrink-0" />
-                            </button>
+                            ><EyeIcon className="h-5 w-5 shrink-0" /> <span>Détails</span></button>
                             <button
                               onClick={() => openEditPosteModal(p)}
-                              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-brand-200 bg-brand-50/70 text-brand-600 hover:bg-brand-100 disabled:opacity-50 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-400 dark:hover:bg-brand-500/20 transition shadow-theme-xs"
+                              className="inline-flex gap-1.5 px-2.5 py-1.5 text-xs font-medium whitespace-nowrap items-center justify-center rounded-lg border border-brand-200 bg-brand-50/70 text-brand-600 hover:bg-brand-100 disabled:opacity-50 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-400 dark:hover:bg-brand-500/20 transition shadow-theme-xs"
                               title="Modifier"
-                            >
-                              <PencilIcon className="h-5 w-5 shrink-0" />
-                            </button>
+                            ><PencilIcon className="h-5 w-5 shrink-0" /> <span>Modifier</span></button>
                             <button
                               onClick={() => handleDeletePoste(p)}
-                              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-rose-200 bg-rose-50/70 text-rose-600 hover:bg-rose-100 disabled:opacity-50 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-400 dark:hover:bg-rose-500/20 transition shadow-theme-xs"
+                              className="inline-flex gap-1.5 px-2.5 py-1.5 text-xs font-medium whitespace-nowrap items-center justify-center rounded-lg border border-rose-200 bg-rose-50/70 text-rose-600 hover:bg-rose-100 disabled:opacity-50 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-400 dark:hover:bg-rose-500/20 transition shadow-theme-xs"
                               title="Supprimer"
-                            >
-                              <TrashBinIcon className="h-5 w-5 shrink-0" />
-                            </button>
+                            ><TrashBinIcon className="h-5 w-5 shrink-0" /> <span>Supprimer</span></button>
                           </div>
                         </td>
                       </tr>
@@ -1082,25 +1064,19 @@ export const ParametresRhView: React.FC = () => {
                           <div className="inline-flex items-center justify-end gap-1.5">
                             <button
                               onClick={() => openDetails("rubrique", r)}
-                              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-brand-200 bg-brand-50/70 text-brand-600 hover:bg-brand-100 disabled:opacity-50 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-400 dark:hover:bg-brand-500/20 transition shadow-theme-xs"
+                              className="inline-flex gap-1.5 px-2.5 py-1.5 text-xs font-medium whitespace-nowrap items-center justify-center rounded-lg border border-brand-200 bg-brand-50/70 text-brand-600 hover:bg-brand-100 disabled:opacity-50 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-400 dark:hover:bg-brand-500/20 transition shadow-theme-xs"
                               title="Voir les détails"
-                            >
-                              <EyeIcon className="h-5 w-5 shrink-0" />
-                            </button>
+                            ><EyeIcon className="h-5 w-5 shrink-0" /> <span>Détails</span></button>
                             <button
                               onClick={() => openEditRubriqueModal(r)}
-                              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-brand-200 bg-brand-50/70 text-brand-600 hover:bg-brand-100 disabled:opacity-50 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-400 dark:hover:bg-brand-500/20 transition shadow-theme-xs"
+                              className="inline-flex gap-1.5 px-2.5 py-1.5 text-xs font-medium whitespace-nowrap items-center justify-center rounded-lg border border-brand-200 bg-brand-50/70 text-brand-600 hover:bg-brand-100 disabled:opacity-50 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-400 dark:hover:bg-brand-500/20 transition shadow-theme-xs"
                               title="Modifier"
-                            >
-                              <PencilIcon className="h-5 w-5 shrink-0" />
-                            </button>
+                            ><PencilIcon className="h-5 w-5 shrink-0" /> <span>Modifier</span></button>
                             <button
                               onClick={() => handleDeleteRubrique(r)}
-                              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-rose-200 bg-rose-50/70 text-rose-600 hover:bg-rose-100 disabled:opacity-50 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-400 dark:hover:bg-rose-500/20 transition shadow-theme-xs"
+                              className="inline-flex gap-1.5 px-2.5 py-1.5 text-xs font-medium whitespace-nowrap items-center justify-center rounded-lg border border-rose-200 bg-rose-50/70 text-rose-600 hover:bg-rose-100 disabled:opacity-50 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-400 dark:hover:bg-rose-500/20 transition shadow-theme-xs"
                               title="Désactiver"
-                            >
-                              <TrashBinIcon className="h-5 w-5 shrink-0" />
-                            </button>
+                            ><TrashBinIcon className="h-5 w-5 shrink-0" /> <span>Désactiver</span></button>
                           </div>
                         </td>
                       </tr>

@@ -289,11 +289,9 @@ export const ReferentielsRhPanel: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => handleDeleteHoliday(h)}
-                          className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-rose-200 bg-rose-50/70 text-rose-600 hover:bg-rose-100 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-400"
+                          className="inline-flex gap-1.5 px-2.5 py-1.5 text-xs font-medium whitespace-nowrap items-center justify-center rounded-lg border border-rose-200 bg-rose-50/70 text-rose-600 hover:bg-rose-100 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-400"
                           title="Supprimer"
-                        >
-                          <TrashBinIcon className="h-4 w-4" />
-                        </button>
+                        ><TrashBinIcon className="h-4 w-4" /> <span>Supprimer</span></button>
                       </td>
                     )}
                   </tr>
@@ -354,11 +352,9 @@ export const ReferentielsRhPanel: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => handleDeleteAbsType(t)}
-                          className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-rose-200 bg-rose-50/70 text-rose-600 hover:bg-rose-100 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-400"
+                          className="inline-flex gap-1.5 px-2.5 py-1.5 text-xs font-medium whitespace-nowrap items-center justify-center rounded-lg border border-rose-200 bg-rose-50/70 text-rose-600 hover:bg-rose-100 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-400"
                           title="Désactiver"
-                        >
-                          <TrashBinIcon className="h-4 w-4" />
-                        </button>
+                        ><TrashBinIcon className="h-4 w-4" /> <span>Désactiver</span></button>
                       </td>
                     )}
                   </tr>

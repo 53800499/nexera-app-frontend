@@ -405,9 +405,10 @@ export const ValidationWorkflowView: React.FC = () => {
                           disabled={estAuteur || isProcessing}
                           title={estAuteur ? "Séparation des tâches (EF-028) : validation par un autre profil habilité requise" : "Valider et sceller l'écriture"}
                           aria-label="Valider l'écriture"
-                          className="inline-flex items-center justify-center rounded-lg border border-emerald-200 bg-emerald-50 p-1.5 text-emerald-700 hover:bg-emerald-100 disabled:opacity-40 dark:border-emerald-900/60 dark:bg-emerald-950/60 dark:text-emerald-300 transition shadow-xs"
+                          className="inline-flex items-center justify-center gap-1 rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1.5 text-xs font-medium text-emerald-700 hover:bg-emerald-100 disabled:opacity-40 dark:border-emerald-900/60 dark:bg-emerald-950/60 dark:text-emerald-300 transition shadow-xs whitespace-nowrap"
                         >
                           <CheckCircleIcon className="w-3.5 h-3.5" />
+                          <span>Valider</span>
                         </button>
                         <button
                           type="button"
@@ -418,9 +419,10 @@ export const ValidationWorkflowView: React.FC = () => {
                           }}
                           title="Rejeter l'écriture (avec motif)"
                           aria-label="Rejeter l'écriture"
-                          className="inline-flex items-center justify-center rounded-lg border border-rose-200 bg-rose-50 p-1.5 text-rose-700 hover:bg-rose-100 dark:border-rose-900/60 dark:bg-rose-950/60 dark:text-rose-300 transition shadow-xs"
+                          className="inline-flex items-center justify-center gap-1 rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1.5 text-xs font-medium text-rose-700 hover:bg-rose-100 dark:border-rose-900/60 dark:bg-rose-950/60 dark:text-rose-300 transition shadow-xs whitespace-nowrap"
                         >
                           <XCircleIcon className="w-3.5 h-3.5" />
+                          <span>Rejeter</span>
                         </button>
                       </div>
                     </div>

@@ -241,20 +241,16 @@ export const EspaceCollaborateurView: React.FC = () => {
                               setSelectedBulletinId(b.id);
                               setIsBulletinOpen(true);
                             }}
-                            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-600 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 transition shadow-theme-xs"
+                            className="inline-flex gap-1.5 px-2.5 py-1.5 text-xs font-medium whitespace-nowrap items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-600 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 transition shadow-theme-xs"
                             title="Consulter le bulletin"
-                          >
-                            <EyeIcon className="h-4 w-4" />
-                          </button>
+                          ><EyeIcon className="h-4 w-4" /> <span>Détails</span></button>
                           <button
                             type="button"
                             disabled={isExportingPdf}
                             onClick={() => downloadPdf(b.id)}
-                            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-gray-200 bg-white text-brand-600 hover:bg-brand-50 dark:border-gray-700 dark:bg-gray-800 dark:text-brand-400 transition shadow-theme-xs"
+                            className="inline-flex gap-1.5 px-2.5 py-1.5 text-xs font-medium whitespace-nowrap items-center justify-center rounded-lg border border-gray-200 bg-white text-brand-600 hover:bg-brand-50 dark:border-gray-700 dark:bg-gray-800 dark:text-brand-400 transition shadow-theme-xs"
                             title="Télécharger PDF"
-                          >
-                            <DownloadIcon className="h-4 w-4" />
-                          </button>
+                          ><DownloadIcon className="h-4 w-4" /> <span>Exporter</span></button>
                         </div>
                       </td>
                     </tr>

@@ -1001,11 +1001,9 @@ export const BaremesFiscauxParamView: React.FC<BaremesFiscauxParamViewProps> = (
                         </button>
                         <button
                           onClick={() => handleDeleteBareme(b)}
-                          className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-red-500 hover:bg-red-50 hover:text-red-700 dark:text-red-400 dark:hover:bg-red-950/40"
+                          className="inline-flex gap-1.5 px-2.5 py-1.5 text-xs font-medium whitespace-nowrap items-center justify-center rounded-lg text-red-500 hover:bg-red-50 hover:text-red-700 dark:text-red-400 dark:hover:bg-red-950/40"
                           title="Supprimer ce barème"
-                        >
-                          <TrashBinIcon className="h-4 w-4 shrink-0" />
-                        </button>
+                        ><TrashBinIcon className="h-4 w-4 shrink-0" /> <span>Supprimer</span></button>
                       </div>
                     </div>
                   </div>
@@ -1065,18 +1063,14 @@ export const BaremesFiscauxParamView: React.FC<BaremesFiscauxParamViewProps> = (
                                   <div className="inline-flex items-center justify-end gap-1.5">
                                     <button
                                       onClick={() => openEditTrancheModal(b.id, t)}
-                                      className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-brand-200 bg-brand-50/70 text-brand-600 hover:bg-brand-100 disabled:opacity-50 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-400 dark:hover:bg-brand-500/20 transition shadow-theme-xs"
+                                      className="inline-flex gap-1.5 px-2.5 py-1.5 text-xs font-medium whitespace-nowrap items-center justify-center rounded-lg border border-brand-200 bg-brand-50/70 text-brand-600 hover:bg-brand-100 disabled:opacity-50 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-400 dark:hover:bg-brand-500/20 transition shadow-theme-xs"
                                       title="Modifier cette tranche"
-                                    >
-                                      <PencilIcon className="h-3.5 w-3.5 shrink-0" />
-                                    </button>
+                                    ><PencilIcon className="h-3.5 w-3.5 shrink-0" /> <span>Modifier</span></button>
                                     <button
                                       onClick={() => handleDeleteTranche(t)}
-                                      className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-rose-200 bg-rose-50/70 text-rose-600 hover:bg-rose-100 disabled:opacity-50 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-400 dark:hover:bg-rose-500/20 transition shadow-theme-xs"
+                                      className="inline-flex gap-1.5 px-2.5 py-1.5 text-xs font-medium whitespace-nowrap items-center justify-center rounded-lg border border-rose-200 bg-rose-50/70 text-rose-600 hover:bg-rose-100 disabled:opacity-50 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-400 dark:hover:bg-rose-500/20 transition shadow-theme-xs"
                                       title="Supprimer cette tranche"
-                                    >
-                                      <TrashBinIcon className="h-3.5 w-3.5 shrink-0" />
-                                    </button>
+                                    ><TrashBinIcon className="h-3.5 w-3.5 shrink-0" /> <span>Supprimer</span></button>
                                   </div>
                                 </td>
                               </tr>
@@ -1179,18 +1173,14 @@ export const BaremesFiscauxParamView: React.FC<BaremesFiscauxParamViewProps> = (
                           <div className="inline-flex items-center justify-end gap-1.5">
                             <button
                               onClick={() => openEditChargeModal(c)}
-                              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-brand-200 bg-brand-50/70 text-brand-600 hover:bg-brand-100 disabled:opacity-50 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-400 dark:hover:bg-brand-500/20 transition shadow-theme-xs"
+                              className="inline-flex gap-1.5 px-2.5 py-1.5 text-xs font-medium whitespace-nowrap items-center justify-center rounded-lg border border-brand-200 bg-brand-50/70 text-brand-600 hover:bg-brand-100 disabled:opacity-50 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-400 dark:hover:bg-brand-500/20 transition shadow-theme-xs"
                               title="Modifier"
-                            >
-                              <PencilIcon className="h-3.5 w-3.5 shrink-0" />
-                            </button>
+                            ><PencilIcon className="h-3.5 w-3.5 shrink-0" /> <span>Modifier</span></button>
                             <button
                               onClick={() => handleDeleteCharge(c)}
-                              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-rose-200 bg-rose-50/70 text-rose-600 hover:bg-rose-100 disabled:opacity-50 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-400 dark:hover:bg-rose-500/20 transition shadow-theme-xs"
+                              className="inline-flex gap-1.5 px-2.5 py-1.5 text-xs font-medium whitespace-nowrap items-center justify-center rounded-lg border border-rose-200 bg-rose-50/70 text-rose-600 hover:bg-rose-100 disabled:opacity-50 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-400 dark:hover:bg-rose-500/20 transition shadow-theme-xs"
                               title="Supprimer"
-                            >
-                              <TrashBinIcon className="h-3.5 w-3.5 shrink-0" />
-                            </button>
+                            ><TrashBinIcon className="h-3.5 w-3.5 shrink-0" /> <span>Supprimer</span></button>
                           </div>
                         </td>
                       </tr>
@@ -1243,18 +1233,14 @@ export const BaremesFiscauxParamView: React.FC<BaremesFiscauxParamViewProps> = (
                       <div className="flex items-center gap-1">
                         <button
                           onClick={() => openEditAvantageModal(av)}
-                          className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-600 hover:bg-gray-50 hover:text-gray-900 disabled:opacity-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700 transition shadow-theme-xs"
+                          className="inline-flex gap-1.5 px-2.5 py-1.5 text-xs font-medium whitespace-nowrap items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-600 hover:bg-gray-50 hover:text-gray-900 disabled:opacity-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700 transition shadow-theme-xs"
                           title="Modifier"
-                        >
-                          <PencilIcon className="h-4 w-4" />
-                        </button>
+                        ><PencilIcon className="h-4 w-4" /> <span>Modifier</span></button>
                         <button
                           onClick={() => handleDeleteAvantage(av)}
-                          className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-rose-200 bg-rose-50/70 text-rose-600 hover:bg-rose-100 disabled:opacity-50 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-400 dark:hover:bg-rose-500/20 transition shadow-theme-xs"
+                          className="inline-flex gap-1.5 px-2.5 py-1.5 text-xs font-medium whitespace-nowrap items-center justify-center rounded-lg border border-rose-200 bg-rose-50/70 text-rose-600 hover:bg-rose-100 disabled:opacity-50 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-400 dark:hover:bg-rose-500/20 transition shadow-theme-xs"
                           title="Supprimer"
-                        >
-                          <TrashBinIcon className="h-4 w-4" />
-                        </button>
+                        ><TrashBinIcon className="h-4 w-4" /> <span>Supprimer</span></button>
                       </div>
                     </div>
 
@@ -1349,18 +1335,14 @@ export const BaremesFiscauxParamView: React.FC<BaremesFiscauxParamViewProps> = (
                         <div className="inline-flex items-center justify-end gap-1.5">
                           <button
                             onClick={() => openEditParamModal(p)}
-                            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-brand-200 bg-brand-50/70 text-brand-600 hover:bg-brand-100 disabled:opacity-50 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-400 dark:hover:bg-brand-500/20 transition shadow-theme-xs"
+                            className="inline-flex gap-1.5 px-2.5 py-1.5 text-xs font-medium whitespace-nowrap items-center justify-center rounded-lg border border-brand-200 bg-brand-50/70 text-brand-600 hover:bg-brand-100 disabled:opacity-50 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-400 dark:hover:bg-brand-500/20 transition shadow-theme-xs"
                             title="Modifier"
-                          >
-                            <PencilIcon className="h-3.5 w-3.5 shrink-0" />
-                          </button>
+                          ><PencilIcon className="h-3.5 w-3.5 shrink-0" /> <span>Modifier</span></button>
                           <button
                             onClick={() => handleDeleteParam(p)}
-                            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-rose-200 bg-rose-50/70 text-rose-600 hover:bg-rose-100 disabled:opacity-50 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-400 dark:hover:bg-rose-500/20 transition shadow-theme-xs"
+                            className="inline-flex gap-1.5 px-2.5 py-1.5 text-xs font-medium whitespace-nowrap items-center justify-center rounded-lg border border-rose-200 bg-rose-50/70 text-rose-600 hover:bg-rose-100 disabled:opacity-50 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-400 dark:hover:bg-rose-500/20 transition shadow-theme-xs"
                             title="Supprimer"
-                          >
-                            <TrashBinIcon className="h-3.5 w-3.5 shrink-0" />
-                          </button>
+                          ><TrashBinIcon className="h-3.5 w-3.5 shrink-0" /> <span>Supprimer</span></button>
                         </div>
                       </td>
                     </tr>

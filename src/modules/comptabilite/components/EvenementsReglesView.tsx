@@ -587,10 +587,8 @@ export const EvenementsReglesView: React.FC = () => {
                               onClick={() => setDetailEvt(ev)}
                               title="Consulter les détails de l'événement"
                               aria-label="Consulter les détails"
-                              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-600 hover:bg-gray-50 hover:text-gray-900 disabled:opacity-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700 transition shadow-theme-xs"
-                            >
-                              <EyeIcon className="w-3.5 h-3.5" />
-                            </button>
+                              className="inline-flex gap-1.5 px-2.5 py-1.5 text-xs font-medium whitespace-nowrap items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-600 hover:bg-gray-50 hover:text-gray-900 disabled:opacity-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700 transition shadow-theme-xs"
+                            ><EyeIcon className="w-3.5 h-3.5" /> <span>Détails</span></button>
                             {canReprocess && (
                               <button
                                 type="button"
@@ -743,10 +741,8 @@ export const EvenementsReglesView: React.FC = () => {
                             onClick={() => openEditModal(r)}
                             title="Modifier cette règle"
                             aria-label="Modifier"
-                            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-brand-200 bg-brand-50/70 text-brand-600 hover:bg-brand-100 disabled:opacity-50 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-400 dark:hover:bg-brand-500/20 transition shadow-theme-xs"
-                          >
-                            <PencilSquareIcon className="w-3.5 h-3.5" />
-                          </button>
+                            className="inline-flex gap-1.5 px-2.5 py-1.5 text-xs font-medium whitespace-nowrap items-center justify-center rounded-lg border border-brand-200 bg-brand-50/70 text-brand-600 hover:bg-brand-100 disabled:opacity-50 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-400 dark:hover:bg-brand-500/20 transition shadow-theme-xs"
+                          ><PencilSquareIcon className="w-3.5 h-3.5" /> <span>Retraiter</span></button>
                           <button
                             type="button"
                             disabled={processingRegleId === r.id}
@@ -767,10 +763,8 @@ export const EvenementsReglesView: React.FC = () => {
                             onClick={() => handleDeleteRegle(r)}
                             title="Supprimer cette règle"
                             aria-label="Supprimer"
-                            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-rose-200 bg-rose-50/70 text-rose-600 hover:bg-rose-100 disabled:opacity-50 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-400 dark:hover:bg-rose-500/20 transition shadow-theme-xs"
-                          >
-                            <TrashIcon className="w-3.5 h-3.5" />
-                          </button>
+                            className="inline-flex gap-1.5 px-2.5 py-1.5 text-xs font-medium whitespace-nowrap items-center justify-center rounded-lg border border-rose-200 bg-rose-50/70 text-rose-600 hover:bg-rose-100 disabled:opacity-50 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-400 dark:hover:bg-rose-500/20 transition shadow-theme-xs"
+                          ><TrashIcon className="w-3.5 h-3.5" /> <span>Supprimer</span></button>
                         </div>
                       </td>
                     </tr>

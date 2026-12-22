@@ -585,29 +585,23 @@ export const PlanComptableView: React.FC = () => {
                         onClick={() => setDetailCompte(c)}
                         title="Consulter le détail du compte"
                         aria-label="Détail"
-                        className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-600 hover:bg-gray-50 hover:text-gray-900 disabled:opacity-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700 transition shadow-theme-xs"
-                      >
-                        <EyeIcon className="w-3.5 h-3.5" />
-                      </button>
+                        className="inline-flex gap-1.5 px-2.5 py-1.5 text-xs font-medium whitespace-nowrap items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-600 hover:bg-gray-50 hover:text-gray-900 disabled:opacity-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700 transition shadow-theme-xs"
+                      ><EyeIcon className="w-3.5 h-3.5" /> <span>Détails</span></button>
                       <button
                         type="button"
                         onClick={() => openEditModal(c)}
                         title="Modifier l'intitulé du compte"
                         aria-label="Modifier"
-                        className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-brand-200 bg-brand-50/70 text-brand-600 hover:bg-brand-100 disabled:opacity-50 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-400 dark:hover:bg-brand-500/20 transition shadow-theme-xs"
-                      >
-                        <PencilSquareIcon className="w-3.5 h-3.5" />
-                      </button>
+                        className="inline-flex gap-1.5 px-2.5 py-1.5 text-xs font-medium whitespace-nowrap items-center justify-center rounded-lg border border-brand-200 bg-brand-50/70 text-brand-600 hover:bg-brand-100 disabled:opacity-50 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-400 dark:hover:bg-brand-500/20 transition shadow-theme-xs"
+                      ><PencilSquareIcon className="w-3.5 h-3.5" /> <span>Modifier</span></button>
                       {c.classe === 4 && (
                         <button
                           type="button"
                           onClick={() => openAuxiliaires(c)}
                           title="Gérer les comptes tiers auxiliaires"
                           aria-label="Tiers"
-                          className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-brand-200 bg-brand-50/70 text-brand-600 hover:bg-brand-100 disabled:opacity-50 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-400 dark:hover:bg-brand-500/20 transition shadow-theme-xs"
-                        >
-                          <UserGroupIcon className="w-3.5 h-3.5" />
-                        </button>
+                          className="inline-flex gap-1.5 px-2.5 py-1.5 text-xs font-medium whitespace-nowrap items-center justify-center rounded-lg border border-brand-200 bg-brand-50/70 text-brand-600 hover:bg-brand-100 disabled:opacity-50 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-400 dark:hover:bg-brand-500/20 transition shadow-theme-xs"
+                        ><UserGroupIcon className="w-3.5 h-3.5" /> <span>Tiers</span></button>
                       )}
                       <button
                         type="button"

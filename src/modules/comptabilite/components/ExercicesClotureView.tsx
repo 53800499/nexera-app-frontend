@@ -473,20 +473,16 @@ export const ExercicesClotureView: React.FC = () => {
                         onClick={() => setDetailExercice(ex)}
                         title="Consulter les détails de l'exercice"
                         aria-label="Détail"
-                        className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-600 hover:bg-gray-50 hover:text-gray-900 disabled:opacity-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700 transition shadow-theme-xs"
-                      >
-                        <EyeIcon className="w-3.5 h-3.5" />
-                      </button>
+                        className="inline-flex gap-1.5 px-2.5 py-1.5 text-xs font-medium whitespace-nowrap items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-600 hover:bg-gray-50 hover:text-gray-900 disabled:opacity-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700 transition shadow-theme-xs"
+                      ><EyeIcon className="w-3.5 h-3.5" /> <span>Détails</span></button>
                       {!isSelected && (
                         <button
                           type="button"
                           onClick={() => setSelectedExercice(ex)}
                           title="Sélectionner pour afficher les périodes"
                           aria-label="Sélectionner"
-                          className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-brand-200 bg-brand-50/70 text-brand-600 hover:bg-brand-100 disabled:opacity-50 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-400 dark:hover:bg-brand-500/20 transition shadow-theme-xs"
-                        >
-                          <CursorArrowRaysIcon className="w-3.5 h-3.5" />
-                        </button>
+                          className="inline-flex gap-1.5 px-2.5 py-1.5 text-xs font-medium whitespace-nowrap items-center justify-center rounded-lg border border-brand-200 bg-brand-50/70 text-brand-600 hover:bg-brand-100 disabled:opacity-50 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-400 dark:hover:bg-brand-500/20 transition shadow-theme-xs"
+                        ><CursorArrowRaysIcon className="w-3.5 h-3.5" /> <span>Sélectionner</span></button>
                       )}
                       {ex.statut === "OUVERT" && (
                         <button
@@ -498,10 +494,8 @@ export const ExercicesClotureView: React.FC = () => {
                           }}
                           title="Clôturer l'exercice comptable"
                           aria-label="Clôturer"
-                          className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-emerald-200 bg-emerald-50/70 text-emerald-600 hover:bg-emerald-100 disabled:opacity-50 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-400 dark:hover:bg-emerald-500/20 transition shadow-theme-xs"
-                        >
-                          <LockClosedIcon className="w-3.5 h-3.5" />
-                        </button>
+                          className="inline-flex gap-1.5 px-2.5 py-1.5 text-xs font-medium whitespace-nowrap items-center justify-center rounded-lg border border-emerald-200 bg-emerald-50/70 text-emerald-600 hover:bg-emerald-100 disabled:opacity-50 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-400 dark:hover:bg-emerald-500/20 transition shadow-theme-xs"
+                        ><LockClosedIcon className="w-3.5 h-3.5" /> <span>Clôturer</span></button>
                       )}
                       {ex.statut === "CLOTURE" && (
                         <button
@@ -513,10 +507,8 @@ export const ExercicesClotureView: React.FC = () => {
                           }}
                           title="Archiver l'exercice clôturé"
                           aria-label="Archiver"
-                          className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-rose-200 bg-rose-50/70 text-rose-600 hover:bg-rose-100 disabled:opacity-50 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-400 dark:hover:bg-rose-500/20 transition shadow-theme-xs"
-                        >
-                          <ArchiveBoxIcon className="w-3.5 h-3.5" />
-                        </button>
+                          className="inline-flex gap-1.5 px-2.5 py-1.5 text-xs font-medium whitespace-nowrap items-center justify-center rounded-lg border border-rose-200 bg-rose-50/70 text-rose-600 hover:bg-rose-100 disabled:opacity-50 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-400 dark:hover:bg-rose-500/20 transition shadow-theme-xs"
+                        ><ArchiveBoxIcon className="w-3.5 h-3.5" /> <span>Archiver</span></button>
                       )}
                     </div>
                   </td>

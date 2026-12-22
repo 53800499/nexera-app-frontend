@@ -557,11 +557,9 @@ export const ContratListView: React.FC = () => {
                           {/* 2. Modifier le contrat */}
                           <button
                             onClick={() => handleOpenEdit(c)}
-                            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-brand-200 bg-brand-50/70 text-brand-600 hover:bg-brand-100 disabled:opacity-50 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-400 dark:hover:bg-brand-500/20 transition shadow-theme-xs"
+                            className="inline-flex gap-1.5 px-2.5 py-1.5 text-xs font-medium whitespace-nowrap items-center justify-center rounded-lg border border-brand-200 bg-brand-50/70 text-brand-600 hover:bg-brand-100 disabled:opacity-50 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-400 dark:hover:bg-brand-500/20 transition shadow-theme-xs"
                             title="Modifier les conditions du contrat"
-                          >
-                            <PencilIcon className="h-4 w-4" />
-                          </button>
+                          ><PencilIcon className="h-4 w-4" /> <span>Modifier</span></button>
 
                           {/* 3. Bouton Dropdown Menu Actions Avancées */}
                           <div className="relative">

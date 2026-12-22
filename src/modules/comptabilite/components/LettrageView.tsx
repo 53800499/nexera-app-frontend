@@ -540,10 +540,8 @@ export const LettrageView: React.FC = () => {
                         onClick={() => setDetailLigne(l)}
                         title="Consulter le détail de la ligne"
                         aria-label="Détail"
-                        className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-600 hover:bg-gray-50 hover:text-gray-900 disabled:opacity-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700 transition shadow-theme-xs"
-                      >
-                        <EyeIcon className="w-3.5 h-3.5" />
-                      </button>
+                        className="inline-flex gap-1.5 px-2.5 py-1.5 text-xs font-medium whitespace-nowrap items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-600 hover:bg-gray-50 hover:text-gray-900 disabled:opacity-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700 transition shadow-theme-xs"
+                      ><EyeIcon className="w-3.5 h-3.5" /> <span>Détails</span></button>
                     </td>
                   </tr>
                 );

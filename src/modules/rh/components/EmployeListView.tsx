@@ -366,20 +366,16 @@ export const EmployeListView: React.FC = () => {
                           {/* Modifier Salarié */}
                           <button
                             onClick={() => handleOpenEdit(emp)}
-                            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-brand-200 bg-brand-50/70 text-brand-600 hover:bg-brand-100 disabled:opacity-50 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-400 dark:hover:bg-brand-500/20 transition shadow-theme-xs"
+                            className="inline-flex gap-1.5 px-2.5 py-1.5 text-xs font-medium whitespace-nowrap items-center justify-center rounded-lg border border-brand-200 bg-brand-50/70 text-brand-600 hover:bg-brand-100 disabled:opacity-50 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-400 dark:hover:bg-brand-500/20 transition shadow-theme-xs"
                             title="Modifier les coordonnées et informations"
-                          >
-                            <PencilIcon className="h-5 w-5 shrink-0" />
-                          </button>
+                          ><PencilIcon className="h-5 w-5 shrink-0" /> <span>Modifier</span></button>
 
                           {/* Archiver / Supprimer */}
                           <button
                             onClick={() => handleDeleteEmploye(emp)}
-                            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-rose-200 bg-rose-50/70 text-rose-600 hover:bg-rose-100 disabled:opacity-50 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-400 dark:hover:bg-rose-500/20 transition shadow-theme-xs"
+                            className="inline-flex gap-1.5 px-2.5 py-1.5 text-xs font-medium whitespace-nowrap items-center justify-center rounded-lg border border-rose-200 bg-rose-50/70 text-rose-600 hover:bg-rose-100 disabled:opacity-50 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-400 dark:hover:bg-rose-500/20 transition shadow-theme-xs"
                             title="Archiver le collaborateur"
-                          >
-                            <TrashBinIcon className="h-5 w-5 shrink-0" />
-                          </button>
+                          ><TrashBinIcon className="h-5 w-5 shrink-0" /> <span>Archiver</span></button>
                         </div>
                       </td>
                     </tr>

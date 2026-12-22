@@ -933,10 +933,8 @@ export const VeilleReferentielView: React.FC = () => {
                             <button
                               title="Consulter le texte"
                               onClick={() => setViewingSource(s)}
-                              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-600 hover:bg-gray-50 hover:text-gray-900 disabled:opacity-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700 transition shadow-theme-xs"
-                            >
-                              <EyeIcon className="h-4 w-4" />
-                            </button>
+                              className="inline-flex gap-1.5 px-2.5 py-1.5 text-xs font-medium whitespace-nowrap items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-600 hover:bg-gray-50 hover:text-gray-900 disabled:opacity-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700 transition shadow-theme-xs"
+                            ><EyeIcon className="h-4 w-4" /> <span>Détails</span></button>
                             <button
                               title="Qualifier la veille fiscale"
                               onClick={() => setQualifyingSource(s)}
@@ -947,18 +945,14 @@ export const VeilleReferentielView: React.FC = () => {
                             <button
                               title="Modifier la source"
                               onClick={() => openEditSourceModal(s)}
-                              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-brand-200 bg-brand-50/70 text-brand-600 hover:bg-brand-100 disabled:opacity-50 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-400 dark:hover:bg-brand-500/20 transition shadow-theme-xs"
-                            >
-                              <PencilIcon className="h-4 w-4" />
-                            </button>
+                              className="inline-flex gap-1.5 px-2.5 py-1.5 text-xs font-medium whitespace-nowrap items-center justify-center rounded-lg border border-brand-200 bg-brand-50/70 text-brand-600 hover:bg-brand-100 disabled:opacity-50 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-400 dark:hover:bg-brand-500/20 transition shadow-theme-xs"
+                            ><PencilIcon className="h-4 w-4" /> <span>Modifier</span></button>
                             <button
                               title="Supprimer la source"
                               onClick={() => handleDeleteSource(s)}
                               disabled={actionLoading}
-                              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-rose-200 bg-rose-50/70 text-rose-600 hover:bg-rose-100 disabled:opacity-50 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-400 dark:hover:bg-rose-500/20 transition shadow-theme-xs"
-                            >
-                              <TrashBinIcon className="h-4 w-4" />
-                            </button>
+                              className="inline-flex gap-1.5 px-2.5 py-1.5 text-xs font-medium whitespace-nowrap items-center justify-center rounded-lg border border-rose-200 bg-rose-50/70 text-rose-600 hover:bg-rose-100 disabled:opacity-50 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-400 dark:hover:bg-rose-500/20 transition shadow-theme-xs"
+                            ><TrashBinIcon className="h-4 w-4" /> <span>Supprimer</span></button>
                           </div>
                         </td>
                       </tr>
@@ -1035,43 +1029,33 @@ export const VeilleReferentielView: React.FC = () => {
                             <button
                               title="Consulter le barème & les tranches"
                               onClick={() => setViewingBareme(b)}
-                              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-amber-200 bg-amber-50/70 text-amber-600 hover:bg-amber-100 disabled:opacity-50 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-400 dark:hover:bg-amber-500/20 transition shadow-theme-xs"
-                            >
-                              <EyeIcon className="h-4 w-4" />
-                            </button>
+                              className="inline-flex gap-1.5 px-2.5 py-1.5 text-xs font-medium whitespace-nowrap items-center justify-center rounded-lg border border-amber-200 bg-amber-50/70 text-amber-600 hover:bg-amber-100 disabled:opacity-50 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-400 dark:hover:bg-amber-500/20 transition shadow-theme-xs"
+                            ><EyeIcon className="h-4 w-4" /> <span>Détails</span></button>
                             {b.statut === "BROUILLON" && (
                               <button
                                 title="Approuver & Activer le barème"
                                 onClick={() => handleValiderBareme(b.id)}
                                 disabled={actionLoading}
-                                className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-emerald-200 bg-emerald-50/70 text-emerald-600 hover:bg-emerald-100 disabled:opacity-50 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-400 dark:hover:bg-emerald-500/20 transition shadow-theme-xs"
-                              >
-                                <CheckCircleIcon className="h-4 w-4" />
-                              </button>
+                                className="inline-flex gap-1.5 px-2.5 py-1.5 text-xs font-medium whitespace-nowrap items-center justify-center rounded-lg border border-emerald-200 bg-emerald-50/70 text-emerald-600 hover:bg-emerald-100 disabled:opacity-50 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-400 dark:hover:bg-emerald-500/20 transition shadow-theme-xs"
+                              ><CheckCircleIcon className="h-4 w-4" /> <span>Valider</span></button>
                             )}
                             <button
                               title="Dupliquer le barème pour un nouvel exercice"
                               onClick={() => handleDuplicateBareme(b)}
                               disabled={actionLoading}
-                              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-brand-200 bg-brand-50/70 text-brand-600 hover:bg-brand-100 disabled:opacity-50 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-400 dark:hover:bg-brand-500/20 transition shadow-theme-xs"
-                            >
-                              <CopyIcon className="h-4 w-4" />
-                            </button>
+                              className="inline-flex gap-1.5 px-2.5 py-1.5 text-xs font-medium whitespace-nowrap items-center justify-center rounded-lg border border-brand-200 bg-brand-50/70 text-brand-600 hover:bg-brand-100 disabled:opacity-50 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-400 dark:hover:bg-brand-500/20 transition shadow-theme-xs"
+                            ><CopyIcon className="h-4 w-4" /> <span>Dupliquer</span></button>
                             <button
                               title="Modifier le barème"
                               onClick={() => openEditBaremeModal(b)}
-                              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-brand-200 bg-brand-50/70 text-brand-600 hover:bg-brand-100 disabled:opacity-50 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-400 dark:hover:bg-brand-500/20 transition shadow-theme-xs"
-                            >
-                              <PencilIcon className="h-4 w-4" />
-                            </button>
+                              className="inline-flex gap-1.5 px-2.5 py-1.5 text-xs font-medium whitespace-nowrap items-center justify-center rounded-lg border border-brand-200 bg-brand-50/70 text-brand-600 hover:bg-brand-100 disabled:opacity-50 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-400 dark:hover:bg-brand-500/20 transition shadow-theme-xs"
+                            ><PencilIcon className="h-4 w-4" /> <span>Modifier</span></button>
                             <button
                               title="Supprimer le barème"
                               onClick={() => handleDeleteBareme(b)}
                               disabled={actionLoading}
-                              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-rose-200 bg-rose-50/70 text-rose-600 hover:bg-rose-100 disabled:opacity-50 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-400 dark:hover:bg-rose-500/20 transition shadow-theme-xs"
-                            >
-                              <TrashBinIcon className="h-4 w-4" />
-                            </button>
+                              className="inline-flex gap-1.5 px-2.5 py-1.5 text-xs font-medium whitespace-nowrap items-center justify-center rounded-lg border border-rose-200 bg-rose-50/70 text-rose-600 hover:bg-rose-100 disabled:opacity-50 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-400 dark:hover:bg-rose-500/20 transition shadow-theme-xs"
+                            ><TrashBinIcon className="h-4 w-4" /> <span>Supprimer</span></button>
                           </div>
                         </td>
                       </tr>
@@ -1132,25 +1116,19 @@ export const VeilleReferentielView: React.FC = () => {
                             <button
                               title="Consulter le paramètre"
                               onClick={() => setViewingParametre(p)}
-                              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-amber-200 bg-amber-50/70 text-amber-600 hover:bg-amber-100 disabled:opacity-50 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-400 dark:hover:bg-amber-500/20 transition shadow-theme-xs"
-                            >
-                              <EyeIcon className="h-4 w-4" />
-                            </button>
+                              className="inline-flex gap-1.5 px-2.5 py-1.5 text-xs font-medium whitespace-nowrap items-center justify-center rounded-lg border border-amber-200 bg-amber-50/70 text-amber-600 hover:bg-amber-100 disabled:opacity-50 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-400 dark:hover:bg-amber-500/20 transition shadow-theme-xs"
+                            ><EyeIcon className="h-4 w-4" /> <span>Détails</span></button>
                             <button
                               title="Modifier la valeur"
                               onClick={() => openEditParametreModal(p)}
-                              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-brand-200 bg-brand-50/70 text-brand-600 hover:bg-brand-100 disabled:opacity-50 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-400 dark:hover:bg-brand-500/20 transition shadow-theme-xs"
-                            >
-                              <PencilIcon className="h-4 w-4" />
-                            </button>
+                              className="inline-flex gap-1.5 px-2.5 py-1.5 text-xs font-medium whitespace-nowrap items-center justify-center rounded-lg border border-brand-200 bg-brand-50/70 text-brand-600 hover:bg-brand-100 disabled:opacity-50 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-400 dark:hover:bg-brand-500/20 transition shadow-theme-xs"
+                            ><PencilIcon className="h-4 w-4" /> <span>Modifier</span></button>
                             <button
                               title="Supprimer le paramètre"
                               onClick={() => handleDeleteParametre(p)}
                               disabled={actionLoading}
-                              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-rose-200 bg-rose-50/70 text-rose-600 hover:bg-rose-100 disabled:opacity-50 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-400 dark:hover:bg-rose-500/20 transition shadow-theme-xs"
-                            >
-                              <TrashBinIcon className="h-4 w-4" />
-                            </button>
+                              className="inline-flex gap-1.5 px-2.5 py-1.5 text-xs font-medium whitespace-nowrap items-center justify-center rounded-lg border border-rose-200 bg-rose-50/70 text-rose-600 hover:bg-rose-100 disabled:opacity-50 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-400 dark:hover:bg-rose-500/20 transition shadow-theme-xs"
+                            ><TrashBinIcon className="h-4 w-4" /> <span>Supprimer</span></button>
                           </div>
                         </td>
                       </tr>
@@ -1211,25 +1189,19 @@ export const VeilleReferentielView: React.FC = () => {
                             <button
                               title="Consulter le régime"
                               onClick={() => setViewingRegime(r)}
-                              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-amber-200 bg-amber-50/70 text-amber-600 hover:bg-amber-100 disabled:opacity-50 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-400 dark:hover:bg-amber-500/20 transition shadow-theme-xs"
-                            >
-                              <EyeIcon className="h-4 w-4" />
-                            </button>
+                              className="inline-flex gap-1.5 px-2.5 py-1.5 text-xs font-medium whitespace-nowrap items-center justify-center rounded-lg border border-amber-200 bg-amber-50/70 text-amber-600 hover:bg-amber-100 disabled:opacity-50 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-400 dark:hover:bg-amber-500/20 transition shadow-theme-xs"
+                            ><EyeIcon className="h-4 w-4" /> <span>Détails</span></button>
                             <button
                               title="Modifier le régime"
                               onClick={() => openEditRegimeModal(r)}
-                              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-brand-200 bg-brand-50/70 text-brand-600 hover:bg-brand-100 disabled:opacity-50 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-400 dark:hover:bg-brand-500/20 transition shadow-theme-xs"
-                            >
-                              <PencilIcon className="h-4 w-4" />
-                            </button>
+                              className="inline-flex gap-1.5 px-2.5 py-1.5 text-xs font-medium whitespace-nowrap items-center justify-center rounded-lg border border-brand-200 bg-brand-50/70 text-brand-600 hover:bg-brand-100 disabled:opacity-50 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-400 dark:hover:bg-brand-500/20 transition shadow-theme-xs"
+                            ><PencilIcon className="h-4 w-4" /> <span>Modifier</span></button>
                             <button
                               title="Supprimer le régime"
                               onClick={() => handleDeleteRegime(r)}
                               disabled={actionLoading}
-                              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-rose-200 bg-rose-50/70 text-rose-600 hover:bg-rose-100 disabled:opacity-50 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-400 dark:hover:bg-rose-500/20 transition shadow-theme-xs"
-                            >
-                              <TrashBinIcon className="h-4 w-4" />
-                            </button>
+                              className="inline-flex gap-1.5 px-2.5 py-1.5 text-xs font-medium whitespace-nowrap items-center justify-center rounded-lg border border-rose-200 bg-rose-50/70 text-rose-600 hover:bg-rose-100 disabled:opacity-50 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-400 dark:hover:bg-rose-500/20 transition shadow-theme-xs"
+                            ><TrashBinIcon className="h-4 w-4" /> <span>Supprimer</span></button>
                           </div>
                         </td>
                       </tr>
