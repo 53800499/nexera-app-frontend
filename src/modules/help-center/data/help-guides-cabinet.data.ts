@@ -334,8 +334,95 @@ export const CABINET_HELP_ARTICLES: HelpArticle[] = [
           "Ouvrez Équipe & Habilitations (/cabinet/collaborateurs), sélectionnez le stagiaire et ajoutez une habilitation explicite (ex. CONSULTATION ou ANNOTATION) sur le mandat client concerné.",
       },
     ],
-    nextGuideIds: ["cabinet-01-cockpit-dossiers", "cabinet-02-tenue-complete-dossier"],
+    nextGuideIds: ["cabinet-09-suite-cabinet", "cabinet-10-moteur-expert-v24"],
     warning: "Ne confiez jamais un niveau VALIDATION ou SIGNATURE à un stagiaire sans supervision préalable d'un Chef de Mission ou Associé.",
     tags: ["collaborateurs", "stagiaire", "habilitations", "permissions", "consultation", "annotation", "validation", "signature", "déontologie", "oecca"],
+  },
+  {
+    id: "cabinet-09-suite-cabinet",
+    chapterNumber: "Cabinet 09",
+    title: "Suite Cabinet : Gestion Interne, Rentabilité, Groupes, Dossier Permanent & AGO",
+    category: "cabinet",
+    categoryLabel: "Cabinet d'Expertise Comptable",
+    route: "/cabinet/suite",
+    legalRef: "AUSCGIE OHADA • OECCA • e-MECeF DGI",
+    summary:
+      "Piloter la comptabilité/paie interne du cabinet (« Mon Cabinet »), suivre la rentabilité et la balance âgée des honoraires, consolider les groupes de sociétés, tenir le dossier permanent et préparer les AGO annuelles.",
+    readTime: "6 min",
+    prerequisites: [
+      "Accès Administrateur ou Associé du cabinet (/cabinet/suite).",
+    ],
+    steps: [
+      {
+        title: "Basculer sur « Mon Cabinet » (Compta / Paie interne du cabinet)",
+        content:
+          "Cliquez sur « Mon Cabinet (Compta / Paie interne) » en haut à droite de /cabinet/suite pour tenir directement la comptabilité, la paie et la fiscalité propres au cabinet, sans créer de compte séparé.",
+      },
+      {
+        title: "Rentabilité par dossier, Balance âgée & e-MECeF Cabinet",
+        content:
+          "Suivez le recouvrement des notes d'honoraires (0–30j, 31–60j, +60j), relancez en 1 clic les notes échues (> 30j), mesurez la marge horaire par dossier et configurez vos identifiants e-MECeF DGI.",
+      },
+      {
+        title: "Groupes de Sociétés & Consolidation Multi-Sociétés",
+        content:
+          "Regroupez vos holdings et filiales (avec taux de détention et méthode d'intégration) pour obtenir la synthèse consolidée des produits, charges, résultats, trésorerie et la détection automatique des soldes intragroupes (451/181/458) à éliminer.",
+      },
+      {
+        title: "Dossier Permanent, Secrétariat Juridique (AGO) & Reprise Balance N-1",
+        content:
+          "Archivez les documents permanents (Statuts, RCCM, IFU, baux, emprunts), préparez et imprimez les procès-verbaux d'AGO d'approbation des comptes, et importez une balance N-1 en CSV/Excel pour reprendre un nouveau dossier client en quelques minutes.",
+      },
+    ],
+    expectedOutcome:
+      "Votre cabinet dispose d'un poste de pilotage interne complet couvrant la rentabilité, les groupes, le juridique annuel et la reprise de dossiers.",
+    nextGuideIds: ["cabinet-10-moteur-expert-v24"],
+    tags: ["suite cabinet", "mon cabinet", "rentabilité", "consolidation", "groupe", "holding", "dossier permanent", "ago", "juridique", "reprise balance"],
+  },
+  {
+    id: "cabinet-10-moteur-expert-v24",
+    chapterNumber: "Cabinet 10",
+    title: "Moteur Expert-Comptable V2.4 : Audit OHADA, Passage Fiscal IS, DAT, SHA-256, OCR, Cut-Off & Plaquette SIG",
+    category: "cabinet",
+    categoryLabel: "Cabinet d'Expertise Comptable",
+    route: "/cabinet/suite",
+    legalRef: "SYSCOHADA Révisé • CGI Bénin • Art. 664 AUSCGIE OHADA • ONECCA",
+    summary:
+      "Exécuter les 8 contrôles d'audit avant clôture, calculer le résultat fiscal (IS/IMF), constituer le Dossier Annuel de Travail (DAT) avec double visa, émettre des attestations scellées SHA-256, pré-comptabiliser par OCR, générer les écritures de cut-off + extourne N+1 et éditer la Plaquette de gestion SIG.",
+    readTime: "7 min",
+    prerequisites: [
+      "Au moins un dossier client rattaché activement au cabinet avec un exercice comptable ouvert.",
+    ],
+    steps: [
+      {
+        title: "1. Scanner Audit OHADA avant clôture (8 contrôles automatiques)",
+        content:
+          "Sélectionnez le dossier client et l'exercice dans l'onglet « Moteur Expert V2.4 » (/cabinet/suite). Le scanner vérifie automatiquement : caisses créditrices (57), comptes d'attente non soldés (471/472/58), comptes tiers inversés (401/411), non-lettrés > 90j, brouillons en attente, cadrage TVA (cl. 70 vs déclarations), cadrage Paie (66 vs bulletins RH) et immobilisations sans dotation, avec un score d'audit sur 100.",
+      },
+      {
+        title: "2. Tableau de Passage Résultat Comptable → Résultat Fiscal (IS)",
+        content:
+          "Vérifiez le résultat comptable importé en direct, complétez les réintégrations fiscales (ex. amendes 647 pré-détectées), déductions et déficits antérieurs (N-1 à N-3), puis vérifiez le calcul automatique de l'IS, de l'IMF et du solde IS avant de viser.",
+      },
+      {
+        title: "3. DAT, Workpapers, Circularisations & Attestations SHA-256",
+        content:
+          "Créez vos feuilles de travail et circularisations tiers par cycle OHADA, apposez le double visa (Collaborateur puis Associé), exportez le Dossier Annuel de Travail (DAT) complet, puis émettez l'attestation officielle ONECCA scellée par empreinte cryptographique SHA-256.",
+      },
+      {
+        title: "4. Pré-compta OCR 1-clic, Cut-Off (+ Extourne N+1), Règles Bancaires & Lettrage Auto",
+        content:
+          "• Pré-compta OCR : collez/déposez une facture fournisseur pour extraire IFU, n° facture, HT/TVA/TTC et générer l'écriture d'achat en 1 clic.\n• Cut-Off : générez en 1 clic vos écritures CCA (476), PCA (477), FNP (4081), FAE (4181) ou Provision client (491) avec extourne automatique au 01/01/N+1.\n• Règles bancaires & Lettrage : définissez des règles par mot-clé et lancez le lettrage automatique de masse sur les comptes 401/411.",
+      },
+      {
+        title: "5. Plaquette de Gestion SIG & Alerte Légale OHADA (Art. 664 AUSCGIE)",
+        content:
+          "Consultez et imprimez la plaquette annuelle complète (Marge, VA, EBE, Résultat d'exploitation, CAF, FR, BFR, Trésorerie Nette, DSO/DPO). Si les capitaux propres tombent sous la moitié du capital social, une alerte légale Art. 664 AUSCGIE s'affiche automatiquement.",
+      },
+    ],
+    expectedOutcome:
+      "Votre dossier de clôture est audité, fiscalement cadré, documenté (DAT), scellé (SHA-256) et accompagné d'une plaquette de conseil prête à présenter au dirigeant.",
+    nextGuideIds: ["cabinet-05-validations-signatures", "compta-07-etats-financiers"],
+    tags: ["expert-comptable", "audit", "contrôles", "passage fiscal", "is", "dat", "workpapers", "circularisation", "sha-256", "attestation", "ocr", "cut-off", "cca", "fnp", "extourne", "lettrage", "plaquette", "sig", "art 664", "ohada"],
   },
 ];

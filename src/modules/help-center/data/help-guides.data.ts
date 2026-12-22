@@ -1200,6 +1200,7 @@ export const CONTEXTUAL_ROUTE_MAP: ContextualHelpMapping[] = [
 
   // --- Cabinet d'expertise (toutes les routes) ---
   { routePrefix: "/parametres/cabinet", articleId: "cabinet-acces-entreprise" },
+  { routePrefix: "/cabinet/suite", articleId: "cabinet-10-moteur-expert-v24" },
   { routePrefix: "/cabinet/dossiers", articleId: "cabinet-02-tenue-complete-dossier" },
   { routePrefix: "/cabinet/missions", articleId: "cabinet-03-missions-calendrier" },
   { routePrefix: "/cabinet/calendrier", articleId: "cabinet-03-missions-calendrier" },
@@ -1218,6 +1219,7 @@ export const CONTEXTUAL_ROUTE_MAP: ContextualHelpMapping[] = [
   { routePrefix: "/rapports", articleId: "reports-analyses" },
 
   // --- Administration Plateforme (Super Admin) ---
+  { routePrefix: "/platform/fonctionnalites", articleId: "platform-01-dashboard" },
   { routePrefix: "/platform/tenants", articleId: "platform-02-tenants" },
   { routePrefix: "/platform/users", articleId: "platform-03-users" },
   { routePrefix: "/platform/assistance", articleId: "platform-04-assistance-jit" },
