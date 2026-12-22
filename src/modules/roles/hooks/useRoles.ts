@@ -59,7 +59,32 @@ export function useRoles() {
       enabled
         ? rolesApi.addPermission(roleId, permissionId)
         : rolesApi.removePermission(roleId, permissionId),
-    onSuccess: (_, variables) => {
+    onMutate: async ({ roleId, permissionId, enabled }) => {
+      await queryClient.cancelQueries({ queryKey: listKey });
+      const previousRoles = queryClient.getQueryData<any[]>(listKey);
+      if (Array.isArray(previousRoles)) {
+        queryClient.setQueryData(
+          listKey,
+          previousRoles.map((r) => {
+            if (r.id !== roleId) return r;
+            const currentLinks = Array.isArray(r.permissions) ? r.permissions : [];
+            const nextLinks = enabled
+              ? currentLinks.some((l: any) => l.permissionId === permissionId)
+                ? currentLinks
+                : [...currentLinks, { roleId, permissionId }]
+              : currentLinks.filter((l: any) => l.permissionId !== permissionId);
+            return { ...r, permissions: nextLinks };
+          }),
+        );
+      }
+      return { previousRoles };
+    },
+    onError: (_err, _vars, context) => {
+      if (context?.previousRoles) {
+        queryClient.setQueryData(listKey, context.previousRoles);
+      }
+    },
+    onSettled: (_data, _err, variables) => {
       queryClient.invalidateQueries({ queryKey: listKey });
       queryClient.invalidateQueries({ queryKey: roleDetailKey(tenantId, variables.roleId) });
     },

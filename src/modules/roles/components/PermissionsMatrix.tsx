@@ -5,6 +5,7 @@ import { Spinner } from "@/shared/components/feedback";
 import type { Permission, Role } from "../types/role.types";
 import {
   getPermissionGroup,
+  getPermissionGroupLabel,
   getRolePermissionIds,
 } from "../utils/permissionGroups";
 
@@ -61,7 +62,7 @@ export function PermissionsMatrix({
                   colSpan={items.length}
                   className="border-l border-gray-200 px-2 py-2 text-center text-xs font-semibold uppercase tracking-wide text-brand-600 dark:border-gray-800 dark:text-brand-400"
                 >
-                  {group}
+                  {getPermissionGroupLabel(group)}
                 </th>
               ))}
             </tr>

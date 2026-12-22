@@ -5,6 +5,7 @@ import Button from "@/components/ui/button/Button";
 import Label from "@/components/form/Label";
 import type { Permission, Role } from "../types/role.types";
 import {
+  getPermissionGroupLabel,
   getRolePermissionIds,
   groupPermissions,
 } from "../utils/permissionGroups";
@@ -90,7 +91,7 @@ export function RolePermissionsEditor({
             >
               <div className="mb-3 flex items-center justify-between gap-3">
                 <Label className="mb-0 uppercase tracking-wide text-gray-500">
-                  {group}
+                  {getPermissionGroupLabel(group)}
                 </Label>
                 <button
                   type="button"
