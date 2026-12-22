@@ -69,4 +69,23 @@ export const immobilisationsApi = {
       method: "POST",
       body: JSON.stringify(payload),
     }),
+
+  updateAsset: (
+    id: string,
+    payload: {
+      name?: string;
+      location?: string;
+      serialNumber?: string;
+      supplierName?: string;
+      notes?: string;
+    },
+  ) =>
+    authorizedFetch<{
+      success: boolean;
+      asset: FixedAssetItem;
+      message: string;
+    }>(`/immobilisations/${id}`, {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    }),
 };

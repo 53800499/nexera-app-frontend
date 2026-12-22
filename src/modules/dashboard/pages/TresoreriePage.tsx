@@ -19,6 +19,10 @@ import Button from "@/components/ui/button/Button";
 import { ErrorState, LoadingBlock } from "@/shared/components/feedback";
 import { authorizedFetch } from "@/shared/http/authorizedFetch";
 import { useHelpDrawer } from "@/modules/help-center";
+import {
+  ImportReleveBancaireTab,
+  JournalCaisseMobileMoneyTab,
+} from "../components/TresorerieOperationsTabs";
 
 interface TresorerieForecast {
   generatedAt: string;
@@ -74,6 +78,7 @@ const formatDate = (iso?: string | null) => {
 
 export default function TresoreriePage() {
   const { openHelp } = useHelpDrawer();
+  const [activeTab, setActiveTab] = useState<"previsionnel" | "caisses" | "import">("previsionnel");
   const [data, setData] = useState<TresorerieForecast | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -178,7 +183,35 @@ export default function TresoreriePage() {
         </p>
       </div>
 
-      {isLoading ? (
+      {/* Onglets Trésorerie */}
+      <div className="border-b border-gray-200 dark:border-gray-800">
+        <nav className="-mb-px flex flex-wrap gap-6">
+          {[
+            { key: "previsionnel", label: "Vue Consolidée & Prévisionnel 30/60/90j" },
+            { key: "caisses", label: "Journal de Caisse & Mobile Money" },
+            { key: "import", label: "Import Relevés Bancaires (CSV / OFX)" },
+          ].map((t) => (
+            <button
+              key={t.key}
+              type="button"
+              onClick={() => setActiveTab(t.key as any)}
+              className={`border-b-2 py-2.5 text-sm font-medium transition ${
+                activeTab === t.key
+                  ? "border-brand-500 text-brand-600 dark:text-brand-400"
+                  : "border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 dark:text-gray-400"
+              }`}
+            >
+              {t.label}
+            </button>
+          ))}
+        </nav>
+      </div>
+
+      {activeTab === "caisses" ? (
+        <JournalCaisseMobileMoneyTab />
+      ) : activeTab === "import" ? (
+        <ImportReleveBancaireTab />
+      ) : isLoading ? (
         <LoadingBlock label="Calcul du solde Classe 5 et des projections de trésorerie..." />
       ) : error ? (
         <ErrorState

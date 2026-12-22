@@ -60,6 +60,10 @@ export const MAIN_NAV_CONFIG: NavItemConfig[] = [
     iconKey: "file",
     path: "/factures",
     canAccess: (p) => p.invoices,
+    subItems: [
+      { name: "Toutes les Factures", path: "/factures" },
+      { name: "Abonnements & Récurrentes", path: "/factures/recurrentes" },
+    ],
   },
   {
     id: "encaissements",
@@ -147,6 +151,7 @@ export const MAIN_NAV_CONFIG: NavItemConfig[] = [
       { name: "Rapprochement Bancaire", path: "/comptabilite/rapprochement" },
       { name: "Clôtures & Exercices", path: "/comptabilite/exercices" },
       { name: "États Financiers", path: "/comptabilite/etats-financiers" },
+      { name: "Analytique & Budgets", path: "/comptabilite/analytique" },
       { name: "Export FEC (Arrêté 1085)", path: "/comptabilite/fec" },
       { name: "Événements & Règles", path: "/comptabilite/evenements" },
       { name: "Migration Base (UC-19)", path: "/comptabilite/migration" },

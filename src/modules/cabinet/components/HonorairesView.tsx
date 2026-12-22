@@ -6,6 +6,7 @@ import { useHonoraires } from "../hooks/useHonoraires";
 import { useMissions } from "../hooks/useMissions";
 import { usePortefeuille } from "../hooks/usePortefeuille";
 import { useLinkedCompanies } from "../hooks/useLinkedCompanies";
+import { cabinetApi } from "../services/cabinetApi.service";
 import { ErrorState, LoadingBlock, useActionFeedback } from "@/shared/components/feedback";
 import { RequireCabinetAccess } from "./RequireCabinetAccess";
 import { CabinetPageHeader } from "./CabinetPageHeader";
@@ -333,7 +334,12 @@ export function HonorairesView() {
                     {notes.map((n) => (
                       <tr key={n.id} className="hover:bg-gray-50/50 dark:hover:bg-gray-800/50">
                         <td className="py-3.5 px-4 font-mono font-bold text-gray-900 dark:text-white">
-                          {n.numero}
+                          <div>{n.numero}</div>
+                          {(n as any).emecefCodeMecef && (
+                            <span className="mt-0.5 inline-block rounded bg-emerald-100 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300">
+                              e-MECeF ✓ {(n as any).emecefCodeMecef.slice(0, 14)}…
+                            </span>
+                          )}
                         </td>
                         <td className="py-3.5 px-4 text-gray-500">
                           {new Date(n.dateEmission).toLocaleDateString("fr-FR")}
@@ -371,14 +377,41 @@ export function HonorairesView() {
                           </Select2>
                         </td>
                         <td className="py-3.5 pr-4 text-right whitespace-nowrap">
-                          <button
-                            type="button"
-                            onClick={() => setPreviewNote(n)}
-                            className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700 transition shadow-theme-xs whitespace-nowrap"
-                          >
-                            <Printer className="w-3.5 h-3.5" />
-                            Aperçu / PDF
-                          </button>
+                          <div className="inline-flex items-center gap-1.5">
+                            {!(n as any).emecefCodeMecef && n.statut !== "ANNULEE" && (
+                              <button
+                                type="button"
+                                onClick={async () => {
+                                  try {
+                                    const res = await cabinetApi.normaliserNoteEmecef(n.id);
+                                    await notesQuery.refetch();
+                                    await showResult({
+                                      variant: "success",
+                                      title: "Note normalisée e-MECeF",
+                                      message: res.message,
+                                    });
+                                  } catch (err: any) {
+                                    await showResult({
+                                      variant: "error",
+                                      title: "Normalisation impossible",
+                                      message: err?.message || "Erreur lors de la normalisation e-MECeF.",
+                                    });
+                                  }
+                                }}
+                                className="inline-flex items-center justify-center gap-1 rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1.5 text-xs font-medium text-emerald-700 hover:bg-emerald-100 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300 transition shadow-theme-xs whitespace-nowrap"
+                              >
+                                Normaliser e-MECeF
+                              </button>
+                            )}
+                            <button
+                              type="button"
+                              onClick={() => setPreviewNote(n)}
+                              className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700 transition shadow-theme-xs whitespace-nowrap"
+                            >
+                              <Printer className="w-3.5 h-3.5" />
+                              Aperçu / PDF
+                            </button>
+                          </div>
                         </td>
                       </tr>
                     ))}
