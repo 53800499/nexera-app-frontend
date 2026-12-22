@@ -191,14 +191,6 @@ export default function CommercialReportsPage() {
               >
                 Imprimer
               </Button>
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={() => openHelp()}
-                startIcon={<CircleHelp className="w-3.5 h-3.5 text-brand-600 dark:text-brand-400" />}
-              >
-                Guide
-              </Button>
               <Link href="/">
                 <Button
                   size="sm"

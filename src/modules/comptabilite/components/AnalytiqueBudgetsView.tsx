@@ -245,10 +245,6 @@ export function AnalytiqueBudgetsView() {
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <Button variant="outline" size="sm" onClick={() => openHelp()}>
-            <CircleHelp className="h-4 w-4" />
-            Guide
-          </Button>
           <Button variant="outline" size="sm" onClick={handleExportCsv} disabled={!data}>
             <Download className="h-4 w-4" />
             Exporter CSV

@@ -181,10 +181,6 @@ export function RecurringInvoicesView() {
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <Button size="sm" variant="outline" onClick={() => openHelp()}>
-            <CircleHelp className="h-4 w-4" />
-            Guide
-          </Button>
           <div className="w-40">
             <Select2
               value={statusFilter}

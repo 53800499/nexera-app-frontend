@@ -1,6 +1,6 @@
 "use client";
 
-import { X } from "lucide-react";
+import { CircleHelp, X } from "lucide-react";
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -8,7 +8,7 @@ import { useHelpDrawer } from "../context/HelpDrawerContext";
 import { HELP_ARTICLES } from "../data/help-guides.data";
 
 export const ContextualHelpDrawer: React.FC = () => {
-  const { isOpen, activeArticle, closeHelp, selectArticle } = useHelpDrawer();
+  const { isOpen, activeArticle, openHelp, closeHelp, selectArticle } = useHelpDrawer();
   const pathname = usePathname();
 
   const [searchQuery, setSearchQuery] = useState("");
@@ -32,7 +32,33 @@ export const ContextualHelpDrawer: React.FC = () => {
     setOpenFaqIndex(null);
   }, [activeArticle?.id]);
 
-  if (!isOpen) return null;
+  const isHiddenFloatingRoute =
+    !pathname ||
+    pathname.startsWith("/signin") ||
+    pathname.startsWith("/signup") ||
+    pathname.startsWith("/register") ||
+    pathname.startsWith("/forgot-password") ||
+    pathname.startsWith("/reset-password") ||
+    pathname.startsWith("/portail-client") ||
+    pathname === "/aide" ||
+    pathname === "/cabinet/aide" ||
+    pathname === "/platform/aide";
+
+  if (!isOpen) {
+    if (isHiddenFloatingRoute) return null;
+    return (
+      <button
+        type="button"
+        onClick={() => openHelp()}
+        title={activeArticle ? `Guide : ${activeArticle.title}` : "Ouvrir le guide contextuel"}
+        aria-label="Ouvrir le guide contextuel"
+        className="fixed bottom-5 right-5 z-40 print:hidden inline-flex items-center gap-2 rounded-full border border-brand-200 bg-white/95 px-3.5 py-2.5 text-xs font-semibold text-brand-700 shadow-lg backdrop-blur-md hover:bg-brand-50 hover:border-brand-300 focus:outline-hidden focus:ring-4 focus:ring-brand-500/20 dark:border-brand-500/40 dark:bg-gray-900/95 dark:text-brand-300 dark:hover:bg-gray-800 transition"
+      >
+        <CircleHelp className="h-4 w-4 text-brand-600 dark:text-brand-400" />
+        <span className="hidden sm:inline">Guide</span>
+      </button>
+    );
+  }
 
   const isPlatformRoute = Boolean(pathname?.startsWith("/platform"));
   const isCabinetRoute = Boolean(pathname?.startsWith("/cabinet"));

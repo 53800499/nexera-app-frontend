@@ -214,14 +214,6 @@ export function FournisseursView() {
             <Button
               size="sm"
               variant="outline"
-              onClick={() => openHelp()}
-              startIcon={<CircleHelp className="w-3.5 h-3.5 text-brand-600 dark:text-brand-400" />}
-            >
-              Guide
-            </Button>
-            <Button
-              size="sm"
-              variant="outline"
               onClick={loadSuppliers}
               disabled={loading}
               startIcon={<RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />}

@@ -2,9 +2,7 @@
 
 import React from 'react';
 import PageBreadcrumb from '@/components/common/PageBreadCrumb';
-import Button from '@/components/ui/button/Button';
-import { useHelpDrawer } from '@/modules/help-center';
-import { CircleHelp, Info } from 'lucide-react';
+import { Info } from 'lucide-react';
 
 interface PlatformPageHeaderProps {
   pageTitle: string;
@@ -28,8 +26,6 @@ export function PlatformPageHeader({
   icon,
   actions,
 }: PlatformPageHeaderProps) {
-  const { openHelp } = useHelpDrawer();
-
   return (
     <div className="space-y-4">
       <PageBreadcrumb pageTitle={pageTitle} />
@@ -50,17 +46,11 @@ export function PlatformPageHeader({
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
-            {actions}
-            <Button
-              size="sm"
-              variant="outline"
-              onClick={() => openHelp()}
-              startIcon={<CircleHelp className="w-3.5 h-3.5 text-brand-600 dark:text-brand-400" />}
-            >
-              Guide
-            </Button>
-          </div>
+          {actions && (
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
+              {actions}
+            </div>
+          )}
         </div>
 
         {guidance && (
