@@ -138,6 +138,7 @@ export interface ComptaEcriture {
   statut: ComptaStatutEcriture;
   origine: ComptaOrigineEcriture;
   saisiPar: string;
+  saisiParNom?: string | null;
   validePar?: string | null;
   dateValidation?: string | null;
   motifRejet?: string | null;

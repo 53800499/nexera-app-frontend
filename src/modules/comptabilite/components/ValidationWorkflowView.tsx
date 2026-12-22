@@ -225,6 +225,26 @@ export const ValidationWorkflowView: React.FC = () => {
       maximumFractionDigits: 0,
     }).format(val || 0);
 
+  const formatSaisiPar = (ecriture: ComptaEcriture) => {
+    if (ecriture.saisiParNom && ecriture.saisiParNom.trim()) {
+      return ecriture.saisiParNom;
+    }
+    const raw = String(ecriture.saisiPar || "").trim();
+    if (!raw || raw.toUpperCase() === "SYSTEM" || raw.toUpperCase().startsWith("AUTO")) {
+      return "Système (Automatique)";
+    }
+    if (user?.id && raw === user.id) {
+      const full = `${(user as any).firstName || ""} ${(user as any).lastName || ""}`.trim();
+      return full || user.email || "Vous";
+    }
+    if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(raw)) {
+      return ecriture.origine && ecriture.origine !== "MANUELLE"
+        ? "Système (Automatique)"
+        : "Utilisateur interne";
+    }
+    return raw;
+  };
+
   return (
     <div className="space-y-6">
       {/* Title & Actions */}
@@ -443,7 +463,7 @@ export const ValidationWorkflowView: React.FC = () => {
                 <div>
                   <span className="text-gray-400">Saisi par :</span>
                   <p className="font-medium text-gray-800 dark:text-gray-200">
-                    {activeEcriture.saisiPar}
+                    {formatSaisiPar(activeEcriture)}
                   </p>
                 </div>
                 <div>
