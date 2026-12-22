@@ -189,9 +189,79 @@ export const EcrituresJournalView: React.FC = () => {
   const ecart = Math.abs(totDebit - totCredit);
   const estEquilibree = ecart < 0.01 && totDebit > 0;
 
+  const getSaisieStatus = (rows: NouvelleLigne[], generalLibelle: string) => {
+    const nonVides = rows.filter(
+      (l) =>
+        (l.compteId && l.compteId.trim().length > 0) ||
+        Number(l.montantDebit || 0) > 0 ||
+        Number(l.montantCredit || 0) > 0,
+    );
+    const deb = nonVides.reduce((s, l) => s + (Number(l.montantDebit) || 0), 0);
+    const cred = nonVides.reduce((s, l) => s + (Number(l.montantCredit) || 0), 0);
+    const diff = Math.abs(deb - cred);
+
+    if (deb === 0 && cred === 0) {
+      return {
+        ready: false,
+        label: "En attente de montants (au moins 2 lignes équilibrées)",
+        className: "bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200",
+      };
+    }
+    if (diff >= 0.01) {
+      return {
+        ready: false,
+        label: `⚠ Déséquilibre de ${formatCurrency(diff)}`,
+        className: "bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-300",
+      };
+    }
+    if (nonVides.some((l) => !l.compteId?.trim())) {
+      return {
+        ready: false,
+        label: "⚠ Compte manquant sur une ligne",
+        className: "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300",
+      };
+    }
+    if (nonVides.length < 2) {
+      return {
+        ready: false,
+        label: "⚠ Au moins 2 lignes requises",
+        className: "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300",
+      };
+    }
+    const hasRegroupement = nonVides.some((l) => {
+      const cpt = comptes.find((c) => c.id === l.compteId);
+      return cpt && (cpt.estRegroupement || cpt.estImputable === false);
+    });
+    if (hasRegroupement) {
+      return {
+        ready: false,
+        label: "⚠ Compte de regroupement non imputable",
+        className: "bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-300",
+      };
+    }
+    const effLib =
+      generalLibelle.trim() ||
+      nonVides.find((l) => l.libelleLigne?.trim())?.libelleLigne.trim() ||
+      nonVides.find((l) => l.compteIntitule?.trim())?.compteIntitule.trim() ||
+      "";
+    if (!effLib) {
+      return {
+        ready: false,
+        label: "⚠ Libellé d'écriture requis",
+        className: "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300",
+      };
+    }
+    return {
+      ready: true,
+      label: "✓ Écriture équilibrée et prête",
+      className: "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300",
+    };
+  };
+
   const handleCompteChange = (index: number, compteId: string) => {
     const c = comptes.find((item) => item.id === compteId);
     const nextLabel = c?.intitule || c?.libelle || "";
+    const prevFirstIntitule = lignes[0]?.compteIntitule || "";
     setLignes((prev) => {
       const copy = [...prev];
       const prevLine = copy[index];
@@ -209,6 +279,12 @@ export const EcrituresJournalView: React.FC = () => {
       };
       return copy;
     });
+    if (
+      nextLabel &&
+      (!libelle.trim() || (index === 0 && libelle.trim() === prevFirstIntitule.trim()))
+    ) {
+      setLibelle(nextLabel);
+    }
   };
 
   const ajouterLigne = () => {
@@ -285,7 +361,13 @@ export const EcrituresJournalView: React.FC = () => {
       return;
     }
 
-    if (!libelle.trim()) {
+    const effectiveLibelle =
+      libelle.trim() ||
+      lignesNonVides.find((l) => l.libelleLigne?.trim())?.libelleLigne.trim() ||
+      lignesNonVides.find((l) => l.compteIntitule?.trim())?.compteIntitule.trim() ||
+      "";
+
+    if (!effectiveLibelle) {
       showResult({
         variant: "error",
         title: "Champ requis",
@@ -308,7 +390,7 @@ export const EcrituresJournalView: React.FC = () => {
         periodeId: periodeId || undefined,
         journalId,
         dateEcriture,
-        libelle: libelle.trim(),
+        libelle: effectiveLibelle,
         pieceRef: pieceRef.trim() || undefined,
         refPiece: pieceRef.trim() || undefined,
         datePiece: dateEcriture,
@@ -317,7 +399,7 @@ export const EcrituresJournalView: React.FC = () => {
           compteId: l.compteId,
           compteAuxiliaireId: l.compteAuxiliaireId || undefined,
           sectionAnalytiqueId: l.sectionAnalytiqueId || undefined,
-          libelleLigne: l.libelleLigne?.trim() || libelle.trim(),
+          libelleLigne: l.libelleLigne?.trim() || effectiveLibelle,
           montantDebit: Number(l.montantDebit) || 0,
           montantCredit: Number(l.montantCredit) || 0,
         })),
@@ -389,6 +471,7 @@ export const EcrituresJournalView: React.FC = () => {
   const handleCompteChangeEdit = (index: number, compteId: string) => {
     const c = comptes.find((item) => item.id === compteId);
     const nextLabel = c?.intitule || c?.libelle || "";
+    const prevFirstIntitule = editLignes[0]?.compteIntitule || "";
     setEditLignes((prev) => {
       const copy = [...prev];
       const prevLine = copy[index];
@@ -406,6 +489,12 @@ export const EcrituresJournalView: React.FC = () => {
       };
       return copy;
     });
+    if (
+      nextLabel &&
+      (!editLibelle.trim() || (index === 0 && editLibelle.trim() === prevFirstIntitule.trim()))
+    ) {
+      setEditLibelle(nextLabel);
+    }
   };
 
   const ajouterLigneEdit = () => {
@@ -484,7 +573,13 @@ export const EcrituresJournalView: React.FC = () => {
       return;
     }
 
-    if (!editLibelle.trim()) {
+    const effectiveEditLibelle =
+      editLibelle.trim() ||
+      lignesNonVides.find((l) => l.libelleLigne?.trim())?.libelleLigne.trim() ||
+      lignesNonVides.find((l) => l.compteIntitule?.trim())?.compteIntitule.trim() ||
+      "";
+
+    if (!effectiveEditLibelle) {
       showResult({
         variant: "error",
         title: "Champ requis",
@@ -504,14 +599,14 @@ export const EcrituresJournalView: React.FC = () => {
     try {
       await comptabiliteApi.updateEcriture(editEcriture.id, {
         dateEcriture: editDateEcriture,
-        libelle: editLibelle.trim(),
+        libelle: effectiveEditLibelle,
         pieceRef: editPieceRef.trim() || undefined,
         refPiece: editPieceRef.trim() || undefined,
         lignes: lignesNonVides.map((l, idx) => ({
           ordre: idx + 1,
           compteId: l.compteId,
           compteAuxiliaireId: l.compteAuxiliaireId || undefined,
-          libelleLigne: l.libelleLigne?.trim() || editLibelle.trim(),
+          libelleLigne: l.libelleLigne?.trim() || effectiveEditLibelle,
           montantDebit: Number(l.montantDebit) || 0,
           montantCredit: Number(l.montantCredit) || 0,
         })),
@@ -1503,7 +1598,10 @@ export const EcrituresJournalView: React.FC = () => {
 
             <div className="mt-3">
               <label className="text-xs font-medium text-gray-700 dark:text-gray-300">
-                Libellé général de l'écriture
+                Libellé général de l'écriture <span className="text-rose-500">*</span>{" "}
+                <span className="font-normal text-gray-400">
+                  (pré-rempli depuis le 1er compte sélectionné, modifiable)
+                </span>
               </label>
               <input
                 type="text"
@@ -1660,17 +1758,16 @@ export const EcrituresJournalView: React.FC = () => {
             {/* Total et Équilibre */}
             <div className="mt-4 flex flex-col justify-between gap-3 rounded-xl border border-gray-200 bg-gray-100/70 p-4 dark:border-gray-800 dark:bg-gray-800/60 sm:flex-row sm:items-center">
               <div>
-                <span className="text-xs text-gray-500">Contrôle d'Équilibre :</span>
+                <span className="text-xs text-gray-500">Statut de la saisie :</span>
                 <div className="mt-1 flex items-center gap-2">
-                  {estEquilibree ? (
-                    <span className="rounded bg-emerald-100 px-2 py-0.5 text-xs font-bold text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
-                      ✓ Écriture Équilibrée
-                    </span>
-                  ) : (
-                    <span className="rounded bg-rose-100 px-2 py-0.5 text-xs font-bold text-rose-800 dark:bg-rose-950 dark:text-rose-300">
-                      ⚠ Déséquilibre de {formatCurrency(ecart)}
-                    </span>
-                  )}
+                  {(() => {
+                    const st = getSaisieStatus(lignes, libelle);
+                    return (
+                      <span className={`rounded px-2 py-0.5 text-xs font-bold ${st.className}`}>
+                        {st.label}
+                      </span>
+                    );
+                  })()}
                 </div>
               </div>
 
@@ -1992,13 +2089,13 @@ export const EcrituresJournalView: React.FC = () => {
                 </div>
                 <div>
                   <label className="block text-xs font-medium text-gray-700 dark:text-gray-300">
-                    Libellé général
+                    Libellé général <span className="text-rose-500">*</span>
                   </label>
                   <input
                     type="text"
-                    required
                     value={editLibelle}
                     onChange={(e) => setEditLibelle(e.target.value)}
+                    placeholder="Pré-rempli depuis le 1er compte"
                     className="mt-1 w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
                   />
                 </div>
@@ -2125,20 +2222,13 @@ export const EcrituresJournalView: React.FC = () => {
               {(() => {
                 const deb = editLignes.reduce((s, l) => s + (Number(l.montantDebit) || 0), 0);
                 const cred = editLignes.reduce((s, l) => s + (Number(l.montantCredit) || 0), 0);
-                const diff = Math.abs(deb - cred);
-                const ok = diff < 0.01 && deb > 0;
+                const st = getSaisieStatus(editLignes, editLibelle);
                 return (
                   <div className="flex flex-col sm:flex-row items-center justify-between rounded-lg bg-gray-100 p-3 dark:bg-gray-800 text-xs">
                     <div>
-                      {ok ? (
-                        <span className="rounded bg-emerald-100 px-2 py-0.5 font-bold text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
-                          ✓ Écriture Équilibrée
-                        </span>
-                      ) : (
-                        <span className="rounded bg-rose-100 px-2 py-0.5 font-bold text-rose-800 dark:bg-rose-950 dark:text-rose-300">
-                          ⚠ Déséquilibre de {formatCurrency(diff)}
-                        </span>
-                      )}
+                      <span className={`rounded px-2 py-0.5 font-bold ${st.className}`}>
+                        {st.label}
+                      </span>
                     </div>
                     <div className="flex gap-4 font-mono">
                       <span>Total Débit : <strong>{formatCurrency(deb)}</strong></span>
@@ -2192,10 +2282,10 @@ export const EcrituresJournalView: React.FC = () => {
           });
           if (!quickCompteTarget) return;
           if (quickCompteTarget.mode === "create") {
+            const nextLabel = created.intitule || created.libelle || "";
             setLignes((prev) => {
               const copy = [...prev];
               if (copy[quickCompteTarget.lineIndex]) {
-                const nextLabel = created.intitule || created.libelle || "";
                 copy[quickCompteTarget.lineIndex] = {
                   ...copy[quickCompteTarget.lineIndex],
                   compteId: created.id,
@@ -2208,11 +2298,14 @@ export const EcrituresJournalView: React.FC = () => {
               }
               return copy;
             });
+            if (nextLabel && !libelle.trim()) {
+              setLibelle(nextLabel);
+            }
           } else {
+            const nextLabel = created.intitule || created.libelle || "";
             setEditLignes((prev) => {
               const copy = [...prev];
               if (copy[quickCompteTarget.lineIndex]) {
-                const nextLabel = created.intitule || created.libelle || "";
                 copy[quickCompteTarget.lineIndex] = {
                   ...copy[quickCompteTarget.lineIndex],
                   compteId: created.id,
@@ -2225,6 +2318,9 @@ export const EcrituresJournalView: React.FC = () => {
               }
               return copy;
             });
+            if (nextLabel && !editLibelle.trim()) {
+              setEditLibelle(nextLabel);
+            }
           }
         }}
       />

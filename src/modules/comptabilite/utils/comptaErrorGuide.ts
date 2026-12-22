@@ -11,6 +11,16 @@ interface ErrorGuidanceRule {
 
 const COMPTA_ERROR_GUIDANCE_RULES: ErrorGuidanceRule[] = [
   {
+    test: /libellé.*obligatoire|champ requis/i,
+    action:
+      "Renseignez le libellé général de l'écriture (ou sélectionnez un compte sur une ligne pour le pré-remplir automatiquement).",
+  },
+  {
+    test: /sélectionner un compte pour chaque ligne|compte manquant/i,
+    action:
+      "Choisissez un compte imputable dans la liste déroulante pour chaque ligne comportant un montant Débit ou Crédit.",
+  },
+  {
     test: /regroupement|non imputable/i,
     action:
       "Sélectionnez un sous-compte imputable (3 chiffres ou plus sans sous-comptes enfants) ou créez-en un dans « Plan SYSCOHADA ».",
