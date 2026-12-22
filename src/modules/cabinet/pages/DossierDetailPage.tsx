@@ -15,6 +15,7 @@ import { CompanyPaymentsTable } from "../components/CompanyPaymentsTable";
 import { CompanyClientsTable } from "../components/CompanyClientsTable";
 import {
   CompanyAccountingTab,
+  CompanyFeuillesMaitressesTab,
   CompanyPayrollTab,
   CompanyTaxTab,
 } from "../components/CompanyDossierExpertTabs";
@@ -38,6 +39,7 @@ type TabKey =
   | "payments"
   | "clients"
   | "accounting"
+  | "feuilles_maitresses"
   | "tax"
   | "payroll";
 
@@ -151,6 +153,11 @@ export default function DossierDetailPage({ companyTenantId }: Props) {
     {
       key: "accounting",
       label: "Comptabilité",
+      allowed: canViewAccounting,
+    },
+    {
+      key: "feuilles_maitresses",
+      label: "Feuilles Maîtresses",
       allowed: canViewAccounting,
     },
     {
@@ -271,6 +278,17 @@ export default function DossierDetailPage({ companyTenantId }: Props) {
             </div>
           ) : (
             <CompanyAccountingTab companyTenantId={companyTenantId} />
+          )
+        ) : null}
+
+        {/* Contenu Feuilles Maîtresses */}
+        {activeTab === "feuilles_maitresses" ? (
+          !canViewAccounting ? (
+            <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-100">
+              L&apos;entreprise ne vous a pas encore autorisé à réviser la comptabilité de ce dossier. Demandez-lui d&apos;activer le droit « Réviser la comptabilité » dans Paramètres → Cabinet comptable.
+            </div>
+          ) : (
+            <CompanyFeuillesMaitressesTab companyTenantId={companyTenantId} />
           )
         ) : null}
 

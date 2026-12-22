@@ -69,6 +69,13 @@ export const MAIN_NAV_CONFIG: NavItemConfig[] = [
     canAccess: (p) => p.payments,
   },
   {
+    id: "tresorerie",
+    name: "Trésorerie",
+    iconKey: "dollar",
+    path: "/tresorerie",
+    canAccess: (p) => p.payments || p.comptabilite || p.dashboard,
+  },
+  {
     id: "achats",
     name: "Achats & Fournisseurs",
     iconKey: "file",

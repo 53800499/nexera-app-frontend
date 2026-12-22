@@ -968,6 +968,34 @@ export const HELP_ARTICLES: HelpArticle[] = [
   // 16. RAPPORTS & BUSINESS INTELLIGENCE
   // =========================================================================
   {
+    id: "tresorerie-previsionnel",
+    title: "Trésorerie Classe 5 & Prévisionnel d'Encaissements / Décaissements (30 / 60 / 90 j)",
+    category: "rapports",
+    categoryLabel: "Rapports & Analyses",
+    route: "/tresorerie",
+    legalRef: "SYSCOHADA Classe 5 (52x Banques / 57x Caisses) • Pilotage Cash-Flow",
+    summary: "Suivre votre solde comptable de trésorerie (Banques & Caisses), mesurer le flux net des 30 derniers jours et anticiper les entrées clients vs sorties fournisseurs à 30, 60 et 90 jours.",
+    readTime: "3 min",
+    tags: ["trésorerie", "prévisionnel", "cash-flow", "banque", "caisse", "classe 5", "échéances", "90 jours"],
+    steps: [
+      {
+        title: "1. Consulter le solde réel Classe 5 (Banques 52x & Caisses 57x)",
+        content: "En haut de l'écran Trésorerie (/tresorerie), vérifiez votre solde comptable validé réparti entre comptes bancaires et caisses, ainsi que le flux net encaissé/décaissé sur les 30 derniers jours.",
+      },
+      {
+        title: "2. Analyser la projection par horizon (Échu, 0-30j, 31-60j, 61-90j)",
+        content: "Le tableau prévisionnel croise automatiquement vos factures clients impayées (Entrées attendues) et vos factures fournisseurs 401 à régler (Sorties prévues) pour calculer le solde cumulé projeté à 90 jours.",
+      },
+      {
+        title: "3. Prioriser les relances & exporter le plan de trésorerie",
+        content: "Utilisez les listes d'échéances à venir pour relancer les créances en retard (horizon Échu) ou planifier vos règlements fournisseurs, puis exportez le tableau en CSV pour vos réunions financières.",
+      },
+    ],
+    expectedOutcome:
+      "Vous disposez d'une vision consolidée et à jour de votre trésorerie réelle et prévisionnelle à 90 jours sans ressaisie manuelle.",
+    nextGuideIds: ["invoicing-encaissements", "achats-fournisseurs", "reports-analyses"],
+  },
+  {
     id: "reports-analyses",
     title: "Tableaux de Bord Financiers, Trésorerie & Analyse des Ventes",
     category: "rapports",
@@ -1133,6 +1161,7 @@ export const CONTEXTUAL_ROUTE_MAP: ContextualHelpMapping[] = [
   { routePrefix: "/cabinet", articleId: "cabinet-01-cockpit-dossiers" },
 
   // --- Rapports & BI ---
+  { routePrefix: "/tresorerie", articleId: "tresorerie-previsionnel" },
   { routePrefix: "/rapports", articleId: "reports-analyses" },
 
   // --- Administration Plateforme (Super Admin) ---
