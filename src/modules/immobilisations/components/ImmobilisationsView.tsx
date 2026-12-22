@@ -1,0 +1,782 @@
+"use client";
+
+import React, { useEffect, useState } from "react";
+import {
+  Archive,
+  Calculator,
+  CircleHelp,
+  Download,
+  Eye,
+  Info,
+  Landmark,
+  Plus,
+  RefreshCw,
+  Search,
+} from "lucide-react";
+import PageBreadcrumb from "@/components/common/PageBreadCrumb";
+import ComponentCard from "@/components/common/ComponentCard";
+import Button from "@/components/ui/button/Button";
+import Badge from "@/components/ui/badge/Badge";
+import { Modal } from "@/components/ui/modal";
+import { Select2 } from "@/components/ui/Select2";
+import { Table, TableBody, TableCell, TableHeader, TableRow } from "@/components/ui/table";
+import { ErrorState, LoadingBlock, useActionFeedback } from "@/shared/components/feedback";
+import { useHelpDrawer } from "@/modules/help-center";
+import { immobilisationsApi } from "../services/immobilisationsApi.service";
+import type {
+  DepreciationMethod,
+  FixedAssetCategory,
+  FixedAssetItem,
+  ImmobilisationsSummary,
+} from "../types/immobilisations.types";
+
+const formatXof = (val?: number | null) =>
+  `${Math.round(Number(val || 0)).toLocaleString("fr-FR")} FCFA`;
+
+const CATEGORY_LABELS: Record<FixedAssetCategory, string> = {
+  INCORPORELLE: "Incorporelle (Logiciels / Brevets)",
+  TERRAIN: "Terrain (Non amortissable)",
+  BATIMENT: "Bâtiment & Constructions",
+  MATERIEL_OUTILLAGE: "Matériel & Outillage",
+  MATERIEL_BUREAU_INFO: "Matériel Bureau & Informatique",
+  MATERIEL_TRANSPORT: "Matériel de Transport",
+  FINANCIERE: "Immobilisation Financière",
+};
+
+const METHOD_LABELS: Record<DepreciationMethod, string> = {
+  LINEAIRE: "Linéaire",
+  DEGRESSIF: "Dégressif",
+  NON_AMORTISSABLE: "Non amortissable",
+};
+
+const INPUT_CLASS =
+  "w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800";
+
+export function ImmobilisationsView() {
+  const { confirm, showResult } = useActionFeedback();
+  const { openHelp } = useHelpDrawer();
+  const [summary, setSummary] = useState<ImmobilisationsSummary | null>(null);
+  const [assets, setAssets] = useState<FixedAssetItem[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const [search, setSearch] = useState("");
+  const [categoryFilter, setCategoryFilter] = useState("ALL");
+  const [statusFilter, setStatusFilter] = useState("ALL");
+  const [postingYear, setPostingYear] = useState(false);
+
+  // Create Modal
+  const [showCreateModal, setShowCreateModal] = useState(false);
+  const [creating, setCreating] = useState(false);
+  const [name, setName] = useState("");
+  const [category, setCategory] = useState<FixedAssetCategory>("MATERIEL_BUREAU_INFO");
+  const [acquisitionDate, setAcquisitionDate] = useState(new Date().toISOString().slice(0, 10));
+  const [acquisitionValue, setAcquisitionValue] = useState(1000000);
+  const [residualValue, setResidualValue] = useState(0);
+  const [usefulLifeYears, setUsefulLifeYears] = useState(5);
+  const [depreciationMethod, setDepreciationMethod] = useState<DepreciationMethod>("LINEAIRE");
+  const [location, setLocation] = useState("");
+  const [serialNumber, setSerialNumber] = useState("");
+  const [supplierName, setSupplierName] = useState("");
+
+  // Schedule Detail Modal
+  const [selectedAsset, setSelectedAsset] = useState<FixedAssetItem | null>(null);
+
+  // Disposal Modal
+  const [disposingAsset, setDisposingAsset] = useState<FixedAssetItem | null>(null);
+  const [disposalDate, setDisposalDate] = useState(new Date().toISOString().slice(0, 10));
+  const [disposalAmount, setDisposalAmount] = useState(0);
+  const [disposalMode, setDisposalMode] = useState<"DISPOSED" | "SCRAPPED">("DISPOSED");
+  const [disposing, setDisposing] = useState(false);
+
+  const loadAll = async () => {
+    try {
+      setLoading(true);
+      setError(null);
+      const [sumRes, listRes] = await Promise.all([
+        immobilisationsApi.getSummary(),
+        immobilisationsApi.listAssets({
+          search: search.trim() || undefined,
+          category: categoryFilter !== "ALL" ? categoryFilter : undefined,
+          status: statusFilter !== "ALL" ? statusFilter : undefined,
+        }),
+      ]);
+      setSummary(sumRes);
+      setAssets(listRes);
+    } catch (err: any) {
+      setError(err?.message || "Impossible de charger le registre des immobilisations.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    void loadAll();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [categoryFilter, statusFilter]);
+
+  const handleCreate = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!name.trim() || acquisitionValue <= 0) return;
+
+    try {
+      setCreating(true);
+      const created = await immobilisationsApi.createAsset({
+        name: name.trim(),
+        category,
+        acquisitionDate,
+        acquisitionValue: Number(acquisitionValue),
+        residualValue: Number(residualValue || 0),
+        usefulLifeYears: Number(usefulLifeYears),
+        depreciationMethod,
+        location: location.trim() || undefined,
+        serialNumber: serialNumber.trim() || undefined,
+        supplierName: supplierName.trim() || undefined,
+      });
+      setShowCreateModal(false);
+      setName("");
+      setLocation("");
+      setSerialNumber("");
+      setSupplierName("");
+      await loadAll();
+      await showResult({
+        variant: "success",
+        title: "Immobilisation enregistrée",
+        message: `Le bien « ${created.name} » (${created.code}) a été créé avec son plan d'amortissement sur ${created.depreciations.length} exercice(s).`,
+      });
+    } catch (err: any) {
+      await showResult({
+        variant: "error",
+        title: "Enregistrement impossible",
+        message: err?.message || "Impossible de créer cette immobilisation.",
+      });
+    } finally {
+      setCreating(false);
+    }
+  };
+
+  const handlePostAnnual = async () => {
+    const year = summary?.currentYear || new Date().getFullYear();
+    const ok = await confirm({
+      title: `Comptabiliser les dotations ${year} ?`,
+      message: `Cette action génère l'écriture d'amortissement OD (Débit 681 / Crédit 28x) pour toutes les immobilisations actives en attente sur l'exercice ${year}.`,
+      confirmLabel: `Comptabiliser ${year}`,
+    });
+    if (!ok) return;
+
+    try {
+      setPostingYear(true);
+      const res = await immobilisationsApi.postAnnualDepreciations(year);
+      await loadAll();
+      await showResult({
+        variant: "success",
+        title: "Dotations comptabilisées",
+        message: res.message,
+      });
+    } catch (err: any) {
+      await showResult({
+        variant: "error",
+        title: "Comptabilisation impossible",
+        message: err?.message || "Aucune dotation en attente pour cet exercice.",
+      });
+    } finally {
+      setPostingYear(false);
+    }
+  };
+
+  const handleDispose = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!disposingAsset) return;
+    try {
+      setDisposing(true);
+      const res = await immobilisationsApi.disposeAsset(disposingAsset.id, {
+        disposalDate,
+        disposalAmount: disposalMode === "SCRAPPED" ? 0 : Number(disposalAmount),
+        mode: disposalMode,
+      });
+      setDisposingAsset(null);
+      await loadAll();
+      await showResult({
+        variant: "success",
+        title: "Sortie d'actif enregistrée",
+        message: res.message,
+      });
+    } catch (err: any) {
+      await showResult({
+        variant: "error",
+        title: "Sortie impossible",
+        message: err?.message || "Impossible d'enregistrer cette sortie.",
+      });
+    } finally {
+      setDisposing(false);
+    }
+  };
+
+  const handleExportCsv = async () => {
+    if (assets.length === 0) return;
+    const rows = [
+      "Code;Designation;Categorie;Compte Actif;Date Acquisition;Valeur Brute;Amortissements Cumules;VNC;Methode;Duree (ans);Statut",
+      ...assets.map((a) =>
+        [
+          a.code,
+          a.name.replace(/;/g, ","),
+          CATEGORY_LABELS[a.category] || a.category,
+          a.assetAccount,
+          new Date(a.acquisitionDate).toISOString().slice(0, 10),
+          a.acquisitionValue,
+          a.cumulatedPosted,
+          a.currentVnc,
+          METHOD_LABELS[a.depreciationMethod] || a.depreciationMethod,
+          a.usefulLifeYears,
+          a.status,
+        ].join(";"),
+      ),
+    ];
+    const blob = new Blob(["\uFEFF" + rows.join("\r\n")], {
+      type: "text/csv;charset=utf-8;",
+    });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.setAttribute(
+      "download",
+      `nexera-registre-immobilisations-${new Date().toISOString().slice(0, 10)}.csv`,
+    );
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+    await showResult({
+      variant: "success",
+      title: "Registre exporté",
+      message: `${assets.length} immobilisation(s) exportée(s) au format CSV.`,
+    });
+  };
+
+  return (
+    <div className="space-y-6">
+      <PageBreadcrumb pageTitle="Immobilisations & Amortissements" />
+
+      <div className="rounded-2xl border border-gray-200 bg-white p-5 shadow-xs dark:border-gray-800 dark:bg-gray-900/70 space-y-3">
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex items-start gap-3">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600 dark:bg-brand-500/15 dark:text-brand-400">
+              <Landmark className="h-5 w-5" />
+            </div>
+            <div>
+              <h1 className="text-lg font-bold text-gray-900 dark:text-white">
+                Registre des Immobilisations &amp; Amortissements (Classe 2)
+              </h1>
+              <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+                Suivez votre patrimoine immobilisé, calculez les plans linéaire/dégressif et générez automatiquement vos dotations OD (681 / 28x).
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={handleExportCsv}
+              disabled={assets.length === 0}
+              startIcon={<Download className="w-3.5 h-3.5" />}
+            >
+              Export CSV
+            </Button>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => openHelp()}
+              startIcon={<CircleHelp className="w-3.5 h-3.5 text-brand-600 dark:text-brand-400" />}
+            >
+              Guide
+            </Button>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={handlePostAnnual}
+              disabled={postingYear || !summary?.dotationsEnAttenteCount}
+              startIcon={<Calculator className="w-3.5 h-3.5 text-emerald-600" />}
+            >
+              {postingYear
+                ? "Comptabilisation..."
+                : `Dotations ${summary?.currentYear || new Date().getFullYear()} (${summary?.dotationsEnAttenteCount ?? 0})`}
+            </Button>
+            <Button
+              size="sm"
+              variant="primary"
+              onClick={() => setShowCreateModal(true)}
+              startIcon={<Plus className="w-3.5 h-3.5" />}
+            >
+              Nouvelle Immobilisation
+            </Button>
+          </div>
+        </div>
+
+        <div className="flex items-start gap-2 rounded-xl border border-brand-200/70 bg-brand-50/50 px-3.5 py-2.5 text-xs text-brand-800 dark:border-brand-500/25 dark:bg-brand-500/10 dark:text-brand-200">
+          <Info className="w-4 h-4 shrink-0 mt-0.5 text-brand-600 dark:text-brand-400" />
+          <span>
+            Le tableau d&apos;amortissement est calculé automatiquement au prorata temporis dès la création. En fin d&apos;exercice, cliquez sur « Dotations » pour transmettre l&apos;écriture 681/28x en Comptabilité et alimenter vos Notes 3A–3D SYSCOHADA.
+          </span>
+        </div>
+      </div>
+
+      {/* KPIs */}
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="rounded-2xl border border-gray-200 bg-white p-4 shadow-xs dark:border-gray-800 dark:bg-gray-900">
+          <p className="text-xs font-medium text-gray-500">Valeur Brute Active</p>
+          <p className="mt-1 text-xl font-bold text-gray-900 dark:text-white">
+            {formatXof(summary?.valeurBruteActive)}
+          </p>
+          <p className="mt-1 text-[11px] text-gray-400">
+            {summary?.actifsCount ?? 0} actif(s) • {summary?.cedesCount ?? 0} sorti(s)
+          </p>
+        </div>
+
+        <div className="rounded-2xl border border-gray-200 bg-white p-4 shadow-xs dark:border-gray-800 dark:bg-gray-900">
+          <p className="text-xs font-medium text-gray-500">Amortissements Cumulés (28x)</p>
+          <p className="mt-1 text-xl font-bold text-amber-600 dark:text-amber-400">
+            {formatXof(summary?.amortissementsCumules)}
+          </p>
+          <p className="mt-1 text-[11px] text-gray-400">Dotations comptabilisées</p>
+        </div>
+
+        <div className="rounded-2xl border border-gray-200 bg-white p-4 shadow-xs dark:border-gray-800 dark:bg-gray-900">
+          <p className="text-xs font-medium text-gray-500">Valeur Nette Comptable (VNC)</p>
+          <p className="mt-1 text-xl font-bold text-emerald-600 dark:text-emerald-400">
+            {formatXof(summary?.vncTotale)}
+          </p>
+          <p className="mt-1 text-[11px] text-gray-400">Poste Actif Immobilisé Net</p>
+        </div>
+
+        <div className="rounded-2xl border border-gray-200 bg-white p-4 shadow-xs dark:border-gray-800 dark:bg-gray-900">
+          <p className="text-xs font-medium text-gray-500">
+            Dotation Exercice {summary?.currentYear || new Date().getFullYear()}
+          </p>
+          <p className="mt-1 text-xl font-bold text-indigo-600 dark:text-indigo-400">
+            {formatXof(summary?.dotationAnneeEnCours)}
+          </p>
+          <p className="mt-1 text-[11px] text-gray-400">
+            {summary?.dotationsEnAttenteCount ?? 0} bien(s) à comptabiliser
+          </p>
+        </div>
+      </div>
+
+      {error && <ErrorState title="Erreur Immobilisations" message={error} onRetry={loadAll} />}
+
+      <ComponentCard
+        title="Inventaire des Immobilisations"
+        desc="Cliquez sur « Plan » pour consulter le tableau d'amortissement détaillé année par année"
+      >
+        <div className="mb-4 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              void loadAll();
+            }}
+            className="flex items-center gap-2 w-full lg:w-80"
+          >
+            <div className="relative w-full">
+              <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Nom, code, n° série, localisation..."
+                className={`${INPUT_CLASS} pl-9`}
+              />
+            </div>
+            <Button size="sm" variant="outline" type="submit">
+              Filtrer
+            </Button>
+          </form>
+
+          <div className="flex flex-wrap sm:flex-nowrap items-center gap-2">
+            <div className="w-full sm:w-56">
+              <Select2 value={categoryFilter} onValueChange={setCategoryFilter}>
+                <option value="ALL">Toutes catégories</option>
+                {Object.entries(CATEGORY_LABELS).map(([k, v]) => (
+                  <option key={k} value={k}>
+                    {v}
+                  </option>
+                ))}
+              </Select2>
+            </div>
+            <div className="w-full sm:w-44">
+              <Select2 value={statusFilter} onValueChange={setStatusFilter}>
+                <option value="ALL">Tous statuts</option>
+                <option value="ACTIVE">En service</option>
+                <option value="DISPOSED">Cédées</option>
+                <option value="SCRAPPED">Mises au rebut</option>
+              </Select2>
+            </div>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={loadAll}
+              disabled={loading}
+              startIcon={<RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />}
+            >
+              Actualiser
+            </Button>
+          </div>
+        </div>
+
+        <div className="overflow-x-auto">
+          <Table>
+            <TableHeader className="border-b border-gray-100 dark:border-gray-800 text-xs font-semibold text-gray-500">
+              <TableRow>
+                <TableCell isHeader className="py-3 px-3">Code / Désignation</TableCell>
+                <TableCell isHeader className="py-3 px-3">Catégorie / Compte</TableCell>
+                <TableCell isHeader className="py-3 px-3">Acquisition</TableCell>
+                <TableCell isHeader className="py-3 px-3 text-right">Valeur Brute</TableCell>
+                <TableCell isHeader className="py-3 px-3 text-right">Amort. Cumulés</TableCell>
+                <TableCell isHeader className="py-3 px-3 text-right">VNC</TableCell>
+                <TableCell isHeader className="py-3 px-3">Statut</TableCell>
+                <TableCell isHeader className="py-3 px-3 text-right">Actions</TableCell>
+              </TableRow>
+            </TableHeader>
+            <TableBody className="divide-y divide-gray-100 dark:divide-gray-800 text-xs">
+              {loading ? (
+                <TableRow>
+                  <TableCell colSpan={8} className="py-8 text-center">
+                    <LoadingBlock bare size="md" label="Chargement des immobilisations..." />
+                  </TableCell>
+                </TableRow>
+              ) : assets.length === 0 ? (
+                <TableRow>
+                  <TableCell colSpan={8} className="py-10 text-center text-gray-500">
+                    Aucune immobilisation enregistrée. Ajoutez vos équipements, véhicules ou logiciels pour calculer automatiquement les amortissements.
+                  </TableCell>
+                </TableRow>
+              ) : (
+                assets.map((a) => (
+                  <TableRow key={a.id} className="hover:bg-gray-50/50 dark:hover:bg-white/[0.02]">
+                    <TableCell className="py-3 px-3">
+                      <span className="font-semibold text-gray-900 dark:text-white block">
+                        {a.name}
+                      </span>
+                      <span className="text-[11px] font-mono text-gray-400">
+                        {a.code}
+                        {a.location ? ` • ${a.location}` : ""}
+                      </span>
+                    </TableCell>
+                    <TableCell className="py-3 px-3">
+                      <span className="block text-gray-700 dark:text-gray-300">
+                        {CATEGORY_LABELS[a.category] || a.category}
+                      </span>
+                      <span className="text-[11px] font-mono text-gray-400">
+                        Cpt {a.assetAccount} • {METHOD_LABELS[a.depreciationMethod]} ({a.usefulLifeYears} ans)
+                      </span>
+                    </TableCell>
+                    <TableCell className="py-3 px-3 text-gray-600 dark:text-gray-300">
+                      {new Date(a.acquisitionDate).toLocaleDateString("fr-FR")}
+                    </TableCell>
+                    <TableCell className="py-3 px-3 text-right font-mono font-semibold text-gray-900 dark:text-white">
+                      {formatXof(a.acquisitionValue)}
+                    </TableCell>
+                    <TableCell className="py-3 px-3 text-right font-mono text-amber-600 dark:text-amber-400">
+                      {formatXof(a.cumulatedPosted)}
+                    </TableCell>
+                    <TableCell className="py-3 px-3 text-right font-mono font-bold text-emerald-600 dark:text-emerald-400">
+                      {formatXof(a.currentVnc)}
+                    </TableCell>
+                    <TableCell className="py-3 px-3">
+                      <Badge
+                        color={a.status === "ACTIVE" ? "success" : "light"}
+                        variant="light"
+                        size="sm"
+                      >
+                        {a.status === "ACTIVE"
+                          ? "En service"
+                          : a.status === "DISPOSED"
+                            ? "Cédée"
+                            : "Mise au rebut"}
+                      </Badge>
+                    </TableCell>
+                    <TableCell className="py-3 px-3 text-right whitespace-nowrap">
+                      <div className="inline-flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => setSelectedAsset(a)}
+                          className="inline-flex items-center gap-1 rounded-lg border border-gray-300 bg-white px-2.5 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700"
+                        >
+                          <Eye className="w-3.5 h-3.5" />
+                          Plan
+                        </button>
+                        {a.status === "ACTIVE" && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setDisposingAsset(a);
+                              setDisposalAmount(a.currentVnc);
+                              setDisposalMode("DISPOSED");
+                            }}
+                            className="inline-flex items-center gap-1 rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1.5 text-xs font-medium text-rose-700 hover:bg-rose-100 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300"
+                          >
+                            <Archive className="w-3.5 h-3.5" />
+                            Sortir
+                          </button>
+                        )}
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                ))
+              )}
+            </TableBody>
+          </Table>
+        </div>
+      </ComponentCard>
+
+      {/* Modal Nouvelle Immobilisation */}
+      <Modal isOpen={showCreateModal} onClose={() => setShowCreateModal(false)}>
+        <form
+          onSubmit={handleCreate}
+          className="p-5 sm:p-6 space-y-4 max-h-[85vh] overflow-y-auto text-xs"
+        >
+          <div className="border-b border-gray-100 pb-3 dark:border-gray-800">
+            <h3 className="text-base font-bold text-gray-900 dark:text-white">
+              Nouvelle Immobilisation (SYSCOHADA Classe 2)
+            </h3>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="sm:col-span-2">
+              <label className="block font-medium mb-1">Désignation du bien *</label>
+              <input
+                type="text"
+                required
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="Ex: Véhicule Toyota Hilux, Serveur Dell..."
+                className={INPUT_CLASS}
+              />
+            </div>
+
+            <div>
+              <label className="block font-medium mb-1">Catégorie SYSCOHADA</label>
+              <Select2 value={category} onValueChange={(v) => setCategory(v as FixedAssetCategory)}>
+                {Object.entries(CATEGORY_LABELS).map(([k, v]) => (
+                  <option key={k} value={k}>
+                    {v}
+                  </option>
+                ))}
+              </Select2>
+            </div>
+
+            <div>
+              <label className="block font-medium mb-1">Date d&apos;acquisition *</label>
+              <input
+                type="date"
+                required
+                value={acquisitionDate}
+                onChange={(e) => setAcquisitionDate(e.target.value)}
+                className={INPUT_CLASS}
+              />
+            </div>
+
+            <div>
+              <label className="block font-medium mb-1">Valeur d&apos;acquisition HT (FCFA) *</label>
+              <input
+                type="number"
+                min="1"
+                required
+                value={acquisitionValue}
+                onChange={(e) => setAcquisitionValue(Number(e.target.value))}
+                className={INPUT_CLASS}
+              />
+            </div>
+
+            <div>
+              <label className="block font-medium mb-1">Valeur résiduelle (FCFA)</label>
+              <input
+                type="number"
+                min="0"
+                value={residualValue}
+                onChange={(e) => setResidualValue(Number(e.target.value))}
+                className={INPUT_CLASS}
+              />
+            </div>
+
+            <div>
+              <label className="block font-medium mb-1">Méthode d&apos;amortissement</label>
+              <Select2
+                value={depreciationMethod}
+                onValueChange={(v) => setDepreciationMethod(v as DepreciationMethod)}
+              >
+                <option value="LINEAIRE">Linéaire (Standard SYSCOHADA)</option>
+                <option value="DEGRESSIF">Dégressif (CGI)</option>
+                <option value="NON_AMORTISSABLE">Non amortissable (Terrain / Financière)</option>
+              </Select2>
+            </div>
+
+            <div>
+              <label className="block font-medium mb-1">Durée d&apos;utilité (années)</label>
+              <input
+                type="number"
+                min="1"
+                max="50"
+                value={usefulLifeYears}
+                onChange={(e) => setUsefulLifeYears(Number(e.target.value))}
+                className={INPUT_CLASS}
+              />
+            </div>
+
+            <div>
+              <label className="block font-medium mb-1">Localisation / Site</label>
+              <input
+                type="text"
+                value={location}
+                onChange={(e) => setLocation(e.target.value)}
+                placeholder="Ex: Siège Cotonou"
+                className={INPUT_CLASS}
+              />
+            </div>
+
+            <div>
+              <label className="block font-medium mb-1">N° de série / Immatriculation</label>
+              <input
+                type="text"
+                value={serialNumber}
+                onChange={(e) => setSerialNumber(e.target.value)}
+                className={INPUT_CLASS}
+              />
+            </div>
+          </div>
+
+          <div className="flex justify-end gap-2 pt-2 border-t border-gray-100 dark:border-gray-800">
+            <Button size="sm" variant="outline" type="button" onClick={() => setShowCreateModal(false)}>
+              Annuler
+            </Button>
+            <Button size="sm" variant="primary" type="submit" disabled={creating}>
+              {creating ? "Calcul du plan..." : "Créer & Calculer le plan"}
+            </Button>
+          </div>
+        </form>
+      </Modal>
+
+      {/* Modal Tableau d'Amortissement */}
+      {selectedAsset && (
+        <Modal isOpen={!!selectedAsset} onClose={() => setSelectedAsset(null)}>
+          <div className="p-5 sm:p-6 space-y-4 max-h-[85vh] overflow-y-auto text-xs">
+            <div className="border-b border-gray-100 pb-3 dark:border-gray-800">
+              <h3 className="text-base font-bold text-gray-900 dark:text-white">
+                Plan d&apos;Amortissement — {selectedAsset.name} ({selectedAsset.code})
+              </h3>
+              <p className="text-[11px] text-gray-500 mt-0.5">
+                {METHOD_LABELS[selectedAsset.depreciationMethod]} sur {selectedAsset.usefulLifeYears} ans •
+                Comptes {selectedAsset.assetAccount} / {selectedAsset.depreciationAccount} / {selectedAsset.expenseAccount}
+              </p>
+            </div>
+
+            {selectedAsset.depreciations.length === 0 ? (
+              <p className="py-6 text-center text-gray-500">
+                Immobilisation non amortissable (aucun tableau généré).
+              </p>
+            ) : (
+              <div className="overflow-x-auto rounded-xl border border-gray-200 dark:border-gray-800">
+                <table className="w-full text-left text-xs">
+                  <thead className="bg-gray-50 dark:bg-gray-800/60 text-gray-500">
+                    <tr>
+                      <th className="py-2.5 px-3">Exercice</th>
+                      <th className="py-2.5 px-3 text-right">VNC Début</th>
+                      <th className="py-2.5 px-3 text-right">Dotation</th>
+                      <th className="py-2.5 px-3 text-right">Cumul</th>
+                      <th className="py-2.5 px-3 text-right">VNC Fin</th>
+                      <th className="py-2.5 px-3">Statut</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-gray-100 dark:divide-gray-800 font-mono">
+                    {selectedAsset.depreciations.map((d) => (
+                      <tr key={d.id}>
+                        <td className="py-2 px-3 font-bold">{d.fiscalYear}</td>
+                        <td className="py-2 px-3 text-right">{formatXof(d.openingVnc)}</td>
+                        <td className="py-2 px-3 text-right font-semibold text-indigo-600 dark:text-indigo-400">
+                          {formatXof(d.annualAmount)}
+                        </td>
+                        <td className="py-2 px-3 text-right">{formatXof(d.cumulatedAmount)}</td>
+                        <td className="py-2 px-3 text-right font-bold">{formatXof(d.closingVnc)}</td>
+                        <td className="py-2 px-3 font-sans">
+                          <Badge color={d.status === "POSTED" ? "success" : "light"} variant="light" size="sm">
+                            {d.status === "POSTED" ? "Comptabilisée" : "Planifiée"}
+                          </Badge>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+
+            <div className="flex justify-end pt-2 border-t border-gray-100 dark:border-gray-800">
+              <Button size="sm" variant="outline" onClick={() => setSelectedAsset(null)}>
+                Fermer
+              </Button>
+            </div>
+          </div>
+        </Modal>
+      )}
+
+      {/* Modal Sortie / Cession */}
+      {disposingAsset && (
+        <Modal isOpen={!!disposingAsset} onClose={() => setDisposingAsset(null)}>
+          <form onSubmit={handleDispose} className="p-5 sm:p-6 space-y-4 text-xs">
+            <div className="border-b border-gray-100 pb-3 dark:border-gray-800">
+              <h3 className="text-base font-bold text-rose-600 dark:text-rose-400">
+                Sortir de l&apos;actif — {disposingAsset.name}
+              </h3>
+              <p className="text-gray-500 mt-0.5">
+                VNC actuelle : <strong>{formatXof(disposingAsset.currentVnc)}</strong>
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="block font-medium mb-1">Type de sortie</label>
+                <Select2
+                  value={disposalMode}
+                  onValueChange={(v) => setDisposalMode(v as "DISPOSED" | "SCRAPPED")}
+                >
+                  <option value="DISPOSED">Cession / Vente</option>
+                  <option value="SCRAPPED">Mise au rebut (0 FCFA)</option>
+                </Select2>
+              </div>
+              <div>
+                <label className="block font-medium mb-1">Date de sortie *</label>
+                <input
+                  type="date"
+                  required
+                  value={disposalDate}
+                  onChange={(e) => setDisposalDate(e.target.value)}
+                  className={INPUT_CLASS}
+                />
+              </div>
+              {disposalMode === "DISPOSED" && (
+                <div className="sm:col-span-2">
+                  <label className="block font-medium mb-1">Prix de cession HT (FCFA) *</label>
+                  <input
+                    type="number"
+                    min="0"
+                    required
+                    value={disposalAmount}
+                    onChange={(e) => setDisposalAmount(Number(e.target.value))}
+                    className={INPUT_CLASS}
+                  />
+                </div>
+              )}
+            </div>
+
+            <div className="flex justify-end gap-2 pt-2 border-t border-gray-100 dark:border-gray-800">
+              <Button size="sm" variant="outline" type="button" onClick={() => setDisposingAsset(null)}>
+                Annuler
+              </Button>
+              <Button size="sm" variant="primary" type="submit" disabled={disposing} className="bg-rose-600 hover:bg-rose-700">
+                {disposing ? "Enregistrement..." : "Confirmer la sortie"}
+              </Button>
+            </div>
+          </form>
+        </Modal>
+      )}
+    </div>
+  );
+}
