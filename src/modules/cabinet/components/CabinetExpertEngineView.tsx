@@ -20,6 +20,7 @@ import Button from "@/components/ui/button/Button";
 import { Select2 } from "@/components/ui/Select2";
 import { LoadingBlock, useActionFeedback } from "@/shared/components/feedback";
 import { authorizedFetch } from "@/shared/http/authorizedFetch";
+import { exportStructuredPdf } from "@/shared/utils/exportGenericPdf";
 
 const INPUT_CLASS =
   "w-full h-10 rounded-lg border border-gray-300 bg-white px-3 py-2 text-xs sm:text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90";
@@ -486,9 +487,69 @@ export function CabinetExpertEngineView({ companies }: { companies: CompanyOptio
             <Download className="h-3.5 w-3.5" />
             Exporter Dossier Annuel (DAT)
           </Button>
-          <Button size="sm" variant="outline" onClick={() => window.print()}>
-            <Printer className="h-3.5 w-3.5" />
-            Imprimer / PDF
+          <Button
+            size="sm"
+            variant="brand"
+            onClick={() => {
+              const sections: any[] = [];
+              if (auditData) {
+                sections.push({
+                  type: "kpis",
+                  heading: `Synthèse Audit OHADA (${auditData.exerciceAnnee})`,
+                  items: [
+                    { label: "Score d'audit", value: `${auditData.scoreAudit} / 100` },
+                    { label: "Conformes", value: String(auditData.synthese.conformes) },
+                    { label: "Alertes", value: String(auditData.synthese.alertes) },
+                    { label: "Critiques", value: String(auditData.synthese.critiques) },
+                  ],
+                });
+                sections.push({
+                  type: "table",
+                  heading: "Détail des 8 contrôles OHADA",
+                  headers: ["Code", "Catégorie", "Contrôle", "Sévérité", "Détails"],
+                  rows: auditData.controls.map((c: any) => [
+                    c.code,
+                    c.categorie,
+                    c.titre,
+                    c.severite,
+                    c.details,
+                  ]),
+                });
+              }
+              if (plaquette) {
+                sections.push({
+                  type: "table",
+                  heading: `Soldes Intermédiaires de Gestion (SIG ${plaquette.exerciceAnnee})`,
+                  headers: ["Indicateur", "Montant (XOF)"],
+                  rightAlignCols: [1],
+                  rows: [
+                    ["Chiffre d'Affaires (70)", formatXof(plaquette.sig.chiffreAffaires)],
+                    ["Marge Commerciale", formatXof(plaquette.sig.margeCommerciale)],
+                    ["Valeur Ajoutée (VA)", formatXof(plaquette.sig.valeurAjoutee)],
+                    ["EBE", formatXof(plaquette.sig.ebe)],
+                    ["Résultat d'Exploitation", formatXof(plaquette.sig.resultatExploitation)],
+                    ["Résultat Net", formatXof(plaquette.sig.resultatNet)],
+                    ["CAF", formatXof(plaquette.sig.caf)],
+                    ["Fonds de Roulement (FR)", formatXof(plaquette.equilibreFinancier.fondsRoulement)],
+                    ["BFR", formatXof(plaquette.equilibreFinancier.bfr)],
+                    ["Trésorerie Nette", formatXof(plaquette.equilibreFinancier.tresorerieNette)],
+                  ],
+                });
+              }
+              void exportStructuredPdf({
+                fileName: `Rapport_Expert_${annee}.pdf`,
+                title: `Rapport Expert-Comptable — Exercice ${annee}`,
+                subtitle: auditData?.company?.name || plaquette?.company?.name || "Dossier Client",
+                badge: "EXPERT V2.4",
+                sections:
+                  sections.length > 0
+                    ? sections
+                    : [{ type: "text", paragraphs: ["Ouvrez l'onglet Audit ou Plaquette SIG avant d'exporter pour inclure les tableaux chiffrés."] }],
+              });
+            }}
+          >
+            <Download className="h-3.5 w-3.5" />
+            Exporter PDF
           </Button>
         </div>
       </div>
@@ -892,7 +953,41 @@ export function CabinetExpertEngineView({ companies }: { companies: CompanyOptio
                   </h4>
                   <p className="text-xs text-gray-500">Exercice {previewAtt.exerciceAnnee} • Ordre : {previewAtt.numeroOrdre}</p>
                 </div>
-                <Button size="sm" variant="outline" onClick={() => window.print()}>Imprimer</Button>
+                <Button
+                  size="sm"
+                  variant="brand"
+                  onClick={() =>
+                    void exportStructuredPdf({
+                      fileName: `Attestation_${previewAtt.numeroAttestation}.pdf`,
+                      title: `ATTESTATION OFFICIELLE — ${previewAtt.typeMission}`,
+                      subtitle: `N° ${previewAtt.numeroAttestation} • Exercice ${previewAtt.exerciceAnnee}`,
+                      badge: "SCELLÉE SHA-256",
+                      meta: [
+                        { label: "Signataire", value: previewAtt.signataireNom || "Expert-Comptable" },
+                        { label: "N° Inscription ONECCA", value: previewAtt.numeroOrdre || "—" },
+                        { label: "Total Bilan", value: formatXof(previewAtt.totalBilan) },
+                        { label: "Chiffre d'Affaires", value: formatXof(previewAtt.chiffreAffaires) },
+                        { label: "Résultat Net", value: formatXof(previewAtt.resultatNet) },
+                        { label: "Écritures validées", value: String(previewAtt.nbEcrituresValidees) },
+                      ],
+                      sections: [
+                        {
+                          type: "text",
+                          heading: "Attestation d'Expertise Comptable (SYSCOHADA)",
+                          paragraphs: [
+                            `Nous attestons avoir effectué la mission de ${previewAtt.typeMission} sur les états financiers SYSCOHADA arrêtés pour l'exercice ${previewAtt.exerciceAnnee}.`,
+                            `Les états présentent un Total Bilan de ${formatXof(previewAtt.totalBilan)}, un Chiffre d'Affaires de ${formatXof(previewAtt.chiffreAffaires)} et un Résultat Net de ${formatXof(previewAtt.resultatNet)}.`,
+                            previewAtt.reserveTexte ? `Réserves / Observations : ${previewAtt.reserveTexte}` : "Aucune réserve formulée.",
+                            `Empreinte cryptographique SHA-256 : ${previewAtt.sha256Hash}`,
+                          ],
+                        },
+                      ],
+                    })
+                  }
+                >
+                  <Download className="h-3.5 w-3.5" />
+                  Exporter PDF
+                </Button>
               </div>
               <p className="text-xs leading-relaxed text-gray-700 dark:text-gray-300">
                 Nous attestons avoir effectué la mission de <strong>{previewAtt.typeMission}</strong> sur les états financiers SYSCOHADA arrêtés pour l&apos;exercice <strong>{previewAtt.exerciceAnnee}</strong>, présentant un Total Bilan de <strong>{formatXof(previewAtt.totalBilan)}</strong>, un Chiffre d&apos;Affaires de <strong>{formatXof(previewAtt.chiffreAffaires)}</strong> et un Résultat Net de <strong>{formatXof(previewAtt.resultatNet)}</strong> ({previewAtt.nbEcrituresValidees} écritures validées).

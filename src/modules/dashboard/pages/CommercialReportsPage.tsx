@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import PageBreadcrumb from "@/components/common/PageBreadCrumb";
 import Button from "@/components/ui/button/Button";
+import { exportStructuredPdf } from "@/shared/utils/exportGenericPdf";
 import Badge from "@/components/ui/badge/Badge";
 import {
   ErrorState,
@@ -184,12 +185,43 @@ export default function CommercialReportsPage() {
               </Button>
               <Button
                 size="sm"
-                variant="outline"
-                onClick={() => window.print()}
+                variant="brand"
+                onClick={() => {
+                  if (!dashboard) return;
+                  const d = dashboard as any;
+                  void exportStructuredPdf({
+                    fileName: `Rapport_Commercial_${new Date().toISOString().slice(0, 10)}.pdf`,
+                    title: "Rapport Commercial & Balance Âgée",
+                    subtitle: "Synthèse des performances commerciales",
+                    sections: [
+                      {
+                        type: "kpis",
+                        heading: "Indicateurs Clés",
+                        items: [
+                          { label: "CA HT Période", value: `${Number(d.revenue?.totalHt ?? d.revenue?.current ?? 0).toLocaleString("fr-FR")} XOF` },
+                          { label: "Factures émises", value: String(d.invoicesCount ?? d.invoices?.count ?? 0) },
+                          { label: "Impayés", value: `${Number(d.overdue?.totalAmount ?? d.unpaid?.totalAmount ?? 0).toLocaleString("fr-FR")} XOF` },
+                          { label: "Conversion Devis", value: `${Number(d.quotations?.conversionRate ?? d.conversionRate ?? 0).toFixed(1)} %` },
+                        ],
+                      },
+                      {
+                        type: "table",
+                        heading: "Top Clients",
+                        headers: ["Client", "Factures", "CA HT (XOF)"],
+                        rightAlignCols: [1, 2],
+                        rows: (d.topClients || []).map((c: any) => [
+                          c.name || c.clientName || "Client",
+                          String(c.invoiceCount ?? c.count ?? 0),
+                          Number(c.totalHt ?? c.revenueHt ?? 0).toLocaleString("fr-FR"),
+                        ]),
+                      },
+                    ],
+                  });
+                }}
                 disabled={!dashboard}
-                startIcon={<Printer className="w-3.5 h-3.5" />}
+                startIcon={<Download className="w-3.5 h-3.5" />}
               >
-                Imprimer
+                Exporter PDF
               </Button>
               <Link href="/">
                 <Button

@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { CheckCircle2, Printer, ShieldCheck } from "lucide-react";
 import { env } from "@/shared/config/env";
+import { exportStructuredPdf } from "@/shared/utils/exportGenericPdf";
 
 interface PublicPortalResponse {
   company: {
@@ -114,11 +115,47 @@ export default function PublicClientInvoicePortalPage() {
           </div>
           <button
             type="button"
-            onClick={() => window.print()}
+            onClick={() =>
+              void exportStructuredPdf({
+                fileName: `Facture_${invoice.number}.pdf`,
+                title: `FACTURE N° ${invoice.number}`,
+                subtitle: company.name,
+                badge: isPaid ? "PAYÉE" : invoice.status,
+                meta: [
+                  { label: "Émetteur", value: `${company.name}${company.ifu ? ` (IFU ${company.ifu})` : ""}` },
+                  { label: "Client", value: invoice.client?.name || "Client" },
+                  { label: "Date d'émission", value: new Date(invoice.issueDate).toLocaleDateString("fr-FR") },
+                  { label: "Échéance", value: new Date(invoice.dueDate).toLocaleDateString("fr-FR") },
+                ],
+                sections: [
+                  {
+                    type: "table",
+                    heading: "Détail des lignes",
+                    headers: ["Désignation", "Qté", "PU HT", "Total HT"],
+                    rightAlignCols: [1, 2, 3],
+                    rows: (invoice.lines || []).map((l: any) => [
+                      l.description || "Article",
+                      String(l.quantity || 1),
+                      Number(l.unitPrice || 0).toLocaleString("fr-FR"),
+                      Number(l.totalHt || l.lineTotal || 0).toLocaleString("fr-FR"),
+                    ]),
+                  },
+                  {
+                    type: "kpis",
+                    heading: "Totaux",
+                    items: [
+                      { label: "Total TTC", value: `${Number(invoice.totalTtc || 0).toLocaleString("fr-FR")} XOF` },
+                      { label: "Déjà payé", value: `${Number(invoice.amountPaid || 0).toLocaleString("fr-FR")} XOF` },
+                      { label: "Reste à payer", value: `${Number(invoice.remainingAmount || 0).toLocaleString("fr-FR")} XOF` },
+                    ],
+                  },
+                ],
+              })
+            }
             className="inline-flex items-center gap-2 rounded-lg bg-brand-600 px-4 py-2 text-xs font-semibold text-white hover:bg-brand-700"
           >
             <Printer className="h-4 w-4" />
-            Imprimer / PDF
+            Télécharger PDF
           </button>
         </div>
 

@@ -15,6 +15,7 @@ import { useRouter } from "next/navigation";
 import { ApiValidationError } from "@/shared/core/ApiValidationError";
 import { useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
+import { env } from "@/shared/config/env";
 import { AUTH_ROUTES } from "../constants/routes";
 import { WORKSPACE_LABELS } from "../constants/roles";
 import { useAuth } from "../hooks/useAuth";
@@ -26,18 +27,16 @@ import {
 export default function SignUpForm() {
   const router = useRouter();
   const [showPassword, setShowPassword] = useState(false);
+  const [inviteToken, setInviteToken] = useState<string | null>(null);
+  const [inviteInfo, setInviteInfo] = useState<{ cabinetName?: string; companyName?: string; email?: string } | null>(null);
   const { register: registerUser, isLoading, error, clearError } = useAuth();
-
-  useEffect(() => {
-    router.prefetch(AUTH_ROUTES.dashboard);
-    router.prefetch(AUTH_ROUTES.cabinet);
-  }, [router]);
 
   const {
     register,
     control,
     handleSubmit,
     watch,
+    setValue,
     setError: setFieldError,
     formState: { errors },
   } = useForm<SignUpFormValues>({
@@ -60,6 +59,23 @@ export default function SignUpForm() {
   useEffect(() => {
     signupWorkspace?.setWorkspace(isCabinet ? "cabinet" : "entreprise");
   }, [isCabinet, signupWorkspace]);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const token = new URLSearchParams(window.location.search).get("invite");
+    if (!token) return;
+    setInviteToken(token);
+    fetch(`${env.apiBaseUrl}/public/cabinet-invitations/${encodeURIComponent(token)}`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (!data) return;
+        setInviteInfo(data);
+        if (data.companyName) setValue("tenantName", data.companyName);
+        if (data.email) setValue("email", data.email);
+        setValue("tenantType", "company");
+      })
+      .catch(() => {});
+  }, [setValue]);
 
   const onSubmit = handleSubmit(async (values) => {
     clearError();
@@ -124,6 +140,31 @@ export default function SignUpForm() {
                 : "Inscrivez votre entreprise sur NEXERA ERP"}
             </p>
           </div>
+
+          {inviteToken && (
+            <div className="mb-5 rounded-xl border border-brand-200 bg-brand-50/70 p-4 text-xs text-brand-900 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-100 space-y-2.5">
+              <p className="font-bold text-sm">
+                Invitation du cabinet {inviteInfo?.cabinetName || "d'expertise comptable"}
+              </p>
+              <p>
+                <strong>Nouvelle entreprise ?</strong> Complétez le formulaire ci-dessous : votre compte sera créé et automatiquement relié au cabinet.
+              </p>
+              <div className="rounded-lg border border-brand-200 bg-white/90 p-3 dark:border-brand-500/30 dark:bg-gray-900/70 space-y-2">
+                <p className="font-semibold text-gray-800 dark:text-gray-100">
+                  Votre entreprise possède déjà un compte Nexera ?
+                </p>
+                <p className="text-gray-600 dark:text-gray-300">
+                  Ne créez pas de doublon : connectez-vous directement avec vos identifiants existants pour relier automatiquement votre entreprise à ce cabinet (ou saisissez le code d&apos;invitation du cabinet dans <em>Paramètres → Cabinet</em>).
+                </p>
+                <Link
+                  href={`${AUTH_ROUTES.signIn}?invite=${encodeURIComponent(inviteToken)}`}
+                  className="inline-flex items-center justify-center rounded-lg bg-brand-500 px-3.5 py-2 text-xs font-semibold text-white hover:bg-brand-600 transition"
+                >
+                  J&apos;ai déjà un compte — Se connecter &amp; relier le cabinet →
+                </Link>
+              </div>
+            </div>
+          )}
 
           {error && (
             <div className="mb-5 space-y-2">

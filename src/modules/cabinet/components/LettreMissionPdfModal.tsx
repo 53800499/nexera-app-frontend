@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { Printer, X } from "lucide-react";
+import { exportStructuredPdf } from "@/shared/utils/exportGenericPdf";
 import Button from "@/components/ui/button/Button";
 import { cabinetApi } from "../services/cabinetApi.service";
 import type { CabinetEntite, CabinetMission } from "../types/cabinet.types";
@@ -142,8 +143,34 @@ export function LettreMissionPdfModal({
             <Button size="sm" variant="outline" onClick={onClose} startIcon={<X className="w-3.5 h-3.5" />}>
               Fermer
             </Button>
-            <Button size="sm" variant="primary" onClick={() => window.print()} startIcon={<Printer className="w-3.5 h-3.5" />}>
-              Imprimer / PDF
+            <Button
+              size="sm"
+              variant="primary"
+              onClick={() =>
+                void exportStructuredPdf({
+                  fileName: `Lettre_Mission_${clientName.replace(/\s+/g, "_")}.pdf`,
+                  title: "LETTRE DE MISSION D'EXPERTISE COMPTABLE",
+                  subtitle: `${cabinetName} — Client : ${clientName}`,
+                  badge: "NORMES OECCA",
+                  meta: [
+                    { label: "Cabinet", value: cabinetName },
+                    { label: "Entreprise cliente", value: clientName },
+                  ],
+                  sections: [
+                    {
+                      type: "text",
+                      heading: "Conditions & Durée de la mission",
+                      paragraphs: [
+                        `La présente lettre de mission définit les conditions d'intervention de ${cabinetName} auprès de ${clientName}, conformément aux normes professionnelles OECCA et à l'Acte Uniforme OHADA.`,
+                        "La présente lettre de mission est conclue pour l'exercice en cours et renouvelable par tacite reconduction sauf dénonciation par écrit avec préavis de trois (3) mois. Les honoraires sont facturés conformément aux conditions convenues entre les parties.",
+                      ],
+                    },
+                  ],
+                })
+              }
+              startIcon={<Printer className="w-3.5 h-3.5" />}
+            >
+              Exporter PDF
             </Button>
           </div>
         </div>

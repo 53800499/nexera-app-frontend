@@ -8,6 +8,7 @@ import type {
   EtatFinancierResponse,
 } from "../types/comptabilite.types";
 import { Select2 } from "@/components/ui/Select2";
+import { exportStructuredPdf } from "@/shared/utils/exportGenericPdf";
 
 export const EtatsFinanciersView: React.FC = () => {
   const { showResult } = useActionFeedback();
@@ -387,10 +388,49 @@ export const EtatsFinanciersView: React.FC = () => {
 
           <button
             type="button"
-            onClick={() => window.print()}
-            className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 shadow-theme-xs hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 transition"
+            onClick={() => {
+              const ex = exercices.find((e) => e.id === selectedExercice);
+              const bilanRows = ((etat as any)?.postesBilan || []).slice(0, 60).map((p: any) => [
+                p.ref || "",
+                p.libelle || "",
+                Number(p.netN || 0).toLocaleString("fr-FR"),
+                Number(p.netN1 || 0).toLocaleString("fr-FR"),
+              ]);
+              const crRows = ((etat as any)?.postesResultat || []).slice(0, 50).map((r: any) => [
+                r.ref || "",
+                r.libelle || "",
+                Number(r.netN || 0).toLocaleString("fr-FR"),
+                Number(r.netN1 || 0).toLocaleString("fr-FR"),
+              ]);
+              void exportStructuredPdf({
+                fileName: `Etats_Financiers_SYSCOHADA_${ex?.annee || "Exercice"}.pdf`,
+                title: `États Financiers SYSCOHADA — Exercice ${ex?.annee || ""}`,
+                subtitle: etat?.entite?.nom || "Synthèse Bilan & Compte de Résultat",
+                meta: [
+                  { label: "IFU", value: etat?.entite?.ifu || "Non renseigné" },
+                  { label: "RCCM", value: etat?.entite?.rccm || "Non renseigné" },
+                ],
+                sections: [
+                  {
+                    type: "table",
+                    heading: "Bilan (Actif & Passif)",
+                    headers: ["Réf", "Poste", "Net N (XOF)", "Net N-1 (XOF)"],
+                    rightAlignCols: [2, 3],
+                    rows: bilanRows.length > 0 ? bilanRows : [["—", "Aucune donnée générée", "0", "0"]],
+                  },
+                  {
+                    type: "table",
+                    heading: "Compte de Résultat",
+                    headers: ["Réf", "Poste", "Net N (XOF)", "Net N-1 (XOF)"],
+                    rightAlignCols: [2, 3],
+                    rows: crRows.length > 0 ? crRows : [["—", "Aucune donnée générée", "0", "0"]],
+                  },
+                ],
+              });
+            }}
+            className="inline-flex items-center justify-center gap-2 rounded-lg border border-brand-200 bg-brand-50/70 px-4 py-2.5 text-sm font-medium text-brand-700 shadow-theme-xs hover:bg-brand-100 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-300 transition"
           >
-            Imprimer
+            Exporter PDF
           </button>
         </div>
       </div>

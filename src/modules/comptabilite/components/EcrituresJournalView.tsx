@@ -28,6 +28,7 @@ import {
 import { formatComptaErrorMessage } from "../utils/comptaErrorGuide";
 import { authorizedFetch } from "@/shared/http/authorizedFetch";
 import { QuickCreateCompteModal } from "./QuickCreateCompteModal";
+import { exportStructuredPdf } from "@/shared/utils/exportGenericPdf";
 
 interface NouvelleLigne {
   compteId: string;
@@ -1963,10 +1964,35 @@ export const EcrituresJournalView: React.FC = () => {
             <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-gray-100 pt-4 dark:border-gray-800">
               <div className="flex gap-2">
                 <button
-                  onClick={() => window.print()}
-                  className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 transition shadow-theme-xs"
+                  type="button"
+                  onClick={() =>
+                    void exportStructuredPdf({
+                      fileName: `Piece_${detailEcriture.numEcriture || detailEcriture.id.slice(0, 8)}.pdf`,
+                      title: `Pièce Comptable — ${detailEcriture.numEcriture || "BROUILLON"}`,
+                      subtitle: formatEcritureLibelle(detailEcriture.libelle),
+                      badge: detailEcriture.statut,
+                      meta: [
+                        { label: "Date d'écriture", value: new Date(detailEcriture.dateEcriture).toLocaleDateString("fr-FR") },
+                        { label: "Référence pièce", value: formatPieceRef(detailEcriture.pieceRef) || "—" },
+                      ],
+                      sections: [
+                        {
+                          type: "table",
+                          headers: ["Compte", "Libellé ligne", "Débit", "Crédit"],
+                          rightAlignCols: [2, 3],
+                          rows: (detailEcriture.lignes || []).map((l: any) => [
+                            `${l.compte?.numero || l.compteNumero || ""} ${l.compte?.intitule || l.compteIntitule || ""}`.trim(),
+                            l.libelleLigne || detailEcriture.libelle,
+                            formatCurrency(l.montantDebit || 0),
+                            formatCurrency(l.montantCredit || 0),
+                          ]),
+                        },
+                      ],
+                    })
+                  }
+                  className="inline-flex items-center justify-center gap-2 rounded-lg border border-brand-200 bg-brand-50/70 px-3 py-1.5 text-xs font-medium text-brand-700 hover:bg-brand-100 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-300 transition shadow-theme-xs"
                 >
-                  Imprimer la pièce
+                  Exporter PDF
                 </button>
                 {detailEcriture.statut !== "VALIDEE" && detailEcriture.statut !== "ANNULEE" && (
                   <button

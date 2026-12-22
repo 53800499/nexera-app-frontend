@@ -23,6 +23,7 @@ import { ErrorState, LoadingBlock, useActionFeedback } from "@/shared/components
 import { authorizedFetch } from "@/shared/http/authorizedFetch";
 import { useLinkedCompanies } from "../hooks/useLinkedCompanies";
 import { enterOwnCabinetInternalWorkspace } from "../utils/cabinetWorkspaceSwitch";
+import { exportStructuredPdf } from "@/shared/utils/exportGenericPdf";
 
 const INPUT_CLASS =
   "w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90";
@@ -1022,8 +1023,31 @@ export function CabinetSuiteView() {
               <div className="rounded-xl border border-gray-300 bg-white p-6 space-y-4 text-sm text-gray-900">
                 <div className="flex items-center justify-between print:hidden">
                   <span className="font-bold text-brand-600">Aperçu PV d&apos;AGO (Prêt à imprimer)</span>
-                  <Button size="sm" variant="primary" onClick={() => window.print()}>
-                    Imprimer / PDF
+                  <Button
+                    size="sm"
+                    variant="primary"
+                    onClick={() =>
+                      void exportStructuredPdf({
+                        fileName: `PV_AGO_${previewAgo.exerciceAnnee}.pdf`,
+                        title: `Procès-Verbal d'Assemblée Générale Ordinaire — Exercice ${previewAgo.exerciceAnnee}`,
+                        subtitle: getCompanyName(previewAgo.companyTenantId),
+                        badge: "AUSCGIE OHADA",
+                        sections: [
+                          {
+                            type: "text",
+                            heading: "Résolutions adoptées",
+                            paragraphs: [
+                              `Société : ${getCompanyName(previewAgo.companyTenantId)}`,
+                              `Résolution 1 (Approbation des comptes) : L'Assemblée approuve les états financiers SYSCOHADA de l'exercice clos le ${new Date(previewAgo.dateCloture).toLocaleDateString("fr-FR")} faisant apparaître un résultat net de ${formatXof(previewAgo.resultatNet)}.`,
+                              `Résolution 2 (Affectation du résultat) : Réserve légale : ${formatXof(previewAgo.reserveLegale)} • Dividendes distribués : ${formatXof(previewAgo.dividendes)} • Report à nouveau : ${formatXof(previewAgo.reportANouveau)}.`,
+                            ],
+                          },
+                        ],
+                      })
+                    }
+                  >
+                    <Download className="h-4 w-4" />
+                    Exporter PDF
                   </Button>
                 </div>
                 <h3 className="text-center text-base font-bold uppercase">
@@ -1085,9 +1109,47 @@ export function CabinetSuiteView() {
                   className={INPUT_CLASS}
                 />
               </div>
-              <Button size="sm" variant="primary" onClick={() => window.print()}>
-                <Printer className="h-4 w-4" />
-                Imprimer / PDF
+              <Button
+                size="sm"
+                variant="primary"
+                onClick={() =>
+                  void exportStructuredPdf({
+                    fileName: `${docType}_${docExercice}.pdf`,
+                    title:
+                      docType === "LETTRE_MISSION"
+                        ? "Lettre de Mission d'Expertise Comptable (Normes OECCA)"
+                        : docType === "ATTESTATION_COMPTES"
+                          ? `Attestation de Présentation des Comptes Annuels SYSCOHADA — Exercice ${docExercice}`
+                          : `Attestation de Conformité & Régularité Fiscale — Exercice ${docExercice}`,
+                    subtitle: selectedDocCompany?.name || "Client du Cabinet",
+                    badge: "MODÈLE OECCA",
+                    meta: [
+                      { label: "Client", value: selectedDocCompany?.name || "Non sélectionné" },
+                      {
+                        label: docType === "LETTRE_MISSION" ? "Honoraires convenus" : "Exercice",
+                        value: docType === "LETTRE_MISSION" ? docHonoraire : docExercice,
+                      },
+                    ],
+                    sections: [
+                      {
+                        type: "text",
+                        heading: "Objet & Engagements",
+                        paragraphs:
+                          docType === "LETTRE_MISSION"
+                            ? [
+                                `Le présent contrat définit les termes de la mission d'expertise comptable confiée par ${selectedDocCompany?.name || "le Client"} au Cabinet conformément aux normes professionnelles OECCA et à l'Acte Uniforme OHADA.`,
+                                `Honoraires convenus : ${docHonoraire}.`,
+                              ]
+                            : [
+                                `Nous attestons que les travaux comptables et fiscaux de ${selectedDocCompany?.name || "l'entité"} au titre de l'exercice ${docExercice} ont été exécutés conformément aux diligences professionnelles OECCA et au référentiel SYSCOHADA révisé.`,
+                              ],
+                      },
+                    ],
+                  })
+                }
+              >
+                <Download className="h-4 w-4" />
+                Exporter PDF
               </Button>
             </div>
 

@@ -10,6 +10,7 @@ import type {
 } from "../types/comptabilite.types";
 import { PlusIcon, EyeIcon, LinkIcon } from "./ComptaIcons";
 import { Select2 } from "@/components/ui/Select2";
+import { exportStructuredPdf } from "@/shared/utils/exportGenericPdf";
 
 export const BalancesView: React.FC = () => {
   const { showResult } = useActionFeedback();
@@ -178,10 +179,47 @@ export const BalancesView: React.FC = () => {
             Nouveau Tiers Auxiliaire
           </button>
           <button
-            onClick={() => window.print()}
-            className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 shadow-theme-xs hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 transition"
+            type="button"
+            onClick={() => {
+              const ex = exercices.find((e) => e.id === selectedExercice);
+              const rows =
+                activeTab === "GENERALE"
+                  ? (balanceGenerale?.lignes || []).map((l: any) => [
+                      l.numeroCompte || l.compteNumero || "",
+                      l.intitule || l.compteIntitule || "",
+                      formatCurrency(l.totalDebit || 0),
+                      formatCurrency(l.totalCredit || 0),
+                      formatCurrency(l.soldeDebiteur || 0),
+                      formatCurrency(l.soldeCrediteur || 0),
+                    ])
+                  : (balanceAuxiliaire || []).map((l: any) => [
+                      l.codeAuxiliaire || "",
+                      l.intitule || "",
+                      formatCurrency(l.totalDebit || 0),
+                      formatCurrency(l.totalCredit || 0),
+                      formatCurrency(l.soldeDebiteur || 0),
+                      formatCurrency(l.soldeCrediteur || 0),
+                    ]);
+              void exportStructuredPdf({
+                fileName: `Balance_${activeTab}_${ex?.annee || "Exercice"}.pdf`,
+                title:
+                  activeTab === "GENERALE"
+                    ? `Balance Générale (6 Colonnes) — Exercice ${ex?.annee || ""}`
+                    : `Balance Auxiliaire des Tiers — Exercice ${ex?.annee || ""}`,
+                orientation: "landscape",
+                sections: [
+                  {
+                    type: "table",
+                    headers: ["Compte", "Intitulé", "Total Débit", "Total Crédit", "Solde Débiteur", "Solde Créditeur"],
+                    rightAlignCols: [2, 3, 4, 5],
+                    rows: rows.length > 0 ? rows : [["—", "Aucune écriture validée sur cet exercice", "0", "0", "0", "0"]],
+                  },
+                ],
+              });
+            }}
+            className="inline-flex items-center justify-center gap-2 rounded-lg border border-brand-200 bg-brand-50/70 px-4 py-2.5 text-sm font-medium text-brand-700 shadow-theme-xs hover:bg-brand-100 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-300 transition"
           >
-            Imprimer
+            Exporter PDF
           </button>
         </div>
       </div>

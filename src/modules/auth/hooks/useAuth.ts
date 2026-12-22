@@ -207,7 +207,25 @@ export function useAuth() {
         }).catch(() => {});
 
         const baseRedirectPath = authApi.getRedirectPath(session, targetSpace);
-        const redirectPath = resolvePostAuthRedirect(baseRedirectPath, targetSpace);
+        let redirectPath = resolvePostAuthRedirect(baseRedirectPath, targetSpace);
+
+        // Si un token d'invitation cabinet est présent dans l'URL (?invite=...), accepter automatiquement la liaison
+        if (typeof window !== "undefined") {
+          const inviteToken = new URLSearchParams(window.location.search).get("invite");
+          if (inviteToken && session.user.tenantType === "company") {
+            try {
+              const { authorizedFetch } = await import("@/shared/http/authorizedFetch");
+              await authorizedFetch("/cabinet/invitations/accept", {
+                method: "POST",
+                body: JSON.stringify({ token: inviteToken }),
+              });
+              redirectPath = "/parametres/cabinet";
+            } catch {
+              // Ignorer si déjà lié ou expiré, on laisse l'utilisateur accéder à son espace
+            }
+          }
+        }
+
         const userName = session.user.firstName ? ` ${session.user.firstName}` : "";
         const isPlatformRedirect = redirectPath.startsWith("/platform");
 
@@ -217,13 +235,20 @@ export function useAuth() {
           title: "Connexion réussie !",
           message: isPlatformRedirect
             ? `Bienvenue${userName} dans la Console Super Administrateur.`
-            : `Ravi de vous revoir${userName} !`,
+            : redirectPath === "/parametres/cabinet"
+              ? `Bienvenue${userName} ! Votre entreprise a été reliée au cabinet comptable.`
+              : `Ravi de vous revoir${userName} !`,
           closeLabel: isPlatformRedirect
             ? "Accéder au Control Plane"
             : "Accéder au tableau de bord",
-          autoCloseMs: 2000,
+          autoCloseMs: 1500,
         });
-        router.replace(redirectPath);
+        // Navigation complète pour garantir la lecture immédiate des nouveaux cookies par middleware.ts (évite le cache prefetch 307)
+        if (typeof window !== "undefined") {
+          window.location.replace(redirectPath);
+        } else {
+          router.replace(redirectPath);
+        }
         return redirectPath;
       } catch (err: unknown) {
         setIsNavigating(false);
@@ -260,18 +285,43 @@ export function useAuth() {
           createdAt: Date.now(),
         }).catch(() => {});
 
-        const redirectPath = authApi.getRedirectPath(session);
+        let redirectPath = authApi.getRedirectPath(session);
+
+        // Si inscription via lien d'invitation cabinet (?invite=...), lier immédiatement le cabinet
+        if (typeof window !== "undefined") {
+          const inviteToken = new URLSearchParams(window.location.search).get("invite");
+          if (inviteToken && session.user.tenantType === "company") {
+            try {
+              const { authorizedFetch } = await import("@/shared/http/authorizedFetch");
+              await authorizedFetch("/cabinet/invitations/accept", {
+                method: "POST",
+                body: JSON.stringify({ token: inviteToken }),
+              });
+              redirectPath = "/parametres/cabinet";
+            } catch {
+              // Ignorer si déjà lié
+            }
+          }
+        }
+
         const userName = session.user.firstName ? ` ${session.user.firstName}` : "";
 
         setIsNavigating(true);
         void showResult({
           variant: "brand",
           title: "Compte créé avec succès !",
-          message: `Bienvenue${userName} ! Votre compte NEXERA ERP a été configuré avec succès.`,
+          message:
+            redirectPath === "/parametres/cabinet"
+              ? `Bienvenue${userName} ! Votre compte est créé et relié à votre cabinet comptable.`
+              : `Bienvenue${userName} ! Votre compte NEXERA ERP a été configuré avec succès.`,
           closeLabel: "Accéder à mon espace",
-          autoCloseMs: 2500,
+          autoCloseMs: 1800,
         });
-        router.replace(redirectPath);
+        if (typeof window !== "undefined") {
+          window.location.replace(redirectPath);
+        } else {
+          router.replace(redirectPath);
+        }
         return redirectPath;
       } catch (err: unknown) {
         setIsNavigating(false);

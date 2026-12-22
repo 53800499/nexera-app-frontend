@@ -8,6 +8,7 @@ import { usePortefeuille } from "../hooks/usePortefeuille";
 import { useLinkedCompanies } from "../hooks/useLinkedCompanies";
 import { cabinetApi } from "../services/cabinetApi.service";
 import { ErrorState, LoadingBlock, useActionFeedback } from "@/shared/components/feedback";
+import { exportStructuredPdf } from "@/shared/utils/exportGenericPdf";
 import { RequireCabinetAccess } from "./RequireCabinetAccess";
 import { CabinetPageHeader } from "./CabinetPageHeader";
 import Button from "@/components/ui/button/Button";
@@ -818,8 +819,35 @@ export function HonorairesView() {
                   <Button size="sm" variant="outline" onClick={() => setPreviewNote(null)} startIcon={<X className="w-3.5 h-3.5" />}>
                     Fermer
                   </Button>
-                  <Button size="sm" variant="primary" onClick={() => window.print()} startIcon={<Printer className="w-3.5 h-3.5" />}>
-                    Imprimer / PDF
+                  <Button
+                    size="sm"
+                    variant="primary"
+                    onClick={() =>
+                      void exportStructuredPdf({
+                        fileName: `Note_Honoraires_${previewNote.numero || previewNote.id.slice(0, 8)}.pdf`,
+                        title: `NOTE D'HONORAIRES N° ${previewNote.numero || previewNote.id.slice(0, 8)}`,
+                        subtitle: `Émise le ${new Date(previewNote.dateEmission).toLocaleDateString("fr-FR")}`,
+                        badge: previewNote.statut,
+                        meta: [
+                          { label: "Montant HT", value: `${Number((previewNote as any).montantTotalHt ?? (previewNote as any).montantHt ?? 0).toLocaleString("fr-FR")} ${previewNote.deviseCode}` },
+                          { label: "TVA", value: `${Number(previewNote.montantTva || 0).toLocaleString("fr-FR")} ${previewNote.deviseCode}` },
+                          { label: "Net à payer TTC", value: `${Number(previewNote.montantTotalTtc || 0).toLocaleString("fr-FR")} ${previewNote.deviseCode}` },
+                          { label: "Statut", value: previewNote.statut },
+                        ],
+                        sections: [
+                          {
+                            type: "text",
+                            heading: "Détail de la prestation",
+                            paragraphs: [
+                              (previewNote as any).objet || (previewNote as any).description || "Honoraires d'expertise comptable et d'accompagnement fiscal.",
+                            ],
+                          },
+                        ],
+                      })
+                    }
+                    startIcon={<Printer className="w-3.5 h-3.5" />}
+                  >
+                    Exporter PDF
                   </Button>
                 </div>
               </div>

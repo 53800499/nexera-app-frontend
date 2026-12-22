@@ -13,6 +13,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ApiValidationError } from "@/shared/core/ApiValidationError";
 import { Controller, useForm } from "react-hook-form";
+import { env } from "@/shared/config/env";
 import { AUTH_ROUTES } from "../constants/routes";
 import { useAuth } from "../hooks/useAuth";
 import {
@@ -23,13 +24,20 @@ import {
 export default function SignInForm() {
   const router = useRouter();
   const [showPassword, setShowPassword] = useState(false);
+  const [inviteInfo, setInviteInfo] = useState<{ cabinetName?: string; companyName?: string; email?: string } | null>(null);
   const { login, isLoading, error, clearError } = useAuth();
 
   useEffect(() => {
-    router.prefetch(AUTH_ROUTES.dashboard);
-    router.prefetch(AUTH_ROUTES.cabinet);
-    router.prefetch(AUTH_ROUTES.platformDashboard);
-  }, [router]);
+    if (typeof window === "undefined") return;
+    const token = new URLSearchParams(window.location.search).get("invite");
+    if (!token) return;
+    fetch(`${env.apiBaseUrl}/public/cabinet-invitations/${encodeURIComponent(token)}`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (data) setInviteInfo(data);
+      })
+      .catch(() => {});
+  }, []);
   const {
     register,
     control,
@@ -90,6 +98,17 @@ export default function SignInForm() {
               Portail unique NEXERA — redirection automatique vers votre espace (Entreprise, Cabinet ou Administration)
             </p>
           </div>
+
+          {inviteInfo && (
+            <div className="mb-5 rounded-xl border border-brand-200 bg-brand-50/70 p-4 text-xs text-brand-900 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-100 space-y-1">
+              <p className="font-bold">
+                Invitation du cabinet {inviteInfo.cabinetName || "d'expertise comptable"}
+              </p>
+              <p>
+                Connectez-vous avec votre compte entreprise existant : la liaison avec votre cabinet sera établie automatiquement dès la connexion, puis vous pourrez ajuster ses permissions dans <strong>Paramètres → Cabinet</strong>.
+              </p>
+            </div>
+          )}
 
           {error && (
             <div className="mb-5 space-y-2">

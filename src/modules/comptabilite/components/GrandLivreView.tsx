@@ -9,6 +9,7 @@ import type {
 } from "../types/comptabilite.types";
 import { Select2 } from "@/components/ui/Select2";
 import { formatEcritureLibelle, formatPieceRef } from "../utils/ecritureFormat";
+import { exportStructuredPdf } from "@/shared/utils/exportGenericPdf";
 
 export const GrandLivreView: React.FC = () => {
   const { showResult } = useActionFeedback();
@@ -91,10 +92,39 @@ export const GrandLivreView: React.FC = () => {
           </p>
         </div>
         <button
-          onClick={() => window.print()}
-          className="inline-flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 shadow-theme-xs hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 justify-center transition"
+          type="button"
+          onClick={() => {
+            const ex = exercices.find((e) => e.id === selectedExercice);
+            const rows: string[][] = [];
+            for (const c of grandLivre as any[]) {
+              for (const l of c.lignes || []) {
+                rows.push([
+                  `${c.numeroCompte || c.compteNumero || ""} ${c.intitule || c.compteIntitule || ""}`.trim(),
+                  l.dateEcriture ? new Date(l.dateEcriture).toLocaleDateString("fr-FR") : "",
+                  formatEcritureLibelle(l.libelle || ""),
+                  formatCurrency(l.montantDebit ?? l.debit ?? 0),
+                  formatCurrency(l.montantCredit ?? l.credit ?? 0),
+                  formatCurrency(l.soldeProgressif || 0),
+                ]);
+              }
+            }
+            void exportStructuredPdf({
+              fileName: `Grand_Livre_${ex?.annee || "Exercice"}.pdf`,
+              title: `Grand Livre Général — Exercice ${ex?.annee || ""}`,
+              orientation: "landscape",
+              sections: [
+                {
+                  type: "table",
+                  headers: ["Compte", "Date", "Libellé", "Débit", "Crédit", "Solde"],
+                  rightAlignCols: [3, 4, 5],
+                  rows: rows.length > 0 ? rows : [["—", "—", "Aucun mouvement", "0", "0", "0"]],
+                },
+              ],
+            });
+          }}
+          className="inline-flex items-center gap-2 rounded-lg border border-brand-200 bg-brand-50/70 px-4 py-2.5 text-sm font-medium text-brand-700 shadow-theme-xs hover:bg-brand-100 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-300 justify-center transition"
         >
-          Imprimer / Exporter
+          Exporter PDF
         </button>
       </div>
 
