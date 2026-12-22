@@ -57,17 +57,18 @@ export function middleware(request: NextRequest) {
   // --- Gestion de l'espace Super Admin (/platform/*) ---
   if (isPlatformRoute) {
     if (isPlatformLogin) {
-      // Si l'utilisateur est déjà connecté en tant que Super Admin, redirection directe vers le tableau de bord
       if (hasUsableSessionCookie && isSuperAdmin) {
         return NextResponse.redirect(new URL("/platform/dashboard", request.url));
       }
-      // Non connecté ou non super-admin sur la page de login : autoriser l'accès à la page de connexion
-      return NextResponse.next();
+      // Portail de connexion unifié : rediriger /platform/login vers /signin
+      return NextResponse.redirect(new URL("/signin", request.url));
     }
 
     // Toute autre route /platform/* nécessite une authentification Super Admin
     if (!hasUsableSessionCookie) {
-      const res = NextResponse.redirect(new URL("/platform/login", request.url));
+      const signInUrl = new URL("/signin", request.url);
+      signInUrl.searchParams.set("redirect", pathname);
+      const res = NextResponse.redirect(signInUrl);
       if (token) {
         res.cookies.delete(env.authCookieName);
       }
@@ -87,12 +88,11 @@ export function middleware(request: NextRequest) {
   const isPublicRoute = PUBLIC_PATHS.some((path) => pathname.startsWith(path));
 
   if (isPublicRoute && hasUsableSessionCookie) {
-    const destination =
-      isSuperAdmin && (!payload?.tenantType || payload.tenantType === "platform")
-        ? "/platform/dashboard"
-        : payload?.tenantType === "cabinet"
-        ? "/cabinet"
-        : "/";
+    const destination = isSuperAdmin
+      ? "/platform/dashboard"
+      : payload?.tenantType === "cabinet"
+      ? "/cabinet"
+      : "/";
     return NextResponse.redirect(new URL(destination, request.url));
   }
 

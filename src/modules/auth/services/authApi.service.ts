@@ -53,7 +53,7 @@ function resolveWorkspace(
   if (currentWorkspace === WORKSPACE_TYPES.PLATFORM) {
     return WORKSPACE_TYPES.PLATFORM;
   }
-  if (isSuperAdmin && (!tenantType || (tenantType as string) === "platform")) {
+  if (isSuperAdmin) {
     return WORKSPACE_TYPES.PLATFORM;
   }
   if (tenantType === "cabinet") {

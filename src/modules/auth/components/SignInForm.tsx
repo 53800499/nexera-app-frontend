@@ -28,6 +28,7 @@ export default function SignInForm() {
   useEffect(() => {
     router.prefetch(AUTH_ROUTES.dashboard);
     router.prefetch(AUTH_ROUTES.cabinet);
+    router.prefetch(AUTH_ROUTES.platformDashboard);
   }, [router]);
   const {
     register,
@@ -47,7 +48,7 @@ export default function SignInForm() {
   const onSubmit = handleSubmit(async (values) => {
     clearError();
     try {
-      await login(values, "entreprise");
+      await login(values);
     } catch (err: any) {
       if (err instanceof ApiValidationError) {
         Object.entries(err.fieldErrors).forEach(([field, msg]) => {
@@ -86,7 +87,7 @@ export default function SignInForm() {
               Connexion
             </h1>
             <p className="text-sm text-gray-500 dark:text-gray-400">
-              Accédez à votre espace NEXERA ERP
+              Portail unique NEXERA — redirection automatique vers votre espace (Entreprise, Cabinet ou Administration)
             </p>
           </div>
 
