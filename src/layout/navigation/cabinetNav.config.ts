@@ -94,6 +94,14 @@ export const CABINET_NAV_CONFIG: NavItemConfig<CabinetNavPermissions>[] = [
     canAccess: (p) => p.honoraires,
   },
   {
+    id: "suite-expert",
+    name: "Suite Expert & Groupes",
+    iconKey: "building",
+    badge: "V2.3",
+    path: "/cabinet/suite",
+    canAccess: (p) => p.cockpit,
+  },
+  {
     id: "communication",
     name: "Demandes & Échanges",
     iconKey: "bell",

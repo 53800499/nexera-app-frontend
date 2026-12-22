@@ -59,6 +59,7 @@ const SEGMENT_LABELS: Record<string, string> = {
   immobilisations: "Immobilisations",
   tresorerie: "Trésorerie & Prévisionnel",
   fonctionnalites: "Fonctionnalités (Bout en Bout)",
+  suite: "Suite Cabinet Expert",
 };
 
 const MODULE_ROOTS: Record<

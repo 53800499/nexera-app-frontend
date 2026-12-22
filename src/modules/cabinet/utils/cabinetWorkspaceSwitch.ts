@@ -80,6 +80,66 @@ export async function enterClientDossierWorkspace(companyTenantId: string): Prom
   window.location.href = "/comptabilite";
 }
 
+export async function enterOwnCabinetInternalWorkspace(): Promise<void> {
+  const currentAccess = tokenStorage.getAccessToken();
+  const currentRefresh = tokenStorage.getRefreshToken() || "";
+  const currentExpires = tokenStorage.getExpiresAt() || Date.now() + 15 * 60 * 1000;
+  const currentUser = useAuthStore.getState().user || tokenStorage.getStoredUser();
+
+  if (!currentAccess || !currentUser) {
+    throw new Error("Session cabinet introuvable. Veuillez vous reconnecter.");
+  }
+
+  const { authorizedFetch } = await import("@/shared/http/authorizedFetch");
+  const res = await authorizedFetch<{
+    accessToken: string;
+    expiresAt: number;
+    company: { id: string; name: string };
+    actingCollaborateurNom?: string;
+    actingCabinetRoleLabel?: string;
+    actingCabinetNiveau?: string;
+    permissions: string[];
+    roles: string[];
+  }>("/cabinet/suite/enter-own-workspace", { method: "POST" });
+
+  const returnSession: CabinetReturnSession = {
+    accessToken: currentAccess,
+    refreshToken: currentRefresh,
+    expiresAt: currentExpires,
+    user: currentUser,
+    companyId: res.company.id,
+    companyName: res.company.name,
+    actingCollaborateurNom: res.actingCollaborateurNom,
+    actingCabinetRoleLabel: res.actingCabinetRoleLabel,
+    actingCabinetNiveau: res.actingCabinetNiveau,
+    returnPath: "/cabinet/suite",
+  };
+
+  sessionStorage.setItem(CABINET_RETURN_SESSION_KEY, JSON.stringify(returnSession));
+
+  const actingUser: AuthUser = {
+    ...currentUser,
+    tenantId: res.company.id,
+    tenantType: "company",
+    workspace: WORKSPACE_TYPES.ENTREPRISE,
+    roles: res.roles,
+    permissions: res.permissions,
+  };
+
+  tokenStorage.setTokens(
+    {
+      accessToken: res.accessToken,
+      refreshToken: currentRefresh,
+      expiresAt: res.expiresAt,
+    },
+    false,
+  );
+  tokenStorage.setStoredUser(actingUser);
+  useAuthStore.getState().setUser(actingUser);
+
+  window.location.href = "/comptabilite";
+}
+
 export function exitClientDossierWorkspace(): void {
   const saved = getCabinetActingSession();
   if (!saved) {

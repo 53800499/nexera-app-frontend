@@ -132,7 +132,7 @@ const FEATURES_CATALOG: EndToEndFeature[] = [
     route: "/comptabilite",
     status: "OPERATIONNEL",
     flowSteps: [
-      "Import / initialisation Plan Comptable SYSCOHADA & gestion complète des journaux",
+      "Import / initialisation Plan Comptable SYSCOHADA, création rapide de compte en saisie & édition complète des journaux",
       "Saisie manuelle (avec modèles récurrents & section analytique) + écritures auto amont",
       "Circuit de validation avec séparation stricte des tâches EF-028 & résolution nom auteur",
       "Grand Livre, Balance 6 colonnes, Lettrage Tiers, Rapprochement bancaire",
@@ -290,17 +290,46 @@ const FEATURES_CATALOG: EndToEndFeature[] = [
   {
     id: "cab-honoraires-emecef",
     space: "CABINET",
-    domain: "Facturation Cabinet",
-    title: "Temps Passés, Notes d'Honoraires Chrono PDF & Normalisation e-MECeF",
-    route: "/cabinet/honoraires",
-    status: "PARTIEL",
+    domain: "Facturation & Gestion Interne Cabinet",
+    title: "Mon Cabinet (Compta/Paie interne), Rentabilité, Balance Âgée & e-MECeF Cabinet",
+    route: "/cabinet/suite",
+    status: "OPERATIONNEL",
     flowSteps: [
-      "Saisie des temps passés par collaborateur et mission",
-      "Génération de note d'honoraires depuis les temps facturables (HON-AAAA-00001) + PDF",
-      "Normalisation e-MECeF 1-clic avec code MECeF & statut certifié",
+      "Bascule 1-clic « Mon Cabinet » pour tenir la comptabilité, paie et fiscalité internes du cabinet",
+      "Rentabilité temps réel par dossier & collaborateur (Temps × Coût horaire vs Honoraires HT)",
+      "Balance âgée des honoraires (0–30j / 31–60j / +60j) & relance automatique > 30j",
+      "Paramétrage e-MECeF DGI du cabinet (IFU, NIM, Jeton API, Sandbox/Prod) & normalisation honoraires",
     ],
-    interModuleLinks: ["Missions Cabinet"],
-    remainingNote: "Comptabilité/paie interne dédiée au cabinet et raccordement live clé API DGI e-MECeF cabinet à activer en production.",
+    interModuleLinks: ["Missions Cabinet", "Comptabilité Interne", "Messagerie Client"],
+  },
+  {
+    id: "cab-groupes-consolidation",
+    space: "CABINET",
+    domain: "Entreprises Liées & Groupes",
+    title: "Groupes de Sociétés (Holding / Filiales) & Consolidation Multi-Sociétés",
+    route: "/cabinet/suite",
+    status: "OPERATIONNEL",
+    flowSteps: [
+      "Création de groupes de sociétés (Holding & Filiales) avec % de détention et méthode de consolidation",
+      "Agrégation automatique des balances validées (Produits, Charges, Résultat, Trésorerie)",
+      "Détection automatique des soldes intragroupes (comptes 451 / 181 / 458) à éliminer",
+    ],
+    interModuleLinks: ["Portefeuille Multi-Dossiers", "Comptabilité Entreprises"],
+  },
+  {
+    id: "cab-permanent-juridique-oecca",
+    space: "CABINET",
+    domain: "Accessoires Cabinet OHADA",
+    title: "Dossier Permanent, Secrétariat Juridique (AGO), Attestations OECCA & Reprise Balance N-1",
+    route: "/cabinet/suite",
+    status: "OPERATIONNEL",
+    flowSteps: [
+      "Dossier Permanent structuré (Statuts, RCCM, IFU, Baux, Emprunts, PV AG, Organigramme)",
+      "Secrétariat Juridique annuel AGO (+6 mois OHADA), affectation du résultat & PV imprimable",
+      "Générateur PDF Lettres de Mission & Attestations OECCA (Présentation SYSCOHADA / Régularité fiscale)",
+      "Reprise de dossier en 1 clic : Import Balance CSV N-1 avec création auto des comptes & écriture AN",
+    ],
+    interModuleLinks: ["Comptabilité Entreprise", "Feuilles Maîtresses", "États Financiers"],
   },
   {
     id: "cab-equipe-kyc",
@@ -510,7 +539,7 @@ export function PlatformFeaturesCatalogView() {
         </div>
         <div className="rounded-xl border border-gray-200 bg-white p-4 shadow-xs dark:border-gray-800 dark:bg-gray-900">
           <p className="text-xs font-medium text-gray-500">Version Plateforme</p>
-          <p className="mt-1 text-2xl font-bold text-brand-600 dark:text-brand-400">V2.2</p>
+          <p className="mt-1 text-2xl font-bold text-brand-600 dark:text-brand-400">V2.3</p>
           <p className="mt-0.5 text-[11px] text-gray-400">SYSCOHADA Révisé • CGI Bénin 2026</p>
         </div>
       </div>
