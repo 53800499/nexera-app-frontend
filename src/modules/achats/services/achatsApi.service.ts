@@ -104,6 +104,13 @@ export const achatsApi = {
       { method: "POST" },
     ),
 
+  generateStockReceipt: (id: string) =>
+    authorizedFetch<{
+      success: boolean;
+      movement: { id: string; number: string };
+      message: string;
+    }>(`/achats/factures/${id}/entree-stock`, { method: "POST" }),
+
   recordPayment: (
     id: string,
     payload: {

@@ -578,6 +578,12 @@ export const cabinetApi = {
       { method: "POST" },
     ),
 
+  relancerDemandesEcheances: () =>
+    authorizedFetch<{ success: boolean; relancees: number; message: string }>(
+      `/cabinet/communication/demandes-pieces/relancer-echeances`,
+      { method: "POST" },
+    ),
+
   listMessages: (mandatId: string) =>
     authorizedFetch<CabinetMessage[]>(
       `/cabinet/communication/messages/${mandatId}`,
@@ -690,6 +696,41 @@ export const cabinetApi = {
         }>;
       }>;
     }>(`/cabinet/companies/${companyTenantId}/feuilles-maitresses`),
+
+  normaliserNoteEmecef: (noteId: string) =>
+    authorizedFetch<{ success: boolean; codeMecef: string; message: string; note: any }>(
+      `/cabinet/honoraires/notes/${noteId}/normaliser-emecef`,
+      { method: "POST" },
+    ),
+
+  listClientInvitations: () =>
+    authorizedFetch<Array<{
+      id: string;
+      companyName: string;
+      contactName: string;
+      contactEmail: string;
+      ifu: string | null;
+      token: string;
+      statut: string;
+      expiresAt: string;
+      createdAt: string;
+    }>>("/cabinet/invitations"),
+
+  createClientInvitation: (payload: {
+    companyName: string;
+    contactName: string;
+    contactEmail: string;
+    ifu?: string;
+  }) =>
+    authorizedFetch<{
+      success: boolean;
+      invitation: any;
+      onboardingPath: string;
+      message: string;
+    }>("/cabinet/invitations", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
 
   enterCompanyWorkspace: (companyTenantId: string) =>
     authorizedFetch<{

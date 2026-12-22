@@ -9,6 +9,7 @@ import {
   Eye,
   Info,
   Landmark,
+  Pencil,
   Plus,
   RefreshCw,
   Search,
@@ -88,6 +89,54 @@ export function ImmobilisationsView() {
   const [disposalAmount, setDisposalAmount] = useState(0);
   const [disposalMode, setDisposalMode] = useState<"DISPOSED" | "SCRAPPED">("DISPOSED");
   const [disposing, setDisposing] = useState(false);
+
+  // Edit Modal
+  const [editingAsset, setEditingAsset] = useState<FixedAssetItem | null>(null);
+  const [editName, setEditName] = useState("");
+  const [editLocation, setEditLocation] = useState("");
+  const [editSerialNumber, setEditSerialNumber] = useState("");
+  const [editSupplierName, setEditSupplierName] = useState("");
+  const [editNotes, setEditNotes] = useState("");
+  const [savingEdit, setSavingEdit] = useState(false);
+
+  const openEditModal = (a: FixedAssetItem) => {
+    setEditingAsset(a);
+    setEditName(a.name || "");
+    setEditLocation(a.location || "");
+    setEditSerialNumber(a.serialNumber || "");
+    setEditSupplierName(a.supplierName || "");
+    setEditNotes(a.notes || "");
+  };
+
+  const handleUpdateAsset = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingAsset || !editName.trim()) return;
+    setSavingEdit(true);
+    try {
+      const res = await immobilisationsApi.updateAsset(editingAsset.id, {
+        name: editName.trim(),
+        location: editLocation.trim(),
+        serialNumber: editSerialNumber.trim(),
+        supplierName: editSupplierName.trim(),
+        notes: editNotes.trim(),
+      });
+      setEditingAsset(null);
+      await loadAll();
+      await showResult({
+        variant: "success",
+        title: "Fiche mise à jour",
+        message: res.message,
+      });
+    } catch (err: any) {
+      await showResult({
+        variant: "error",
+        title: "Modification impossible",
+        message: err?.message || "Erreur lors de la mise à jour de l'immobilisation.",
+      });
+    } finally {
+      setSavingEdit(false);
+    }
+  };
 
   const loadAll = async () => {
     try {
@@ -504,6 +553,14 @@ export function ImmobilisationsView() {
                           <Eye className="w-3.5 h-3.5" />
                           Plan
                         </button>
+                        <button
+                          type="button"
+                          onClick={() => openEditModal(a)}
+                          className="inline-flex items-center gap-1 rounded-lg border border-brand-200 bg-brand-50 px-2.5 py-1.5 text-xs font-medium text-brand-700 hover:bg-brand-100 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-300"
+                        >
+                          <Pencil className="w-3.5 h-3.5" />
+                          Modifier
+                        </button>
                         {a.status === "ACTIVE" && (
                           <button
                             type="button"
@@ -772,6 +829,82 @@ export function ImmobilisationsView() {
               </Button>
               <Button size="sm" variant="primary" type="submit" disabled={disposing} className="bg-rose-600 hover:bg-rose-700">
                 {disposing ? "Enregistrement..." : "Confirmer la sortie"}
+              </Button>
+            </div>
+          </form>
+        </Modal>
+      )}
+
+      {/* Modal Modification Fiche Immobilisation */}
+      {editingAsset && (
+        <Modal isOpen={!!editingAsset} onClose={() => setEditingAsset(null)}>
+          <form onSubmit={handleUpdateAsset} className="p-5 sm:p-6 space-y-4 text-xs">
+            <div className="border-b border-gray-100 pb-3 dark:border-gray-800">
+              <h3 className="text-base font-bold text-gray-900 dark:text-white">
+                Modifier l&apos;immobilisation — {editingAsset.code}
+              </h3>
+              <p className="text-gray-500 mt-0.5">
+                Mettez à jour la désignation, la localisation, le numéro de série ou le fournisseur.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="sm:col-span-2">
+                <label className="block font-medium mb-1">Désignation *</label>
+                <input
+                  type="text"
+                  required
+                  value={editName}
+                  onChange={(e) => setEditName(e.target.value)}
+                  className={INPUT_CLASS}
+                />
+              </div>
+              <div>
+                <label className="block font-medium mb-1">Localisation / Site</label>
+                <input
+                  type="text"
+                  value={editLocation}
+                  onChange={(e) => setEditLocation(e.target.value)}
+                  placeholder="Ex : Siège Cotonou — Bureau 2"
+                  className={INPUT_CLASS}
+                />
+              </div>
+              <div>
+                <label className="block font-medium mb-1">Numéro de série / Immatriculation</label>
+                <input
+                  type="text"
+                  value={editSerialNumber}
+                  onChange={(e) => setEditSerialNumber(e.target.value)}
+                  placeholder="Ex : SN-2026-001"
+                  className={INPUT_CLASS}
+                />
+              </div>
+              <div className="sm:col-span-2">
+                <label className="block font-medium mb-1">Fournisseur</label>
+                <input
+                  type="text"
+                  value={editSupplierName}
+                  onChange={(e) => setEditSupplierName(e.target.value)}
+                  className={INPUT_CLASS}
+                />
+              </div>
+              <div className="sm:col-span-2">
+                <label className="block font-medium mb-1">Notes internes</label>
+                <textarea
+                  rows={2}
+                  value={editNotes}
+                  onChange={(e) => setEditNotes(e.target.value)}
+                  className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-800 dark:border-gray-700 dark:bg-gray-900 dark:text-white"
+                />
+              </div>
+            </div>
+
+            <div className="flex justify-end gap-2 pt-2 border-t border-gray-100 dark:border-gray-800">
+              <Button size="sm" variant="outline" type="button" onClick={() => setEditingAsset(null)}>
+                Annuler
+              </Button>
+              <Button size="sm" variant="primary" type="submit" disabled={savingEdit}>
+                {savingEdit ? "Enregistrement..." : "Enregistrer"}
               </Button>
             </div>
           </form>

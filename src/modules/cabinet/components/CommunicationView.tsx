@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useRef, useState } from "react";
-import { FolderUp, MessageSquare, Plus } from "lucide-react";
+import { BellRing, FolderUp, MessageSquare, Plus } from "lucide-react";
+import { cabinetApi } from "../services/cabinetApi.service";
 import { useCommunication } from "../hooks/useCommunication";
 import { usePortefeuille } from "../hooks/usePortefeuille";
 import { useLinkedCompanies } from "../hooks/useLinkedCompanies";
@@ -37,6 +38,28 @@ export function CommunicationView() {
 
   const [isDemandeModalOpen, setIsDemandeModalOpen] = useState(false);
   const [isDocModalOpen, setIsDocModalOpen] = useState(false);
+  const [isRelancingBatch, setIsRelancingBatch] = useState(false);
+
+  const handleRelancerEcheances = async () => {
+    setIsRelancingBatch(true);
+    try {
+      const res = await cabinetApi.relancerDemandesEcheances();
+      await demandesQuery.refetch();
+      await showResult({
+        variant: "success",
+        title: "Relances effectuées",
+        message: res.message,
+      });
+    } catch (err: any) {
+      await showResult({
+        variant: "error",
+        title: "Relance impossible",
+        message: err?.message || "Erreur lors de la relance automatique des demandes de pièces.",
+      });
+    } finally {
+      setIsRelancingBatch(false);
+    }
+  };
 
   // Demande form
   const [demandeLibelle, setDemandeLibelle] = useState("");
@@ -148,6 +171,15 @@ export function CommunicationView() {
           icon={<MessageSquare className="w-5 h-5" />}
           actions={
             <>
+              <Button
+                size="sm"
+                variant="outline"
+                disabled={isRelancingBatch}
+                onClick={handleRelancerEcheances}
+                startIcon={<BellRing className="w-3.5 h-3.5" />}
+              >
+                {isRelancingBatch ? "Relance..." : "Relancer échéances (< 48h)"}
+              </Button>
               <Button
                 size="sm"
                 variant="outline"

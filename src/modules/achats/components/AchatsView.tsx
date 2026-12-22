@@ -12,6 +12,7 @@ import {
   Eye,
   FileText,
   Info,
+  PackagePlus,
   Plus,
   RefreshCw,
   Search,
@@ -586,6 +587,44 @@ export function AchatsView() {
                                 Annuler
                               </button>
                             </>
+                          )}
+                          {(inv.status === "VALIDATED" || inv.status === "PARTIALLY_PAID" || inv.status === "PAID") && (
+                            <button
+                              type="button"
+                              disabled={busyId === inv.id}
+                              onClick={async () => {
+                                const ok = await confirm({
+                                  title: `Générer l'entrée de stock (${inv.internalNumber}) ?`,
+                                  message:
+                                    "Un bon d'entrée fournisseur (brouillon) sera créé automatiquement dans Stocks → Mouvements pour toutes les lignes de cette facture.",
+                                  confirmLabel: "Générer l'entrée stock",
+                                });
+                                if (!ok) return;
+                                setBusyId(inv.id);
+                                try {
+                                  const res = await achatsApi.generateStockReceipt(inv.id);
+                                  await showResult({
+                                    variant: "success",
+                                    title: "Entrée de stock générée",
+                                    message: res.message,
+                                  });
+                                } catch (err: any) {
+                                  await showResult({
+                                    variant: "error",
+                                    title: "Génération impossible",
+                                    message:
+                                      err?.message ||
+                                      "Impossible de générer le bon d'entrée de stock.",
+                                  });
+                                } finally {
+                                  setBusyId(null);
+                                }
+                              }}
+                              className="inline-flex items-center gap-1 rounded-lg border border-indigo-200 bg-indigo-50 px-2.5 py-1.5 text-xs font-medium text-indigo-700 hover:bg-indigo-100 disabled:opacity-50 dark:border-indigo-500/30 dark:bg-indigo-500/10 dark:text-indigo-300"
+                            >
+                              <PackagePlus className="w-3.5 h-3.5" />
+                              Entrée Stock
+                            </button>
                           )}
                           {(inv.status === "VALIDATED" || inv.status === "PARTIALLY_PAID") &&
                             restant > 0 && (

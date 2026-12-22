@@ -5,8 +5,9 @@ import Link from "next/link";
 import { usePortefeuille } from "../hooks/usePortefeuille";
 import { useCollaborateurs } from "../hooks/useCollaborateurs";
 import { useLinkedCompanies } from "../hooks/useLinkedCompanies";
-import { ErrorState, LoadingBlock } from "@/shared/components/feedback";
+import { ErrorState, LoadingBlock, useActionFeedback } from "@/shared/components/feedback";
 import { RequireCabinetAccess } from "./RequireCabinetAccess";
+import { cabinetApi } from "../services/cabinetApi.service";
 import type { CabinetTypeMandat } from "../types/cabinet.types";
 import { formatTypeMandat, formatStatutMandat } from "../utils/cabinetLabels";
 import { Select2 } from "@/components/ui/Select2";
@@ -15,8 +16,48 @@ export function MandatsView() {
   const { mandatsQuery, createMandatMutation } = usePortefeuille();
   const { collaborateursQuery } = useCollaborateurs();
   const { companiesQuery } = useLinkedCompanies();
+  const { showResult } = useActionFeedback();
 
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isInviteModalOpen, setIsInviteModalOpen] = useState(false);
+  const [invCompanyName, setInvCompanyName] = useState("");
+  const [invContactName, setInvContactName] = useState("");
+  const [invContactEmail, setInvContactEmail] = useState("");
+  const [invIfu, setInvIfu] = useState("");
+  const [generatedLink, setGeneratedLink] = useState<string | null>(null);
+  const [creatingInvite, setCreatingInvite] = useState(false);
+
+  const handleCreateClientInvite = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!invCompanyName.trim() || !invContactName.trim() || !invContactEmail.trim()) return;
+    setCreatingInvite(true);
+    try {
+      const res = await cabinetApi.createClientInvitation({
+        companyName: invCompanyName.trim(),
+        contactName: invContactName.trim(),
+        contactEmail: invContactEmail.trim(),
+        ifu: invIfu.trim() || undefined,
+      });
+      const fullUrl =
+        typeof window !== "undefined"
+          ? `${window.location.origin}${res.onboardingPath}`
+          : res.onboardingPath;
+      setGeneratedLink(fullUrl);
+      await showResult({
+        variant: "success",
+        title: "Invitation générée",
+        message: res.message,
+      });
+    } catch (err: any) {
+      await showResult({
+        variant: "error",
+        title: "Invitation impossible",
+        message: err?.message || "Erreur lors de la création de l'invitation.",
+      });
+    } finally {
+      setCreatingInvite(false);
+    }
+  };
   const [selectedCompanyId, setSelectedCompanyId] = useState("");
   const [typeMandat, setTypeMandat] = useState<CabinetTypeMandat>("TENUE_COMPTABLE");
   const [dateDebut, setDateDebut] = useState(new Date().toISOString().split("T")[0]);
@@ -56,13 +97,25 @@ export function MandatsView() {
               Relations contractuelles, lettres de mission et interlocuteurs par dossier
             </p>
           </div>
-          <button
-            type="button"
-            onClick={() => setIsModalOpen(true)}
-            className="inline-flex items-center justify-center rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white shadow-theme-xs hover:bg-brand-600 focus:outline-hidden transition"
-          >
-            + Formaliser un Mandat
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                setGeneratedLink(null);
+                setIsInviteModalOpen(true);
+              }}
+              className="inline-flex items-center justify-center rounded-lg border border-brand-300 bg-brand-50 px-4 py-2.5 text-sm font-medium text-brand-700 hover:bg-brand-100 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-300 transition"
+            >
+              Inviter une Entreprise
+            </button>
+            <button
+              type="button"
+              onClick={() => setIsModalOpen(true)}
+              className="inline-flex items-center justify-center rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white shadow-theme-xs hover:bg-brand-600 focus:outline-hidden transition"
+            >
+              + Formaliser un Mandat
+            </button>
+          </div>
         </div>
 
         {mandatsQuery.isLoading ? (
@@ -246,6 +299,117 @@ export function MandatsView() {
                     className="inline-flex items-center justify-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-600 disabled:opacity-50 transition shadow-theme-xs"
                   >
                     {createMandatMutation.isPending ? "Création..." : "Créer le Mandat"}
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        )}
+
+        {/* MODAL ONBOARDING CLIENT INITIÉ PAR LE CABINET */}
+        {isInviteModalOpen && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
+            <div className="w-full max-w-lg rounded-xl bg-white p-6 shadow-xl dark:bg-gray-900 space-y-4">
+              <div>
+                <h3 className="text-lg font-bold text-gray-900 dark:text-white">
+                  Inviter une Entreprise Cliente (Onboarding Cabinet)
+                </h3>
+                <p className="mt-1 text-xs text-gray-500">
+                  Pré-créez le dossier et générez un lien d&apos;activation sécurisé à transmettre au dirigeant.
+                </p>
+              </div>
+
+              <form onSubmit={handleCreateClientInvite} className="space-y-3 text-xs">
+                <div>
+                  <label className="block font-medium mb-1">Raison Sociale *</label>
+                  <input
+                    type="text"
+                    required
+                    value={invCompanyName}
+                    onChange={(e) => setInvCompanyName(e.target.value)}
+                    placeholder="Ex : Bénin Logistique SARL"
+                    className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 text-sm dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                  />
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block font-medium mb-1">Nom du Dirigeant *</label>
+                    <input
+                      type="text"
+                      required
+                      value={invContactName}
+                      onChange={(e) => setInvContactName(e.target.value)}
+                      placeholder="Ex : Kossi Dossou"
+                      className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 text-sm dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                    />
+                  </div>
+                  <div>
+                    <label className="block font-medium mb-1">E-mail du Dirigeant *</label>
+                    <input
+                      type="email"
+                      required
+                      value={invContactEmail}
+                      onChange={(e) => setInvContactEmail(e.target.value)}
+                      placeholder="dirigeant@entreprise.bj"
+                      className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 text-sm dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                    />
+                  </div>
+                </div>
+                <div>
+                  <label className="block font-medium mb-1">IFU (Optionnel — 13 chiffres)</label>
+                  <input
+                    type="text"
+                    value={invIfu}
+                    onChange={(e) => setInvIfu(e.target.value)}
+                    placeholder="3202..."
+                    className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 text-sm font-mono dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                  />
+                </div>
+
+                {generatedLink && (
+                  <div className="rounded-lg border border-emerald-200 bg-emerald-50 p-3 space-y-2 dark:border-emerald-500/30 dark:bg-emerald-500/10">
+                    <p className="font-semibold text-emerald-800 dark:text-emerald-300">
+                      Lien d&apos;activation prêt à envoyer au dirigeant (valide 14 jours) :
+                    </p>
+                    <div className="flex items-center gap-2">
+                      <input
+                        type="text"
+                        readOnly
+                        value={generatedLink}
+                        className="w-full h-9 rounded border border-emerald-300 bg-white px-2.5 text-xs font-mono text-gray-800 dark:border-emerald-700 dark:bg-gray-900 dark:text-gray-200"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => {
+                          void navigator.clipboard?.writeText(generatedLink);
+                          void showResult({
+                            variant: "success",
+                            title: "Lien copié",
+                            message: "Le lien d'onboarding client a été copié dans le presse-papiers.",
+                          });
+                        }}
+                        className="shrink-0 rounded-lg bg-emerald-600 px-3 py-2 text-xs font-semibold text-white hover:bg-emerald-700"
+                      >
+                        Copier
+                      </button>
+                    </div>
+                  </div>
+                )}
+
+                <div className="flex justify-end gap-2 pt-3 border-t border-gray-100 dark:border-gray-800">
+                  <button
+                    type="button"
+                    onClick={() => setIsInviteModalOpen(false)}
+                    className="rounded-lg border border-gray-300 px-4 py-2 text-xs font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300"
+                  >
+                    Fermer
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={creatingInvite}
+                    className="rounded-lg bg-brand-500 px-4 py-2 text-xs font-medium text-white hover:bg-brand-600 disabled:opacity-50"
+                  >
+                    {creatingInvite ? "Génération..." : "Générer l'invitation"}
                   </button>
                 </div>
               </form>

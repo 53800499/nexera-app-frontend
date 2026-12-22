@@ -1078,6 +1078,7 @@ export const CONTEXTUAL_ROUTE_MAP: ContextualHelpMapping[] = [
   { routePrefix: "/comptabilite/lettrage", articleId: "compta-06-livres-lettrage-rapprochement" },
   { routePrefix: "/comptabilite/rapprochement", articleId: "compta-06-livres-lettrage-rapprochement" },
   { routePrefix: "/comptabilite/etats-financiers", articleId: "compta-07-etats-financiers" },
+  { routePrefix: "/comptabilite/analytique", articleId: "compta-07-etats-financiers" },
   { routePrefix: "/comptabilite/fec", articleId: "compta-08-fec-audit" },
   { routePrefix: "/comptabilite/audit", articleId: "compta-08-fec-audit" },
   { routePrefix: "/comptabilite/exercices", articleId: "compta-01-dashboard-exercices" },
