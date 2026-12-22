@@ -58,6 +58,7 @@ const SEGMENT_LABELS: Record<string, string> = {
   fournisseurs: "Fournisseurs",
   immobilisations: "Immobilisations",
   tresorerie: "Trésorerie & Prévisionnel",
+  fonctionnalites: "Fonctionnalités (Bout en Bout)",
 };
 
 const MODULE_ROOTS: Record<

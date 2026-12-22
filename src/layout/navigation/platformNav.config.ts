@@ -61,6 +61,14 @@ export const PLATFORM_NAV_CONFIG: NavItemConfig<PlatformNavPermissions>[] = [
     canAccess: (p) => p.isSuperAdmin,
   },
   {
+    id: "platform-fonctionnalites",
+    name: "Fonctionnalités (E2E)",
+    iconKey: "task",
+    badge: "V2.2",
+    path: "/platform/fonctionnalites",
+    canAccess: (p) => p.isSuperAdmin,
+  },
+  {
     id: "platform-aide",
     name: "Centre d'Aide",
     iconKey: "docs",
