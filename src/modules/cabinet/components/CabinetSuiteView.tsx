@@ -10,11 +10,13 @@ import {
   GitBranch,
   Printer,
   Scale,
+  ShieldCheck,
   TrendingUp,
   Upload,
 } from "lucide-react";
 import { RequireCabinetAccess } from "./RequireCabinetAccess";
 import { CabinetPageHeader } from "./CabinetPageHeader";
+import { CabinetExpertEngineView } from "./CabinetExpertEngineView";
 import Button from "@/components/ui/button/Button";
 import { Select2 } from "@/components/ui/Select2";
 import { ErrorState, LoadingBlock, useActionFeedback } from "@/shared/components/feedback";
@@ -44,6 +46,7 @@ const RUBRIQUES_PERMANENTES = [
 ];
 
 type TabKey =
+  | "expert"
   | "rentabilite"
   | "groupes"
   | "permanent"
@@ -56,7 +59,7 @@ export function CabinetSuiteView() {
   const { companiesQuery } = useLinkedCompanies();
   const companies = companiesQuery.data ?? [];
 
-  const [activeTab, setActiveTab] = useState<TabKey>("rentabilite");
+  const [activeTab, setActiveTab] = useState<TabKey>("expert");
   const [switchingOwn, setSwitchingOwn] = useState(false);
 
   // --- Onglet 1 : Rentabilité, Balance âgée & Config e-MECeF ---
@@ -437,6 +440,7 @@ export function CabinetSuiteView() {
         <div className="border-b border-gray-200 dark:border-gray-800 print:hidden">
           <nav className="-mb-px flex flex-wrap gap-4">
             {[
+              { key: "expert", label: "Moteur Expert V2.4 (Audit, IS, DAT, Cut-Off, Plaquette)", icon: ShieldCheck },
               { key: "rentabilite", label: "Rentabilité, Honoraires & e-MECeF", icon: TrendingUp },
               { key: "groupes", label: "Groupes & Consolidation", icon: GitBranch },
               { key: "permanent", label: "Dossier Permanent", icon: FolderArchive },
@@ -463,6 +467,11 @@ export function CabinetSuiteView() {
             })}
           </nav>
         </div>
+
+        {/* ==================== ONGLET 0 : MOTEUR EXPERT V2.4 ==================== */}
+        {activeTab === "expert" && (
+          <CabinetExpertEngineView companies={companies} />
+        )}
 
         {/* ==================== ONGLET 1 : RENTABILITÉ & e-MECeF ==================== */}
         {activeTab === "rentabilite" && (
