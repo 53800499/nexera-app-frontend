@@ -201,7 +201,7 @@ export function CollaborateursView() {
                   Aucune habilitation accordée pour ce dossier.
                 </p>
               ) : (
-                <div className="overflow-hidden rounded-lg border border-gray-200 dark:border-gray-800">
+                <div className="overflow-x-auto rounded-lg border border-gray-200 dark:border-gray-800">
                   <table className="w-full text-left text-xs">
                     <thead className="border-b border-gray-200 bg-gray-50 text-gray-500 dark:border-gray-800 dark:bg-gray-800">
                       <tr>

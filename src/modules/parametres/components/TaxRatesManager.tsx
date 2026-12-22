@@ -153,7 +153,7 @@ export function TaxRatesManager({
 
   return (
     <div className="space-y-6">
-      <div className="overflow-hidden rounded-xl border border-gray-200 dark:border-gray-800">
+      <div className="overflow-x-auto rounded-xl border border-gray-200 dark:border-gray-800">
         <table className="min-w-full text-sm">
           <thead className="bg-gray-50 text-left dark:bg-gray-900">
             <tr>

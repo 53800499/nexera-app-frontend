@@ -648,7 +648,12 @@ export default function PlatformTenantsPage() {
                   <p className="text-[11px] text-gray-500 dark:text-gray-400">Plafonds d'utilisateurs et modules actifs.</p>
                 </div>
                 {!editingQuotas ? (
-                  <Button size="sm" variant="outline" onClick={() => setEditingQuotas(true)}>
+                  <Button
+                    size="xs"
+                    variant="brand"
+                    title="Ajuster les limites d'utilisateurs et de factures de cette organisation"
+                    onClick={() => setEditingQuotas(true)}
+                  >
                     Modifier les quotas
                   </Button>
                 ) : (

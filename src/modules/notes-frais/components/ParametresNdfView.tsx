@@ -533,7 +533,7 @@ export const ParametresNdfView: React.FC = () => {
             </div>
           </div>
 
-          <div className="rounded-xl border border-gray-200 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900 overflow-hidden">
+          <div className="rounded-xl border border-gray-200 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900 overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead className="border-b border-gray-100 bg-gray-50/50 text-xs text-gray-500 dark:border-gray-800 dark:bg-gray-800/50">
                 <tr>
@@ -650,7 +650,7 @@ export const ParametresNdfView: React.FC = () => {
             </div>
           </div>
 
-          <div className="rounded-xl border border-gray-200 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900 overflow-hidden">
+          <div className="rounded-xl border border-gray-200 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900 overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead className="border-b border-gray-100 bg-gray-50/50 text-xs text-gray-500 dark:border-gray-800 dark:bg-gray-800/50">
                 <tr>
@@ -781,7 +781,7 @@ export const ParametresNdfView: React.FC = () => {
             </div>
           </div>
 
-          <div className="rounded-xl border border-gray-200 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900 overflow-hidden">
+          <div className="rounded-xl border border-gray-200 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900 overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead className="border-b border-gray-100 bg-gray-50/50 text-xs text-gray-500 dark:border-gray-800 dark:bg-gray-800/50">
                 <tr>
@@ -905,7 +905,7 @@ export const ParametresNdfView: React.FC = () => {
             </button>
           </div>
 
-          <div className="rounded-xl border border-gray-200 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900 overflow-hidden">
+          <div className="rounded-xl border border-gray-200 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900 overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead className="border-b border-gray-100 bg-gray-50/50 text-xs text-gray-500 dark:border-gray-800 dark:bg-gray-800/50">
                 <tr>

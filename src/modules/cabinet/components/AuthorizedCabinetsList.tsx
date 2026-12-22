@@ -125,12 +125,18 @@ function CabinetAccessRow({
         </div>
         {canManage && !isEditing ? (
           <div className="flex flex-wrap gap-2">
-            <Button size="sm" variant="outline" onClick={() => setIsEditing(true)}>
+            <Button
+              size="xs"
+              variant="brand"
+              title="Modifier les permissions accordées à ce cabinet"
+              onClick={() => setIsEditing(true)}
+            >
               Modifier les droits
             </Button>
             <Button
-              size="sm"
-              variant="outline"
+              size="xs"
+              variant="danger"
+              title="Révoquer immédiatement l'accès de ce cabinet"
               disabled={revokeMutation.isPending}
               onClick={handleRevoke}
             >

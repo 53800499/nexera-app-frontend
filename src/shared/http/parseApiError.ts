@@ -438,6 +438,51 @@ function buildConflictValidationError(
   return null;
 }
 
+function appendGlobalErrorGuidance(message: string, statusCode: number): string {
+  if (!message || /que faire\s*:/i.test(message)) return message;
+  const rules: Array<{ test: RegExp; tip: string }> = [
+    {
+      test: /stock insuffisant|quantit[eé] disponible/i,
+      tip: "Enregistrez une entrée de stock ou un transfert inter-entrepôt avant de valider cette opération.",
+    },
+    {
+      test: /100\s*000|plafond.*esp[eè]ces/i,
+      tip: "Choisissez un mode de règlement traçable (Virement, Chèque ou Mobile Money).",
+    },
+    {
+      test: /ifu.*13|13 chiffres/i,
+      tip: "Saisissez exactement 13 chiffres sans espaces pour le numéro IFU (ou laissez vide si non applicable).",
+    },
+    {
+      test: /existe d[eé]j[aà]|doublon|d[eé]j[aà] utilis/i,
+      tip: "Utilisez un code, numéro ou e-mail unique, ou modifiez l'élément existant.",
+    },
+    {
+      test: /permission|accès refusé|interdit|forbidden/i,
+      tip: "Demandez à votre administrateur d'activer la permission requise dans Utilisateurs & Rôles.",
+    },
+    {
+      test: /session.*expir|non authentifi|unauthorized/i,
+      tip: "Reconnectez-vous sur le portail /signin pour renouveler votre session.",
+    },
+  ];
+  for (const r of rules) {
+    if (r.test.test(message)) {
+      return `${message}\n\nQue faire : ${r.tip}`;
+    }
+  }
+  if (statusCode === 403) {
+    return `${message}\n\nQue faire : Vérifiez que votre rôle dispose des droits nécessaires dans Paramètres → Rôles.`;
+  }
+  if (statusCode === 404) {
+    return `${message}\n\nQue faire : Actualisez la page pour vérifier si l'élément existe toujours ou a été supprimé.`;
+  }
+  if (statusCode >= 500) {
+    return `${message}\n\nQue faire : Réessayez dans quelques instants ; si l'erreur persiste, vérifiez que le serveur API est démarré.`;
+  }
+  return message;
+}
+
 export function parseApiErrorBody(
   body: ApiErrorBody,
   statusCode: number,
@@ -450,7 +495,7 @@ export function parseApiErrorBody(
   const messages = toMessageList(body.message);
   const fieldErrors = mapFieldErrors(messages);
 
-  const message =
+  const rawMessage =
     messages.length === 0
       ? typeof nested.message === "string"
         ? conciseValidationMessage(nested.message)
@@ -463,13 +508,15 @@ export function parseApiErrorBody(
 
   const validationStatuses = [400, 409, 422];
   if (validationStatuses.includes(statusCode) && Object.keys(fieldErrors).length > 0) {
-    return new ApiValidationError(message, fieldErrors, statusCode);
+    return new ApiValidationError(rawMessage, fieldErrors, statusCode);
   }
 
   if (statusCode === 409) {
     const conflictError = buildConflictValidationError(messages, statusCode);
     if (conflictError) return conflictError;
   }
+
+  const message = appendGlobalErrorGuidance(rawMessage, statusCode);
 
   return new AppError(
     message,

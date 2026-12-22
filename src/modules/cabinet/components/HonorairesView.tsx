@@ -180,7 +180,8 @@ export function HonorairesView() {
             <>
               <Button
                 size="sm"
-                variant="outline"
+                variant="neutral"
+                title="Enregistrer des heures passées sur une mission client"
                 onClick={() => setIsTempsModalOpen(true)}
                 startIcon={<Clock className="w-3.5 h-3.5" />}
               >
@@ -188,7 +189,8 @@ export function HonorairesView() {
               </Button>
               <Button
                 size="sm"
-                variant="outline"
+                variant="brand"
+                title="Générer une note d'honoraires à partir des temps déclarés"
                 onClick={() => setIsFromTempsModalOpen(true)}
                 startIcon={<Calculator className="w-3.5 h-3.5" />}
               >
@@ -248,7 +250,7 @@ export function HonorairesView() {
                 </p>
               </div>
             ) : (
-              <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-xs dark:border-gray-800 dark:bg-gray-900">
+              <div className="overflow-x-auto rounded-xl border border-gray-200 bg-white shadow-xs dark:border-gray-800 dark:bg-gray-900">
                 <table className="w-full text-left text-sm">
                   <thead className="border-b border-gray-200 bg-gray-50/75 text-xs font-semibold uppercase text-gray-500 dark:border-gray-800 dark:bg-gray-800/50">
                     <tr>
@@ -317,7 +319,7 @@ export function HonorairesView() {
                 </p>
               </div>
             ) : (
-              <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-xs dark:border-gray-800 dark:bg-gray-900">
+              <div className="overflow-x-auto rounded-xl border border-gray-200 bg-white shadow-xs dark:border-gray-800 dark:bg-gray-900">
                 <table className="w-full text-left text-sm">
                   <thead className="border-b border-gray-200 bg-gray-50/75 text-xs font-semibold uppercase text-gray-500 dark:border-gray-800 dark:bg-gray-800/50">
                     <tr>
