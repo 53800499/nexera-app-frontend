@@ -968,6 +968,57 @@ export const HELP_ARTICLES: HelpArticle[] = [
   // 16. RAPPORTS & BUSINESS INTELLIGENCE
   // =========================================================================
   {
+    id: "compta-09-analytique-budgets",
+    title: "Comptabilité Analytique & Suivi Budgétaire (Prévu vs Réalisé)",
+    category: "comptabilite",
+    categoryLabel: "Comptabilité SYSCOHADA",
+    route: "/comptabilite/analytique",
+    legalRef: "SYSCOHADA — Suivi analytique par Projet, Agence, Chantier ou Département",
+    summary: "Créer vos sections analytiques, définir vos budgets annuels (Produits & Charges) et piloter les écarts entre budget voté et réalisé comptable en temps réel.",
+    readTime: "3 min",
+    tags: ["analytique", "budget", "projet", "agence", "chantier", "marge", "écarts"],
+    steps: [
+      {
+        title: "1. Créer vos sections analytiques",
+        content: "Cliquez sur « Nouvelle Section » (ex. PRJ-01, AG-COTONOU, CHANT-04) pour structurer vos centres de coût et de profit.",
+      },
+      {
+        title: "2. Définir le budget annuel Produits & Charges",
+        content: "Sur chaque section, cliquez sur « Budget », choisissez l'axe (Projet, Agence, Chantier, Département) et saisissez vos prévisions annuelles de Produits (Cl. 7) et Charges (Cl. 6).",
+      },
+      {
+        title: "3. Imputer vos écritures & exporter les écarts",
+        content: "Lors de la saisie comptable, affectez une section analytique sur les lignes de charges/produits. Dès validation, le réalisé et le taux de consommation budgétaire se mettent à jour automatiquement, avec export CSV en 1 clic.",
+      },
+    ],
+    expectedOutcome:
+      "Vous suivez la rentabilité nette et les dépassements budgétaires par projet, agence ou chantier sans tableur externe.",
+    nextGuideIds: ["compta-03-saisie-ecritures", "tresorerie-previsionnel"],
+  },
+  {
+    id: "invoicing-recurrentes-portail",
+    title: "Abonnements, Factures Récurrentes & Portail Client Externe",
+    category: "facturation",
+    categoryLabel: "Facturation & Ventes",
+    route: "/factures/recurrentes",
+    summary: "Automatiser vos factures périodiques (mensuelles, trimestrielles, annuelles) et partager un lien sécurisé Portail Client pour consulter/imprimer une facture sans compte ERP.",
+    readTime: "3 min",
+    tags: ["abonnement", "récurrente", "portail client", "lien facture", "automatique"],
+    steps: [
+      {
+        title: "1. Planifier ou déclencher vos factures récurrentes",
+        content: "Dans Factures → Abonnements & Récurrentes (/factures/recurrentes), le planificateur génère automatiquement vos brouillons 7 jours avant échéance. Vous pouvez aussi cliquer sur « Générer » ou mettre un abonnement en pause.",
+      },
+      {
+        title: "2. Partager le Portail Client externe",
+        content: "Sur n'importe quelle facture (/factures/[id]), cliquez sur « Lien Portail Client » pour copier un lien sécurisé (valide 30 jours) permettant à votre client de consulter sa facture, son code e-MECeF et son solde restant sans créer de compte.",
+      },
+    ],
+    expectedOutcome:
+      "Vos contrats récurrents sont facturés sans oubli et vos clients accèdent à leurs factures en un clic.",
+    nextGuideIds: ["invoicing-factures", "invoicing-encaissements"],
+  },
+  {
     id: "tresorerie-previsionnel",
     title: "Trésorerie Classe 5 & Prévisionnel d'Encaissements / Décaissements (30 / 60 / 90 j)",
     category: "rapports",
@@ -1078,7 +1129,7 @@ export const CONTEXTUAL_ROUTE_MAP: ContextualHelpMapping[] = [
   { routePrefix: "/comptabilite/lettrage", articleId: "compta-06-livres-lettrage-rapprochement" },
   { routePrefix: "/comptabilite/rapprochement", articleId: "compta-06-livres-lettrage-rapprochement" },
   { routePrefix: "/comptabilite/etats-financiers", articleId: "compta-07-etats-financiers" },
-  { routePrefix: "/comptabilite/analytique", articleId: "compta-07-etats-financiers" },
+  { routePrefix: "/comptabilite/analytique", articleId: "compta-09-analytique-budgets" },
   { routePrefix: "/comptabilite/fec", articleId: "compta-08-fec-audit" },
   { routePrefix: "/comptabilite/audit", articleId: "compta-08-fec-audit" },
   { routePrefix: "/comptabilite/exercices", articleId: "compta-01-dashboard-exercices" },
@@ -1103,6 +1154,7 @@ export const CONTEXTUAL_ROUTE_MAP: ContextualHelpMapping[] = [
   { routePrefix: "/catalogue", articleId: "invoicing-catalogue" },
   { routePrefix: "/devis", articleId: "invoicing-devis" },
   { routePrefix: "/commandes", articleId: "invoicing-commandes" },
+  { routePrefix: "/factures/recurrentes", articleId: "invoicing-recurrentes-portail" },
   { routePrefix: "/factures", articleId: "invoicing-factures" },
   { routePrefix: "/encaissements/balance-agee", articleId: "invoicing-relances" },
   { routePrefix: "/encaissements", articleId: "invoicing-encaissements" },

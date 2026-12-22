@@ -1,8 +1,9 @@
 "use client";
 
-import { ShieldCheck } from "lucide-react";
+import { ExternalLink, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
+import { authorizedFetch } from "@/shared/http/authorizedFetch";
 import { ChevronLeftIcon } from "@/icons";
 import Input from "@/components/form/input/InputField";
 import Label from "@/components/form/Label";
@@ -422,6 +423,41 @@ export default function InvoiceDetailsPage({ id }: { id: string }) {
                         className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-4 py-2.5 text-sm hover:bg-gray-50 dark:border-gray-700 dark:hover:bg-gray-800 font-medium transition shadow-theme-xs text-gray-700 dark:text-gray-300"
                       >
                         PDF
+                      </button>
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          try {
+                            const res = await authorizedFetch<{
+                              portalPath: string;
+                              expiresAt: string;
+                            }>(`/invoices/${invoice.id}/portal-link`, {
+                              method: "POST",
+                            });
+                            const fullUrl =
+                              typeof window !== "undefined"
+                                ? `${window.location.origin}${res.portalPath}`
+                                : res.portalPath;
+                            await navigator.clipboard?.writeText(fullUrl);
+                            await showResult({
+                              variant: "success",
+                              title: "Lien Portail Client copié",
+                              message: `Le lien sécurisé (valide 30 jours) a été copié dans le presse-papiers :\n${fullUrl}`,
+                            });
+                          } catch (err: any) {
+                            await showResult({
+                              variant: "error",
+                              title: "Génération impossible",
+                              message:
+                                err?.message ||
+                                "Impossible de générer le lien Portail Client.",
+                            });
+                          }
+                        }}
+                        className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-indigo-300 bg-indigo-50 px-4 py-2.5 text-sm text-indigo-700 hover:bg-indigo-100 dark:border-indigo-500/30 dark:bg-indigo-500/10 dark:text-indigo-300 font-medium transition shadow-theme-xs"
+                      >
+                        <ExternalLink className="h-4 w-4" />
+                        Lien Portail Client
                       </button>
                     </>
                   ) : null}

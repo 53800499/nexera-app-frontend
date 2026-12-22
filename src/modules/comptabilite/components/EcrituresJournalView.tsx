@@ -26,12 +26,14 @@ import {
   isEcritureExtourne,
 } from "../utils/ecritureFormat";
 import { formatComptaErrorMessage } from "../utils/comptaErrorGuide";
+import { authorizedFetch } from "@/shared/http/authorizedFetch";
 
 interface NouvelleLigne {
   compteId: string;
   compteNumero: string;
   compteIntitule: string;
   compteAuxiliaireId?: string | null;
+  sectionAnalytiqueId?: string | null;
   libelleLigne: string;
   montantDebit: number;
   montantCredit: number;
@@ -43,6 +45,9 @@ export const EcrituresJournalView: React.FC = () => {
   const [journaux, setJournaux] = useState<ComptaJournal[]>([]);
   const [exercices, setExercices] = useState<ComptaExercice[]>([]);
   const [comptes, setComptes] = useState<ComptaCompte[]>([]);
+  const [sectionsAnalytiques, setSectionsAnalytiques] = useState<
+    Array<{ id: string; code: string; libelle: string; actif?: boolean }>
+  >([]);
   const [modelesSaisie, setModelesSaisie] = useState<ComptaModeleSaisie[]>([]);
   const [showJournauxModal, setShowJournauxModal] = useState(false);
   const [newJournalCode, setNewJournalCode] = useState("");
@@ -102,6 +107,11 @@ export const EcrituresJournalView: React.FC = () => {
 
   useEffect(() => {
     initialiser();
+    authorizedFetch<Array<{ id: string; code: string; libelle: string; actif?: boolean }>>(
+      "/compta/analytique/sections",
+    )
+      .then((list) => setSectionsAnalytiques(Array.isArray(list) ? list.filter((s) => s.actif !== false) : []))
+      .catch(() => {});
   }, []);
 
   useEffect(() => {
@@ -291,6 +301,7 @@ export const EcrituresJournalView: React.FC = () => {
           ordre: idx + 1,
           compteId: l.compteId,
           compteAuxiliaireId: l.compteAuxiliaireId || undefined,
+          sectionAnalytiqueId: l.sectionAnalytiqueId || undefined,
           libelleLigne: l.libelleLigne?.trim() || libelle.trim(),
           montantDebit: Number(l.montantDebit) || 0,
           montantCredit: Number(l.montantCredit) || 0,
@@ -1502,6 +1513,29 @@ export const EcrituresJournalView: React.FC = () => {
                           </option>
                         ))}
                       </Select2>
+                      {sectionsAnalytiques.length > 0 && (
+                        <div className="mt-1.5">
+                          <Select2
+                            value={ligne.sectionAnalytiqueId || ""}
+                            onChange={(e) => {
+                              const val = e.target.value || null;
+                              setLignes((prev) => {
+                                const copy = [...prev];
+                                copy[idx].sectionAnalytiqueId = val;
+                                return copy;
+                              });
+                            }}
+                            className="w-full rounded border border-gray-200 p-1 text-[11px] dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300"
+                          >
+                            <option value="">Section analytique (optionnelle)</option>
+                            {sectionsAnalytiques.map((s) => (
+                              <option key={s.id} value={s.id}>
+                                {s.code} — {s.libelle}
+                              </option>
+                            ))}
+                          </Select2>
+                        </div>
+                      )}
                     </div>
 
                     <div className="col-span-4">

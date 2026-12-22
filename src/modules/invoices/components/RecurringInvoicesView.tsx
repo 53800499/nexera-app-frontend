@@ -4,6 +4,8 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   CalendarClock,
+  CircleHelp,
+  ExternalLink,
   Info,
   Play,
   Power,
@@ -13,8 +15,10 @@ import {
 import PageBreadcrumb from "@/components/common/PageBreadCrumb";
 import ComponentCard from "@/components/common/ComponentCard";
 import Button from "@/components/ui/button/Button";
+import { Select2 } from "@/components/ui/Select2";
 import { ErrorState, LoadingBlock, useActionFeedback } from "@/shared/components/feedback";
 import { authorizedFetch } from "@/shared/http/authorizedFetch";
+import { useHelpDrawer } from "@/modules/help-center";
 
 interface RecurringItem {
   id: string;
@@ -52,8 +56,10 @@ const formatXof = (val?: number | null) =>
   }).format(Number(val || 0));
 
 export function RecurringInvoicesView() {
+  const { openHelp } = useHelpDrawer();
   const { confirm, showResult } = useActionFeedback();
   const [items, setItems] = useState<RecurringItem[]>([]);
+  const [statusFilter, setStatusFilter] = useState<"ALL" | "ACTIVE" | "PAUSED">("ALL");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
@@ -175,6 +181,20 @@ export function RecurringInvoicesView() {
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
+          <Button size="sm" variant="outline" onClick={() => openHelp()}>
+            <CircleHelp className="h-4 w-4" />
+            Guide
+          </Button>
+          <div className="w-40">
+            <Select2
+              value={statusFilter}
+              onValueChange={(v) => setStatusFilter(v as "ALL" | "ACTIVE" | "PAUSED")}
+            >
+              <option value="ALL">Tous ({items.length})</option>
+              <option value="ACTIVE">Actifs</option>
+              <option value="PAUSED">En pause</option>
+            </Select2>
+          </div>
           <Button size="sm" variant="outline" onClick={load} disabled={loading}>
             <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
             Actualiser
@@ -221,15 +241,33 @@ export function RecurringInvoicesView() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
-                {items.map((item) => (
+                {items
+                  .filter((it) =>
+                    statusFilter === "ALL"
+                      ? true
+                      : statusFilter === "ACTIVE"
+                        ? it.isActive
+                        : !it.isActive,
+                  )
+                  .map((item) => (
                   <tr key={item.id} className="hover:bg-gray-50/50 dark:hover:bg-gray-800/30">
                     <td className="px-3 py-3">
                       <p className="font-semibold text-gray-900 dark:text-white">
                         {item.templateInvoice?.client?.name || item.client?.name || "Client"}
                       </p>
-                      <p className="font-mono text-[11px] text-gray-400">
-                        Modèle : {item.templateInvoice?.number || item.id.slice(0, 8)}
-                      </p>
+                      {item.templateInvoice?.id ? (
+                        <Link
+                          href={`/factures/${item.templateInvoice.id}`}
+                          className="inline-flex items-center gap-1 font-mono text-[11px] text-brand-600 hover:underline dark:text-brand-400"
+                        >
+                          Modèle : {item.templateInvoice.number}
+                          <ExternalLink className="h-3 w-3" />
+                        </Link>
+                      ) : (
+                        <p className="font-mono text-[11px] text-gray-400">
+                          Modèle : {item.id.slice(0, 8)}
+                        </p>
+                      )}
                     </td>
                     <td className="px-3 py-3 font-medium">
                       {FREQ_LABELS[item.frequency] || item.frequency}

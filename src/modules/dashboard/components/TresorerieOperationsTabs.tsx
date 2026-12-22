@@ -546,10 +546,12 @@ export function JournalCaisseMobileMoneyTab() {
 export function ImportReleveBancaireTab() {
   const [fileName, setFileName] = useState<string>("");
   const [lines, setLines] = useState<ParsedBankLine[]>([]);
+  const [parseError, setParseError] = useState<string | null>(null);
 
   const handleFileChange = (file?: File | null) => {
     if (!file) return;
     setFileName(file.name);
+    setParseError(null);
     const reader = new FileReader();
     reader.onload = () => {
       const content = String(reader.result || "");
@@ -586,9 +588,18 @@ export function ImportReleveBancaireTab() {
         }
       }
       setLines(parsed);
+      if (parsed.length === 0) {
+        setParseError(
+          "Aucune ligne d'opération détectée. Vérifiez que votre fichier CSV suit le format Date;Libellé;Débit;Crédit (avec en-tête) ou est un fichier OFX valide.",
+        );
+      }
     };
     reader.readAsText(file);
   };
+
+  const totalDebit = lines.reduce((s, l) => s + l.debit, 0);
+  const totalCredit = lines.reduce((s, l) => s + l.credit, 0);
+  const soldeNet = totalCredit - totalDebit;
 
   return (
     <ComponentCard
@@ -627,8 +638,36 @@ export function ImportReleveBancaireTab() {
           </div>
         </div>
 
+        {parseError && (
+          <div className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-900 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200">
+            {parseError}
+          </div>
+        )}
+
         {lines.length > 0 && (
-          <div className="overflow-x-auto rounded-lg border border-gray-200 dark:border-gray-800">
+          <div className="space-y-3">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 rounded-xl border border-gray-200 bg-gray-50/70 p-3 text-xs dark:border-gray-800 dark:bg-gray-800/40">
+              <div>
+                <p className="text-gray-500">Opérations lues</p>
+                <p className="font-mono font-bold text-gray-900 dark:text-white">{lines.length}</p>
+              </div>
+              <div>
+                <p className="text-gray-500">Total Crédits (Entrées)</p>
+                <p className="font-mono font-bold text-emerald-600">+{formatXof(totalCredit)}</p>
+              </div>
+              <div>
+                <p className="text-gray-500">Total Débits (Sorties)</p>
+                <p className="font-mono font-bold text-rose-600">-{formatXof(totalDebit)}</p>
+              </div>
+              <div>
+                <p className="text-gray-500">Variation Nette</p>
+                <p className={`font-mono font-bold ${soldeNet >= 0 ? "text-emerald-600" : "text-rose-600"}`}>
+                  {soldeNet > 0 ? "+" : ""}
+                  {formatXof(soldeNet)}
+                </p>
+              </div>
+            </div>
+            <div className="overflow-x-auto rounded-lg border border-gray-200 dark:border-gray-800">
             <table className="w-full text-left text-xs">
               <thead className="bg-gray-50 text-gray-500 dark:bg-gray-800/50 dark:text-gray-400">
                 <tr>
@@ -653,6 +692,7 @@ export function ImportReleveBancaireTab() {
                 ))}
               </tbody>
             </table>
+          </div>
           </div>
         )}
       </div>

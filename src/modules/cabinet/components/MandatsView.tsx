@@ -1,12 +1,15 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
+import { Briefcase, Copy, Plus, UserPlus } from "lucide-react";
 import { usePortefeuille } from "../hooks/usePortefeuille";
 import { useCollaborateurs } from "../hooks/useCollaborateurs";
 import { useLinkedCompanies } from "../hooks/useLinkedCompanies";
 import { ErrorState, LoadingBlock, useActionFeedback } from "@/shared/components/feedback";
 import { RequireCabinetAccess } from "./RequireCabinetAccess";
+import { CabinetPageHeader } from "./CabinetPageHeader";
+import Button from "@/components/ui/button/Button";
 import { cabinetApi } from "../services/cabinetApi.service";
 import type { CabinetTypeMandat } from "../types/cabinet.types";
 import { formatTypeMandat, formatStatutMandat } from "../utils/cabinetLabels";
@@ -26,6 +29,30 @@ export function MandatsView() {
   const [invIfu, setInvIfu] = useState("");
   const [generatedLink, setGeneratedLink] = useState<string | null>(null);
   const [creatingInvite, setCreatingInvite] = useState(false);
+  const [invitations, setInvitations] = useState<Array<{
+    id: string;
+    companyName: string;
+    contactName: string;
+    contactEmail: string;
+    ifu: string | null;
+    token: string;
+    statut: string;
+    expiresAt: string;
+    createdAt: string;
+  }>>([]);
+
+  const loadInvitations = async () => {
+    try {
+      const list = await cabinetApi.listClientInvitations();
+      setInvitations(Array.isArray(list) ? list : []);
+    } catch {
+      // ignore
+    }
+  };
+
+  useEffect(() => {
+    void loadInvitations();
+  }, []);
 
   const handleCreateClientInvite = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -43,6 +70,7 @@ export function MandatsView() {
           ? `${window.location.origin}${res.onboardingPath}`
           : res.onboardingPath;
       setGeneratedLink(fullUrl);
+      await loadInvitations();
       await showResult({
         variant: "success",
         title: "Invitation générée",
@@ -88,35 +116,36 @@ export function MandatsView() {
   return (
     <RequireCabinetAccess>
       <div className="space-y-6">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
-              Portefeuille & Mandats Clients
-            </h1>
-            <p className="text-sm text-gray-500 dark:text-gray-400">
-              Relations contractuelles, lettres de mission et interlocuteurs par dossier
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={() => {
-                setGeneratedLink(null);
-                setIsInviteModalOpen(true);
-              }}
-              className="inline-flex items-center justify-center rounded-lg border border-brand-300 bg-brand-50 px-4 py-2.5 text-sm font-medium text-brand-700 hover:bg-brand-100 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-300 transition"
-            >
-              Inviter une Entreprise
-            </button>
-            <button
-              type="button"
-              onClick={() => setIsModalOpen(true)}
-              className="inline-flex items-center justify-center rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white shadow-theme-xs hover:bg-brand-600 focus:outline-hidden transition"
-            >
-              + Formaliser un Mandat
-            </button>
-          </div>
-        </div>
+        <CabinetPageHeader
+          pageTitle="Portefeuille & Mandats"
+          heading="Portefeuille & Mandats Clients"
+          description="Relations contractuelles, lettres de mission, interlocuteurs et onboarding direct des entreprises clientes."
+          guidance="Invitez directement une entreprise dirigeante par lien sécurisé ou formalisez un mandat pour les dossiers déjà rattachés à votre cabinet."
+          icon={<Briefcase className="w-5 h-5" />}
+          actions={
+            <>
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => {
+                  setGeneratedLink(null);
+                  setIsInviteModalOpen(true);
+                }}
+                startIcon={<UserPlus className="w-3.5 h-3.5" />}
+              >
+                Inviter une Entreprise
+              </Button>
+              <Button
+                size="sm"
+                variant="primary"
+                onClick={() => setIsModalOpen(true)}
+                startIcon={<Plus className="w-3.5 h-3.5" />}
+              >
+                Formaliser un Mandat
+              </Button>
+            </>
+          }
+        />
 
         {mandatsQuery.isLoading ? (
           <LoadingBlock label="Chargement des mandats..." />
@@ -306,6 +335,69 @@ export function MandatsView() {
           </div>
         )}
 
+        {/* SUIVI DES INVITATIONS D'ONBOARDING ENVOYÉES */}
+        {invitations.length > 0 && (
+          <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-xs dark:border-gray-800 dark:bg-gray-900">
+            <div className="border-b border-gray-100 px-4 py-3 dark:border-gray-800">
+              <h2 className="text-sm font-semibold text-gray-900 dark:text-white">
+                Invitations d&apos;Onboarding Client en cours ({invitations.length})
+              </h2>
+            </div>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead className="bg-gray-50 text-gray-500 dark:bg-gray-800/50 dark:text-gray-400">
+                  <tr>
+                    <th className="px-4 py-2.5">Entreprise</th>
+                    <th className="px-4 py-2.5">Dirigeant / E-mail</th>
+                    <th className="px-4 py-2.5">Expire le</th>
+                    <th className="px-4 py-2.5">Statut</th>
+                    <th className="px-4 py-2.5 text-right">Lien</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
+                  {invitations.map((inv) => (
+                    <tr key={inv.id}>
+                      <td className="px-4 py-2.5 font-semibold text-gray-900 dark:text-white">
+                        {inv.companyName}
+                        {inv.ifu ? <span className="ml-2 font-mono text-[10px] text-gray-400">IFU {inv.ifu}</span> : null}
+                      </td>
+                      <td className="px-4 py-2.5 text-gray-600 dark:text-gray-300">
+                        {inv.contactName} • {inv.contactEmail}
+                      </td>
+                      <td className="px-4 py-2.5 font-mono text-gray-500">
+                        {new Date(inv.expiresAt).toLocaleDateString("fr-FR")}
+                      </td>
+                      <td className="px-4 py-2.5">
+                        <span className="inline-flex rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-800 dark:bg-amber-500/20 dark:text-amber-300">
+                          {inv.statut}
+                        </span>
+                      </td>
+                      <td className="px-4 py-2.5 text-right">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const url = `${window.location.origin}/register?cabinetInvite=${inv.token}`;
+                            void navigator.clipboard?.writeText(url);
+                            void showResult({
+                              variant: "success",
+                              title: "Lien copié",
+                              message: `Lien d'activation pour ${inv.companyName} copié dans le presse-papiers.`,
+                            });
+                          }}
+                          className="inline-flex items-center gap-1 rounded-lg border border-brand-200 bg-brand-50 px-2.5 py-1 text-xs font-medium text-brand-700 hover:bg-brand-100 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-300"
+                        >
+                          <Copy className="h-3.5 w-3.5" />
+                          Copier le lien
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
+
         {/* MODAL ONBOARDING CLIENT INITIÉ PAR LE CABINET */}
         {isInviteModalOpen && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
@@ -376,7 +468,7 @@ export function MandatsView() {
                         type="text"
                         readOnly
                         value={generatedLink}
-                        className="w-full h-9 rounded border border-emerald-300 bg-white px-2.5 text-xs font-mono text-gray-800 dark:border-emerald-700 dark:bg-gray-900 dark:text-gray-200"
+                        className="w-full h-11 rounded-lg border border-emerald-300 bg-white px-3 text-xs font-mono text-gray-800 dark:border-emerald-700 dark:bg-gray-900 dark:text-gray-200"
                       />
                       <button
                         type="button"
