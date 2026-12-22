@@ -503,10 +503,11 @@ export default function PlatformUsersPage() {
 
                     <TableCell className="py-3 px-4 text-right">
                       <div className="inline-flex items-center gap-1.5 flex-wrap justify-end">
-                        {/* Activité */}
+                        {/* Activité (Neutre) */}
                         <Button
-                          size="sm"
-                          variant="outline"
+                          size="xs"
+                          variant="neutral"
+                          title="Consulter l'historique d'activité de l'utilisateur"
                           onClick={() => handleViewActivity(u)}
                           disabled={loadingActivity}
                           startIcon={<History className="w-3.5 h-3.5" />}
@@ -514,22 +515,32 @@ export default function PlatformUsersPage() {
                           Activité
                         </Button>
 
-                        {/* Super Admin Toggle */}
+                        {/* Super Admin Toggle (Violet/Indigo pour Promouvoir, Ambre pour Rétrograder) */}
                         <Button
-                          size="sm"
-                          variant="outline"
+                          size="xs"
+                          variant={u.isSuperAdmin ? 'warning' : 'outline'}
+                          title={
+                            u.isSuperAdmin
+                              ? 'Révoquer les privilèges Super Administrateur'
+                              : 'Promouvoir cet utilisateur en Super Administrateur'
+                          }
                           onClick={() => handleToggleSuperAdmin(u)}
                           disabled={processingId === u.id}
                           startIcon={<Shield className="w-3.5 h-3.5" />}
-                          className={u.isSuperAdmin ? 'border-amber-500/50 text-amber-600 dark:text-amber-400' : ''}
+                          className={
+                            u.isSuperAdmin
+                              ? ''
+                              : 'border border-purple-200 bg-purple-50/70 text-purple-700 ring-0 hover:bg-purple-100 dark:border-purple-500/30 dark:bg-purple-500/10 dark:text-purple-300 dark:hover:bg-purple-500/20'
+                          }
                         >
                           {u.isSuperAdmin ? 'Rétrograder' : 'Promouvoir SA'}
                         </Button>
 
-                        {/* Déconnexion forcée */}
+                        {/* Déconnexion forcée (Ambre / Sécurité) */}
                         <Button
-                          size="sm"
-                          variant="outline"
+                          size="xs"
+                          variant="warning"
+                          title="Forcer la déconnexion sur tous les appareils actifs"
                           onClick={() => handleRevokeSessions(u)}
                           disabled={processingId === u.id}
                           startIcon={<LogOut className="w-3.5 h-3.5" />}
@@ -537,25 +548,29 @@ export default function PlatformUsersPage() {
                           Déconnecter
                         </Button>
 
-                        {/* Réinitialisation mot de passe */}
+                        {/* Réinitialisation mot de passe (Bleu Brand / Support) */}
                         <Button
-                          size="sm"
-                          variant="outline"
+                          size="xs"
+                          variant="brand"
+                          title="Envoyer un lien ou définir un nouveau mot de passe"
                           onClick={() => openResetPasswordModal(u)}
                           startIcon={<KeyRound className="w-3.5 h-3.5" />}
-                          className="border-brand-500/50 text-brand-600 dark:text-brand-400"
                         >
                           Réinit. MdP
                         </Button>
 
-                        {/* Toggle Status Bloquer/Débloquer */}
+                        {/* Toggle Status Bloquer (Rouge) / Débloquer (Vert) */}
                         {!u.isSuperAdmin && (
                           <Button
-                            size="sm"
-                            variant="outline"
+                            size="xs"
+                            variant={u.isActive ? 'danger' : 'success'}
+                            title={
+                              u.isActive
+                                ? 'Bloquer immédiatement l’accès de cet utilisateur'
+                                : 'Réactiver l’accès de cet utilisateur'
+                            }
                             onClick={() => handleToggleStatus(u)}
                             disabled={processingId === u.id}
-                            className={u.isActive ? 'border-rose-500/50 text-rose-600 dark:text-rose-400' : 'border-emerald-500/50 text-emerald-600 dark:text-emerald-400'}
                           >
                             {u.isActive ? 'Bloquer' : 'Débloquer'}
                           </Button>
