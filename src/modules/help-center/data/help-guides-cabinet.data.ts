@@ -117,9 +117,9 @@ export const CABINET_HELP_ARTICLES: HelpArticle[] = [
     ],
     steps: [
       {
-        title: "Créer et assigner une mission (/cabinet/missions)",
+        title: "Créer une mission & éditer la Lettre de Mission OECCA PDF (/cabinet/missions)",
         content:
-          "Cliquez sur '+ Nouvelle Mission', sélectionnez le dossier client, le type de mission, la date limite et le collaborateur responsable. Suivez son avancement jusqu'à la clôture.",
+          "Cliquez sur '+ Nouvelle Mission', sélectionnez le dossier client, le type de mission, la date limite et le collaborateur responsable. Sur chaque mission, cliquez sur « Lettre de Mission PDF » pour générer la lettre de mission officielle OECCA avec en-tête du cabinet et double cadre de signature.",
       },
       {
         title: "Synchroniser automatiquement les échéances clients (/cabinet/calendrier)",
@@ -320,9 +320,9 @@ export const CABINET_HELP_ARTICLES: HelpArticle[] = [
           "Par sécurité, les comptes STAGIAIRE, COLLABORATEUR_JUNIOR et ASSISTANT ne voient et ne peuvent ouvrir QUE les dossiers sur lesquels une habilitation explicite leur a été attribuée.",
       },
       {
-        title: "Consigner les contrôles déontologiques (/cabinet/deontologie)",
+        title: "Consigner les contrôles déontologiques & Dossier KYC / LBC-FT (/cabinet/deontologie)",
         content:
-          "Enregistrez les vérifications d'indépendance, l'absence de conflit d'intérêts et les audits internes exigés par l'Ordre des Experts-Comptables.",
+          "Enregistrez les vérifications d'indépendance, l'absence de conflit d'intérêts et tenez à jour l'onglet « Dossier KYC / LBC-FT (OECCA) » pour chaque client : identité du dirigeant, pièce d'identité, bénéficiaires effectifs, IFU/RCCM, niveau de risque anti-blanchiment et export CSV du registre.",
       },
     ],
     expectedOutcome:

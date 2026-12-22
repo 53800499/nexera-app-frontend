@@ -1,9 +1,10 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { Printer, X } from "lucide-react";
 import Button from "@/components/ui/button/Button";
-import type { CabinetMission } from "../types/cabinet.types";
+import { cabinetApi } from "../services/cabinetApi.service";
+import type { CabinetEntite, CabinetMission } from "../types/cabinet.types";
 import { formatTypeMandat, formatTypeMission } from "../utils/cabinetLabels";
 
 interface LettreMissionPdfModalProps {
@@ -17,6 +18,24 @@ export function LettreMissionPdfModal({
   clientName,
   onClose,
 }: LettreMissionPdfModalProps) {
+  const [entite, setEntite] = useState<CabinetEntite | null>(null);
+
+  useEffect(() => {
+    if (!mission) return;
+    let active = true;
+    cabinetApi
+      .getEntite()
+      .then((data) => {
+        if (active) setEntite(data);
+      })
+      .catch(() => {
+        // fallback gracieux sur libellés par défaut
+      });
+    return () => {
+      active = false;
+    };
+  }, [mission]);
+
   if (!mission) return null;
 
   const today = new Date().toLocaleDateString("fr-FR", {
@@ -25,23 +44,34 @@ export function LettreMissionPdfModal({
     year: "numeric",
   });
 
+  const cabinetName = entite?.raisonSociale || "Cabinet d'Expertise Comptable";
+
   return (
     <div className="fixed inset-0 z-99999 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs overflow-y-auto">
       <div className="w-full max-w-3xl rounded-2xl bg-white p-6 sm:p-10 shadow-2xl text-gray-900 space-y-6 my-8">
         {/* En-tête officiel OECCA */}
-        <div className="flex items-start justify-between border-b-2 border-indigo-700 pb-4">
+        <div className="flex items-start justify-between border-b-2 border-indigo-700 pb-4 gap-4">
           <div>
             <p className="text-xs font-bold uppercase tracking-widest text-indigo-700">
               Lettre de Mission — Norme OECCA / SYSCOHADA
             </p>
             <h2 className="text-xl font-extrabold text-gray-900 mt-1">
-              Cabinet d&apos;Expertise Comptable
+              {cabinetName}
             </h2>
-            <p className="text-xs text-gray-500">
-              Inscrit au Tableau de l&apos;Ordre des Experts-Comptables et Comptables Agréés (OECCA)
+            <p className="text-xs text-gray-600">
+              {entite?.numeroInscriptionOrdre
+                ? `Inscrit au Tableau de l'OECCA sous le N° ${entite.numeroInscriptionOrdre}`
+                : "Inscrit au Tableau de l'Ordre des Experts-Comptables et Comptables Agréés (OECCA)"}
             </p>
+            {(entite?.adresse || entite?.telephone || entite?.emailContact) && (
+              <p className="text-[11px] text-gray-500 mt-0.5">
+                {[entite.adresse, entite.telephone, entite.emailContact]
+                  .filter(Boolean)
+                  .join(" • ")}
+              </p>
+            )}
           </div>
-          <div className="text-right text-xs text-gray-600">
+          <div className="text-right text-xs text-gray-600 shrink-0">
             <p className="font-semibold">Fait le {today}</p>
             <p className="font-mono text-[11px] text-gray-400 mt-0.5">
               Réf : LDM-{mission.id.slice(0, 8).toUpperCase()}
@@ -67,7 +97,7 @@ export function LettreMissionPdfModal({
           <div>
             <h3 className="font-bold text-sm text-indigo-900">1. Objet et Périmètre de la Mission</h3>
             <p className="mt-1">
-              Vous nous avez confié une mission de <strong>{mission.libelle}</strong> conduite conformément aux normes professionnelles de l&apos;OECCA, à l&apos;Acte Uniforme OHADA relatif au Droit Comptable et à l&apos;Information Financière (AUDCIF / SYSCOHADA Révisé) et au Code Général des Impôts du Bénin (CGI 2026).
+              Vous avez confié à <strong>{cabinetName}</strong> une mission de <strong>{mission.libelle}</strong> conduite conformément aux normes professionnelles de l&apos;OECCA, à l&apos;Acte Uniforme OHADA relatif au Droit Comptable et à l&apos;Information Financière (AUDCIF / SYSCOHADA Révisé) et au Code Général des Impôts du Bénin (CGI 2026).
             </p>
           </div>
 
@@ -96,7 +126,7 @@ export function LettreMissionPdfModal({
         {/* Double cadre de signatures */}
         <div className="grid grid-cols-2 gap-6 pt-4 border-t border-gray-200 text-xs">
           <div className="rounded-xl border border-gray-200 p-4 min-h-[110px]">
-            <p className="font-bold text-gray-700">Pour le Cabinet d&apos;Expertise Comptable</p>
+            <p className="font-bold text-gray-700">Pour {cabinetName}</p>
             <p className="text-[11px] text-gray-500 mt-1">L&apos;Expert-Comptable Associé (Cachet &amp; Signature)</p>
           </div>
           <div className="rounded-xl border border-gray-200 p-4 min-h-[110px]">
