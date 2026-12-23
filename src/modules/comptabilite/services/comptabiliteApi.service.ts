@@ -258,6 +258,27 @@ export const comptabiliteApi = {
     return normalizeArray<any>(res).map(normalizeAuxiliaire);
   },
 
+  createQuickTiersAuxiliaire: async (payload: {
+    compteCollectifId: string;
+    tiersType: "CLIENT" | "FOURNISSEUR";
+    nom: string;
+    clientType?: "company" | "individual";
+    ifu?: string;
+    email?: string;
+    telephone?: string;
+    numeroAuxiliaire?: string;
+  }) => {
+    const res = await comptaFetch<any>("/compta/plan-comptable/auxiliaires/quick-tiers", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+    return {
+      tiersType: res.tiersType as "CLIENT" | "FOURNISSEUR",
+      tiers: res.tiers,
+      auxiliaire: normalizeAuxiliaire(res.auxiliaire),
+    };
+  },
+
   createCompteAuxiliaire: (data: Partial<ComptaCompteAuxiliaire> & Record<string, any>) => {
     const num = data.numeroAuxiliaire ?? data.codeAuxiliaire;
     const lib = data.libelle ?? data.intitule;

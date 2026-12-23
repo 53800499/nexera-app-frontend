@@ -8,6 +8,7 @@ import { TENANT_QUERY_KEYS } from "@/shared/query/tenantQueryKeys";
 import { comptabiliteApi } from "../services/comptabiliteApi.service";
 import type {
   ComptaCompte,
+  ComptaCompteAuxiliaire,
   ComptaEcriture,
   ComptaExercice,
   ComptaJournal,
@@ -31,6 +32,7 @@ import {
 import { formatComptaErrorMessage } from "../utils/comptaErrorGuide";
 import { authorizedFetch } from "@/shared/http/authorizedFetch";
 import { QuickCreateCompteModal } from "./QuickCreateCompteModal";
+import { QuickCreateTiersModal } from "./QuickCreateTiersModal";
 import { exportStructuredPdf } from "@/shared/utils/exportGenericPdf";
 
 interface NouvelleLigne {
@@ -51,6 +53,13 @@ export const EcrituresJournalView: React.FC = () => {
   const [journaux, setJournaux] = useState<ComptaJournal[]>([]);
   const [exercices, setExercices] = useState<ComptaExercice[]>([]);
   const [comptes, setComptes] = useState<ComptaCompte[]>([]);
+  const [auxiliaires, setAuxiliaires] = useState<ComptaCompteAuxiliaire[]>([]);
+  const [quickTiersTarget, setQuickTiersTarget] = useState<{
+    mode: "create" | "edit";
+    lineIndex: number;
+    compte: ComptaCompte;
+    tiersType: "CLIENT" | "FOURNISSEUR";
+  } | null>(null);
   const sectionsQuery = useQuery<Array<{ id: string; code: string; libelle: string; actif?: boolean }>>({
     queryKey: TENANT_QUERY_KEYS.analytiqueSections(tenantId),
     queryFn: async () => {
@@ -132,19 +141,22 @@ export const EcrituresJournalView: React.FC = () => {
 
   const initialiser = async () => {
     try {
-      const [jRes, eRes, cRes] = await Promise.allSettled([
+      const [jRes, eRes, cRes, aRes] = await Promise.allSettled([
         comptabiliteApi.getJournaux(),
         comptabiliteApi.getExercices(),
         comptabiliteApi.getPlanComptable({ actif: true }),
+        comptabiliteApi.getComptesAuxiliaires(),
       ]);
       const jList = jRes.status === "fulfilled" ? jRes.value : [];
       const eList = eRes.status === "fulfilled" ? eRes.value : [];
       const cList = cRes.status === "fulfilled" ? cRes.value : [];
+      const aList = aRes.status === "fulfilled" ? aRes.value : [];
 
       setJournaux(jList);
       comptabiliteApi.getModelesSaisie().then(setModelesSaisie).catch(() => { });
       setExercices(eList);
       setComptes(cList);
+      setAuxiliaires(aList);
 
       const exActif = eList.find((e) => e.statut === "OUVERT") || eList[0];
       if (exActif) {
@@ -1671,6 +1683,73 @@ export const EcrituresJournalView: React.FC = () => {
                           </option>
                         ))}
                       </Select2>
+                      {(() => {
+                        const cptObj = comptes.find((c) => c.id === ligne.compteId);
+                        const num = String(cptObj?.numero || cptObj?.numeroCompte || "");
+                        const tType: "CLIENT" | "FOURNISSEUR" | null = num.startsWith("411")
+                          ? "CLIENT"
+                          : num.startsWith("401")
+                          ? "FOURNISSEUR"
+                          : null;
+                        if (!tType || !cptObj) return null;
+                        const filteredAux = auxiliaires.filter(
+                          (a) => a.typeTiers === tType,
+                        );
+                        return (
+                          <div className="mt-1.5 flex items-center gap-1.5">
+                            <Select2
+                              value={ligne.compteAuxiliaireId || ""}
+                              onChange={(e) => {
+                                const val = e.target.value || null;
+                                const picked = filteredAux.find((a) => a.id === val);
+                                setLignes((prev) => {
+                                  const copy = [...prev];
+                                  copy[idx].compteAuxiliaireId = val;
+                                  if (picked && (!copy[idx].libelleLigne?.trim() || copy[idx].libelleLigne === cptObj.intitule)) {
+                                    copy[idx].libelleLigne = `${tType === "CLIENT" ? "Client" : "Fournisseur"} ${picked.intitule}`;
+                                  }
+                                  return copy;
+                                });
+                              }}
+                              className="flex-1 rounded border border-brand-200 bg-brand-50/40 p-1 text-[11px] dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-gray-200"
+                            >
+                              <option value="">
+                                {tType === "CLIENT"
+                                  ? "Tiers client (optionnel)..."
+                                  : "Tiers fournisseur (optionnel)..."}
+                              </option>
+                              {filteredAux.map((a) => (
+                                <option key={a.id} value={a.id}>
+                                  {a.codeAuxiliaire} — {a.intitule}
+                                </option>
+                              ))}
+                            </Select2>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setQuickTiersTarget({
+                                  mode: "create",
+                                  lineIndex: idx,
+                                  compte: cptObj,
+                                  tiersType: tType,
+                                })
+                              }
+                              title={
+                                tType === "CLIENT"
+                                  ? "Créer un nouveau client et son compte auxiliaire 411"
+                                  : "Créer un nouveau fournisseur et son compte auxiliaire 401"
+                              }
+                              className={`shrink-0 inline-flex items-center gap-1 rounded px-2 py-1 text-[11px] font-semibold transition ${
+                                tType === "CLIENT"
+                                  ? "bg-brand-50 text-brand-700 border border-brand-200 hover:bg-brand-100 dark:bg-brand-500/15 dark:text-brand-300 dark:border-brand-500/30"
+                                  : "bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30"
+                              }`}
+                            >
+                              + {tType === "CLIENT" ? "Client" : "Fourn."}
+                            </button>
+                          </div>
+                        );
+                      })()}
                       {sectionsAnalytiques.length > 0 && (
                         <div className="mt-1.5">
                           <Select2
@@ -2184,6 +2263,64 @@ export const EcrituresJournalView: React.FC = () => {
                             </option>
                           ))}
                         </Select2>
+                        {(() => {
+                          const cptObj = comptes.find((c) => c.id === ligne.compteId);
+                          const num = String(cptObj?.numero || cptObj?.numeroCompte || "");
+                          const tType: "CLIENT" | "FOURNISSEUR" | null = num.startsWith("411")
+                            ? "CLIENT"
+                            : num.startsWith("401")
+                            ? "FOURNISSEUR"
+                            : null;
+                          if (!tType || !cptObj) return null;
+                          const filteredAux = auxiliaires.filter(
+                            (a) => a.typeTiers === tType,
+                          );
+                          return (
+                            <div className="mt-1.5 flex items-center gap-1.5">
+                              <Select2
+                                value={ligne.compteAuxiliaireId || ""}
+                                onChange={(e) => {
+                                  const val = e.target.value || null;
+                                  setEditLignes((prev) => {
+                                    const copy = [...prev];
+                                    copy[index].compteAuxiliaireId = val;
+                                    return copy;
+                                  });
+                                }}
+                                className="flex-1 rounded border border-brand-200 bg-brand-50/40 p-1 text-[11px] dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-gray-200"
+                              >
+                                <option value="">
+                                  {tType === "CLIENT"
+                                    ? "Tiers client (optionnel)..."
+                                    : "Tiers fournisseur (optionnel)..."}
+                                </option>
+                                {filteredAux.map((a) => (
+                                  <option key={a.id} value={a.id}>
+                                    {a.codeAuxiliaire} — {a.intitule}
+                                  </option>
+                                ))}
+                              </Select2>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setQuickTiersTarget({
+                                    mode: "edit",
+                                    lineIndex: index,
+                                    compte: cptObj,
+                                    tiersType: tType,
+                                  })
+                                }
+                                className={`shrink-0 inline-flex items-center gap-1 rounded px-2 py-1 text-[11px] font-semibold transition ${
+                                  tType === "CLIENT"
+                                    ? "bg-brand-50 text-brand-700 border border-brand-200 hover:bg-brand-100 dark:bg-brand-500/15 dark:text-brand-300 dark:border-brand-500/30"
+                                    : "bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30"
+                                }`}
+                              >
+                                + {tType === "CLIENT" ? "Client" : "Fourn."}
+                              </button>
+                            </div>
+                          );
+                        })()}
                       </div>
                       <div className="col-span-4">
                         <input
@@ -2355,6 +2492,68 @@ export const EcrituresJournalView: React.FC = () => {
               setEditLibelle(nextLabel);
             }
           }
+        }}
+      />
+      {/* Modal Création Rapide de Client (411) ou Fournisseur (401) + Auxiliaire */}
+      <QuickCreateTiersModal
+        isOpen={Boolean(quickTiersTarget)}
+        tiersType={quickTiersTarget?.tiersType || "CLIENT"}
+        compteCollectif={quickTiersTarget?.compte || null}
+        onClose={() => setQuickTiersTarget(null)}
+        onCreated={(aux) => {
+          setAuxiliaires((prev) => {
+            if (prev.some((a) => a.id === aux.id)) return prev;
+            return [...prev, aux].sort((a, b) =>
+              (a.codeAuxiliaire || "").localeCompare(b.codeAuxiliaire || ""),
+            );
+          });
+          if (!quickTiersTarget) return;
+          const prefixLabel =
+            quickTiersTarget.tiersType === "CLIENT" ? "Client" : "Fournisseur";
+          const suggestedLineLabel = `${prefixLabel} ${aux.intitule}`;
+          if (quickTiersTarget.mode === "create") {
+            setLignes((prev) => {
+              const copy = [...prev];
+              const cur = copy[quickTiersTarget.lineIndex];
+              if (cur) {
+                copy[quickTiersTarget.lineIndex] = {
+                  ...cur,
+                  compteAuxiliaireId: aux.id,
+                  libelleLigne:
+                    !cur.libelleLigne?.trim() ||
+                    cur.libelleLigne === quickTiersTarget.compte.intitule
+                      ? suggestedLineLabel
+                      : cur.libelleLigne,
+                };
+              }
+              return copy;
+            });
+          } else {
+            setEditLignes((prev) => {
+              const copy = [...prev];
+              const cur = copy[quickTiersTarget.lineIndex];
+              if (cur) {
+                copy[quickTiersTarget.lineIndex] = {
+                  ...cur,
+                  compteAuxiliaireId: aux.id,
+                  libelleLigne:
+                    !cur.libelleLigne?.trim() ||
+                    cur.libelleLigne === quickTiersTarget.compte.intitule
+                      ? suggestedLineLabel
+                      : cur.libelleLigne,
+                };
+              }
+              return copy;
+            });
+          }
+          showResult({
+            variant: "success",
+            title:
+              quickTiersTarget.tiersType === "CLIENT"
+                ? "Client & auxiliaire créés"
+                : "Fournisseur & auxiliaire créés",
+            message: `${aux.codeAuxiliaire} — ${aux.intitule} a été ajouté et sélectionné sur la ligne.`,
+          });
         }}
       />
     </div>
