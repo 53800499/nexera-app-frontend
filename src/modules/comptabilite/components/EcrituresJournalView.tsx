@@ -2384,7 +2384,7 @@ export const EcrituresJournalView: React.FC = () => {
                           </div>
                         );
                       })()}
-                    </div>
+j                    </div>
                   ))}
                 </div>
               </div>
