@@ -6,6 +6,7 @@ import {
   LoadingBlock,
 } from "@/shared/components/feedback";
 import { RequireStockAccess } from "../../components/RequireStockAccess";
+import { StockSubmoduleNav } from "../../components/StockSubmoduleNav";
 import { useStockAccess } from "../../hooks/useStockAccess";
 import { useStockTransfers } from "../../hooks/useStock";
 import { StockSyncStatusBadge } from "../../offline";
@@ -108,6 +109,8 @@ export default function StockTransfersListPage() {
   return (
     <RequireStockAccess>
       <div className="space-y-4">
+        <StockSubmoduleNav />
+
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <div className="flex items-center gap-3">
@@ -116,18 +119,11 @@ export default function StockTransfersListPage() {
               </h1>
               <StockSyncStatusBadge />
             </div>
-            <p className="text-sm text-gray-500">
-              Mouvement en deux temps : sortie source puis entrée destination
-              (UC-S05).
+            <p className="text-sm text-gray-500 dark:text-gray-400">
+              Transférez vos articles en deux étapes : expédition depuis l&apos;entrepôt source puis réception à destination.
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
-            <Link
-              href="/stock/mouvements"
-              className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium hover:bg-gray-50 dark:border-gray-700 dark:hover:bg-gray-800 transition shadow-theme-xs"
-            >
-              Mouvements
-            </Link>
             {canManageStock ? (
               <Link
                 href="/stock/transferts/nouveau"
@@ -145,7 +141,7 @@ export default function StockTransfersListPage() {
         {transfersQuery.isError && (
           <ErrorState
             title="Impossible de charger les transferts"
-            message="Une erreur est survenue."
+            message="Le chargement des transferts inter-entrepôts a échoué. Que faire : vérifiez votre connexion puis cliquez sur Réessayer."
             onRetry={() => transfersQuery.refetch()}
           />
         )}

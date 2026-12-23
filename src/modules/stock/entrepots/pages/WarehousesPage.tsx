@@ -13,6 +13,7 @@ import {
   useActionFeedbackStore,
 } from "@/shared/components/feedback";
 import { RequireStockAccess } from "../../components/RequireStockAccess";
+import { StockSubmoduleNav } from "../../components/StockSubmoduleNav";
 import { useStockAccess } from "../../hooks/useStockAccess";
 import { useWarehouses } from "../../hooks/useStock";
 import { StockSyncStatusBadge } from "../../offline";
@@ -118,7 +119,7 @@ export default function WarehousesPage() {
     void runAction({
       confirm: {
         title: "Entrepôt par défaut ?",
-        message: `Désigner « ${warehouse.name} » comme entrepôt par défaut pour les sorties et inventaires (RM-E03).`,
+        message: `Désigner « ${warehouse.name} » comme entrepôt par défaut pour les sorties et inventaires.`,
         confirmLabel: "Désigner",
       },
       loadingMessage: "Mise à jour...",
@@ -133,7 +134,7 @@ export default function WarehousesPage() {
       confirm: {
         title: "Archiver cet entrepôt ?",
         message:
-          "Un entrepôt avec du stock ne peut pas être archivé. Transférez d'abord le stock (RM-E02).",
+          "Un entrepôt contenant encore du stock ne peut pas être archivé. Transférez d'abord le stock vers un autre entrepôt.",
         confirmLabel: "Archiver",
         variant: "danger",
       },
@@ -176,13 +177,7 @@ export default function WarehousesPage() {
   return (
     <RequireStockAccess>
       <div className="space-y-6">
-        <Link
-          href="/stock/articles"
-          className="inline-flex items-center text-sm text-gray-500 transition-colors hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300"
-        >
-          <ChevronLeftIcon />
-          Retour aux articles
-        </Link>
+        <StockSubmoduleNav />
 
         <div>
           <div className="flex items-center gap-3">
@@ -191,8 +186,8 @@ export default function WarehousesPage() {
             </h1>
             <StockSyncStatusBadge />
           </div>
-          <p className="text-sm text-gray-500">
-            Structure physique : entrepôt → zone → allée → rayon → case (UC-S02).
+          <p className="text-sm text-gray-500 dark:text-gray-400">
+            Organisez vos dépôts physiques : entrepôt → zone → allée → rayon → case.
           </p>
         </div>
 
@@ -203,7 +198,7 @@ export default function WarehousesPage() {
         {warehousesQuery.isError && (
           <ErrorState
             title="Impossible de charger les entrepôts"
-            message="Une erreur est survenue."
+            message="Le chargement des entrepôts a échoué. Que faire : vérifiez votre connexion puis cliquez sur Réessayer."
             onRetry={() => warehousesQuery.refetch()}
           />
         )}
@@ -212,8 +207,8 @@ export default function WarehousesPage() {
           <div className="space-y-3">
             {warehousesQuery.data.length === 0 ? (
               <p className="text-sm text-gray-500">
-                Aucun entrepôt. Le premier créé devient automatiquement
-                l&apos;entrepôt par défaut (RM-E03).
+                Aucun entrepôt configuré. Le premier entrepôt créé devient automatiquement
+                l&apos;entrepôt par défaut.
               </p>
             ) : (
               warehousesQuery.data.map((warehouse) => {
@@ -384,7 +379,9 @@ export default function WarehousesPage() {
                 Nouvel entrepôt
               </h2>
               <div>
-                <Label>Code</Label>
+                <Label>
+                  Code <span className="text-rose-500">*</span>
+                </Label>
                 <Input
                   value={code}
                   onChange={(e) => setCode(e.target.value)}
@@ -397,7 +394,9 @@ export default function WarehousesPage() {
                 </p>
               </div>
               <div>
-                <Label>Nom</Label>
+                <Label>
+                  Nom <span className="text-rose-500">*</span>
+                </Label>
                 <Input
                   value={name}
                   onChange={(e) => setName(e.target.value)}
@@ -424,7 +423,9 @@ export default function WarehousesPage() {
                 Nouvel emplacement
               </h2>
               <div>
-                <Label>Entrepôt</Label>
+                <Label>
+                  Entrepôt <span className="text-rose-500">*</span>
+                </Label>
                 <Select2
                   value={locationWarehouseId}
                   onChange={(e) => setLocationWarehouseId(e.target.value)}
@@ -441,7 +442,9 @@ export default function WarehousesPage() {
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <Label>Zone</Label>
+                  <Label>
+                    Zone <span className="text-rose-500">*</span>
+                  </Label>
                   <Input
                     value={zone}
                     onChange={(e) => setZone(e.target.value)}
@@ -450,7 +453,9 @@ export default function WarehousesPage() {
                   />
                 </div>
                 <div>
-                  <Label>Allée</Label>
+                  <Label>
+                    Allée <span className="text-rose-500">*</span>
+                  </Label>
                   <Input
                     value={aisle}
                     onChange={(e) => setAisle(e.target.value)}
@@ -459,7 +464,9 @@ export default function WarehousesPage() {
                   />
                 </div>
                 <div>
-                  <Label>Rayon</Label>
+                  <Label>
+                    Rayon <span className="text-rose-500">*</span>
+                  </Label>
                   <Input
                     value={rack}
                     onChange={(e) => setRack(e.target.value)}
@@ -468,7 +475,9 @@ export default function WarehousesPage() {
                   />
                 </div>
                 <div>
-                  <Label>Case</Label>
+                  <Label>
+                    Case <span className="text-rose-500">*</span>
+                  </Label>
                   <Input
                     value={bin}
                     onChange={(e) => setBin(e.target.value)}
@@ -489,7 +498,7 @@ export default function WarehousesPage() {
                 />
               </div>
               <div className="rounded-lg bg-gray-50 px-3 py-2 text-xs dark:bg-gray-900">
-                <span className="text-gray-500">Code généré (RM-E01) : </span>
+                <span className="text-gray-500">Code emplacement généré : </span>
                 <span className="font-mono font-medium text-gray-800 dark:text-white/90">
                   {codePreview || "—"}
                 </span>

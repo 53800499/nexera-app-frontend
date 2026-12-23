@@ -208,7 +208,9 @@ function ExitLineFields({
 
       <div className="grid gap-4 md:grid-cols-2">
         <div className="md:col-span-2">
-          <Label>Article</Label>
+          <Label>
+            Article <span className="text-rose-500">*</span>
+          </Label>
           <Select2
             value={line.stockItemId}
             onChange={(e) =>
@@ -280,7 +282,9 @@ function ExitLineFields({
 
         <div>
           <div className="mb-1 flex items-center justify-between">
-            <Label>Quantité</Label>
+            <Label>
+            Quantité <span className="text-rose-500">*</span>
+          </Label>
             {line.stockItemId && warehouseId && availableForLine > 0 ? (
               <button
                 type="button"
@@ -593,8 +597,8 @@ export default function CreateStockExitPage() {
           <h1 className="text-2xl font-semibold text-gray-800 dark:text-white/90">
             Nouvelle sortie de stock
           </h1>
-          <p className="text-sm text-gray-500">
-            Consommation, perte, retour fournisseur ou ajustement avec vérification en temps réel du stock disponible (UC-S04).
+          <p className="text-sm text-gray-500 dark:text-gray-400">
+            Enregistrez une consommation, perte, retour fournisseur ou ajustement avec contrôle en temps réel du stock disponible.
           </p>
         </div>
 
@@ -602,7 +606,7 @@ export default function CreateStockExitPage() {
         {(articlesQuery.isError || warehousesQuery.isError) && (
           <ErrorState
             title="Données indisponibles"
-            message="Impossible de charger les articles ou les entrepôts."
+            message="Impossible de charger les articles ou les entrepôts. Que faire : vérifiez votre connexion puis rafraîchissez la page."
           />
         )}
 
@@ -627,11 +631,13 @@ export default function CreateStockExitPage() {
                     ))}
                 </Select2>
                 <p className="mt-1 text-xs text-gray-400">
-                  Les sorties vente (OUT_SALE) sont générées automatiquement à l&apos;émission des factures.
+                  Les sorties liées aux ventes sont générées automatiquement à l&apos;émission des factures clients.
                 </p>
               </div>
               <div>
-                <Label>Entrepôt source</Label>
+                <Label>
+                  Entrepôt source <span className="text-rose-500">*</span>
+                </Label>
                 <Select2
                   value={warehouseId}
                   onChange={(e) => setWarehouseId(e.target.value)}
@@ -647,7 +653,9 @@ export default function CreateStockExitPage() {
                 </Select2>
               </div>
               <div>
-                <Label>Date</Label>
+                <Label>
+                  Date <span className="text-rose-500">*</span>
+                </Label>
                 <Input
                   type="date"
                   value={movementDate}
@@ -665,7 +673,9 @@ export default function CreateStockExitPage() {
               </div>
               {needsCostCenter ? (
                 <div className="md:col-span-2">
-                  <Label>Centre de coût</Label>
+                  <Label>
+                    Centre de coût <span className="text-rose-500">*</span>
+                  </Label>
                   <Input
                     value={costCenter}
                     onChange={(e) => setCostCenter(e.target.value)}
@@ -676,7 +686,9 @@ export default function CreateStockExitPage() {
               ) : null}
               {needsReason ? (
                 <div className="md:col-span-2">
-                  <Label>Motif détaillé</Label>
+                  <Label>
+                    Motif détaillé <span className="text-rose-500">*</span>
+                  </Label>
                   <Input
                     value={reason}
                     onChange={(e) => setReason(e.target.value)}

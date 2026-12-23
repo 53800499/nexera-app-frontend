@@ -157,7 +157,7 @@ export function StockItemForm({
           </Select2>
           {valuationLocked ? (
             <p className="mt-1 text-xs text-amber-600">
-              Méthode verrouillée tant que le stock est positif (RM-S01).
+              Méthode verrouillée tant que le stock disponible est positif.
             </p>
           ) : null}
         </div>
@@ -247,7 +247,7 @@ export function StockItemForm({
           <div className="md:col-span-2">
             <label className="inline-flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300">
               <input type="checkbox" {...register("allowNegativeStock")} />
-              Autoriser le stock négatif (dérogation admin — RM-S05)
+              Autoriser le stock négatif (dérogation administrateur)
             </label>
           </div>
         </div>

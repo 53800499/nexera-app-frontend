@@ -6,6 +6,7 @@ import {
   LoadingBlock,
 } from "@/shared/components/feedback";
 import { RequireStockAccess } from "../../components/RequireStockAccess";
+import { StockSubmoduleNav } from "../../components/StockSubmoduleNav";
 import { useStockAccess } from "../../hooks/useStockAccess";
 import { useInventories } from "../hooks/useInventory";
 import { StockSyncStatusBadge } from "../../offline";
@@ -108,6 +109,8 @@ export default function InventoryListPage() {
   return (
     <RequireStockAccess>
       <div className="space-y-4">
+        <StockSubmoduleNav />
+
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <div className="flex items-center gap-3">
@@ -116,8 +119,8 @@ export default function InventoryListPage() {
               </h1>
               <StockSyncStatusBadge />
             </div>
-            <p className="text-sm text-gray-500">
-              Comptage total ou tournant, écarts et ajustements (UC-S06).
+            <p className="text-sm text-gray-500 dark:text-gray-400">
+              Planifiez vos comptages totaux ou tournants, contrôlez les écarts et validez les ajustements.
             </p>
           </div>
           {canManageStock ? (
@@ -136,7 +139,7 @@ export default function InventoryListPage() {
         {listQuery.isError && (
           <ErrorState
             title="Impossible de charger les inventaires"
-            message="Une erreur est survenue."
+            message="Le chargement des sessions d'inventaire a échoué. Que faire : vérifiez votre connexion puis cliquez sur Réessayer."
             onRetry={() => listQuery.refetch()}
           />
         )}

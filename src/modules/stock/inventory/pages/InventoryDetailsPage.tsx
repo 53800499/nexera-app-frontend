@@ -201,7 +201,7 @@ export default function InventoryDetailsPage({
                         confirm: {
                           title: "Démarrer le comptage ?",
                           message: session.freezeMovements
-                            ? "Les mouvements sur cet entrepôt seront gelés (RM-INV01)."
+                            ? "Les mouvements sur cet entrepôt seront gelés pendant toute la durée du comptage."
                             : "Le comptage peut commencer.",
                           confirmLabel: "Démarrer",
                         },
@@ -242,7 +242,7 @@ export default function InventoryDetailsPage({
                       confirm: {
                         title: "Clôturer le 1er comptage ?",
                         message:
-                          "Les écarts au-delà du seuil déclencheront un double comptage (RM-INV03).",
+                          "Les écarts dépassant le seuil configuré déclencheront automatiquement un double comptage.",
                         confirmLabel: "Clôturer",
                       },
                       loadingMessage: "Analyse...",
@@ -280,7 +280,7 @@ export default function InventoryDetailsPage({
                       confirm: {
                         title: "Valider les ajustements ?",
                         message:
-                          "Des mouvements IN/OUT_ADJUSTMENT seront générés (RM-INV04).",
+                          "Des mouvements d'ajustement (entrées ou sorties de régularisation) seront générés automatiquement.",
                         confirmLabel: "Valider",
                       },
                       loadingMessage: "Validation...",
@@ -301,7 +301,7 @@ export default function InventoryDetailsPage({
                       confirm: {
                         title: "Clôturer l'inventaire ?",
                         message:
-                          "Publication de l'événement vers la comptabilité.",
+                          "L'inventaire sera clôturé définitivement et son écriture comptable brouillon sera générée.",
                         confirmLabel: "Clôturer",
                       },
                       loadingMessage: "Clôture...",
@@ -330,7 +330,7 @@ export default function InventoryDetailsPage({
           </div>
           <div>
             <p className="text-gray-500">Gel mouvements</p>
-            <p>{session.freezeMovements ? "Oui (RM-INV01)" : "Non"}</p>
+            <p>{session.freezeMovements ? "Oui (entrepôt gelé)" : "Non"}</p>
           </div>
           <div>
             <p className="text-gray-500">Date prévue</p>
@@ -352,7 +352,7 @@ export default function InventoryDetailsPage({
                     : "Feuille de comptage"}
                 </h2>
                 <p className="text-xs text-gray-400">
-                  Stock théorique masqué (RM-INV02)
+                  Comptage à l&apos;aveugle : le stock théorique reste masqué pour garantir la fiabilité du relevé.
                 </p>
               </div>
               {canManageStock ? (

@@ -87,15 +87,15 @@ export default function CreateInventoryPage() {
           <h1 className="text-2xl font-semibold text-gray-800 dark:text-white/90">
             Nouvel inventaire
           </h1>
-          <p className="text-sm text-gray-500">
-            Définir le périmètre et générer les feuilles de comptage (UC-S06).
+          <p className="text-sm text-gray-500 dark:text-gray-400">
+            Définissez le périmètre de comptage et générez automatiquement les feuilles d&apos;inventaire.
           </p>
         </div>
 
         {warehousesQuery.isError && (
           <ErrorState
             title="Entrepôts indisponibles"
-            message="Impossible de charger les entrepôts."
+            message="Impossible de charger la liste des entrepôts. Que faire : vérifiez votre connexion puis cliquez sur Réessayer."
             onRetry={() => warehousesQuery.refetch()}
           />
         )}
@@ -119,7 +119,9 @@ export default function CreateInventoryPage() {
               </Select2>
             </div>
             <div>
-              <Label>Entrepôt</Label>
+              <Label>
+                Entrepôt <span className="text-rose-500">*</span>
+              </Label>
               <Select2
                 value={warehouseId}
                 onChange={(e) => setWarehouseId(e.target.value)}
@@ -136,7 +138,10 @@ export default function CreateInventoryPage() {
             </div>
             {type === "partial" ? (
               <div className="md:col-span-2">
-                <Label>ID catégorie catalogue (périmètre partiel)</Label>
+                <Label>
+                  ID catégorie catalogue (périmètre partiel){" "}
+                  <span className="text-rose-500">*</span>
+                </Label>
                 <Input
                   value={categoryId}
                   onChange={(e) => setCategoryId(e.target.value)}
@@ -154,7 +159,7 @@ export default function CreateInventoryPage() {
               />
             </div>
             <div>
-              <Label>Seuil écart qté (double comptage — RM-INV03)</Label>
+              <Label>Seuil d&apos;écart (déclenche le double comptage)</Label>
               <Input
                 type="number"
                 min="0"
@@ -174,7 +179,6 @@ export default function CreateInventoryPage() {
                   onChange={(e) => setFreezeMovements(e.target.checked)}
                 />
                 Geler les mouvements sur l&apos;entrepôt pendant le comptage
-                (RM-INV01)
               </label>
             </div>
             <div className="md:col-span-2">

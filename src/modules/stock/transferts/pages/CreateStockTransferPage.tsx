@@ -213,7 +213,9 @@ function TransferLineFields({
 
       <div className="grid gap-4 md:grid-cols-2">
         <div className="md:col-span-2">
-          <Label>Article à transférer</Label>
+          <Label>
+            Article à transférer <span className="text-rose-500">*</span>
+          </Label>
           <Select2
             value={line.stockItemId}
             onChange={(e) =>
@@ -277,7 +279,9 @@ function TransferLineFields({
 
         <div>
           <div className="flex items-center justify-between">
-            <Label>Quantité à transférer</Label>
+            <Label>
+            Quantité à transférer <span className="text-rose-500">*</span>
+          </Label>
             {Boolean(line.stockItemId && sourceWarehouseId && remainingForThisLine > 0) ? (
               <button
                 type="button"
@@ -333,7 +337,9 @@ function TransferLineFields({
 
         {item?.trackLots ? (
           <div>
-            <Label>Lot source (obligatoire)</Label>
+            <Label>
+            Lot source <span className="text-rose-500">*</span>
+          </Label>
             <Select2
               value={line.lotId}
               onChange={(e) => onChange({ lotId: e.target.value })}
@@ -602,15 +608,15 @@ export default function CreateStockTransferPage() {
           <h1 className="text-2xl font-semibold text-gray-800 dark:text-white/90">
             Nouveau transfert
           </h1>
-          <p className="text-sm text-gray-500">
-            Source → destination, avec vérification temps réel des stocks et numéros de série (UC-S05).
+          <p className="text-sm text-gray-500 dark:text-gray-400">
+            Transférez des articles d&apos;un entrepôt source vers une destination avec vérification en temps réel des disponibilités.
           </p>
         </div>
 
         {(articlesQuery.isError || warehousesQuery.isError) && (
           <ErrorState
             title="Données indisponibles"
-            message="Impossible de charger articles ou entrepôts."
+            message="Impossible de charger les articles ou les entrepôts. Que faire : vérifiez votre connexion puis cliquez sur Réessayer."
             onRetry={() => {
               articlesQuery.refetch();
               warehousesQuery.refetch();
@@ -637,7 +643,9 @@ export default function CreateStockTransferPage() {
           <form onSubmit={handleSubmit} className="space-y-6">
             <section className="grid gap-4 rounded-xl border border-gray-200 bg-white p-4 shadow-sm md:grid-cols-2 dark:border-gray-800 dark:bg-gray-900/40">
               <div>
-                <Label>Entrepôt source (départ)</Label>
+                <Label>
+                  Entrepôt source (départ) <span className="text-rose-500">*</span>
+                </Label>
                 <Select2
                   value={sourceWarehouseId}
                   onChange={(e) => {
@@ -662,7 +670,9 @@ export default function CreateStockTransferPage() {
               </div>
 
               <div>
-                <Label>Entrepôt destination (arrivée)</Label>
+                <Label>
+                  Entrepôt destination (arrivée) <span className="text-rose-500">*</span>
+                </Label>
                 <Select2
                   value={destWarehouseId}
                   onChange={(e) => setDestWarehouseId(e.target.value)}

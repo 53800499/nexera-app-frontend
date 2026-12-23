@@ -172,9 +172,8 @@ export default function CreateStockEntryPage() {
           <h1 className="text-2xl font-semibold text-gray-800 dark:text-white/90">
             Nouvelle entrée
           </h1>
-          <p className="text-sm text-gray-500">
-            Réception fournisseur, retour, production, ajustement ou stock
-            initial (UC-S03).
+          <p className="text-sm text-gray-500 dark:text-gray-400">
+            Enregistrez une réception fournisseur, un retour client, une entrée en production, un ajustement ou un stock initial.
           </p>
         </div>
 
@@ -182,7 +181,7 @@ export default function CreateStockEntryPage() {
         {(articlesQuery.isError || warehousesQuery.isError) && (
           <ErrorState
             title="Données indisponibles"
-            message="Impossible de charger articles ou entrepôts."
+            message="Impossible de charger les articles ou les entrepôts. Que faire : vérifiez votre connexion puis rafraîchissez la page."
           />
         )}
 
@@ -223,7 +222,9 @@ export default function CreateStockEntryPage() {
                 </Select2>
               </div>
               <div>
-                <Label>Entrepôt destination</Label>
+                <Label>
+                  Entrepôt destination <span className="text-rose-500">*</span>
+                </Label>
                 <Select2
                   value={warehouseId}
                   onChange={(e) => {
@@ -245,7 +246,9 @@ export default function CreateStockEntryPage() {
                 </Select2>
               </div>
               <div>
-                <Label>Date de réception</Label>
+                <Label>
+                  Date de réception <span className="text-rose-500">*</span>
+                </Label>
                 <Input
                   type="date"
                   value={movementDate}
@@ -279,7 +282,9 @@ export default function CreateStockEntryPage() {
               </div>
               {movementType === "IN_ADJUSTMENT" ? (
                 <div className="md:col-span-2">
-                  <Label>Motif (obligatoire)</Label>
+                  <Label>
+                    Motif <span className="text-rose-500">*</span>
+                  </Label>
                   <Input
                     value={reason}
                     onChange={(e) => setReason(e.target.value)}
@@ -340,7 +345,9 @@ export default function CreateStockEntryPage() {
                     </div>
                     <div className="grid gap-3 md:grid-cols-2">
                       <div className="md:col-span-2">
-                        <Label>Article</Label>
+                        <Label>
+                          Article <span className="text-rose-500">*</span>
+                        </Label>
                         <Select2
                           value={line.stockItemId}
                           onChange={(e) =>
@@ -360,7 +367,9 @@ export default function CreateStockEntryPage() {
                         </Select2>
                       </div>
                       <div>
-                        <Label>Qté reçue</Label>
+                        <Label>
+                          Qté reçue <span className="text-rose-500">*</span>
+                        </Label>
                         <Input
                           type="number"
                           min="0.0001"
@@ -386,7 +395,9 @@ export default function CreateStockEntryPage() {
                         />
                       </div>
                       <div>
-                        <Label>Coût unitaire</Label>
+                        <Label>
+                          Coût unitaire <span className="text-rose-500">*</span>
+                        </Label>
                         <Input
                           type="number"
                           min="0"
@@ -422,7 +433,9 @@ export default function CreateStockEntryPage() {
                       {item?.trackLots ? (
                         <>
                           <div>
-                            <Label>N° de lot</Label>
+                            <Label>
+                              N° de lot <span className="text-rose-500">*</span>
+                            </Label>
                             <Input
                               value={line.lotNumber}
                               onChange={(e) =>
@@ -447,7 +460,9 @@ export default function CreateStockEntryPage() {
                           </div>
                           {item.trackExpiry ? (
                             <div>
-                              <Label>Date péremption</Label>
+                              <Label>
+                                Date péremption <span className="text-rose-500">*</span>
+                              </Label>
                               <Input
                                 type="date"
                                 value={line.expiryDate}

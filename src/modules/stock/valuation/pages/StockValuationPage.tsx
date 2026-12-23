@@ -11,6 +11,7 @@ import {
   useActionFeedbackStore,
 } from "@/shared/components/feedback";
 import { RequireStockAccess } from "../../components/RequireStockAccess";
+import { StockSubmoduleNav } from "../../components/StockSubmoduleNav";
 import { useStockAccess } from "../../hooks/useStockAccess";
 import { useWarehouses } from "../../hooks/useStock";
 import { StockSyncStatusBadge } from "../../offline";
@@ -81,6 +82,8 @@ export default function StockValuationPage() {
   return (
     <RequireStockAccess>
       <div className="space-y-4">
+        <StockSubmoduleNav />
+
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <div className="flex items-center gap-3">
@@ -89,9 +92,8 @@ export default function StockValuationPage() {
               </h1>
               <StockSyncStatusBadge />
             </div>
-            <p className="text-sm text-gray-500">
-              CMUP / FIFO / LIFO — valeur à date, taux de rotation et
-              publication comptable (UC-S08).
+            <p className="text-sm text-gray-500 dark:text-gray-400">
+              Consultez la valeur comptable du stock (CMUP / FIFO / LIFO), le taux de rotation et publiez l&apos;écriture en comptabilité.
             </p>
           </div>
           {canManageStock ? (
@@ -102,11 +104,11 @@ export default function StockValuationPage() {
                   confirm: {
                     title: "Publier vers la Comptabilité ?",
                     message:
-                      "Événement stock.valuation.computed (RM-VAL04).",
+                      "Cette action génère une écriture comptable brouillon de valorisation des stocks pour la période sélectionnée.",
                     confirmLabel: "Publier",
                   },
                   loadingMessage: "Publication...",
-                  success: { title: "Valorisation publiée" },
+                  success: { title: "Valorisation publiée en comptabilité" },
                   error: { title: "Publication impossible" },
                   action: () =>
                     publishMutation.mutateAsync({
@@ -116,21 +118,21 @@ export default function StockValuationPage() {
                 })
               }
             >
-              Publier (Compta)
+              Publier en comptabilité
             </Button>
           ) : null}
         </div>
 
         <section className="grid gap-4 rounded-xl border border-gray-200 p-4 md:grid-cols-3 dark:border-gray-800">
           <div>
-            <Label>Date (vide = aujourd&apos;hui)</Label>
+            <Label>Date de valorisation (vide = aujourd&apos;hui)</Label>
             <Input
               type="date"
               value={asOf}
               onChange={(e) => setAsOf(e.target.value)}
             />
             <p className="mt-1 text-xs text-gray-400">
-              RM-VAL03 — valorisation à date historique
+              Permet de recalculer la valeur du stock à une date historique précise.
             </p>
           </div>
           <div>

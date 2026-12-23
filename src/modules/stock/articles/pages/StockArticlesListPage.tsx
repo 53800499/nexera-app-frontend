@@ -8,6 +8,7 @@ import {
   LoadingBlock,
 } from "@/shared/components/feedback";
 import { RequireStockAccess } from "../../components/RequireStockAccess";
+import { StockSubmoduleNav } from "../../components/StockSubmoduleNav";
 import { StockArticlesTable } from "../components/StockArticlesTable";
 import { StockSyncStatusBadge } from "../../offline";
 import { useStockAccess } from "../../hooks/useStockAccess";
@@ -22,6 +23,8 @@ export default function StockArticlesListPage() {
   return (
     <RequireStockAccess>
       <div className="space-y-4">
+        <StockSubmoduleNav />
+
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <div className="flex items-center gap-3">
@@ -29,24 +32,25 @@ export default function StockArticlesListPage() {
                 Articles stock
               </h1>
               <StockSyncStatusBadge />
+              {articlesQuery.data ? (
+                <span className="rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-medium text-gray-600 dark:bg-gray-800 dark:text-gray-300">
+                  {articlesQuery.data.length} article(s)
+                </span>
+              ) : null}
             </div>
-            <p className="text-sm text-gray-500">
-              Configuration stock des articles catalogue (UC-S01).
+            <p className="text-sm text-gray-500 dark:text-gray-400">
+              Paramétrez les seuils, méthodes de valorisation et emplacements de vos articles en stock.
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
-            <Link
-              href="/stock/mouvements"
-              className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium hover:bg-gray-50 dark:border-gray-700 dark:hover:bg-gray-800 transition shadow-theme-xs"
-            >
-              Mouvements
-            </Link>
-            <Link
-              href="/stock/entrepots"
-              className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium hover:bg-gray-50 dark:border-gray-700 dark:hover:bg-gray-800 transition shadow-theme-xs"
-            >
-              Entrepôts
-            </Link>
+            {canManageStock ? (
+              <Link
+                href="/stock/mouvements/nouvelle-entree"
+                className="inline-flex items-center justify-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-600 transition shadow-theme-xs"
+              >
+                Nouvelle entrée
+              </Link>
+            ) : null}
           </div>
         </div>
 
@@ -70,6 +74,18 @@ export default function StockArticlesListPage() {
           >
             Rechercher
           </button>
+          {(search || query) ? (
+            <button
+              type="button"
+              onClick={() => {
+                setSearch("");
+                setQuery("");
+              }}
+              className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-200 px-3 py-2.5 text-sm font-medium text-gray-500 hover:bg-gray-50 hover:text-gray-700 dark:border-gray-700 dark:text-gray-400 dark:hover:bg-gray-800 transition"
+            >
+              Réinitialiser
+            </button>
+          ) : null}
         </form>
 
         {articlesQuery.isLoading && (
@@ -79,7 +95,7 @@ export default function StockArticlesListPage() {
         {articlesQuery.isError && (
           <ErrorState
             title="Impossible de charger les articles"
-            message="Une erreur est survenue lors du chargement."
+            message="Le chargement de la liste des articles stock a échoué. Que faire : vérifiez votre connexion puis cliquez sur Réessayer."
             onRetry={() => articlesQuery.refetch()}
           />
         )}

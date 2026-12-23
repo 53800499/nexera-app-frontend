@@ -1,12 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import Input from "@/components/form/input/InputField";
+import { Select2 } from "@/components/ui/Select2";
 import {
   ErrorState,
   LoadingBlock,
 } from "@/shared/components/feedback";
 import { RequireStockAccess } from "../../components/RequireStockAccess";
+import { StockSubmoduleNav } from "../../components/StockSubmoduleNav";
 import { useStockAccess } from "../../hooks/useStockAccess";
 import { useStockEntries, useStockExits } from "../../hooks/useStock";
 import { StockSyncStatusBadge } from "../../offline";
@@ -91,14 +94,33 @@ function MovementsTable({ movements }: { movements: StockMovement[] }) {
 export default function StockMovementsListPage() {
   const { canManageStock } = useStockAccess();
   const [tab, setTab] = useState<Tab>("exits");
+  const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState("ALL");
   const { entriesQuery } = useStockEntries();
   const { exitsQuery } = useStockExits();
 
   const activeQuery = tab === "entries" ? entriesQuery : exitsQuery;
 
+  const filteredMovements = useMemo(() => {
+    const raw = activeQuery.data ?? [];
+    const q = search.trim().toLowerCase();
+    return raw.filter((m) => {
+      if (statusFilter !== "ALL" && m.status !== statusFilter) return false;
+      if (!q) return true;
+      return (
+        String(m.number || "").toLowerCase().includes(q) ||
+        String(m.warehouse?.name || "").toLowerCase().includes(q) ||
+        String(m.warehouse?.code || "").toLowerCase().includes(q) ||
+        String(STOCK_MOVEMENT_TYPE_LABELS[m.movementType] || "").toLowerCase().includes(q)
+      );
+    });
+  }, [activeQuery.data, search, statusFilter]);
+
   return (
     <RequireStockAccess>
       <div className="space-y-4">
+        <StockSubmoduleNav />
+
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <div className="flex items-center gap-3">
@@ -107,22 +129,16 @@ export default function StockMovementsListPage() {
               </h1>
               <StockSyncStatusBadge />
             </div>
-            <p className="text-sm text-gray-500">
-              Entrées (UC-S03) et sorties (UC-S04).
+            <p className="text-sm text-gray-500 dark:text-gray-400">
+              Suivez et validez les réceptions (entrées) et expéditions ou consommations (sorties).
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
-            <Link
-              href="/stock/articles"
-              className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium hover:bg-gray-50 dark:border-gray-700 dark:hover:bg-gray-800 transition shadow-theme-xs"
-            >
-              Articles
-            </Link>
             {canManageStock ? (
               <>
                 <Link
                   href="/stock/mouvements/nouvelle-entree"
-                  className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium hover:bg-gray-50 dark:border-gray-700 dark:hover:bg-gray-800 transition shadow-theme-xs"
+                  className="inline-flex items-center justify-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm font-medium text-emerald-700 hover:bg-emerald-100 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300 transition shadow-theme-xs"
                 >
                   Nouvelle entrée
                 </Link>
@@ -132,15 +148,43 @@ export default function StockMovementsListPage() {
                 >
                   Nouvelle sortie
                 </Link>
-                <Link
-                  href="/stock/transferts"
-                  className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium hover:bg-gray-50 dark:border-gray-700 dark:hover:bg-gray-800 transition shadow-theme-xs"
-                >
-                  Transferts
-                </Link>
               </>
             ) : null}
           </div>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="min-w-[240px] flex-1">
+            <Input
+              placeholder="Rechercher par numéro, entrepôt ou type..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
+          </div>
+          <div className="w-44">
+            <Select2
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value)}
+              className="h-11 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm dark:border-gray-700 dark:bg-gray-900 dark:text-white"
+            >
+              <option value="ALL">Tous les statuts</option>
+              <option value="draft">Brouillon</option>
+              <option value="validated">Validé</option>
+              <option value="cancelled">Annulé</option>
+            </Select2>
+          </div>
+          {(search || statusFilter !== "ALL") ? (
+            <button
+              type="button"
+              onClick={() => {
+                setSearch("");
+                setStatusFilter("ALL");
+              }}
+              className="inline-flex items-center justify-center rounded-lg border border-gray-200 px-3 py-2.5 text-xs font-medium text-gray-600 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
+            >
+              Réinitialiser
+            </button>
+          ) : null}
         </div>
 
         <div className="flex gap-2 border-b border-gray-200 dark:border-gray-800">
@@ -174,12 +218,12 @@ export default function StockMovementsListPage() {
         {activeQuery.isError && (
           <ErrorState
             title="Impossible de charger les mouvements"
-            message="Une erreur est survenue."
+            message="Le chargement des mouvements de stock a échoué. Que faire : vérifiez votre connexion puis cliquez sur Réessayer."
             onRetry={() => activeQuery.refetch()}
           />
         )}
         {activeQuery.data ? (
-          <MovementsTable movements={activeQuery.data} />
+          <MovementsTable movements={filteredMovements} />
         ) : null}
       </div>
     </RequireStockAccess>

@@ -9,6 +9,7 @@ import {
   useActionFeedbackStore,
 } from "@/shared/components/feedback";
 import { RequireStockAccess } from "../../components/RequireStockAccess";
+import { StockSubmoduleNav } from "../../components/StockSubmoduleNav";
 import { useStockAccess } from "../../hooks/useStockAccess";
 import { useReplenishments, useStockAlerts } from "../hooks/useAlerts";
 import { StockSyncStatusBadge } from "../../offline";
@@ -71,6 +72,8 @@ export default function StockAlertsPage() {
   return (
     <RequireStockAccess>
       <div className="space-y-4">
+        <StockSubmoduleNav />
+
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <div className="flex items-center gap-3">
@@ -79,9 +82,8 @@ export default function StockAlertsPage() {
               </h1>
               <StockSyncStatusBadge />
             </div>
-            <p className="text-sm text-gray-500">
-              Seuils, péremption, dormants et demandes d&apos;achat internes
-              (UC-S07).
+            <p className="text-sm text-gray-500 dark:text-gray-400">
+              Surveillez les seuils bas, ruptures, péremptions, stocks dormants et demandes de réapprovisionnement.
             </p>
           </div>
           {canManageStock ? (
