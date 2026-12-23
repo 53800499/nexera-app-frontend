@@ -76,7 +76,11 @@ export function useExecutiveAuxiliaryMetrics() {
     queryKey: ["dashboard", "aux", "compta-pending"],
     queryFn: async () => {
       try {
-        return await comptabiliteApi.getEcritures({ statut: "BROUILLON" });
+        const [brouillons, enAttente] = await Promise.all([
+          comptabiliteApi.getEcritures({ statut: "BROUILLON" }).catch(() => []),
+          comptabiliteApi.getEcritures({ statut: "EN_ATTENTE_VALIDATION" }).catch(() => []),
+        ]);
+        return [...(Array.isArray(brouillons) ? brouillons : []), ...(Array.isArray(enAttente) ? enAttente : [])];
       } catch {
         return null;
       }

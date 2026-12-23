@@ -70,7 +70,9 @@ export default function CommercialDashboardPage() {
               dashboard?.totalOverdueAmountTtc && dashboard.totalOverdueAmountTtc > 0
                 ? 1
                 : 0,
-            pendingEcritures: metrics.comptabilite.ecrituresEnAttenteCount,
+            pendingEcritures:
+              dashboard?.accounting?.ecrituresEnAttenteCount ??
+              metrics.comptabilite.ecrituresEnAttenteCount,
             stockAlerts: metrics.stock.openAlertsCount,
           }}
         />
@@ -164,6 +166,62 @@ export default function CommercialDashboardPage() {
                   icon={
                     <BarChart3 className="h-6 w-6" aria-hidden="true" />
                   }
+                />
+              </div>
+            )}
+
+            {/* Synchronisation Inverse : Comptabilité & Encaissements -> Dashboard */}
+            {(activeTab === "overview" || activeTab === "finance") && dashboard.accounting && (
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                <ExecutiveKpiCard
+                  label="Trésorerie Comptable (Cl. 5)"
+                  value={formatDashboardMoney(dashboard.accounting.tresorerieComptable)}
+                  subtitle={`Entrées Cl. 5 : ${formatDashboardMoney(dashboard.accounting.encaissementsComptables)} · Sorties : ${formatDashboardMoney(dashboard.accounting.decaissementsComptables)}`}
+                  theme={dashboard.accounting.tresorerieComptable >= 0 ? "emerald" : "rose"}
+                  href="/tresorerie"
+                  badge={{ text: "Temps Réel Compta", variant: "success" }}
+                  icon={<CircleDollarSign className="h-6 w-6" aria-hidden="true" />}
+                />
+
+                <ExecutiveKpiCard
+                  label="Encaissements Période"
+                  value={formatDashboardMoney(
+                    dashboard.encaissements?.totalEncaisseCommercial ??
+                      dashboard.accounting.encaissementsComptables,
+                  )}
+                  subtitle={`${dashboard.encaissements?.nbPaiementsPeriode ?? 0} règlement(s) · Cl. 5 Débit : ${formatDashboardMoney(dashboard.accounting.encaissementsComptables)}`}
+                  theme="cyan"
+                  href="/encaissements"
+                  badge={{ text: "Sync Compta ↔ Règlements", variant: "info" }}
+                  icon={<CheckCircle2 className="h-6 w-6" aria-hidden="true" />}
+                />
+
+                <ExecutiveKpiCard
+                  label="CA Comptable (Classe 7)"
+                  value={formatDashboardMoney(dashboard.accounting.caComptable)}
+                  subtitle={
+                    Math.abs(dashboard.accounting.ecartCaFactureVsCompta) <= 1
+                      ? "Aligné avec le CA facturé HT"
+                      : `Écart Facturation vs Compta : ${formatDashboardMoney(dashboard.accounting.ecartCaFactureVsCompta)}`
+                  }
+                  theme="indigo"
+                  href="/comptabilite/restitutions"
+                  badge={
+                    Math.abs(dashboard.accounting.ecartCaFactureVsCompta) <= 1
+                      ? { text: "Rapproché", variant: "success" }
+                      : { text: "Écart à vérifier", variant: "warning" }
+                  }
+                  icon={<BookOpen className="h-6 w-6" aria-hidden="true" />}
+                />
+
+                <ExecutiveKpiCard
+                  label="Résultat Net Comptable"
+                  value={formatDashboardMoney(dashboard.accounting.resultatNetComptable)}
+                  subtitle={`Charges Cl. 6 : ${formatDashboardMoney(dashboard.accounting.chargesComptables)} · 411 : ${formatDashboardMoney(dashboard.accounting.creancesClients411)}`}
+                  theme={dashboard.accounting.resultatNetComptable >= 0 ? "emerald" : "rose"}
+                  href="/comptabilite/etats-financiers"
+                  badge={{ text: "Cl. 7 − Cl. 6", variant: "neutral" }}
+                  icon={<Scale className="h-6 w-6" aria-hidden="true" />}
                 />
               </div>
             )}

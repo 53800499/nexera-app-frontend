@@ -39,6 +39,25 @@ export type UpcomingDueInvoice = {
   daysUntilDue: number;
 };
 
+export type DashboardAccountingSummary = {
+  caComptable: number;
+  chargesComptables: number;
+  resultatNetComptable: number;
+  tresorerieComptable: number;
+  encaissementsComptables: number;
+  decaissementsComptables: number;
+  creancesClients411: number;
+  dettesFournisseurs401: number;
+  ecrituresEnAttenteCount: number;
+  ecartCaFactureVsCompta: number;
+};
+
+export type DashboardEncaissementsSummary = {
+  totalEncaisseCommercial: number;
+  totalEncaisseComptable: number;
+  nbPaiementsPeriode: number;
+};
+
 export type CommercialDashboard = {
   period: DashboardPeriod;
   revenue: RevenueKpi;
@@ -49,6 +68,8 @@ export type CommercialDashboard = {
   topArticles: TopArticle[];
   agedBalance: AgedBalanceBucket[];
   upcomingDueInvoices: UpcomingDueInvoice[];
+  accounting?: DashboardAccountingSummary;
+  encaissements?: DashboardEncaissementsSummary;
 };
 
 export type DashboardQueryParams = {
