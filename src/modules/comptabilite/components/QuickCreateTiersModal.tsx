@@ -3,6 +3,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { AlertCircle, Building2, CheckCircle2, UserPlus } from "lucide-react";
 import Button from "@/components/ui/button/Button";
+import { Select2 } from "@/components/ui/Select2";
 import { comptabiliteApi } from "../services/comptabiliteApi.service";
 import type { ComptaCompte, ComptaCompteAuxiliaire } from "../types/comptabilite.types";
 
@@ -169,16 +170,18 @@ export const QuickCreateTiersModal: React.FC<QuickCreateTiersModalProps> = ({
                 <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300">
                   Nature du client
                 </label>
-                <select
-                  value={clientType}
-                  onChange={(e) =>
-                    setClientType(e.target.value === "individual" ? "individual" : "company")
-                  }
-                  className="mt-1 h-10 w-full rounded-lg border border-gray-300 bg-white px-3 text-xs text-gray-900 dark:border-gray-700 dark:bg-gray-900 dark:text-white"
-                >
-                  <option value="company">Entreprise / Société</option>
-                  <option value="individual">Particulier</option>
-                </select>
+                <div className="mt-1">
+                  <Select2
+                    value={clientType}
+                    onChange={(e) =>
+                      setClientType(e.target.value === "individual" ? "individual" : "company")
+                    }
+                    className="h-11 w-full rounded-lg border border-gray-300 bg-white px-4 text-sm text-gray-900 shadow-theme-xs focus:border-brand-400 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white"
+                  >
+                    <option value="company">Entreprise / Société</option>
+                    <option value="individual">Particulier</option>
+                  </Select2>
+                </div>
               </div>
             )}
 
@@ -191,7 +194,7 @@ export const QuickCreateTiersModal: React.FC<QuickCreateTiersModalProps> = ({
                 value={ifu}
                 onChange={(e) => setIfu(e.target.value)}
                 placeholder="Ex : 3202400123456"
-                className="mt-1 h-10 w-full rounded-lg border border-gray-300 bg-white px-3 text-xs text-gray-900 dark:border-gray-700 dark:bg-gray-900 dark:text-white"
+                className="mt-1 h-11 w-full rounded-lg border border-gray-300 bg-white px-4 text-sm text-gray-900 shadow-theme-xs focus:border-brand-400 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white"
               />
             </div>
           </div>
@@ -206,7 +209,7 @@ export const QuickCreateTiersModal: React.FC<QuickCreateTiersModalProps> = ({
                 value={telephone}
                 onChange={(e) => setTelephone(e.target.value)}
                 placeholder="Ex : +229 01 97 00 00 00"
-                className="mt-1 h-10 w-full rounded-lg border border-gray-300 bg-white px-3 text-xs text-gray-900 dark:border-gray-700 dark:bg-gray-900 dark:text-white"
+                className="mt-1 h-11 w-full rounded-lg border border-gray-300 bg-white px-4 text-sm text-gray-900 shadow-theme-xs focus:border-brand-400 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white"
               />
             </div>
 
@@ -219,7 +222,7 @@ export const QuickCreateTiersModal: React.FC<QuickCreateTiersModalProps> = ({
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="Ex : contact@entreprise.bj"
-                className="mt-1 h-10 w-full rounded-lg border border-gray-300 bg-white px-3 text-xs text-gray-900 dark:border-gray-700 dark:bg-gray-900 dark:text-white"
+                className="mt-1 h-11 w-full rounded-lg border border-gray-300 bg-white px-4 text-sm text-gray-900 shadow-theme-xs focus:border-brand-400 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white"
               />
             </div>
           </div>
@@ -236,7 +239,7 @@ export const QuickCreateTiersModal: React.FC<QuickCreateTiersModalProps> = ({
                 setNumeroAuxiliaire(e.target.value.replace(/[^A-Za-z0-9]/g, "").toUpperCase())
               }
               placeholder={suggestedCode}
-              className="mt-1 h-10 w-full rounded-lg border border-gray-300 bg-white px-3 font-mono text-xs uppercase text-gray-900 dark:border-gray-700 dark:bg-gray-900 dark:text-white"
+              className="mt-1 h-11 w-full rounded-lg border border-gray-300 bg-white px-4 font-mono text-sm uppercase text-gray-900 shadow-theme-xs focus:border-brand-400 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white"
             />
           </div>
 

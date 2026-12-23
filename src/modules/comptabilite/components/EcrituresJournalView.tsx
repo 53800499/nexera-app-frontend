@@ -1683,73 +1683,6 @@ export const EcrituresJournalView: React.FC = () => {
                           </option>
                         ))}
                       </Select2>
-                      {(() => {
-                        const cptObj = comptes.find((c) => c.id === ligne.compteId);
-                        const num = String(cptObj?.numero || cptObj?.numeroCompte || "");
-                        const tType: "CLIENT" | "FOURNISSEUR" | null = num.startsWith("411")
-                          ? "CLIENT"
-                          : num.startsWith("401")
-                          ? "FOURNISSEUR"
-                          : null;
-                        if (!tType || !cptObj) return null;
-                        const filteredAux = auxiliaires.filter(
-                          (a) => a.typeTiers === tType,
-                        );
-                        return (
-                          <div className="mt-1.5 flex items-center gap-1.5">
-                            <Select2
-                              value={ligne.compteAuxiliaireId || ""}
-                              onChange={(e) => {
-                                const val = e.target.value || null;
-                                const picked = filteredAux.find((a) => a.id === val);
-                                setLignes((prev) => {
-                                  const copy = [...prev];
-                                  copy[idx].compteAuxiliaireId = val;
-                                  if (picked && (!copy[idx].libelleLigne?.trim() || copy[idx].libelleLigne === cptObj.intitule)) {
-                                    copy[idx].libelleLigne = `${tType === "CLIENT" ? "Client" : "Fournisseur"} ${picked.intitule}`;
-                                  }
-                                  return copy;
-                                });
-                              }}
-                              className="flex-1 rounded border border-brand-200 bg-brand-50/40 p-1 text-[11px] dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-gray-200"
-                            >
-                              <option value="">
-                                {tType === "CLIENT"
-                                  ? "Tiers client (optionnel)..."
-                                  : "Tiers fournisseur (optionnel)..."}
-                              </option>
-                              {filteredAux.map((a) => (
-                                <option key={a.id} value={a.id}>
-                                  {a.codeAuxiliaire} — {a.intitule}
-                                </option>
-                              ))}
-                            </Select2>
-                            <button
-                              type="button"
-                              onClick={() =>
-                                setQuickTiersTarget({
-                                  mode: "create",
-                                  lineIndex: idx,
-                                  compte: cptObj,
-                                  tiersType: tType,
-                                })
-                              }
-                              title={
-                                tType === "CLIENT"
-                                  ? "Créer un nouveau client et son compte auxiliaire 411"
-                                  : "Créer un nouveau fournisseur et son compte auxiliaire 401"
-                              }
-                              className={`shrink-0 inline-flex items-center gap-1 rounded px-2 py-1 text-[11px] font-semibold transition ${
-                                tType === "CLIENT"
-                                  ? "bg-brand-50 text-brand-700 border border-brand-200 hover:bg-brand-100 dark:bg-brand-500/15 dark:text-brand-300 dark:border-brand-500/30"
-                                  : "bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30"
-                              }`}
-                            >
-                              + {tType === "CLIENT" ? "Client" : "Fourn."}
-                            </button>
-                          </div>
-                        );
-                      })()}
                       {sectionsAnalytiques.length > 0 && (
                         <div className="mt-1.5">
                           <Select2
@@ -1837,6 +1770,73 @@ export const EcrituresJournalView: React.FC = () => {
                         <TrashIcon className="w-4 h-4 mx-auto" />
                       </button>
                     </div>
+
+                    {(() => {
+                      const cptObj = comptes.find((c) => c.id === ligne.compteId);
+                      const num = String(cptObj?.numero || cptObj?.numeroCompte || "");
+                      const tType: "CLIENT" | "FOURNISSEUR" | null = num.startsWith("411")
+                        ? "CLIENT"
+                        : num.startsWith("401")
+                        ? "FOURNISSEUR"
+                        : null;
+                      if (!tType || !cptObj) return null;
+                      const filteredAux = auxiliaires.filter((a) => a.typeTiers === tType);
+                      return (
+                        <div className="col-span-12 mt-1 flex flex-wrap items-center gap-2 border-t border-gray-200/80 pt-2 dark:border-gray-700/70">
+                          <span className="shrink-0 text-[11px] font-semibold text-gray-600 dark:text-gray-300">
+                            {tType === "CLIENT" ? "Tiers Client (411) :" : "Tiers Fournisseur (401) :"}
+                          </span>
+                          <div className="min-w-[220px] flex-1">
+                            <Select2
+                              value={ligne.compteAuxiliaireId || ""}
+                              onChange={(e) => {
+                                const val = e.target.value || null;
+                                const picked = filteredAux.find((a) => a.id === val);
+                                setLignes((prev) => {
+                                  const copy = [...prev];
+                                  copy[idx].compteAuxiliaireId = val;
+                                  if (
+                                    picked &&
+                                    (!copy[idx].libelleLigne?.trim() ||
+                                      copy[idx].libelleLigne === cptObj.intitule)
+                                  ) {
+                                    copy[idx].libelleLigne = `${tType === "CLIENT" ? "Client" : "Fournisseur"} ${picked.intitule}`;
+                                  }
+                                  return copy;
+                                });
+                              }}
+                              className="h-9 w-full rounded-lg border border-gray-300 bg-white px-2.5 text-xs text-gray-800 shadow-theme-xs dark:border-gray-700 dark:bg-gray-900 dark:text-white"
+                            >
+                              <option value="">
+                                {tType === "CLIENT"
+                                  ? "Sélectionner un client existant (optionnel)..."
+                                  : "Sélectionner un fournisseur existant (optionnel)..."}
+                              </option>
+                              {filteredAux.map((a) => (
+                                <option key={a.id} value={a.id}>
+                                  {a.codeAuxiliaire} — {a.intitule}
+                                </option>
+                              ))}
+                            </Select2>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setQuickTiersTarget({
+                                mode: "create",
+                                lineIndex: idx,
+                                compte: cptObj,
+                                tiersType: tType,
+                              })
+                            }
+                            className="inline-flex h-9 shrink-0 items-center justify-center gap-1 rounded-lg border border-emerald-200 bg-emerald-50 px-3 text-xs font-medium text-emerald-700 transition hover:bg-emerald-100 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300"
+                          >
+                            <PlusIcon className="h-3.5 w-3.5" />
+                            {tType === "CLIENT" ? "Nouveau client" : "Nouveau fournisseur"}
+                          </button>
+                        </div>
+                      );
+                    })()}
                   </div>
                 ))}
               </div>
@@ -2263,64 +2263,6 @@ export const EcrituresJournalView: React.FC = () => {
                             </option>
                           ))}
                         </Select2>
-                        {(() => {
-                          const cptObj = comptes.find((c) => c.id === ligne.compteId);
-                          const num = String(cptObj?.numero || cptObj?.numeroCompte || "");
-                          const tType: "CLIENT" | "FOURNISSEUR" | null = num.startsWith("411")
-                            ? "CLIENT"
-                            : num.startsWith("401")
-                            ? "FOURNISSEUR"
-                            : null;
-                          if (!tType || !cptObj) return null;
-                          const filteredAux = auxiliaires.filter(
-                            (a) => a.typeTiers === tType,
-                          );
-                          return (
-                            <div className="mt-1.5 flex items-center gap-1.5">
-                              <Select2
-                                value={ligne.compteAuxiliaireId || ""}
-                                onChange={(e) => {
-                                  const val = e.target.value || null;
-                                  setEditLignes((prev) => {
-                                    const copy = [...prev];
-                                    copy[index].compteAuxiliaireId = val;
-                                    return copy;
-                                  });
-                                }}
-                                className="flex-1 rounded border border-brand-200 bg-brand-50/40 p-1 text-[11px] dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-gray-200"
-                              >
-                                <option value="">
-                                  {tType === "CLIENT"
-                                    ? "Tiers client (optionnel)..."
-                                    : "Tiers fournisseur (optionnel)..."}
-                                </option>
-                                {filteredAux.map((a) => (
-                                  <option key={a.id} value={a.id}>
-                                    {a.codeAuxiliaire} — {a.intitule}
-                                  </option>
-                                ))}
-                              </Select2>
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  setQuickTiersTarget({
-                                    mode: "edit",
-                                    lineIndex: index,
-                                    compte: cptObj,
-                                    tiersType: tType,
-                                  })
-                                }
-                                className={`shrink-0 inline-flex items-center gap-1 rounded px-2 py-1 text-[11px] font-semibold transition ${
-                                  tType === "CLIENT"
-                                    ? "bg-brand-50 text-brand-700 border border-brand-200 hover:bg-brand-100 dark:bg-brand-500/15 dark:text-brand-300 dark:border-brand-500/30"
-                                    : "bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30"
-                                }`}
-                              >
-                                + {tType === "CLIENT" ? "Client" : "Fourn."}
-                              </button>
-                            </div>
-                          );
-                        })()}
                       </div>
                       <div className="col-span-4">
                         <input
@@ -2383,6 +2325,65 @@ export const EcrituresJournalView: React.FC = () => {
                           ✕
                         </button>
                       </div>
+
+                      {(() => {
+                        const cptObj = comptes.find((c) => c.id === ligne.compteId);
+                        const num = String(cptObj?.numero || cptObj?.numeroCompte || "");
+                        const tType: "CLIENT" | "FOURNISSEUR" | null = num.startsWith("411")
+                          ? "CLIENT"
+                          : num.startsWith("401")
+                          ? "FOURNISSEUR"
+                          : null;
+                        if (!tType || !cptObj) return null;
+                        const filteredAux = auxiliaires.filter((a) => a.typeTiers === tType);
+                        return (
+                          <div className="col-span-12 mt-1 flex flex-wrap items-center gap-2 border-t border-gray-200/80 pt-2 dark:border-gray-700/70">
+                            <span className="shrink-0 text-[11px] font-semibold text-gray-600 dark:text-gray-300">
+                              {tType === "CLIENT" ? "Tiers Client (411) :" : "Tiers Fournisseur (401) :"}
+                            </span>
+                            <div className="min-w-[220px] flex-1">
+                              <Select2
+                                value={ligne.compteAuxiliaireId || ""}
+                                onChange={(e) => {
+                                  const val = e.target.value || null;
+                                  setEditLignes((prev) => {
+                                    const copy = [...prev];
+                                    copy[index].compteAuxiliaireId = val;
+                                    return copy;
+                                  });
+                                }}
+                                className="h-9 w-full rounded-lg border border-gray-300 bg-white px-2.5 text-xs text-gray-800 shadow-theme-xs dark:border-gray-700 dark:bg-gray-900 dark:text-white"
+                              >
+                                <option value="">
+                                  {tType === "CLIENT"
+                                    ? "Sélectionner un client existant (optionnel)..."
+                                    : "Sélectionner un fournisseur existant (optionnel)..."}
+                                </option>
+                                {filteredAux.map((a) => (
+                                  <option key={a.id} value={a.id}>
+                                    {a.codeAuxiliaire} — {a.intitule}
+                                  </option>
+                                ))}
+                              </Select2>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setQuickTiersTarget({
+                                  mode: "edit",
+                                  lineIndex: index,
+                                  compte: cptObj,
+                                  tiersType: tType,
+                                })
+                              }
+                              className="inline-flex h-9 shrink-0 items-center justify-center gap-1 rounded-lg border border-emerald-200 bg-emerald-50 px-3 text-xs font-medium text-emerald-700 transition hover:bg-emerald-100 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300"
+                            >
+                              <PlusIcon className="h-3.5 w-3.5" />
+                              {tType === "CLIENT" ? "Nouveau client" : "Nouveau fournisseur"}
+                            </button>
+                          </div>
+                        );
+                      })()}
                     </div>
                   ))}
                 </div>
