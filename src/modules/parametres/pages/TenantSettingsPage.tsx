@@ -11,7 +11,7 @@ import { WORKSPACE_TYPES } from "@/modules/auth/types/user.types";
 import { SettingsPageHeader } from "../components/SettingsPageHeader";
 import { TenantSettingsForm } from "../components/TenantSettingsForm";
 import { useSettingsAccess } from "../hooks/useSettingsAccess";
-import { useTenantSettings } from "../hooks/useSettings";
+import { useCurrencies, useTenantSettings } from "../hooks/useSettings";
 import type { TenantSettingsFormValues } from "../schemas/settingsForm.schema";
 
 function buildTenantPayload(values: TenantSettingsFormValues) {
@@ -55,6 +55,7 @@ export default function TenantSettingsPage() {
   const isCabinet = user?.workspace === WORKSPACE_TYPES.CABINET;
   const { canManageSettings } = useSettingsAccess();
   const { tenantQuery, updateMutation } = useTenantSettings();
+  const { currenciesQuery } = useCurrencies();
 
   const handleSubmit = async (values: TenantSettingsFormValues) => {
     const label =
@@ -112,6 +113,7 @@ export default function TenantSettingsPage() {
       {tenantQuery.data ? (
         <TenantSettingsForm
           settings={tenantQuery.data}
+          availableCurrencies={currenciesQuery.data}
           isCabinet={isCabinet}
           readOnly={!canManageSettings}
           isSubmitting={updateMutation.isPending || isBusy}

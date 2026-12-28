@@ -20,11 +20,12 @@ import {
   tenantSettingsSchema,
   type TenantSettingsFormValues,
 } from "../schemas/settingsForm.schema";
-import type { TenantSettings } from "../types/settings.types";
+import type { TenantCurrency, TenantSettings } from "../types/settings.types";
 import { Select2 } from "@/components/ui/Select2";
 
 type Props = {
   settings: TenantSettings;
+  availableCurrencies?: TenantCurrency[];
   isCabinet?: boolean;
   isSubmitting: boolean;
   readOnly?: boolean;
@@ -63,11 +64,30 @@ function toFormValues(settings: TenantSettings): TenantSettingsFormValues {
 
 export function TenantSettingsForm({
   settings,
+  availableCurrencies,
   isCabinet = false,
   isSubmitting,
   readOnly = false,
   onSubmit,
 }: Props) {
+  const mergedCurrencyOptions = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const opt of CURRENCY_OPTIONS) {
+      map.set(
+        opt.value,
+        opt.value === "XOF" ? "FCFA (XOF) - Franc CFA (BCEAO)" : opt.label,
+      );
+    }
+    for (const cur of availableCurrencies || []) {
+      if (!cur.isActive && !cur.isPrimary) continue;
+      const code = cur.code.toUpperCase();
+      if (!map.has(code)) {
+        map.set(code, `${code}${cur.symbol ? ` (${cur.symbol})` : ""} - ${cur.name}`);
+      }
+    }
+    return Array.from(map.entries()).map(([value, label]) => ({ value, label }));
+  }, [availableCurrencies]);
+
   const initialValues = useMemo(() => toFormValues(settings), [settings]);
   const hydrationKey = buildFormHydrationKey(initialValues);
 
@@ -125,9 +145,9 @@ export function TenantSettingsForm({
               disabled={readOnly}
               className="h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 text-sm dark:border-gray-700 dark:bg-gray-900"
             >
-              {CURRENCY_OPTIONS.map((opt) => (
+              {mergedCurrencyOptions.map((opt) => (
                 <option key={opt.value} value={opt.value}>
-                  {opt.value === "XOF" ? "FCFA (XOF) - Franc CFA (BCEAO)" : opt.label}
+                  {opt.label}
                 </option>
               ))}
             </Select2>

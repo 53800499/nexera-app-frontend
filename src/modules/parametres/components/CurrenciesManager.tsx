@@ -21,6 +21,7 @@ type Props = {
   onCreate: (values: CurrencyFormValues) => Promise<unknown>;
   onUpdate: (id: string, values: CurrencyFormValues) => Promise<unknown>;
   onDelete: (id: string) => Promise<unknown>;
+  onSetPrimary?: (code: string) => Promise<unknown>;
 };
 
 const emptyValues: CurrencyFormValues = {
@@ -38,6 +39,7 @@ export function CurrenciesManager({
   onCreate,
   onUpdate,
   onDelete,
+  onSetPrimary,
 }: Props) {
   const { runAction } = useActionFeedback();
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -76,6 +78,27 @@ export function CurrenciesManager({
     setEditingId(null);
     clearFormError();
     reset(emptyValues);
+  };
+
+  const handleSetPrimary = (currency: TenantCurrency) => {
+    if (!onSetPrimary) return;
+    void runAction({
+      confirm: {
+        title: `Définir ${currency.code} comme devise principale ?`,
+        message: `Tous les écrans, tableaux de bord, factures et états comptables utiliseront désormais ${currency.name} (${currency.symbol || currency.code}) par défaut.`,
+        confirmLabel: "Définir comme principale",
+      },
+      loadingMessage: "Mise à jour de la devise principale...",
+      success: {
+        title: "Devise principale mise à jour",
+        message: `${currency.code} (${currency.name}) est désormais votre devise principale.`,
+      },
+      error: {
+        title: "Changement impossible",
+        message: "Impossible de modifier la devise principale pour le moment.",
+      },
+      action: () => onSetPrimary(currency.code),
+    });
   };
 
   const handleDelete = (currency: TenantCurrency) => {
@@ -179,11 +202,29 @@ export function CurrenciesManager({
                 <td className="px-4 py-3">{currency.name}</td>
                 <td className="px-4 py-3">{currency.symbol ?? "-"}</td>
                 <td className="px-4 py-3">{currency.manualRate ?? "-"}</td>
-                <td className="px-4 py-3">{currency.isPrimary ? "Oui" : "-"}</td>
+                <td className="px-4 py-3">
+                  {currency.isPrimary ? (
+                    <span className="inline-flex rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300">
+                      Principale
+                    </span>
+                  ) : (
+                    <span className="text-gray-400">-</span>
+                  )}
+                </td>
                 <td className="px-4 py-3">{currency.isActive ? "Oui" : "Non"}</td>
                 {canManage ? (
                   <td className="px-4 py-3 whitespace-nowrap text-right">
                     <div className="inline-flex gap-1.5 justify-end items-center">
+                      {!currency.isPrimary && currency.isActive && onSetPrimary ? (
+                        <button
+                          type="button"
+                          disabled={isSubmitting}
+                          className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50/70 px-3 py-1.5 text-xs font-medium text-emerald-700 hover:bg-emerald-100 disabled:opacity-50 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300 dark:hover:bg-emerald-500/20 transition shadow-theme-xs whitespace-nowrap"
+                          onClick={() => handleSetPrimary(currency)}
+                        >
+                          Définir principale
+                        </button>
+                      ) : null}
                       <button
                         type="button"
                         className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-brand-200 bg-brand-50/70 px-3 py-1.5 text-xs font-medium text-brand-700 hover:bg-brand-100 disabled:opacity-50 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-300 dark:hover:bg-brand-500/20 transition shadow-theme-xs whitespace-nowrap"

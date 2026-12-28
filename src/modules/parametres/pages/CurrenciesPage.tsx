@@ -8,7 +8,7 @@ import {
 import { CurrenciesManager } from "../components/CurrenciesManager";
 import { SettingsContentCard } from "../components/SettingsContentCard";
 import { SettingsPageHeader } from "../components/SettingsPageHeader";
-import { useCurrencies } from "../hooks/useSettings";
+import { useCurrencies, useTenantSettings } from "../hooks/useSettings";
 import { useSettingsAccess } from "../hooks/useSettingsAccess";
 import type { CurrencyFormValues } from "../schemas/settingsForm.schema";
 
@@ -19,11 +19,13 @@ export default function CurrenciesPage() {
   const { canManageSettings } = useSettingsAccess();
   const { currenciesQuery, createMutation, updateMutation, deleteMutation } =
     useCurrencies();
+  const { updateMutation: updateTenantMutation } = useTenantSettings(false);
 
   const isSubmitting =
     createMutation.isPending ||
     updateMutation.isPending ||
     deleteMutation.isPending ||
+    updateTenantMutation.isPending ||
     isBusy;
 
   const toCreatePayload = (values: CurrencyFormValues) => ({
@@ -81,6 +83,9 @@ export default function CurrenciesPage() {
               })
             }
             onDelete={(id) => deleteMutation.mutateAsync(id)}
+            onSetPrimary={(code) =>
+              updateTenantMutation.mutateAsync({ primaryCurrency: code })
+            }
           />
         </SettingsContentCard>
       ) : null}
