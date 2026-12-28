@@ -57,6 +57,29 @@ export async function authorizedFetch<T>(
   }
 
   if (response.status === 401 && path !== "/auth/refresh" && !alreadyRetried) {
+    // Vérifier immédiatement si la session a été remplacée par un autre appareil (1 seul device par compte)
+    const cloned = response.clone();
+    const errBody = (await cloned.json().catch(() => ({}))) as {
+      code?: string;
+      message?: string;
+    };
+    const isSessionReplaced =
+      errBody?.code === "SESSION_REPLACED_OTHER_DEVICE" ||
+      (typeof errBody?.message === "string" &&
+        errBody.message.includes("autre appareil"));
+
+    if (isSessionReplaced) {
+      tokenStorage.clearTokens();
+      if (
+        typeof window !== "undefined" &&
+        !window.location.pathname.startsWith("/signin") &&
+        !window.location.pathname.startsWith("/platform/login")
+      ) {
+        window.location.replace("/signin?reason=session_replaced");
+      }
+      throw parseApiErrorBody(errBody, 401);
+    }
+
     const refreshed = await refreshAccessToken();
     if (refreshed) {
       return authorizedFetch<T>(path, {

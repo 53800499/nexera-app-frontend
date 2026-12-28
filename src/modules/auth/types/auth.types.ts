@@ -20,6 +20,7 @@ export type AuthUser = {
   permissions: string[];
   workspace: WorkspaceType;
   isSuperAdmin?: boolean;
+  lastLoginIp?: string | null;
 };
 
 export type AuthSession = {
@@ -54,6 +55,8 @@ export type AuthApiResponse = {
     tenantType: TenantType;
     roles: string[];
     permissions: string[];
+    isSuperAdmin?: boolean;
+    lastLoginIp?: string | null;
   };
 };
 

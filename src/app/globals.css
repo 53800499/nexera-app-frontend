@@ -847,3 +847,84 @@ span.flatpickr-weekday,
   opacity: 0.8;
   cursor: grabbing; /* Changes the cursor to indicate dragging */
 }
+
+/* Ergonomie & densité d'affichage Nexera : réduire le défilement vertical/horizontal sur tous les écrans */
+html,
+body {
+  overflow-x: hidden;
+}
+
+.nexera-workspace-main {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(148, 163, 184, 0.45) transparent;
+}
+
+.nexera-workspace-main::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.nexera-workspace-main::-webkit-scrollbar-thumb {
+  background-color: rgba(148, 163, 184, 0.45);
+  border-radius: 9999px;
+}
+
+.nexera-workspace-main::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+@media (min-width: 1024px) {
+  .nexera-workspace-main .space-y-6 > :not(:first-child) {
+    margin-top: 1rem;
+  }
+
+  .nexera-workspace-main .space-y-8 > :not(:first-child) {
+    margin-top: 1.25rem;
+  }
+
+  .nexera-workspace-main .gap-6 {
+    gap: 1rem;
+  }
+
+  .nexera-workspace-main .p-6 {
+    padding: 1rem;
+  }
+
+  .nexera-workspace-main .px-6 {
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+
+  .nexera-workspace-main .py-6 {
+    padding-top: 0.875rem;
+    padding-bottom: 0.875rem;
+  }
+
+  .nexera-workspace-main .mb-6 {
+    margin-bottom: 1rem;
+  }
+
+  .nexera-workspace-main table th {
+    padding-top: 0.5rem;
+    padding-bottom: 0.5rem;
+    font-size: 0.75rem;
+  }
+
+  .nexera-workspace-main table td {
+    padding-top: 0.5rem;
+    padding-bottom: 0.5rem;
+    font-size: 0.8125rem;
+    line-height: 1.25rem;
+  }
+
+  .nexera-workspace-main .overflow-x-auto {
+    max-width: 100%;
+    scrollbar-width: thin;
+  }
+
+  .nexera-workspace-main .overflow-x-auto table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+  }
+}

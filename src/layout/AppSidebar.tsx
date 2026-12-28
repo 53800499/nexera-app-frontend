@@ -59,12 +59,12 @@ const AppSidebar: React.FC = () => {
 
   return (
     <aside
-      className={`fixed top-0 left-0 z-50 mt-16 flex h-screen flex-col border-r border-gray-200 border-l-4 border-l-brand-500 bg-white px-5 text-gray-900 transition-all duration-300 ease-in-out dark:border-gray-800 dark:bg-gray-900 lg:mt-0
+      className={`fixed top-0 left-0 z-50 mt-14 flex h-screen flex-col border-r border-gray-200 border-l-4 border-l-brand-500 bg-white px-3.5 text-gray-900 transition-all duration-300 ease-in-out dark:border-gray-800 dark:bg-gray-900 lg:mt-0
         ${isExpanded || isMobileOpen
-          ? "w-[290px]"
+          ? "w-[248px]"
           : isHovered
-            ? "w-[290px]"
-            : "w-[90px]"
+            ? "w-[248px]"
+            : "w-[74px]"
         }
         ${isMobileOpen ? "translate-x-0" : "-translate-x-full"}
         lg:translate-x-0`}
@@ -72,7 +72,7 @@ const AppSidebar: React.FC = () => {
       onMouseLeave={() => setIsHovered(false)}
     >
       <div
-        className={`flex flex-col py-8 ${!isExpanded && !isHovered ? "lg:items-center" : "items-start"
+        className={`flex flex-col py-3.5 ${!isExpanded && !isHovered ? "lg:items-center" : "items-start"
           }`}
       >
         <Link href={homeHref} className="block">
@@ -91,18 +91,18 @@ const AppSidebar: React.FC = () => {
         </Link>
       </div>
       <div className="no-scrollbar flex flex-col overflow-y-auto duration-300 ease-linear">
-        <nav className="mb-6">
-          <div className="flex flex-col gap-4">
+        <nav className="mb-4">
+          <div className="flex flex-col gap-2">
             <div>
               <h2
-                className={`mb-4 flex text-xs leading-[20px] text-gray-400 uppercase ${!isExpanded && !isHovered
+                className={`mb-2 flex text-[11px] leading-[18px] text-gray-400 uppercase ${!isExpanded && !isHovered
                     ? "lg:justify-center"
                     : "justify-start"
                   }`}
               >
                 {showLabels ? (isPlatformWorkspace ? "Supervision Globale" : "Menu") : <HorizontaLDots />}
               </h2>
-              <ul className="flex flex-col gap-1">
+              <ul className="flex flex-col gap-0.5">
                 {navItems.map((nav) => {
                   const active = isItemActive(nav);
                   const hasSub = Boolean(nav.subItems?.length);

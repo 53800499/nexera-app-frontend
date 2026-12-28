@@ -1,6 +1,7 @@
 import { AppError } from "@/shared/core/AppError";
 import { OfflineError } from "@/shared/core/OfflineError";
 import { isBrowserOnline } from "@/shared/hooks/useNetworkStatus";
+import { env } from "@/shared/config/env";
 import { apiClient } from "@/shared/http/apiClient";
 import { authorizedFetch } from "@/shared/http/authorizedFetch";
 import type { ProfileResponse } from "@/modules/profile/types/profile.types";
@@ -102,6 +103,7 @@ function mapApiResponse(
     permissions: response.user.permissions,
     workspace,
     isSuperAdmin,
+    lastLoginIp: response.user.lastLoginIp ?? null,
   };
 
   return {
@@ -269,6 +271,7 @@ export class AuthApiService {
           APP_ROLE_TO_USER_ROLE[primaryAppRole ?? ""] ??
           activeSession.user.role,
         workspace,
+        lastLoginIp: profile.lastLoginIp ?? activeSession.user.lastLoginIp ?? null,
       };
       tokenStorage.setStoredUser(updatedUser);
       return { ...activeSession, user: updatedUser };
@@ -295,6 +298,17 @@ export class AuthApiService {
   }
 
   logout(): void {
+    const token = tokenStorage.getAccessToken();
+    if (token && isBrowserOnline()) {
+      fetch(`${env.apiBaseUrl}/auth/logout`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        keepalive: true,
+      }).catch(() => {});
+    }
     tokenStorage.clearTokens();
   }
 

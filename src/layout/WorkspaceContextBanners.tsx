@@ -165,7 +165,7 @@ export function WorkspaceContextBanners() {
       )}
 
       {isPlatformWorkspace ? (
-        <div className="flex w-full flex-wrap items-center justify-between gap-2 bg-gradient-to-r from-indigo-700 via-indigo-600 to-indigo-800 px-4 py-2 text-xs text-white/95 shadow-xs">
+        <div className="flex w-full flex-wrap items-center justify-between gap-2 bg-gradient-to-r from-indigo-700 via-indigo-600 to-indigo-800 px-4 py-1 text-[11px] text-white/95 shadow-xs">
           <div className="flex items-center gap-2">
             <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
             <span className="font-semibold tracking-wide">
@@ -178,14 +178,14 @@ export function WorkspaceContextBanners() {
           </span>
         </div>
       ) : isCabinetWorkspace ? (
-        <div className="flex w-full flex-wrap items-center justify-between gap-2 bg-[var(--color-nexera-cabinet)] px-4 py-2 text-xs text-white/95">
+        <div className="flex w-full flex-wrap items-center justify-between gap-2 bg-[var(--color-nexera-cabinet)] px-4 py-1 text-[11px] text-white/95">
           <span className="font-medium">
             {WORKSPACE_LABELS.cabinet} - {displayName}
           </span>
           {isReadOnly ? <ReadOnlyBadge /> : null}
         </div>
       ) : (
-        <div className="flex w-full items-center gap-2 bg-[var(--color-nexera-primary)] px-4 py-2 text-xs font-medium text-white/95">
+        <div className="flex w-full items-center gap-2 bg-[var(--color-nexera-primary)] px-4 py-1 text-[11px] font-medium text-white/95">
           <span>
             {WORKSPACE_LABELS.entreprise} - {displayName}
           </span>
@@ -193,7 +193,7 @@ export function WorkspaceContextBanners() {
       )}
 
       {isCabinetWorkspace && isInDossier ? (
-        <div className="flex w-full flex-wrap items-center justify-between gap-2 border-b border-cabinet-800 bg-cabinet-700 px-4 py-2.5 text-sm text-white/95">
+        <div className="flex w-full flex-wrap items-center justify-between gap-2 border-b border-cabinet-800 bg-cabinet-700 px-4 py-1.5 text-xs text-white/95">
           <p className="min-w-0">
             <span className="text-white/75">Vous consultez le dossier :</span>{" "}
             <span className="font-semibold">

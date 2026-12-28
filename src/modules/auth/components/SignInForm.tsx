@@ -24,12 +24,17 @@ import {
 export default function SignInForm() {
   const router = useRouter();
   const [showPassword, setShowPassword] = useState(false);
+  const [sessionReplacedNotice, setSessionReplacedNotice] = useState(false);
   const [inviteInfo, setInviteInfo] = useState<{ cabinetName?: string; companyName?: string; email?: string } | null>(null);
   const { login, isLoading, error, clearError } = useAuth();
 
   useEffect(() => {
     if (typeof window === "undefined") return;
-    const token = new URLSearchParams(window.location.search).get("invite");
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("reason") === "session_replaced") {
+      setSessionReplacedNotice(true);
+    }
+    const token = params.get("invite");
     if (!token) return;
     fetch(`${env.apiBaseUrl}/public/cabinet-invitations/${encodeURIComponent(token)}`)
       .then((r) => (r.ok ? r.json() : null))
@@ -98,6 +103,16 @@ export default function SignInForm() {
               Portail unique NEXERA - redirection automatique vers votre espace (Entreprise, Cabinet ou Administration)
             </p>
           </div>
+
+          {sessionReplacedNotice && (
+            <div className="mb-5">
+              <Alert
+                variant="warning"
+                title="Session fermée par sécurité"
+                message="Votre compte vient d'être ouvert sur un autre appareil. Par sécurité, un seul appareil peut rester connecté à la fois. Reconnectez-vous ici pour reprendre la main."
+              />
+            </div>
+          )}
 
           {inviteInfo && (
             <div className="mb-5 rounded-xl border border-brand-200 bg-brand-50/70 p-4 text-xs text-brand-900 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-100 space-y-1">

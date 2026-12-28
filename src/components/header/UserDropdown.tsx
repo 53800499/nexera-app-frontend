@@ -85,10 +85,10 @@ export default function UserDropdown() {
         onClick={toggleDropdown}
         className="flex items-center text-gray-700 dark:text-gray-400 dropdown-toggle"
       >
-        <span className="mr-3 overflow-hidden rounded-full h-11 w-11">
+        <span className="mr-2 overflow-hidden rounded-full h-9 w-9">
           <Image
-            width={44}
-            height={44}
+            width={36}
+            height={36}
             src="/images/user/owner1.jpg"
             alt="User"
           />
@@ -117,6 +117,11 @@ export default function UserDropdown() {
           <span className="mt-0.5 block text-theme-xs text-gray-500 dark:text-gray-400">
             {user?.email ?? ""}
           </span>
+          {user?.lastLoginIp && (
+            <span className="mt-1 inline-flex items-center gap-1 rounded bg-gray-100 px-1.5 py-0.5 font-mono text-[10px] text-gray-600 dark:bg-gray-800 dark:text-gray-400">
+              IP : {user.lastLoginIp}
+            </span>
+          )}
         </div>
 
         <ul className="flex flex-col gap-1 pt-4 pb-3 border-b border-gray-200 dark:border-gray-800">

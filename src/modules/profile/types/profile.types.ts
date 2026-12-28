@@ -37,6 +37,8 @@ export type ProfileResponse = {
   tenantName: string;
   isActive: boolean;
   isSuperAdmin: boolean;
+  lastLoginAt?: string | null;
+  lastLoginIp?: string | null;
   roles: string[];
   permissions: string[];
   cabinet?: CabinetProfileInfo | null;

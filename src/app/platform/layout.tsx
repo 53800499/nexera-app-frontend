@@ -63,21 +63,23 @@ export default function PlatformLayout({ children }: { children: React.ReactNode
   const mainContentMargin = isMobileOpen
     ? 'ml-0'
     : isExpanded || isHovered
-      ? 'lg:ml-[290px]'
-      : 'lg:ml-[90px]';
+      ? 'lg:ml-[248px]'
+      : 'lg:ml-[74px]';
 
   return (
     <HelpDrawerProvider>
-      <div className="min-h-screen xl:flex">
+      <div className="flex h-screen w-full overflow-hidden bg-gray-50/40 dark:bg-gray-950">
         <AppSidebar />
         <Backdrop />
         <div
-          className={`flex-1 transition-all duration-300 ease-in-out ${mainContentMargin}`}
+          className={`flex h-full min-w-0 flex-1 flex-col overflow-hidden transition-all duration-300 ease-in-out ${mainContentMargin}`}
         >
           <AppHeader />
-          <div className="mx-auto max-w-(--breakpoint-2xl) p-3 sm:p-4 md:p-6">
-            <ErrorBoundary>{children}</ErrorBoundary>
-          </div>
+          <main className="nexera-workspace-main flex-1 min-w-0 overflow-y-auto overflow-x-hidden">
+            <div className="mx-auto w-full max-w-[1680px] p-3 md:p-4">
+              <ErrorBoundary>{children}</ErrorBoundary>
+            </div>
+          </main>
         </div>
       </div>
       <ContextualHelpDrawer />

@@ -25,7 +25,21 @@ async function runRefresh(): Promise<boolean> {
     });
 
     if (!response.ok) {
+      const errBody = (await response.json().catch(() => ({}))) as {
+        code?: string;
+        message?: string;
+      };
       tokenStorage.clearTokens();
+      if (
+        typeof window !== "undefined" &&
+        (errBody?.code === "SESSION_REPLACED_OTHER_DEVICE" ||
+          (typeof errBody?.message === "string" &&
+            errBody.message.includes("autre appareil"))) &&
+        !window.location.pathname.startsWith("/signin") &&
+        !window.location.pathname.startsWith("/platform/login")
+      ) {
+        window.location.replace("/signin?reason=session_replaced");
+      }
       return false;
     }
 

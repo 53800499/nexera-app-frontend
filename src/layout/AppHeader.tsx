@@ -69,12 +69,12 @@ const AppHeader: React.FC = () => {
   return (
     <header className="sticky top-0 z-40 flex w-full flex-col border-gray-200 bg-white lg:border-b dark:border-gray-800 dark:bg-gray-900">
       <WorkspaceContextBanners />
-      <div className="flex grow flex-col items-center justify-between lg:flex-row lg:px-6">
-        <div className="flex items-center justify-between gap-2 border-b border-gray-200 px-3 py-3 sm:gap-4 lg:border-b-0 lg:px-0 lg:py-4 dark:border-gray-800">
-          <div className="flex min-w-0 flex-1 items-center gap-3">
+      <div className="flex grow flex-col items-center justify-between lg:flex-row lg:px-4">
+        <div className="flex items-center justify-between gap-2 border-b border-gray-200 px-3 py-2 sm:gap-3 lg:border-b-0 lg:px-0 lg:py-2 dark:border-gray-800">
+          <div className="flex min-w-0 flex-1 items-center gap-2.5">
             <button
               type="button"
-              className="z-10 flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-gray-200 text-gray-500 lg:flex lg:h-11 lg:w-11 dark:border-gray-800 dark:text-gray-400"
+              className="z-10 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-gray-200 text-gray-500 lg:flex lg:h-9 lg:w-9 dark:border-gray-800 dark:text-gray-400"
               onClick={handleToggle}
               aria-label="Basculer le menu"
             >
@@ -118,13 +118,13 @@ const AppHeader: React.FC = () => {
             <button
               type="button"
               onClick={() => setSearchModalOpen(true)}
-              className="shadow-theme-xs group relative flex h-11 w-full items-center justify-between rounded-lg border border-gray-200 bg-transparent py-2.5 pr-3 pl-11 text-left text-sm text-gray-400 transition-colors hover:border-brand-300 hover:text-gray-600 xl:w-[360px] dark:border-gray-800 dark:bg-gray-900 dark:text-gray-400 dark:hover:border-brand-800 dark:hover:text-gray-200"
+              className="shadow-theme-xs group relative flex h-9 w-full items-center justify-between rounded-lg border border-gray-200 bg-transparent py-1.5 pr-2.5 pl-9 text-left text-xs text-gray-400 transition-colors hover:border-brand-300 hover:text-gray-600 xl:w-[320px] dark:border-gray-800 dark:bg-gray-900 dark:text-gray-400 dark:hover:border-brand-800 dark:hover:text-gray-200"
             >
-              <span className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-gray-400 group-hover:text-brand-500 dark:text-gray-500 dark:group-hover:text-brand-400">
-                <Search className="h-4 w-4" aria-hidden="true" />
+              <span className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-gray-400 group-hover:text-brand-500 dark:text-gray-500 dark:group-hover:text-brand-400">
+                <Search className="h-3.5 w-3.5" aria-hidden="true" />
               </span>
               <span className="truncate pr-2">Rechercher dans tout le système...</span>
-              <kbd className="inline-flex shrink-0 items-center gap-0.5 rounded-md border border-gray-200 bg-gray-50 px-2 py-0.5 text-xs text-gray-500 shadow-xs dark:border-gray-800 dark:bg-white/[0.05] dark:text-gray-400">
+              <kbd className="inline-flex shrink-0 items-center gap-0.5 rounded-md border border-gray-200 bg-gray-50 px-1.5 py-0.5 text-[10px] text-gray-500 shadow-xs dark:border-gray-800 dark:bg-white/[0.05] dark:text-gray-400">
                 <span>⌘</span>
                 <span>K</span>
               </kbd>
@@ -134,7 +134,7 @@ const AppHeader: React.FC = () => {
 
         <div
           className={`${isApplicationMenuOpen ? "flex" : "hidden"
-            } w-full items-center justify-between gap-4 px-5 py-4 shadow-theme-md lg:flex lg:justify-end lg:px-0 lg:shadow-none`}
+            } w-full items-center justify-between gap-3 px-4 py-2.5 shadow-theme-md lg:flex lg:justify-end lg:px-0 lg:py-0 lg:shadow-none`}
         >
 
           <div className="flex items-center gap-2 2xsm:gap-3">
@@ -154,7 +154,7 @@ const AppHeader: React.FC = () => {
               title="Centre d'aide et assistance contextuelle (Écran actuel)"
               aria-label="Centre d'aide et assistance contextuelle"
               aria-expanded={isHelpOpen}
-              className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full border transition ${isHelpOpen
+              className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full border transition ${isHelpOpen
                   ? "border-amber-400 bg-amber-50 text-amber-700 dark:border-amber-600 dark:bg-amber-950/40 dark:text-amber-300 shadow-sm"
                   : "border-gray-200 text-gray-500 hover:bg-gray-100 hover:text-gray-700 dark:border-gray-800 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-white"
                 }`}
