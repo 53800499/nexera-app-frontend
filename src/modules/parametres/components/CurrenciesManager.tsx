@@ -177,9 +177,9 @@ export function CurrenciesManager({
               >
                 <td className="px-4 py-3 font-medium">{currency.code}</td>
                 <td className="px-4 py-3">{currency.name}</td>
-                <td className="px-4 py-3">{currency.symbol ?? "—"}</td>
-                <td className="px-4 py-3">{currency.manualRate ?? "—"}</td>
-                <td className="px-4 py-3">{currency.isPrimary ? "Oui" : "—"}</td>
+                <td className="px-4 py-3">{currency.symbol ?? "-"}</td>
+                <td className="px-4 py-3">{currency.manualRate ?? "-"}</td>
+                <td className="px-4 py-3">{currency.isPrimary ? "Oui" : "-"}</td>
                 <td className="px-4 py-3">{currency.isActive ? "Oui" : "Non"}</td>
                 {canManage ? (
                   <td className="px-4 py-3 whitespace-nowrap text-right">

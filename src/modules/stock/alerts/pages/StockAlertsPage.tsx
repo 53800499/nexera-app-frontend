@@ -236,7 +236,7 @@ export default function StockAlertsPage() {
                     confirm: {
                       title: "Approuver cette demande d'achat ?",
                       message:
-                        "Validation interne v1.0 — la commande fournisseur viendra avec le Module Achats.",
+                        "Validation interne v1.0 - la commande fournisseur viendra avec le Module Achats.",
                       confirmLabel: "Approuver",
                     },
                     loadingMessage: "Approbation...",
@@ -334,12 +334,12 @@ function AlertsTable({
               </td>
               <td className="px-4 py-3">
                 {a.warehouse
-                  ? `${a.warehouse.code} — ${a.warehouse.name}`
-                  : "—"}
+                  ? `${a.warehouse.code} - ${a.warehouse.name}`
+                  : "-"}
               </td>
               <td className="px-4 py-3 text-right">{a.qtyOnHand}</td>
               <td className="px-4 py-3 text-xs text-gray-600">
-                {a.suggestion ?? "—"}
+                {a.suggestion ?? "-"}
                 {a.suggestedQty != null ? (
                   <div className="mt-0.5 font-medium">
                     Qté suggérée : {a.suggestedQty}
@@ -392,7 +392,7 @@ function AlertsTable({
                     </button>
                   </div>
                 ) : (
-                  "—"
+                  "-"
                 )}
               </td>
             </tr>
@@ -470,13 +470,13 @@ function ReplenishmentsTable({
               <td className="px-4 py-3 font-mono text-xs">{p.number}</td>
               <td className="px-4 py-3">
                 {p.stockItem?.commercialItem
-                  ? `${p.stockItem.commercialItem.reference} — ${p.stockItem.commercialItem.name}`
-                  : "—"}
+                  ? `${p.stockItem.commercialItem.reference} - ${p.stockItem.commercialItem.name}`
+                  : "-"}
               </td>
               <td className="px-4 py-3">
                 {p.warehouse
-                  ? `${p.warehouse.code} — ${p.warehouse.name}`
-                  : "—"}
+                  ? `${p.warehouse.code} - ${p.warehouse.name}`
+                  : "-"}
               </td>
               <td className="px-4 py-3 text-right font-medium">
                 {p.qtyProposed}
@@ -519,7 +519,7 @@ function ReplenishmentsTable({
                     </button>
                   </div>
                 ) : (
-                  "—"
+                  "-"
                 )}
               </td>
             </tr>

@@ -246,7 +246,7 @@ export const CABINET_HELP_ARTICLES: HelpArticle[] = [
       {
         title: "Déposer un document dans le coffre-fort partagé",
         content:
-          "Cliquez sur '+ Déposer un Document', sélectionnez le dossier client et importez directement votre fichier réel (PDF, Excel, Word, Image — max. 2 Mo). Le client peut le télécharger immédiatement.",
+          "Cliquez sur '+ Déposer un Document', sélectionnez le dossier client et importez directement votre fichier réel (PDF, Excel, Word, Image - max. 2 Mo). Le client peut le télécharger immédiatement.",
       },
       {
         title: "Utiliser la messagerie directe par dossier",

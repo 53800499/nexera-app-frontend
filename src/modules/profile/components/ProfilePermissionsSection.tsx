@@ -17,7 +17,7 @@ export function ProfilePermissionsSection({ permissions }: Props) {
       <div className="rounded-lg border border-gray-100 p-3 dark:border-gray-800">
         <p className="text-xs font-medium text-gray-500">Permissions</p>
         <p className="mt-1 text-sm text-gray-500">
-          Aucune permission directe — l&apos;accès dépend de vos rôles.
+          Aucune permission directe - l&apos;accès dépend de vos rôles.
         </p>
       </div>
     );

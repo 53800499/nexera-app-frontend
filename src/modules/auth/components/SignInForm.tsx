@@ -95,7 +95,7 @@ export default function SignInForm() {
               Connexion
             </h1>
             <p className="text-sm text-gray-500 dark:text-gray-400">
-              Portail unique NEXERA — redirection automatique vers votre espace (Entreprise, Cabinet ou Administration)
+              Portail unique NEXERA - redirection automatique vers votre espace (Entreprise, Cabinet ou Administration)
             </p>
           </div>
 

@@ -254,7 +254,7 @@ export const AibRecapPdfDocument: React.FC<Props> = ({
           </View>
           <View style={styles.titleBlock}>
             <Text style={styles.docTitle}>
-              ÉTAT RÉCAPITULATIF DES RETENUES À LA SOURCE (AIB) — GESTION {annee}
+              ÉTAT RÉCAPITULATIF DES RETENUES À LA SOURCE (AIB) - GESTION {annee}
             </Text>
             <Text style={styles.docSubTitle}>
               Art. 130 à 133 du Code Général des Impôts (CGI Bénin) • Acompte sur Impôt assis sur les Bénéfices
@@ -337,7 +337,7 @@ export const AibRecapPdfDocument: React.FC<Props> = ({
           ) : (
             retenues.slice(0, 35).map((r, idx) => {
               const isSubie = isRetenueSubie(r);
-              const tiers = r.tiersNom || (r.natureOperation ? r.natureOperation.replace(/_/g, " ") : "—");
+              const tiers = r.tiersNom || (r.natureOperation ? r.natureOperation.replace(/_/g, " ") : "-");
               const ifu = r.tiersIfu || "Non renseigné";
               const taux = r.tauxApplique ?? r.taux ?? 1;
               const base = r.base ?? r.baseCalcul ?? 0;

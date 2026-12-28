@@ -14,7 +14,7 @@ type Props = {
 };
 
 function formatDate(value: string | null) {
-  if (!value) return "—";
+  if (!value) return "-";
   return new Date(value).toLocaleDateString("fr-FR", {
     day: "2-digit",
     month: "2-digit",
@@ -82,7 +82,7 @@ export function CompanyInvoicesTable({ invoices }: Props) {
                   {invoiceTypeLabel(invoice.invoiceType)}
                 </td>
                 <td className="px-4 py-3 text-sm text-gray-600 dark:text-gray-300">
-                  {invoice.client?.companyName ?? "—"}
+                  {invoice.client?.companyName ?? "-"}
                 </td>
                 <td className="px-4 py-3 text-sm text-gray-500">
                   {formatDate(invoice.issueDate)}

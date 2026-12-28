@@ -21,15 +21,15 @@ import { ImportPlanComptableModal } from "./ImportPlanComptableModal";
 import { OnboardingPlanComptableBanner } from "./OnboardingPlanComptableBanner";
 
 const CLASSES_SYSCOHADA = [
-  { classe: 1, libelle: "Classe 1 — Ressources Stables & Capitaux" },
-  { classe: 2, libelle: "Classe 2 — Actif Immobilisé" },
-  { classe: 3, libelle: "Classe 3 — Stocks & En-cours" },
-  { classe: 4, libelle: "Classe 4 — Tiers (Créances & Dettes)" },
-  { classe: 5, libelle: "Classe 5 — Trésorerie (Banque, Caisse)" },
-  { classe: 6, libelle: "Classe 6 — Charges d'Exploitation" },
-  { classe: 7, libelle: "Classe 7 — Produits d'Exploitation" },
-  { classe: 8, libelle: "Classe 8 — Autres Charges & Produits (HAO)" },
-  { classe: 9, libelle: "Classe 9 — Engagements & Analytique" },
+  { classe: 1, libelle: "Classe 1 - Ressources Stables & Capitaux" },
+  { classe: 2, libelle: "Classe 2 - Actif Immobilisé" },
+  { classe: 3, libelle: "Classe 3 - Stocks & En-cours" },
+  { classe: 4, libelle: "Classe 4 - Tiers (Créances & Dettes)" },
+  { classe: 5, libelle: "Classe 5 - Trésorerie (Banque, Caisse)" },
+  { classe: 6, libelle: "Classe 6 - Charges d'Exploitation" },
+  { classe: 7, libelle: "Classe 7 - Produits d'Exploitation" },
+  { classe: 8, libelle: "Classe 8 - Autres Charges & Produits (HAO)" },
+  { classe: 9, libelle: "Classe 9 - Engagements & Analytique" },
 ];
 
 export const PlanComptableView: React.FC = () => {
@@ -340,7 +340,7 @@ export const PlanComptableView: React.FC = () => {
       showResult({
         variant: "success",
         title: "Compte SYSCOHADA activé",
-        message: `Le compte ${m.numeroCompte} — ${m.libelle} a été ajouté/activé dans votre plan.`,
+        message: `Le compte ${m.numeroCompte} - ${m.libelle} a été ajouté/activé dans votre plan.`,
       });
     } catch (err: any) {
       useActionFeedbackStore.getState().stopLoading();
@@ -383,7 +383,7 @@ export const PlanComptableView: React.FC = () => {
             Plan Comptable SYSCOHADA
           </h1>
           <p className="mt-1 text-sm text-gray-500">
-            Nomenclature officielle OHADA révisée — 9 classes de comptes et comptes auxiliaires tiers (classe 4).
+            Nomenclature officielle OHADA révisée - 9 classes de comptes et comptes auxiliaires tiers (classe 4).
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2 sm:gap-3">
@@ -557,7 +557,7 @@ export const PlanComptableView: React.FC = () => {
                         Gérer tiers
                       </button>
                     ) : (
-                      <span className="text-xs text-gray-400">—</span>
+                      <span className="text-xs text-gray-400">-</span>
                     )}
                   </td>
                   <td className="py-3 px-4 text-center">

@@ -297,7 +297,7 @@ export const LettrageView: React.FC = () => {
           >
             {comptesCollectifs.map((c) => (
               <option key={c.id} value={c.id}>
-                {c.numero} — {c.intitule}
+                {c.numero} - {c.intitule}
               </option>
             ))}
           </Select2>
@@ -332,7 +332,7 @@ export const LettrageView: React.FC = () => {
             ) : (
               auxiliaires.map((a) => (
                 <option key={a.id} value={a.id}>
-                  {a.codeAuxiliaire} — {a.intitule} ({a.typeTiers})
+                  {a.codeAuxiliaire} - {a.intitule} ({a.typeTiers})
                 </option>
               ))
             )}
@@ -437,8 +437,8 @@ export const LettrageView: React.FC = () => {
                     <td className="py-2.5 px-4">{new Date(l.ecriture?.dateEcriture).toLocaleDateString("fr-FR")}</td>
                     <td className="py-2.5 px-4 font-mono">{l.ecriture?.numEcriture}</td>
                     <td className="py-2.5 px-4">{l.libelleLigne || l.ecriture?.libelle}</td>
-                    <td className="py-2.5 px-4 text-right font-mono">{Number(l.montantDebit) > 0 ? formatCurrency(Number(l.montantDebit)) : "—"}</td>
-                    <td className="py-2.5 px-4 text-right font-mono">{Number(l.montantCredit) > 0 ? formatCurrency(Number(l.montantCredit)) : "—"}</td>
+                    <td className="py-2.5 px-4 text-right font-mono">{Number(l.montantDebit) > 0 ? formatCurrency(Number(l.montantDebit)) : "-"}</td>
+                    <td className="py-2.5 px-4 text-right font-mono">{Number(l.montantCredit) > 0 ? formatCurrency(Number(l.montantCredit)) : "-"}</td>
                     <td className="py-2.5 px-4 text-right whitespace-nowrap">
                       {l.lettrageId && (
                         <button
@@ -520,16 +520,16 @@ export const LettrageView: React.FC = () => {
                       {l.ecriture?.journal?.codeJournal}
                     </td>
                     <td className="py-3 px-4 font-mono text-gray-500">
-                      {l.ecriture?.pieceRef || "—"}
+                      {l.ecriture?.pieceRef || "-"}
                     </td>
                     <td className="py-3 px-4 text-gray-800 dark:text-gray-200 font-medium">
                       {l.libelleLigne || l.ecriture?.libelle}
                     </td>
                     <td className="py-3 px-4 text-right font-mono text-blue-600 dark:text-blue-400 font-bold">
-                      {Number(l.montantDebit) > 0 ? formatCurrency(Number(l.montantDebit)) : "—"}
+                      {Number(l.montantDebit) > 0 ? formatCurrency(Number(l.montantDebit)) : "-"}
                     </td>
                     <td className="py-3 px-4 text-right font-mono text-purple-600 dark:text-purple-400 font-bold">
-                      {Number(l.montantCredit) > 0 ? formatCurrency(Number(l.montantCredit)) : "—"}
+                      {Number(l.montantCredit) > 0 ? formatCurrency(Number(l.montantCredit)) : "-"}
                     </td>
                     <td
                       className="py-3 px-4 text-right whitespace-nowrap"
@@ -661,13 +661,13 @@ export const LettrageView: React.FC = () => {
               <div className="rounded-lg bg-gray-50 p-3 dark:bg-gray-800/60">
                 <span className="text-gray-500">Journal Comptable</span>
                 <p className="mt-1 font-semibold text-gray-900 dark:text-white">
-                  {detailLigne.ecriture?.journal?.codeJournal} — {detailLigne.ecriture?.journal?.libelle || "Journal"}
+                  {detailLigne.ecriture?.journal?.codeJournal} - {detailLigne.ecriture?.journal?.libelle || "Journal"}
                 </p>
               </div>
               <div className="rounded-lg bg-gray-50 p-3 dark:bg-gray-800/60">
                 <span className="text-gray-500">Pièce Justificative Réf.</span>
                 <p className="mt-1 font-mono font-semibold text-gray-900 dark:text-white">
-                  {detailLigne.ecriture?.pieceRef || "—"}
+                  {detailLigne.ecriture?.pieceRef || "-"}
                 </p>
               </div>
               <div className="rounded-lg bg-gray-50 p-3 dark:bg-gray-800/60">

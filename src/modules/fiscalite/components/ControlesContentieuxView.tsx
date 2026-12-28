@@ -329,7 +329,7 @@ export const ControlesContentieuxView: React.FC = () => {
                   <div key={c.id} className="rounded-lg border border-gray-200 p-4 dark:border-gray-700 space-y-2">
                     <div className="flex items-center justify-between">
                       <span className="font-bold text-sm text-gray-900 dark:text-white">
-                        {c.typeControle} — Service : {c.serviceEnCharge || "DGE Littoral"}
+                        {c.typeControle} - Service : {c.serviceEnCharge || "DGE Littoral"}
                       </span>
                       <span className="px-2 py-0.5 rounded text-xs font-semibold bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">
                         {c.statut}
@@ -436,7 +436,7 @@ export const ControlesContentieuxView: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">
-                    Période vérifiée — Début
+                    Période vérifiée - Début
                   </label>
                   <input
                     type="date"
@@ -448,7 +448,7 @@ export const ControlesContentieuxView: React.FC = () => {
                 </div>
                 <div>
                   <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">
-                    Période vérifiée — Fin
+                    Période vérifiée - Fin
                   </label>
                   <input
                     type="date"

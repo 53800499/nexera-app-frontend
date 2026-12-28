@@ -19,7 +19,7 @@ type Props = {
 };
 
 function formatDate(value?: string) {
-  if (!value) return "—";
+  if (!value) return "-";
   return new Date(value).toLocaleDateString("fr-FR", {
     day: "numeric",
     month: "long",

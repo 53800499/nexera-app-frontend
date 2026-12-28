@@ -60,7 +60,7 @@ export default function EditClientPage({ id }: { id: string }) {
                 Modifier le client
               </h1>
               <p className="text-sm text-gray-500">
-                {clientQuery.data.companyName} — les contacts se gèrent sur la
+                {clientQuery.data.companyName} - les contacts se gèrent sur la
                 fiche client.
               </p>
             </div>

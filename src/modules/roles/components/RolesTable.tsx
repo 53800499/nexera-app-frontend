@@ -31,7 +31,7 @@ export function RolesTable({ roles, canManage, onDelete, isDeleting }: Props) {
       header: "Description",
       render: (role) => (
         <span className="text-sm text-gray-600 dark:text-gray-400">
-          {role.description || "—"}
+          {role.description || "-"}
         </span>
       ),
     },

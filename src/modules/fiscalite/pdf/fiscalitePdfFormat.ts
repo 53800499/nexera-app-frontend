@@ -1,7 +1,7 @@
 import { DEFAULT_CURRENCY } from "@/shared/constants/currencies";
 
 export function formatPdfDate(value?: string | null): string {
-  if (!value) return "—";
+  if (!value) return "-";
   try {
     return new Date(value).toLocaleDateString("fr-FR", {
       day: "2-digit",

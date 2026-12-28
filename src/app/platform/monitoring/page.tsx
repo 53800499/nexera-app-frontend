@@ -33,7 +33,7 @@ import {
   Power,
 } from 'lucide-react';
 
-function formatDateTimeSafe(dateVal: any, fallback = '—') {
+function formatDateTimeSafe(dateVal: any, fallback = '-') {
   if (!dateVal) return fallback;
   const d = new Date(dateVal);
   if (isNaN(d.getTime())) return fallback;
@@ -385,7 +385,7 @@ export default function PlatformMonitoringPage() {
             >
               <div className="flex items-center justify-between">
                 <span className="text-3xl font-bold font-mono text-gray-800 dark:text-white">
-                  {health?.database.latencyMs ?? '—'}{' '}
+                  {health?.database.latencyMs ?? '-'}{' '}
                   <span className="text-xs font-normal text-gray-500 dark:text-gray-400">ms latence</span>
                 </span>
                 <Badge
@@ -409,7 +409,7 @@ export default function PlatformMonitoringPage() {
             >
               <div className="flex items-center justify-between">
                 <span className="text-3xl font-bold font-mono text-gray-800 dark:text-white">
-                  {health?.process.memory.rssMb ?? '—'}{' '}
+                  {health?.process.memory.rssMb ?? '-'}{' '}
                   <span className="text-xs font-normal text-gray-500 dark:text-gray-400">MB RAM</span>
                 </span>
                 <Badge color="primary" variant="light" size="sm">
@@ -417,8 +417,8 @@ export default function PlatformMonitoringPage() {
                 </Badge>
               </div>
               <div className="pt-3 border-t border-gray-100 dark:border-gray-800 text-xs text-gray-500 dark:text-gray-400 space-y-1">
-                <div>Uptime : <strong className="text-gray-700 dark:text-gray-200">{health?.process.uptimeFormatted ?? '—'}</strong></div>
-                <div>Heap actif : <strong className="text-gray-700 dark:text-gray-200">{health?.process.memory.heapUsedMb ?? '—'} MB</strong></div>
+                <div>Uptime : <strong className="text-gray-700 dark:text-gray-200">{health?.process.uptimeFormatted ?? '-'}</strong></div>
+                <div>Heap actif : <strong className="text-gray-700 dark:text-gray-200">{health?.process.memory.heapUsedMb ?? '-'} MB</strong></div>
               </div>
             </ComponentCard>
 

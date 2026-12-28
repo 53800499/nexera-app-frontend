@@ -19,10 +19,10 @@ function ReadOnlyBadge() {
     <span
       className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-amber-300/80 bg-amber-400/25 px-3 py-1 text-xs font-semibold text-amber-50"
       role="status"
-      aria-label="Mode lecture seule — droits limités"
+      aria-label="Mode lecture seule - droits limités"
     >
       <Lock className="size-3.5 shrink-0" aria-hidden="true" />
-      Mode lecture seule — droits limités
+      Mode lecture seule - droits limités
     </span>
   );
 }
@@ -150,7 +150,7 @@ export function WorkspaceContextBanners() {
               <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-white"></span>
             </span>
             <span>
-              MODE ASSISTANCE JIT ACTIF — Entreprise : <strong>{assistanceInfo.tenantName || "Client"}</strong>
+              MODE ASSISTANCE JIT ACTIF - Entreprise : <strong>{assistanceInfo.tenantName || "Client"}</strong>
               {assistanceInfo.ticketRef ? ` (Ticket: ${assistanceInfo.ticketRef})` : ""}
             </span>
           </div>
@@ -171,7 +171,7 @@ export function WorkspaceContextBanners() {
             <span className="font-semibold tracking-wide">
               Console Super Administrateur • Control Plane
             </span>
-            <span className="text-white/80">— {displayName}</span>
+            <span className="text-white/80">- {displayName}</span>
           </div>
           <span className="rounded bg-black/30 px-2 py-0.5 text-[10px] font-mono border border-white/20 text-indigo-100">
             SUPERVISION GLOBALE
@@ -199,7 +199,7 @@ export function WorkspaceContextBanners() {
             <span className="font-semibold">
               {isLoading ? "Chargement…" : (companyName ?? "Dossier client")}
             </span>
-            <span className="text-white/60"> — </span>
+            <span className="text-white/60"> - </span>
             <span className="text-white/75">{consultantLabel} :</span>{" "}
             <span className="font-medium">{displayName}</span>
           </p>

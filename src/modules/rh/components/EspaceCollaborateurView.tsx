@@ -142,7 +142,7 @@ export const EspaceCollaborateurView: React.FC = () => {
           </h1>
           <p className="text-sm text-gray-500 dark:text-gray-400">
             {emp.matricule} • {emp.nom} {emp.prenoms}
-            {affectation?.poste?.intitule ? ` — ${affectation.poste.intitule}` : ""}
+            {affectation?.poste?.intitule ? ` - ${affectation.poste.intitule}` : ""}
           </p>
         </div>
         <button
@@ -226,7 +226,7 @@ export const EspaceCollaborateurView: React.FC = () => {
                     <tr key={b.id} className="hover:bg-gray-50/70 dark:hover:bg-gray-800/50">
                       <td className="px-6 py-3 font-mono font-semibold text-gray-900 dark:text-white">{b.numeroBulletin}</td>
                       <td className="px-6 py-3 text-xs">
-                        {new Date(b.dateDebutPeriode).toLocaleDateString("fr-FR")} — {new Date(b.dateFinPeriode).toLocaleDateString("fr-FR")}
+                        {new Date(b.dateDebutPeriode).toLocaleDateString("fr-FR")} - {new Date(b.dateFinPeriode).toLocaleDateString("fr-FR")}
                       </td>
                       <td className="px-6 py-3 text-right font-mono">{formatCurrency(b.totalSalaireBrut)}</td>
                       <td className="px-6 py-3 text-right font-mono font-bold text-emerald-600 dark:text-emerald-400">{formatCurrency(b.netAPayer)}</td>

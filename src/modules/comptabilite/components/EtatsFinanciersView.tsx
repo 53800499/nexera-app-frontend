@@ -157,7 +157,7 @@ export const EtatsFinanciersView: React.FC = () => {
         <div className="space-y-3">
           {c.inventaireStock?.dateInventaire && (
             <div className="rounded-lg bg-emerald-50 dark:bg-emerald-900/20 px-3 py-2 text-xs text-emerald-800 dark:text-emerald-200">
-              Inventaire physique validé (Module Stock) : <strong>{c.inventaireStock.dateInventaire}</strong> — Session{" "}
+              Inventaire physique validé (Module Stock) : <strong>{c.inventaireStock.dateInventaire}</strong> - Session{" "}
               <span className="font-mono">{c.inventaireStock.numeroSession}</span>
               {c.inventaireStock.entrepot ? ` (${c.inventaireStock.entrepot})` : ""}
             </div>
@@ -240,7 +240,7 @@ export const EtatsFinanciersView: React.FC = () => {
                         )}
                         {l.variationPct !== undefined && (
                           <td className="py-2 pl-3 text-right font-mono text-gray-500">
-                            {l.variationPct !== null ? `${l.variationPct}%` : "—"}
+                            {l.variationPct !== null ? `${l.variationPct}%` : "-"}
                           </td>
                         )}
                       </>
@@ -273,7 +273,7 @@ export const EtatsFinanciersView: React.FC = () => {
                   <td className="py-2 px-3 text-right font-mono font-semibold">{formatAmount(ind.anneeN)}</td>
                   <td className="py-2 px-3 text-right font-mono text-gray-500">{formatAmount(ind.anneeN1)}</td>
                   <td className="py-2 pl-3 text-right font-mono text-gray-500">
-                    {ind.variationPct !== null ? `${ind.variationPct}%` : "—"}
+                    {ind.variationPct !== null ? `${ind.variationPct}%` : "-"}
                   </td>
                 </tr>
               ))}
@@ -404,7 +404,7 @@ export const EtatsFinanciersView: React.FC = () => {
               ]);
               void exportStructuredPdf({
                 fileName: `Etats_Financiers_SYSCOHADA_${ex?.annee || "Exercice"}.pdf`,
-                title: `États Financiers SYSCOHADA — Exercice ${ex?.annee || ""}`,
+                title: `États Financiers SYSCOHADA - Exercice ${ex?.annee || ""}`,
                 subtitle: etat?.entite?.nom || "Synthèse Bilan & Compte de Résultat",
                 meta: [
                   { label: "IFU", value: etat?.entite?.ifu || "Non renseigné" },
@@ -416,14 +416,14 @@ export const EtatsFinanciersView: React.FC = () => {
                     heading: "Bilan (Actif & Passif)",
                     headers: ["Réf", "Poste", "Net N (XOF)", "Net N-1 (XOF)"],
                     rightAlignCols: [2, 3],
-                    rows: bilanRows.length > 0 ? bilanRows : [["—", "Aucune donnée générée", "0", "0"]],
+                    rows: bilanRows.length > 0 ? bilanRows : [["-", "Aucune donnée générée", "0", "0"]],
                   },
                   {
                     type: "table",
                     heading: "Compte de Résultat",
                     headers: ["Réf", "Poste", "Net N (XOF)", "Net N-1 (XOF)"],
                     rightAlignCols: [2, 3],
-                    rows: crRows.length > 0 ? crRows : [["—", "Aucune donnée générée", "0", "0"]],
+                    rows: crRows.length > 0 ? crRows : [["-", "Aucune donnée générée", "0", "0"]],
                   },
                 ],
               });
@@ -440,7 +440,7 @@ export const EtatsFinanciersView: React.FC = () => {
         <div className="grid grid-cols-1 gap-4 rounded-xl border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-800 dark:bg-gray-900/50 md:grid-cols-4">
           <div>
             <div className="text-[11px] uppercase tracking-wide text-gray-500">Désignation entité</div>
-            <div className="font-semibold text-sm text-gray-900 dark:text-white">{etat.entite?.nom || "—"}</div>
+            <div className="font-semibold text-sm text-gray-900 dark:text-white">{etat.entite?.nom || "-"}</div>
             <div className="text-xs text-gray-500">
               IFU: {etat.entite?.ifu || "Non renseigné"} {etat.entite?.rccm ? `• RCCM: ${etat.entite.rccm}` : ""}
             </div>
@@ -518,7 +518,7 @@ export const EtatsFinanciersView: React.FC = () => {
           {etat.systemeComptable === "SMT" && etat.smtData ? (
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
               <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900">
-                <h3 className="mb-3 text-sm font-bold text-gray-900 dark:text-white">BILAN SMT — ACTIF</h3>
+                <h3 className="mb-3 text-sm font-bold text-gray-900 dark:text-white">BILAN SMT - ACTIF</h3>
                 <table className="w-full text-xs">
                   <thead>
                     <tr className="border-b border-gray-200 dark:border-gray-700 text-gray-500">
@@ -542,7 +542,7 @@ export const EtatsFinanciersView: React.FC = () => {
               </div>
 
               <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900">
-                <h3 className="mb-3 text-sm font-bold text-gray-900 dark:text-white">BILAN SMT — PASSIF</h3>
+                <h3 className="mb-3 text-sm font-bold text-gray-900 dark:text-white">BILAN SMT - PASSIF</h3>
                 <table className="w-full text-xs">
                   <thead>
                     <tr className="border-b border-gray-200 dark:border-gray-700 text-gray-500">

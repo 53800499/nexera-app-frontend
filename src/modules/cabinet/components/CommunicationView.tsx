@@ -563,7 +563,7 @@ export function CommunicationView() {
 
                 <div>
                   <label className="block text-xs font-medium text-gray-700 dark:text-gray-300">
-                    Fichier à partager (PDF, Image, Excel, Word — max. 2 Mo) <span className="text-rose-500">*</span>
+                    Fichier à partager (PDF, Image, Excel, Word - max. 2 Mo) <span className="text-rose-500">*</span>
                   </label>
                   <input
                     ref={docFileInputRef}

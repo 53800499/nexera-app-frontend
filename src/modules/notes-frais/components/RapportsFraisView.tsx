@@ -171,7 +171,7 @@ export const RapportsFraisView: React.FC = () => {
                       {rap.numeroRapport}
                     </td>
                     <td className="px-4 py-3 font-medium text-gray-900 dark:text-white">
-                      {rap.employe ? `${rap.employe.nom} ${rap.employe.prenoms}` : "—"}
+                      {rap.employe ? `${rap.employe.nom} ${rap.employe.prenoms}` : "-"}
                     </td>
                     <td className="px-4 py-3 text-gray-700 dark:text-gray-300">
                       {rap.objet}
@@ -197,7 +197,7 @@ export const RapportsFraisView: React.FC = () => {
                           {rap.scoreRisqueIa}%
                         </span>
                       ) : (
-                        <span className="text-xs text-gray-400">—</span>
+                        <span className="text-xs text-gray-400">-</span>
                       )}
                     </td>
                     <td className="px-4 py-3 text-center">
@@ -469,7 +469,7 @@ export const RapportsFraisView: React.FC = () => {
                           {d.categorieDepense?.libelle}
                         </td>
                         <td className="p-2.5 text-gray-600 dark:text-gray-400">
-                          {d.fournisseurLibelle || "—"}
+                          {d.fournisseurLibelle || "-"}
                         </td>
                         <td className="p-2.5 text-right font-bold text-gray-900 dark:text-white">
                           {formatCurrency(d.montantTtc)}
@@ -516,10 +516,10 @@ export const RapportsFraisView: React.FC = () => {
                               </td>
                               <td className="py-1 text-gray-700 dark:text-gray-300">{l.libelle}</td>
                               <td className="py-1 text-right font-medium text-gray-900 dark:text-white">
-                                {l.sens === "DEBIT" ? formatCurrency(l.montant) : "—"}
+                                {l.sens === "DEBIT" ? formatCurrency(l.montant) : "-"}
                               </td>
                               <td className="py-1 text-right font-medium text-gray-900 dark:text-white">
-                                {l.sens === "CREDIT" ? formatCurrency(l.montant) : "—"}
+                                {l.sens === "CREDIT" ? formatCurrency(l.montant) : "-"}
                               </td>
                             </tr>
                           ))}

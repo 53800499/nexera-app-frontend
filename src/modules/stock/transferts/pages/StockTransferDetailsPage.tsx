@@ -212,32 +212,32 @@ export default function StockTransferDetailsPage({
             <p className="text-gray-500">Source</p>
             <p className="font-medium">
               {transfer.sourceWarehouse
-                ? `${transfer.sourceWarehouse.code} — ${transfer.sourceWarehouse.name}`
-                : "—"}
+                ? `${transfer.sourceWarehouse.code} - ${transfer.sourceWarehouse.name}`
+                : "-"}
             </p>
           </div>
           <div>
             <p className="text-gray-500">Destination</p>
             <p className="font-medium">
               {transfer.destWarehouse
-                ? `${transfer.destWarehouse.code} — ${transfer.destWarehouse.name}`
-                : "—"}
+                ? `${transfer.destWarehouse.code} - ${transfer.destWarehouse.name}`
+                : "-"}
             </p>
           </div>
           <div>
             <p className="text-gray-500">Date prévue</p>
-            <p>{transfer.plannedDate?.slice(0, 10) ?? "—"}</p>
+            <p>{transfer.plannedDate?.slice(0, 10) ?? "-"}</p>
           </div>
           <div>
             <p className="text-gray-500">Expédié / Reçu</p>
             <p>
               {transfer.shippedAt
                 ? new Date(transfer.shippedAt).toLocaleString("fr-FR")
-                : "—"}{" "}
+                : "-"}{" "}
               /{" "}
               {transfer.receivedAt
                 ? new Date(transfer.receivedAt).toLocaleString("fr-FR")
-                : "—"}
+                : "-"}
             </p>
           </div>
           {transfer.notes ? (
@@ -283,19 +283,19 @@ export default function StockTransferDetailsPage({
                 <tr key={line.id}>
                   <td className="px-4 py-3">
                     {line.stockItem?.commercialItem
-                      ? `${line.stockItem.commercialItem.reference} — ${line.stockItem.commercialItem.name}`
+                      ? `${line.stockItem.commercialItem.reference} - ${line.stockItem.commercialItem.name}`
                       : line.stockItemId}
                   </td>
                   <td className="px-4 py-3 font-mono text-xs">
-                    {line.lotNumber ?? "—"}
+                    {line.lotNumber ?? "-"}
                   </td>
                   <td className="px-4 py-3 text-right">{line.qtyPlanned}</td>
                   <td className="px-4 py-3 text-right">{line.qtyShipped}</td>
                   <td className="px-4 py-3 text-right">
-                    {line.qtyReceived ?? "—"}
+                    {line.qtyReceived ?? "-"}
                   </td>
                   <td className="px-4 py-3">
-                    {line.destLocation?.code ?? "—"}
+                    {line.destLocation?.code ?? "-"}
                   </td>
                 </tr>
               ))}
@@ -317,7 +317,7 @@ export default function StockTransferDetailsPage({
                   className="grid gap-3 rounded-lg border border-gray-200 bg-white p-3 dark:border-gray-800 dark:bg-gray-900 md:grid-cols-3"
                 >
                   <div className="md:col-span-3 text-sm font-medium">
-                    {line.stockItem?.commercialItem?.reference} — expédié{" "}
+                    {line.stockItem?.commercialItem?.reference} - expédié{" "}
                     {line.qtyShipped}
                   </div>
                   <div>

@@ -74,7 +74,7 @@ export default function EditCatalogItemPage({ id }: { id: string }) {
                 Modifier l&apos;article
               </h1>
               <p className="text-sm text-gray-500">
-                {itemQuery.data.name} — {itemQuery.data.reference}
+                {itemQuery.data.name} - {itemQuery.data.reference}
               </p>
             </div>
 

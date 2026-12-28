@@ -190,7 +190,7 @@ export const MissionsAvancesView: React.FC = () => {
                   missions.map((m) => (
                     <tr key={m.id} className="hover:bg-gray-50/50 dark:hover:bg-gray-800/50">
                       <td className="px-4 py-3 font-medium text-gray-900 dark:text-white">
-                        {m.employe ? `${m.employe.nom} ${m.employe.prenoms}` : "—"}
+                        {m.employe ? `${m.employe.nom} ${m.employe.prenoms}` : "-"}
                       </td>
                       <td className="px-4 py-3 font-semibold text-gray-900 dark:text-white">
                         {m.objet}
@@ -271,10 +271,10 @@ export const MissionsAvancesView: React.FC = () => {
                       <td className="px-4 py-3 font-medium text-gray-900 dark:text-white">
                         {av.employe?.nom
                           ? `${av.employe.nom} ${av.employe.prenoms}`
-                          : "—"}
+                          : "-"}
                       </td>
                       <td className="px-4 py-3 text-gray-700 dark:text-gray-300">
-                        {av.mission?.objet || "—"}
+                        {av.mission?.objet || "-"}
                       </td>
                       <td className="px-4 py-3 text-right font-bold text-gray-900 dark:text-white">
                         {formatCurrency(av.montant)}

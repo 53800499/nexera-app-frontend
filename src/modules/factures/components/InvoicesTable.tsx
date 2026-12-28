@@ -39,7 +39,7 @@ export function InvoicesTable({ invoices, canManage }: Props) {
       header: "Client",
       render: (row) => (
         <div>
-          <p className="text-sm">{row.client?.companyName ?? "—"}</p>
+          <p className="text-sm">{row.client?.companyName ?? "-"}</p>
           <p className="text-xs text-gray-500">{row.client?.code ?? ""}</p>
         </div>
       ),
@@ -57,7 +57,7 @@ export function InvoicesTable({ invoices, canManage }: Props) {
     {
       key: "due",
       header: "Échéance",
-      render: (row) => (row.dueDate ? formatDate(row.dueDate) : "—"),
+      render: (row) => (row.dueDate ? formatDate(row.dueDate) : "-"),
     },
     {
       key: "amount",

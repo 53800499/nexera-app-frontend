@@ -171,8 +171,8 @@ export function PaymentTermsManager({
               >
                 <td className="px-4 py-3">{term.name}</td>
                 <td className="px-4 py-3">{term.days}</td>
-                <td className="px-4 py-3">{term.endOfMonth ? "Oui" : "—"}</td>
-                <td className="px-4 py-3">{term.isDefault ? "Oui" : "—"}</td>
+                <td className="px-4 py-3">{term.endOfMonth ? "Oui" : "-"}</td>
+                <td className="px-4 py-3">{term.isDefault ? "Oui" : "-"}</td>
                 {canManage ? (
                   <td className="px-4 py-3 whitespace-nowrap text-right">
                     <div className="inline-flex gap-1.5 justify-end items-center">

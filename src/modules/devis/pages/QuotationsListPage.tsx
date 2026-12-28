@@ -49,7 +49,7 @@ export default function QuotationsListPage() {
             </h1>
             <p className="text-sm text-gray-500">
               Création, envoi et suivi des devis commerciaux.
-              {isOffline ? " — données locales (mode hors-ligne)." : ""}
+              {isOffline ? " - données locales (mode hors-ligne)." : ""}
             </p>
           </div>
           {canManageQuotations ? (

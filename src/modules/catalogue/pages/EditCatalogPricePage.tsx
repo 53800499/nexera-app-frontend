@@ -101,7 +101,7 @@ export default function EditCatalogPricePage({
                     Modifier le tarif
                   </h1>
                   <p className="text-sm text-gray-500">
-                    {priceQuery.data.item?.name ?? "Article"} —{" "}
+                    {priceQuery.data.item?.name ?? "Article"} -{" "}
                     {priceQuery.data.item?.reference ?? ""}
                   </p>
                 </div>

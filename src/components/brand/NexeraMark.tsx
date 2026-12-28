@@ -42,7 +42,7 @@ export function NexeraMark({
         className={onBrand ? "fill-white/15" : "fill-current opacity-[0.12]"}
       />
 
-      {/* Coin dossier — expertise comptable */}
+      {/* Coin dossier - expertise comptable */}
       <path
         d="M26 4h8a2 2 0 0 1 2 2v8"
         className={onBrand ? "stroke-white/40" : "stroke-current opacity-40"}
@@ -68,7 +68,7 @@ export function NexeraMark({
         strokeLinejoin="round"
       />
 
-      {/* Point d'accent — dynamique / alerte */}
+      {/* Point d'accent - dynamique / alerte */}
       <circle
         cx="34"
         cy="17"

@@ -32,9 +32,9 @@ const ACTION_LABELS: Record<string, { label: string; cls: string }> = {
 };
 
 function formatAuditDetails(json: any): string {
-  if (!json || typeof json !== "object") return "—";
+  if (!json || typeof json !== "object") return "-";
   const entries = Object.entries(json).filter(([, v]) => v !== undefined && v !== null && v !== "");
-  if (entries.length === 0) return "—";
+  if (entries.length === 0) return "-";
   return entries
     .slice(0, 4)
     .map(([k, v]) => `${k}: ${typeof v === "object" ? JSON.stringify(v) : String(v)}`)

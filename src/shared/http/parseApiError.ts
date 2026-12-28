@@ -235,7 +235,7 @@ const FULL_MESSAGE_TRANSLATIONS: { pattern: RegExp; message: string }[] = [
 
 function translateClassValidatorMessage(raw: string, label: string): string | null {
   if (/must be an email|must be a valid email|invalid email/i.test(raw)) {
-    return `${label} invalide — utilisez un format valide (ex. nom@domaine.fr)`;
+    return `${label} invalide - utilisez un format valide (ex. nom@domaine.fr)`;
   }
   if (/must be longer than or equal to (\d+)|at least (\d+) characters/i.test(raw)) {
     const min = raw.match(/(\d+)/)?.[1] ?? "2";
@@ -357,7 +357,7 @@ function conciseValidationMessage(raw: string): string {
     if (pattern.test(trimmed)) {
       const lineMatch = trimmed.match(/\blines[\[.](\d+)[\].](\w+)\b/i);
       const linePrefix = lineMatch
-        ? `Ligne ${Number(lineMatch[1]) + 1} — `
+        ? `Ligne ${Number(lineMatch[1]) + 1} - `
         : "";
 
       if (/must not be empty|should not be empty|required|obligatoire/i.test(trimmed)) {

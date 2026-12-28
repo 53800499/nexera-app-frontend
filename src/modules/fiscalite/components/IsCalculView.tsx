@@ -381,7 +381,7 @@ export const IsCalculView: React.FC = () => {
                 <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-gray-100 dark:border-gray-700 pb-4">
                   <div>
                     <h2 className="text-xl font-bold text-gray-900 dark:text-white">
-                      Calcul &amp; Retraitements Fiscaux — Exercice {new Date(selectedEx.dateDebut).getFullYear()}
+                      Calcul &amp; Retraitements Fiscaux - Exercice {new Date(selectedEx.dateDebut).getFullYear()}
                     </h2>
                     <div className="flex items-center gap-2 mt-1">
                       <span className="text-xs text-gray-500 dark:text-gray-400">Statut du calcul :</span>

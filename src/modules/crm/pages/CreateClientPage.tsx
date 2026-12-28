@@ -42,7 +42,7 @@ export default function CreateClientPage() {
             dup.matchedOn.length > 0
               ? dup.matchedOn.join(", ")
               : "critères similaires";
-          return `- ${dup.companyName} (${dup.code}) — ${reasons}`;
+          return `- ${dup.companyName} (${dup.code}) - ${reasons}`;
         })
         .join("\n");
 

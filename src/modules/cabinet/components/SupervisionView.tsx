@@ -299,7 +299,7 @@ export function SupervisionView() {
                     <strong className="text-gray-700 dark:text-gray-300">
                       {p.auteur?.nomPrenoms || "Collaborateur Cabinet"}
                     </strong>{" "}
-                    — Le {new Date(p.dateCreation).toLocaleDateString("fr-FR")}
+                    - Le {new Date(p.dateCreation).toLocaleDateString("fr-FR")}
                   </p>
                 </div>
 

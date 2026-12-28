@@ -88,7 +88,7 @@ export const FecExportView: React.FC = () => {
               <FileAuditIcon className="h-5 w-5" />
             </span>
             <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
-              Export FEC — Fichier des Écritures Comptables (Arrêté 1085-C)
+              Export FEC - Fichier des Écritures Comptables (Arrêté 1085-C)
             </h1>
           </div>
           <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
@@ -153,8 +153,8 @@ export const FecExportView: React.FC = () => {
                 onChange={(e) => setSeparateur(e.target.value as any)}
                 className="w-full rounded-lg border border-gray-300 p-2 text-sm dark:border-gray-700 dark:bg-gray-900 dark:text-white"
               >
-                <option value="POINT_VIRGULE">Point-virgule (;) — Recommandé Excel / CSV</option>
-                <option value="TABULATION">Tabulation (\t) — Format officiel DGI / TXT</option>
+                <option value="POINT_VIRGULE">Point-virgule (;) - Recommandé Excel / CSV</option>
+                <option value="TABULATION">Tabulation (\t) - Format officiel DGI / TXT</option>
               </Select2>
             </div>
 

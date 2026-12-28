@@ -156,7 +156,7 @@ export function CockpitDashboardView() {
                         {m.libelle}
                       </p>
                       <p className="text-xs text-gray-500">
-                        Mandat : <span className="font-medium text-gray-700 dark:text-gray-300">{formatTypeMandat(m.mandat?.typeMandat)}</span> — Échéance : {m.dateEcheance ? new Date(m.dateEcheance).toLocaleDateString("fr-FR") : "Non définie"}
+                        Mandat : <span className="font-medium text-gray-700 dark:text-gray-300">{formatTypeMandat(m.mandat?.typeMandat)}</span> - Échéance : {m.dateEcheance ? new Date(m.dateEcheance).toLocaleDateString("fr-FR") : "Non définie"}
                       </p>
                     </div>
                     <span

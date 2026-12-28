@@ -125,7 +125,7 @@ export type PaginatedCabinetClients = {
 
 
 // ==========================================
-// MODULE 6 — TYPES OFFICIELS SFD & MBD
+// MODULE 6 - TYPES OFFICIELS SFD & MBD
 // ==========================================
 
 export type CabinetTypeMandat =

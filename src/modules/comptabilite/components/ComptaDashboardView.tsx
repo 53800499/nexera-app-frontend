@@ -148,7 +148,7 @@ export const ComptaDashboardView: React.FC = () => {
               Comptabilité Générale & Tiers
             </h1>
             <p className="mt-1 text-sm text-slate-300">
-              Système Comptable OHADA révisé (AUDCIF) — Enregistrement, validation, balance 6 colonnes et états légaux.
+              Système Comptable OHADA révisé (AUDCIF) - Enregistrement, validation, balance 6 colonnes et états légaux.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2.5">

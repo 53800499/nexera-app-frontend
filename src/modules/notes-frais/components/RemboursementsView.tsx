@@ -229,12 +229,12 @@ export const RemboursementsView: React.FC = () => {
                   remboursements.map((remb) => (
                     <tr key={remb.id} className="hover:bg-gray-50/50 dark:hover:bg-gray-800/50">
                       <td className="px-4 py-3 font-mono font-semibold text-brand-600 dark:text-brand-400">
-                        {remb.rapportFrais?.numeroRapport || "—"}
+                        {remb.rapportFrais?.numeroRapport || "-"}
                       </td>
                       <td className="px-4 py-3 font-medium text-gray-900 dark:text-white">
                         {remb.rapportFrais?.employe
                           ? `${remb.rapportFrais.employe.nom} ${remb.rapportFrais.employe.prenoms}`
-                          : "—"}
+                          : "-"}
                       </td>
                       <td className="px-4 py-3 text-xs text-gray-600 dark:text-gray-300">
                         {remb.modeRemboursement === "INTEGRE_BULLETIN_PAIE"
@@ -247,12 +247,12 @@ export const RemboursementsView: React.FC = () => {
                       <td className="px-4 py-3 text-xs text-gray-500">
                         {remb.dateRemboursement
                           ? new Date(remb.dateRemboursement).toLocaleDateString("fr-FR")
-                          : "—"}
+                          : "-"}
                       </td>
                       <td className="px-4 py-3 font-mono text-xs text-gray-600 dark:text-gray-300">
                         {remb.referenceBancaire ||
                           remb.remboursementPaieTransmis?.periodePaieCible ||
-                          "—"}
+                          "-"}
                       </td>
                       <td className="px-4 py-3 text-center">
                         <span

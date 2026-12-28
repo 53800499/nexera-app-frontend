@@ -49,7 +49,7 @@ export default function OrdersListPage() {
             </h1>
             <p className="text-sm text-gray-500">
               Création, confirmation et facturation des commandes clients.
-              {isOffline ? " — données locales (mode hors-ligne)." : ""}
+              {isOffline ? " - données locales (mode hors-ligne)." : ""}
             </p>
           </div>
           {canManageOrders ? (

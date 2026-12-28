@@ -817,7 +817,7 @@ export const HELP_ARTICLES: HelpArticle[] = [
   {
     id: "fiscalite-08-fec",
     chapterNumber: "Chapitre 08",
-    title: "Export FEC — Fichier des Écritures Comptables (Arrêté 1085-C)",
+    title: "Export FEC - Fichier des Écritures Comptables (Arrêté 1085-C)",
     category: "fiscalite",
     categoryLabel: "Fiscalité & Déclarations",
     route: "/fiscalite/fec",
@@ -973,7 +973,7 @@ export const HELP_ARTICLES: HelpArticle[] = [
     category: "comptabilite",
     categoryLabel: "Comptabilité SYSCOHADA",
     route: "/comptabilite/analytique",
-    legalRef: "SYSCOHADA — Suivi analytique par Projet, Agence, Chantier ou Département",
+    legalRef: "SYSCOHADA - Suivi analytique par Projet, Agence, Chantier ou Département",
     summary: "Créer vos sections analytiques, définir vos budgets annuels (Produits & Charges) et piloter les écarts entre budget voté et réalisé comptable en temps réel.",
     readTime: "3 min",
     tags: ["analytique", "budget", "projet", "agence", "chantier", "marge", "écarts"],

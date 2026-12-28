@@ -1,5 +1,5 @@
 /**
- * Icônes du module Notes de Frais — basées sur lucide-react.
+ * Icônes du module Notes de Frais - basées sur lucide-react.
  * Les noms d'export historiques sont conservés pour compatibilité.
  */
 import React from "react";

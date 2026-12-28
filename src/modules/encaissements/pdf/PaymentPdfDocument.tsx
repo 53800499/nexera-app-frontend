@@ -180,7 +180,7 @@ export function PaymentPdfDocument({ ctx }: { ctx: PaymentPdfContext }) {
           <View style={styles.metaBlock}>
             <Text style={styles.sectionTitle}>Client</Text>
             <Text style={{ fontSize: 10, fontWeight: "bold" }}>
-              {payment.clientName ?? "—"}
+              {payment.clientName ?? "-"}
             </Text>
           </View>
           <View style={styles.metaBlock}>
@@ -277,7 +277,7 @@ export function PaymentPdfDocument({ ctx }: { ctx: PaymentPdfContext }) {
             </Text>
             <Text>
               {payment.cancelledAt
-                ? `Annulé le ${formatPdfDate(payment.cancelledAt)} — `
+                ? `Annulé le ${formatPdfDate(payment.cancelledAt)} - `
                 : ""}
               Motif : {payment.cancelReason}
             </Text>

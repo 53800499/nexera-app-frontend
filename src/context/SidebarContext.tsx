@@ -1,5 +1,5 @@
 "use client";
-import React, { createContext, useContext, useState, useEffect } from "react";
+import React, { createContext, useCallback, useContext, useState, useEffect } from "react";
 
 type SidebarContextType = {
   isExpanded: boolean;
@@ -53,25 +53,25 @@ export const SidebarProvider: React.FC<{ children: React.ReactNode }> = ({
     };
   }, []);
 
-  const toggleSidebar = () => {
+  const toggleSidebar = useCallback(() => {
     setIsExpanded((prev) => !prev);
-  };
+  }, []);
 
-  const toggleMobileSidebar = () => {
+  const toggleMobileSidebar = useCallback(() => {
     setIsMobileOpen((prev) => !prev);
-  };
+  }, []);
 
-  const toggleSubmenu = (item: string) => {
+  const toggleSubmenu = useCallback((item: string) => {
     setOpenSubmenu((prev) => (prev === item ? null : item));
-  };
+  }, []);
 
-  const openSubmenuFor = (item: string) => {
-    setOpenSubmenu(item);
-  };
+  const openSubmenuFor = useCallback((item: string) => {
+    setOpenSubmenu((prev) => (prev === item ? prev : item));
+  }, []);
 
-  const closeSubmenu = () => {
-    setOpenSubmenu(null);
-  };
+  const closeSubmenu = useCallback(() => {
+    setOpenSubmenu((prev) => (prev === null ? prev : null));
+  }, []);
 
   return (
     <SidebarContext.Provider

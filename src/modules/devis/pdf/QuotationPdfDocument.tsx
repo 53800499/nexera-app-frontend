@@ -196,7 +196,7 @@ export function QuotationPdfDocument({ ctx }: { ctx: QuotationPdfContext }) {
           <View style={styles.metaBlock}>
             <Text style={styles.sectionTitle}>Client</Text>
             <Text style={{ fontSize: 10, fontWeight: "bold" }}>
-              {quotation.client?.companyName ?? "—"}
+              {quotation.client?.companyName ?? "-"}
             </Text>
             {quotation.client?.code ? (
               <Text style={styles.companyLine}>
@@ -254,7 +254,7 @@ export function QuotationPdfDocument({ ctx }: { ctx: QuotationPdfContext }) {
                 {formatPdfMoney(line.unitPriceHt, currency)}
               </Text>
               <Text style={styles.colDisc}>
-                {line.discountPct > 0 ? `${line.discountPct}%` : "—"}
+                {line.discountPct > 0 ? `${line.discountPct}%` : "-"}
               </Text>
               <Text style={styles.colTax}>
                 {(line.taxRatePct ?? line.taxRate?.rate ?? 0).toFixed(1)}%

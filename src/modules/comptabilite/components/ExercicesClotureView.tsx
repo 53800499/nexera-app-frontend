@@ -18,7 +18,7 @@ const MOIS_NOMS = [
   "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre"
 ];
 
-function formatDateSecurisee(dateVal: any, fallback = "—"): string {
+function formatDateSecurisee(dateVal: any, fallback = "-"): string {
   if (!dateVal) return fallback;
   const d = new Date(dateVal);
   if (isNaN(d.getTime())) return fallback;
@@ -543,7 +543,7 @@ export const ExercicesClotureView: React.FC = () => {
                   >
                     <div className="flex items-center justify-between">
                       <span className="text-xs font-bold text-gray-900 dark:text-white">
-                        P{String(getPeriodeNumero(p)).padStart(2, "0")} — {getPeriodeLibelle(p)}
+                        P{String(getPeriodeNumero(p)).padStart(2, "0")} - {getPeriodeLibelle(p)}
                       </span>
                       <span
                         className={`rounded px-2 py-0.5 text-[10px] font-bold ${

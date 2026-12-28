@@ -31,7 +31,7 @@ export const CURRENCY_OPTIONS = (
   Object.entries(CURRENCY_LABELS) as [CurrencyCode, string][]
 ).map(([code, name]) => ({
   value: code,
-  label: `${code} — ${name}`,
+  label: `${code} - ${name}`,
 }));
 
 const currencyCodeList = Object.values(CURRENCY_CODES) as [

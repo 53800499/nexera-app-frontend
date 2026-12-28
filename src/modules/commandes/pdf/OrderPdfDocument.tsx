@@ -167,7 +167,7 @@ export function OrderPdfDocument({ ctx }: { ctx: OrderPdfContext }) {
           <View style={styles.metaBlock}>
             <Text style={styles.sectionTitle}>Client</Text>
             <Text style={{ fontSize: 10, fontWeight: "bold" }}>
-              {order.client?.companyName ?? "—"}
+              {order.client?.companyName ?? "-"}
             </Text>
           </View>
           <View style={styles.metaBlock}>
@@ -208,7 +208,7 @@ export function OrderPdfDocument({ ctx }: { ctx: OrderPdfContext }) {
                 {formatPdfMoney(line.unitPriceHt, currency)}
               </Text>
               <Text style={styles.colDisc}>
-                {line.discountPct > 0 ? `${line.discountPct}%` : "—"}
+                {line.discountPct > 0 ? `${line.discountPct}%` : "-"}
               </Text>
               <Text style={styles.colTax}>
                 {(line.taxRate?.rate ?? 0).toFixed(1)}%

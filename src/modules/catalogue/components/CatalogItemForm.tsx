@@ -117,7 +117,7 @@ export function CatalogItemForm({
               {...register("categoryId")}
               className="h-11 w-full rounded-lg border border-gray-300 bg-white px-4 text-sm dark:border-gray-700 dark:bg-gray-900"
             >
-              <option value="">— Aucune —</option>
+              <option value="">- Aucune -</option>
               {categories
                 .filter((category) => !category.isArchived)
                 .map((category) => (

@@ -8,14 +8,14 @@ import { comptabiliteApi } from "../services/comptabiliteApi.service";
 import type { ComptaCompte } from "../types/comptabilite.types";
 
 const SYSCOHADA_CLASSES: Record<number, { label: string; defaultSens: "DEBITEUR" | "CREDITEUR" }> = {
-  1: { label: "Classe 1 — Comptes de ressources durables", defaultSens: "CREDITEUR" },
-  2: { label: "Classe 2 — Comptes d'actif immobilisé", defaultSens: "DEBITEUR" },
-  3: { label: "Classe 3 — Comptes de stocks", defaultSens: "DEBITEUR" },
-  4: { label: "Classe 4 — Comptes de tiers", defaultSens: "DEBITEUR" },
-  5: { label: "Classe 5 — Comptes de trésorerie", defaultSens: "DEBITEUR" },
-  6: { label: "Classe 6 — Comptes de charges", defaultSens: "DEBITEUR" },
-  7: { label: "Classe 7 — Comptes de produits", defaultSens: "CREDITEUR" },
-  8: { label: "Classe 8 — Autres charges & produits HAO", defaultSens: "DEBITEUR" },
+  1: { label: "Classe 1 - Comptes de ressources durables", defaultSens: "CREDITEUR" },
+  2: { label: "Classe 2 - Comptes d'actif immobilisé", defaultSens: "DEBITEUR" },
+  3: { label: "Classe 3 - Comptes de stocks", defaultSens: "DEBITEUR" },
+  4: { label: "Classe 4 - Comptes de tiers", defaultSens: "DEBITEUR" },
+  5: { label: "Classe 5 - Comptes de trésorerie", defaultSens: "DEBITEUR" },
+  6: { label: "Classe 6 - Comptes de charges", defaultSens: "DEBITEUR" },
+  7: { label: "Classe 7 - Comptes de produits", defaultSens: "CREDITEUR" },
+  8: { label: "Classe 8 - Autres charges & produits HAO", defaultSens: "DEBITEUR" },
 };
 
 function inferSensAttendu(numero: string): "DEBITEUR" | "CREDITEUR" {
@@ -217,7 +217,7 @@ export const QuickCreateCompteModal: React.FC<QuickCreateCompteModalProps> = ({
                 <span>
                   Ce compte existe déjà :{" "}
                   <strong>
-                    {existingMatch.numero} — {existingMatch.intitule}
+                    {existingMatch.numero} - {existingMatch.intitule}
                   </strong>
                 </span>
                 <button

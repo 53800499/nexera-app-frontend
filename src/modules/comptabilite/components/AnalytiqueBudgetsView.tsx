@@ -306,7 +306,7 @@ export function AnalytiqueBudgetsView() {
           {/* KPIs */}
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <div className="rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-gray-900">
-              <p className="text-xs font-medium text-gray-500">Produits — Réalisé / Budget</p>
+              <p className="text-xs font-medium text-gray-500">Produits - Réalisé / Budget</p>
               <p className="mt-2 text-xl font-bold text-emerald-600 dark:text-emerald-400">
                 {formatXof(data.totaux.realiseProduits)}
               </p>
@@ -315,7 +315,7 @@ export function AnalytiqueBudgetsView() {
               </p>
             </div>
             <div className="rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-gray-900">
-              <p className="text-xs font-medium text-gray-500">Charges — Réalisé / Budget</p>
+              <p className="text-xs font-medium text-gray-500">Charges - Réalisé / Budget</p>
               <p className="mt-2 text-xl font-bold text-amber-600 dark:text-amber-400">
                 {formatXof(data.totaux.realiseCharges)}
               </p>
@@ -422,7 +422,7 @@ export function AnalytiqueBudgetsView() {
                               {s.tauxConsommationCharges}%
                             </span>
                           ) : (
-                            <span className="text-gray-400">—</span>
+                            <span className="text-gray-400">-</span>
                           )}
                         </td>
                         <td className="px-3 py-3 text-right">
@@ -494,7 +494,7 @@ export function AnalytiqueBudgetsView() {
           <form onSubmit={handleSaveBudget} className="p-6 space-y-4 text-xs">
             <h3 className="text-base font-bold text-gray-900 dark:text-white flex items-center gap-2">
               <Pencil className="h-4 w-4 text-brand-500" />
-              Budget {annee} — {budgetTarget.code} ({budgetTarget.libelle})
+              Budget {annee} - {budgetTarget.code} ({budgetTarget.libelle})
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="sm:col-span-2">

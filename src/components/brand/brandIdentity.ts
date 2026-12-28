@@ -15,14 +15,14 @@ export const brandIdentity = {
   mark: {
     path: "/images/brand/nexera-mark.svg",
     description:
-      "Dossier comptable, monogramme N et courbe de croissance — sigle de la plateforme NEXERA.",
+      "Dossier comptable, monogramme N et courbe de croissance - sigle de la plateforme NEXERA.",
   },
 } as const;
 
 export const brandMetadata: Metadata = {
   applicationName: brandIdentity.name,
   title: {
-    default: `${brandIdentity.name} — ${brandIdentity.tagline}`,
+    default: `${brandIdentity.name} - ${brandIdentity.tagline}`,
     template: `%s | ${brandIdentity.name}`,
   },
 };

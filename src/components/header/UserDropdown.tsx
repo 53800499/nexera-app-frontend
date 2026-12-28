@@ -4,7 +4,9 @@ import { ChevronDown, CircleUser, Info, LogOut, Settings, ShieldAlert } from "lu
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import React, { useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { getUserDisplayName, useAuth } from "@/modules/auth";
+import { AUTH_QUERY_KEYS } from "@/modules/auth/constants/routes";
 import { WORKSPACE_TYPES } from "@/modules/auth/types/user.types";
 import { useAuthStore } from "@/modules/auth/store/authStore";
 import { tokenStorage } from "@/modules/auth/services/tokenStorage.service";
@@ -13,6 +15,7 @@ import { DropdownItem } from "../ui/dropdown/DropdownItem";
 
 export default function UserDropdown() {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const [isOpen, setIsOpen] = useState(false);
   const { user, logout } = useAuth();
   const pathname = usePathname();
@@ -47,7 +50,7 @@ export default function UserDropdown() {
 
     if (target === "entreprise") {
       if (!hasRealTenant) {
-        router.push("/platform/assistance?from=entreprise");
+        window.location.assign("/platform/assistance?from=entreprise");
         return;
       }
       const nextWorkspace =
@@ -57,15 +60,22 @@ export default function UserDropdown() {
       const updatedUser = { ...user, workspace: nextWorkspace };
       tokenStorage.setStoredUser(updatedUser);
       useAuthStore.getState().setUser(updatedUser);
-      router.push(nextWorkspace === WORKSPACE_TYPES.CABINET ? "/cabinet" : "/");
+      queryClient.setQueryData(AUTH_QUERY_KEYS.currentUser, (prev: any) =>
+        prev ? { ...prev, user: updatedUser } : prev,
+      );
+      // Navigation complète pour réinitialiser proprement les layouts/contexts et éviter React #185
+      window.location.assign(nextWorkspace === WORKSPACE_TYPES.CABINET ? "/cabinet" : "/");
       return;
     }
 
     if (target === "platform") {
       const updatedUser = { ...user, workspace: WORKSPACE_TYPES.PLATFORM };
-      useAuthStore.getState().setUser(updatedUser);
       tokenStorage.setStoredUser(updatedUser);
-      router.push("/platform/dashboard");
+      useAuthStore.getState().setUser(updatedUser);
+      queryClient.setQueryData(AUTH_QUERY_KEYS.currentUser, (prev: any) =>
+        prev ? { ...prev, user: updatedUser } : prev,
+      );
+      window.location.assign("/platform/dashboard");
     }
   };
 

@@ -281,7 +281,7 @@ export function HonorairesView() {
                           </p>
                         </td>
                         <td className="py-3.5 px-4 text-xs text-gray-600 dark:text-gray-300">
-                          {t.description || "—"}
+                          {t.description || "-"}
                         </td>
                         <td className="py-3.5 px-4 font-bold text-gray-900 dark:text-white">
                           {t.dureeHeures} h
@@ -447,7 +447,7 @@ export function HonorairesView() {
                     <option value="">Sélectionnez la mission concernée...</option>
                     {missions.map((m) => (
                       <option key={m.id} value={m.id}>
-                        {m.libelle} — {formatMandatSelectOption(m.mandat, getClientName(m.mandat?.clientTenantId))}
+                        {m.libelle} - {formatMandatSelectOption(m.mandat, getClientName(m.mandat?.clientTenantId))}
                       </option>
                     ))}
                   </Select2>

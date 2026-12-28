@@ -45,7 +45,7 @@ export function PaymentsTable({ payments }: Props) {
     {
       key: "reference",
       header: "Référence",
-      render: (row) => row.reference ?? "—",
+      render: (row) => row.reference ?? "-",
     },
     {
       key: "imputations",
@@ -58,7 +58,7 @@ export function PaymentsTable({ payments }: Props) {
       render: (row) =>
         row.unallocatedAmount > 0
           ? formatPaymentMoney(row.unallocatedAmount, row.currency)
-          : "—",
+          : "-",
     },
     {
       key: "status",

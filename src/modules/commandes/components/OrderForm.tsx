@@ -78,7 +78,7 @@ function ClientSearchField({
     if (!value || query) return;
     const selected = clients.find((client) => client.id === value);
     if (selected) {
-      setSearch(`${selected.code} — ${selected.companyName}`);
+      setSearch(`${selected.code} - ${selected.companyName}`);
     }
   }, [value, clients, query]);
 
@@ -108,7 +108,7 @@ function ClientSearchField({
                 className="w-full rounded px-2 py-2 text-left text-sm hover:bg-gray-100 dark:hover:bg-gray-800"
                 onMouseDown={() => {
                   onChange(client.id);
-                  setSearch(`${client.code} — ${client.companyName}`);
+                  setSearch(`${client.code} - ${client.companyName}`);
                   setOpen(false);
                 }}
               >
@@ -158,7 +158,7 @@ function ItemPicker({ onSelect }: { onSelect: (item: CatalogItem) => void }) {
                 }}
               >
                 <div className="font-medium">
-                  {item.reference} — {item.name}
+                  {item.reference} - {item.name}
                 </div>
                 <div className="flex items-center justify-between text-xs mt-0.5">
                   <span className="text-gray-500">

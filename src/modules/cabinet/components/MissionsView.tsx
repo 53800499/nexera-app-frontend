@@ -201,7 +201,7 @@ export function MissionsView() {
                     {m.libelle}
                   </h3>
                   <p className="mt-1 text-xs text-gray-500">
-                    Dossier : <span className="font-medium text-gray-700 dark:text-gray-300">{getClientName(m.mandat?.clientTenantId) || "Dossier client"}</span> — {formatTypeMandat(m.mandat?.typeMandat)}
+                    Dossier : <span className="font-medium text-gray-700 dark:text-gray-300">{getClientName(m.mandat?.clientTenantId) || "Dossier client"}</span> - {formatTypeMandat(m.mandat?.typeMandat)}
                   </p>
 
                   <div className="mt-3 flex items-center gap-4 text-xs text-gray-500">
@@ -403,7 +403,7 @@ export function MissionsView() {
                     <option value="">Sélectionner un collaborateur assigné...</option>
                     {collaborateurs.map((collab) => (
                       <option key={collab.id} value={collab.id}>
-                        {collab.nomPrenoms} — {collab.role?.libelle || "Collaborateur"}
+                        {collab.nomPrenoms} - {collab.role?.libelle || "Collaborateur"}
                       </option>
                     ))}
                   </Select2>

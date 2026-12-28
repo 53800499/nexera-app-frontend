@@ -218,12 +218,12 @@ export function StockItemForm({
               {...register("defaultWarehouseId")}
               className="h-11 w-full rounded-lg border border-gray-300 bg-white px-4 text-sm dark:border-gray-700 dark:bg-gray-900"
             >
-              <option value="">— Aucun —</option>
+              <option value="">- Aucun -</option>
               {warehouses
                 .filter((w) => w.isActive)
                 .map((w) => (
                   <option key={w.id} value={w.id}>
-                    {w.code} — {w.name}
+                    {w.code} - {w.name}
                   </option>
                 ))}
             </Select2>
@@ -234,7 +234,7 @@ export function StockItemForm({
               {...register("defaultLocationId")}
               className="h-11 w-full rounded-lg border border-gray-300 bg-white px-4 text-sm dark:border-gray-700 dark:bg-gray-900"
             >
-              <option value="">— Aucun —</option>
+              <option value="">- Aucun -</option>
               {locations
                 .filter((l) => l.isActive)
                 .map((l) => (

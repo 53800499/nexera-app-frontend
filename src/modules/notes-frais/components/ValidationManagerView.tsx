@@ -165,7 +165,7 @@ export const ValidationManagerView: React.FC = () => {
                   </h4>
 
                   <p className="text-xs text-gray-600 dark:text-gray-300">
-                    Salarié : {rap.employe ? `${rap.employe.nom} ${rap.employe.prenoms}` : "—"}
+                    Salarié : {rap.employe ? `${rap.employe.nom} ${rap.employe.prenoms}` : "-"}
                   </p>
 
                   <div className="mt-3 flex items-center justify-between border-t border-gray-100 pt-2 text-xs dark:border-gray-800">
@@ -263,7 +263,7 @@ export const ValidationManagerView: React.FC = () => {
                             {d.categorieDepense?.libelle}
                           </td>
                           <td className="p-2.5 text-gray-600 dark:text-gray-400">
-                            {d.fournisseurLibelle || "—"}
+                            {d.fournisseurLibelle || "-"}
                           </td>
                           <td className="p-2.5 text-right font-bold text-gray-900 dark:text-white">
                             {formatCurrency(d.montantTtc)}

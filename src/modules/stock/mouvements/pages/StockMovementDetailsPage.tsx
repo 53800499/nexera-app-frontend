@@ -114,7 +114,7 @@ function EditSerialsModal({
             Modifier les numéros de série
           </h3>
           <p className="mt-1 text-xs text-gray-500">
-            Article : {line.stockItem?.commercialItem?.reference} —{" "}
+            Article : {line.stockItem?.commercialItem?.reference} -{" "}
             {line.stockItem?.commercialItem?.name}
           </p>
         </div>
@@ -290,7 +290,7 @@ export default function StockMovementDetailsPage({ id }: { id: string }) {
                 <p className="text-sm text-gray-500">
                   {STOCK_MOVEMENT_TYPE_LABELS[movement.movementType] ??
                     movement.movementType}{" "}
-                  —{" "}
+                  -{" "}
                   {STOCK_MOVEMENT_STATUS_LABELS[movement.status] ??
                     movement.status}
                 </p>
@@ -325,8 +325,8 @@ export default function StockMovementDetailsPage({ id }: { id: string }) {
               <div>
                 <span className="text-gray-500">Entrepôt : </span>
                 {movement.warehouse
-                  ? `${movement.warehouse.code} — ${movement.warehouse.name}`
-                  : "—"}
+                  ? `${movement.warehouse.code} - ${movement.warehouse.name}`
+                  : "-"}
               </div>
               <div>
                 <span className="text-gray-500">Date : </span>
@@ -334,13 +334,13 @@ export default function StockMovementDetailsPage({ id }: { id: string }) {
               </div>
               <div>
                 <span className="text-gray-500">Référence : </span>
-                {movement.reference ?? "—"}
+                {movement.reference ?? "-"}
               </div>
               <div>
                 <span className="text-gray-500">Qualité : </span>
                 {movement.qualityStatus
                   ? STOCK_QUALITY_LABELS[movement.qualityStatus]
-                  : "—"}
+                  : "-"}
               </div>
               {movement.reason ? (
                 <div className="md:col-span-2">
@@ -379,8 +379,8 @@ export default function StockMovementDetailsPage({ id }: { id: string }) {
                     <tr key={line.id}>
                       <td className="px-4 py-3">
                         {line.stockItem?.commercialItem
-                          ? `${line.stockItem.commercialItem.reference} — ${line.stockItem.commercialItem.name}`
-                          : "—"}
+                          ? `${line.stockItem.commercialItem.reference} - ${line.stockItem.commercialItem.name}`
+                          : "-"}
                       </td>
                       <td className="px-4 py-3 text-right tabular-nums">
                         {line.qtyPlanned}
@@ -394,10 +394,10 @@ export default function StockMovementDetailsPage({ id }: { id: string }) {
                       <td className="px-4 py-3 text-right tabular-nums text-xs">
                         {line.cmupBefore != null && line.cmupAfter != null
                           ? `${line.cmupBefore.toFixed(4)} → ${line.cmupAfter.toFixed(4)}`
-                          : "—"}
+                          : "-"}
                       </td>
                       <td className="px-4 py-3 font-mono text-xs">
-                        {line.lotNumber ?? "—"}
+                        {line.lotNumber ?? "-"}
                       </td>
                       <td className="px-4 py-3">
                         {line.serialNumbers && line.serialNumbers.length > 0 ? (
@@ -412,7 +412,7 @@ export default function StockMovementDetailsPage({ id }: { id: string }) {
                             ))}
                           </div>
                         ) : (
-                          <span className="text-gray-400">—</span>
+                          <span className="text-gray-400">-</span>
                         )}
                       </td>
                       {movement.status === "draft" && canManageStock ? (
@@ -426,7 +426,7 @@ export default function StockMovementDetailsPage({ id }: { id: string }) {
                               Corriger séries
                             </button>
                           ) : (
-                            <span className="text-gray-400">—</span>
+                            <span className="text-gray-400">-</span>
                           )}
                         </td>
                       ) : null}

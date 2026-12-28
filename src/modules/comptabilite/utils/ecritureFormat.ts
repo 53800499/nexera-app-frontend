@@ -46,7 +46,7 @@ export function formatEcritureOrigine(origine?: string | null): string {
 }
 
 const UUID_REGEX =
-  /\s*[-—]?\s*([0-9a-f]{8})-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi;
+  /\s*[--]?\s*([0-9a-f]{8})-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi;
 
 const EVENT_DESCRIPTIONS: Record<string, string> = {
   "payment.recorded": "Déclenchée lorsqu'un règlement client est enregistré",
@@ -84,9 +84,9 @@ export function getEventTriggerDescription(typeEvenement?: string | null): strin
 }
 
 export function formatEcritureLibelle(text?: string | null): string {
-  if (!text) return "—";
+  if (!text) return "-";
   let out = String(text).trim();
-  if (!out) return "—";
+  if (!out) return "-";
 
   // Remplacer les noms techniques d'événements par des libellés métier lisibles
   for (const [rawEvt, label] of Object.entries(EVENT_LABELS)) {
@@ -107,9 +107,9 @@ export function formatEcritureLibelle(text?: string | null): string {
 }
 
 export function formatPieceRef(ref?: string | null): string {
-  if (!ref) return "—";
+  if (!ref) return "-";
   const trimmed = String(ref).trim();
-  if (!trimmed) return "—";
+  if (!trimmed) return "-";
   if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(trimmed)) {
     return `Réf. ${trimmed.slice(0, 8).toUpperCase()}`;
   }

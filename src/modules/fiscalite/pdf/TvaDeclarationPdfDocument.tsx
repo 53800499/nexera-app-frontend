@@ -373,7 +373,7 @@ export const TvaDeclarationPdfDocument: React.FC<TvaDeclarationPdfDocumentProps>
                   3. TVA Déductible sur biens & services
                 </Text>
                 <Text style={styles.tableCellTaux}>18%</Text>
-                <Text style={styles.tableCellBase}>—</Text>
+                <Text style={styles.tableCellBase}>-</Text>
                 <Text style={styles.tableCellMontant}>
                   {formatPdfMoney(declaration.tvaDeductible)}
                 </Text>

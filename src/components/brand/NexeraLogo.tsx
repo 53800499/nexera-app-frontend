@@ -119,7 +119,7 @@ export function NexeraLogo({
         ? "text-indigo-600 dark:text-indigo-400"
         : "text-[var(--color-nexera-primary)] dark:text-brand-400";
 
-  const ariaLabel = label ? `NEXERA — ${label}` : "NEXERA";
+  const ariaLabel = label ? `NEXERA - ${label}` : "NEXERA";
 
   if (isCompact) {
     return (

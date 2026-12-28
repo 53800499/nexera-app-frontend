@@ -68,16 +68,16 @@ function TransfersTable({ transfers }: { transfers: StockTransfer[] }) {
               <td className="px-4 py-3 font-mono text-xs">{t.number}</td>
               <td className="px-4 py-3">
                 {t.sourceWarehouse
-                  ? `${t.sourceWarehouse.code} — ${t.sourceWarehouse.name}`
-                  : "—"}
+                  ? `${t.sourceWarehouse.code} - ${t.sourceWarehouse.name}`
+                  : "-"}
               </td>
               <td className="px-4 py-3">
                 {t.destWarehouse
-                  ? `${t.destWarehouse.code} — ${t.destWarehouse.name}`
-                  : "—"}
+                  ? `${t.destWarehouse.code} - ${t.destWarehouse.name}`
+                  : "-"}
               </td>
               <td className="px-4 py-3">
-                {t.plannedDate?.slice(0, 10) ?? "—"}
+                {t.plannedDate?.slice(0, 10) ?? "-"}
               </td>
               <td className="px-4 py-3">
                 <span

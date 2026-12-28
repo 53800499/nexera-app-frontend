@@ -229,10 +229,10 @@ function TransferLineFields({
             required
             className="h-11 w-full rounded-lg border border-gray-300 bg-white px-4 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100"
           >
-            <option value="">— Choisir un article —</option>
+            <option value="">- Choisir un article -</option>
             {(configuredArticles ?? []).map((a) => (
               <option key={a.stockItem!.id} value={a.stockItem!.id}>
-                {a.reference} — {a.name}
+                {a.reference} - {a.name}
               </option>
             ))}
           </Select2>
@@ -346,12 +346,12 @@ function TransferLineFields({
               required
               className="h-11 w-full rounded-lg border border-gray-300 bg-white px-4 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100"
             >
-              <option value="">— Choisir un lot —</option>
+              <option value="">- Choisir un lot -</option>
               {(lotsQuery.data?.levels ?? [])
                 .filter((l) => l.lotId)
                 .map((l) => (
                   <option key={l.levelId} value={l.lotId!}>
-                    Lot {l.lotNumber} — dispo {l.qtyAvailable} {item?.storageUnit || "unités"}
+                    Lot {l.lotNumber} - dispo {l.qtyAvailable} {item?.storageUnit || "unités"}
                     {l.locationCode ? ` @ ${l.locationCode}` : ""}
                   </option>
                 ))}
@@ -366,7 +366,7 @@ function TransferLineFields({
             onChange={(e) => onChange({ sourceLocationId: e.target.value })}
             className="h-11 w-full rounded-lg border border-gray-300 bg-white px-4 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100"
           >
-            <option value="">— Automatique / Optionnel —</option>
+            <option value="">- Automatique / Optionnel -</option>
             {uniqueSourceLocs.map((l) => (
               <option key={l.id} value={l.id}>
                 {l.code}
@@ -382,7 +382,7 @@ function TransferLineFields({
             onChange={(e) => onChange({ destLocationId: e.target.value })}
             className="h-11 w-full rounded-lg border border-gray-300 bg-white px-4 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100"
           >
-            <option value="">— Automatique / Optionnel —</option>
+            <option value="">- Automatique / Optionnel -</option>
             {(destWarehouse?.locations ?? []).map((l) => (
               <option key={l.id} value={l.id}>
                 {l.code}
@@ -659,10 +659,10 @@ export default function CreateStockTransferPage() {
                   required
                   className="h-11 w-full rounded-lg border border-gray-300 bg-white px-4 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 dark:border-gray-700 dark:bg-gray-900"
                 >
-                  <option value="">— Choisir l&apos;entrepôt source —</option>
+                  <option value="">- Choisir l&apos;entrepôt source -</option>
                   {warehouses.map((w) => (
                     <option key={w.id} value={w.id}>
-                      {w.code} — {w.name}
+                      {w.code} - {w.name}
                       {w.isDefault ? " (défaut)" : ""}
                     </option>
                   ))}
@@ -679,12 +679,12 @@ export default function CreateStockTransferPage() {
                   required
                   className="h-11 w-full rounded-lg border border-gray-300 bg-white px-4 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 dark:border-gray-700 dark:bg-gray-900"
                 >
-                  <option value="">— Choisir l&apos;entrepôt destination —</option>
+                  <option value="">- Choisir l&apos;entrepôt destination -</option>
                   {warehouses
                     .filter((w) => w.id !== sourceWarehouseId)
                     .map((w) => (
                       <option key={w.id} value={w.id}>
-                        {w.code} — {w.name}
+                        {w.code} - {w.name}
                       </option>
                     ))}
                 </Select2>

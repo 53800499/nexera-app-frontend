@@ -577,7 +577,7 @@ export const EvenementsReglesView: React.FC = () => {
                               )}
                             </div>
                           ) : (
-                            <span className="text-gray-400">—</span>
+                            <span className="text-gray-400">-</span>
                           )}
                         </td>
                         <td className="py-3 px-4 text-right whitespace-nowrap">
@@ -700,7 +700,7 @@ export const EvenementsReglesView: React.FC = () => {
                         <span className="font-mono">
                           {r.compteDebit?.numero || r.compteDebit?.numeroCompte || "Défaut"}
                         </span>{" "}
-                        —{" "}
+                        -{" "}
                         {r.compteDebit?.intitule ||
                           r.compteDebit?.libelle ||
                           "Selon schéma SYSCOHADA"}
@@ -709,7 +709,7 @@ export const EvenementsReglesView: React.FC = () => {
                         <span className="font-mono">
                           {r.compteCredit?.numero || r.compteCredit?.numeroCompte || "Défaut"}
                         </span>{" "}
-                        —{" "}
+                        -{" "}
                         {r.compteCredit?.intitule ||
                           r.compteCredit?.libelle ||
                           "Selon schéma SYSCOHADA"}
@@ -969,7 +969,7 @@ export const EvenementsReglesView: React.FC = () => {
                       .filter((c) => !c.estRegroupement && c.estImputable !== false)
                       .map((c) => (
                         <option key={c.id} value={c.id}>
-                          {c.numero} — {c.intitule}
+                          {c.numero} - {c.intitule}
                         </option>
                       ))}
                   </Select2>
@@ -988,7 +988,7 @@ export const EvenementsReglesView: React.FC = () => {
                       .filter((c) => !c.estRegroupement && c.estImputable !== false)
                       .map((c) => (
                         <option key={c.id} value={c.id}>
-                          {c.numero} — {c.intitule}
+                          {c.numero} - {c.intitule}
                         </option>
                       ))}
                   </Select2>
@@ -1005,7 +1005,7 @@ export const EvenementsReglesView: React.FC = () => {
                 >
                   {journaux.map((j) => (
                     <option key={j.id} value={j.id}>
-                      {j.codeJournal} — {j.libelle}
+                      {j.codeJournal} - {j.libelle}
                     </option>
                   ))}
                 </Select2>

@@ -710,7 +710,7 @@ export function ImmobilisationsView() {
           <div className="p-5 sm:p-6 space-y-4 max-h-[85vh] overflow-y-auto text-xs">
             <div className="border-b border-gray-100 pb-3 dark:border-gray-800">
               <h3 className="text-base font-bold text-gray-900 dark:text-white">
-                Plan d&apos;Amortissement — {selectedAsset.name} ({selectedAsset.code})
+                Plan d&apos;Amortissement - {selectedAsset.name} ({selectedAsset.code})
               </h3>
               <p className="text-[11px] text-gray-500 mt-0.5">
                 {METHOD_LABELS[selectedAsset.depreciationMethod]} sur {selectedAsset.usefulLifeYears} ans •
@@ -772,7 +772,7 @@ export function ImmobilisationsView() {
           <form onSubmit={handleDispose} className="p-5 sm:p-6 space-y-4 text-xs">
             <div className="border-b border-gray-100 pb-3 dark:border-gray-800">
               <h3 className="text-base font-bold text-rose-600 dark:text-rose-400">
-                Sortir de l&apos;actif — {disposingAsset.name}
+                Sortir de l&apos;actif - {disposingAsset.name}
               </h3>
               <p className="text-gray-500 mt-0.5">
                 VNC actuelle : <strong>{formatXof(disposingAsset.currentVnc)}</strong>
@@ -833,7 +833,7 @@ export function ImmobilisationsView() {
           <form onSubmit={handleUpdateAsset} className="p-5 sm:p-6 space-y-4 text-xs">
             <div className="border-b border-gray-100 pb-3 dark:border-gray-800">
               <h3 className="text-base font-bold text-gray-900 dark:text-white">
-                Modifier l&apos;immobilisation — {editingAsset.code}
+                Modifier l&apos;immobilisation - {editingAsset.code}
               </h3>
               <p className="text-gray-500 mt-0.5">
                 Mettez à jour la désignation, la localisation, le numéro de série ou le fournisseur.
@@ -857,7 +857,7 @@ export function ImmobilisationsView() {
                   type="text"
                   value={editLocation}
                   onChange={(e) => setEditLocation(e.target.value)}
-                  placeholder="Ex : Siège Cotonou — Bureau 2"
+                  placeholder="Ex : Siège Cotonou - Bureau 2"
                   className={INPUT_CLASS}
                 />
               </div>

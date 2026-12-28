@@ -106,10 +106,10 @@ export function CatalogCategoriesPanel({ canManage }: Props) {
                     {category.name}
                   </td>
                   <td className="px-4 py-3 text-sm text-gray-500">
-                    {category.code ?? "—"}
+                    {category.code ?? "-"}
                   </td>
                   <td className="px-4 py-3 text-sm text-gray-500">
-                    {category.parent?.name ?? "—"}
+                    {category.parent?.name ?? "-"}
                   </td>
                   {canManage ? (
                     <td className="px-4 py-3 whitespace-nowrap text-right">

@@ -149,7 +149,7 @@ export default function OrderDetailsPage({ id }: { id: string }) {
                   <OrderStatusBadge status={status} />
                 </div>
                 <p className="mt-1 text-sm text-gray-500">
-                  {order.client?.companyName ?? "Client"} — émis le{" "}
+                  {order.client?.companyName ?? "Client"} - émis le{" "}
                   {formatDate(order.issueDate)}
                 </p>
               </div>
@@ -273,7 +273,7 @@ export default function OrderDetailsPage({ id }: { id: string }) {
                   <div>
                     <dt className="text-gray-500">Client</dt>
                     <dd className="font-medium">
-                      {order.client?.companyName ?? "—"}
+                      {order.client?.companyName ?? "-"}
                     </dd>
                   </div>
                   <div>
@@ -287,7 +287,7 @@ export default function OrderDetailsPage({ id }: { id: string }) {
                           {order.quotation.number}
                         </Link>
                       ) : (
-                        "—"
+                        "-"
                       )}
                     </dd>
                   </div>
@@ -314,7 +314,7 @@ export default function OrderDetailsPage({ id }: { id: string }) {
                       <dt className="text-gray-500">
                         Remise globale ({discountPct}%)
                       </dt>
-                      <dd>—</dd>
+                      <dd>-</dd>
                     </div>
                   ) : null}
                   <div className="flex justify-between">
@@ -367,7 +367,7 @@ export default function OrderDetailsPage({ id }: { id: string }) {
                             {invoice.number}
                           </Link>
                           <p className="text-xs text-gray-500">
-                            {formatDate(invoice.issueDate)} — {invoice.status}
+                            {formatDate(invoice.issueDate)} - {invoice.status}
                           </p>
                         </div>
                         <span className="font-medium">

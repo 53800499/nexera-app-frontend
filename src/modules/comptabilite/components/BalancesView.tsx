@@ -204,15 +204,15 @@ export const BalancesView: React.FC = () => {
                 fileName: `Balance_${activeTab}_${ex?.annee || "Exercice"}.pdf`,
                 title:
                   activeTab === "GENERALE"
-                    ? `Balance Générale (6 Colonnes) — Exercice ${ex?.annee || ""}`
-                    : `Balance Auxiliaire des Tiers — Exercice ${ex?.annee || ""}`,
+                    ? `Balance Générale (6 Colonnes) - Exercice ${ex?.annee || ""}`
+                    : `Balance Auxiliaire des Tiers - Exercice ${ex?.annee || ""}`,
                 orientation: "landscape",
                 sections: [
                   {
                     type: "table",
                     headers: ["Compte", "Intitulé", "Total Débit", "Total Crédit", "Solde Débiteur", "Solde Créditeur"],
                     rightAlignCols: [2, 3, 4, 5],
-                    rows: rows.length > 0 ? rows : [["—", "Aucune écriture validée sur cet exercice", "0", "0", "0", "0"]],
+                    rows: rows.length > 0 ? rows : [["-", "Aucune écriture validée sur cet exercice", "0", "0", "0", "0"]],
                   },
                 ],
               });
@@ -330,22 +330,22 @@ export const BalancesView: React.FC = () => {
                         {l.intitule}
                       </td>
                       <td className="py-2 px-4 text-right font-mono text-gray-700 dark:text-gray-300">
-                        {l.soldeInitialDebit > 0 ? formatCurrency(l.soldeInitialDebit) : "—"}
+                        {l.soldeInitialDebit > 0 ? formatCurrency(l.soldeInitialDebit) : "-"}
                       </td>
                       <td className="py-2 px-4 text-right font-mono border-r border-gray-200 text-gray-700 dark:border-gray-800 dark:text-gray-300">
-                        {l.soldeInitialCredit > 0 ? formatCurrency(l.soldeInitialCredit) : "—"}
+                        {l.soldeInitialCredit > 0 ? formatCurrency(l.soldeInitialCredit) : "-"}
                       </td>
                       <td className="py-2 px-4 text-right font-mono text-blue-600 dark:text-blue-400 font-semibold">
-                        {l.mouvementsDebit > 0 ? formatCurrency(l.mouvementsDebit) : "—"}
+                        {l.mouvementsDebit > 0 ? formatCurrency(l.mouvementsDebit) : "-"}
                       </td>
                       <td className="py-2 px-4 text-right font-mono border-r border-gray-200 text-purple-600 dark:border-gray-800 dark:text-purple-400 font-semibold">
-                        {l.mouvementsCredit > 0 ? formatCurrency(l.mouvementsCredit) : "—"}
+                        {l.mouvementsCredit > 0 ? formatCurrency(l.mouvementsCredit) : "-"}
                       </td>
                       <td className="py-2 px-4 text-right font-mono text-gray-900 dark:text-white font-bold">
-                        {l.soldeFinalDebit > 0 ? formatCurrency(l.soldeFinalDebit) : "—"}
+                        {l.soldeFinalDebit > 0 ? formatCurrency(l.soldeFinalDebit) : "-"}
                       </td>
                       <td className="py-2 px-4 text-right font-mono border-r border-gray-200 text-gray-900 dark:border-gray-800 dark:text-white font-bold">
-                        {l.soldeFinalCredit > 0 ? formatCurrency(l.soldeFinalCredit) : "—"}
+                        {l.soldeFinalCredit > 0 ? formatCurrency(l.soldeFinalCredit) : "-"}
                       </td>
                       <td className="py-2 px-4 text-right whitespace-nowrap">
                         <button
@@ -431,7 +431,7 @@ export const BalancesView: React.FC = () => {
                       {aux.intituleAuxiliaire}
                     </td>
                     <td className="py-2.5 px-4 text-gray-600 dark:text-gray-400 font-mono">
-                      {aux.compteCollectifNumero} — {aux.compteCollectifIntitule}
+                      {aux.compteCollectifNumero} - {aux.compteCollectifIntitule}
                     </td>
                     <td className="py-2.5 px-4 text-right font-mono text-gray-900 dark:text-white">
                       {formatCurrency(aux.totalDebit)}
@@ -440,10 +440,10 @@ export const BalancesView: React.FC = () => {
                       {formatCurrency(aux.totalCredit)}
                     </td>
                     <td className="py-2.5 px-4 text-right font-mono font-bold text-blue-600 dark:text-blue-400">
-                      {aux.soldeDebit > 0 ? formatCurrency(aux.soldeDebit) : "—"}
+                      {aux.soldeDebit > 0 ? formatCurrency(aux.soldeDebit) : "-"}
                     </td>
                     <td className="py-2.5 px-4 text-right font-mono font-bold text-purple-600 dark:text-purple-400">
-                      {aux.soldeCredit > 0 ? formatCurrency(aux.soldeCredit) : "—"}
+                      {aux.soldeCredit > 0 ? formatCurrency(aux.soldeCredit) : "-"}
                     </td>
                     <td className="py-2.5 px-4 text-right whitespace-nowrap">
                       <div className="inline-flex items-center justify-end gap-1.5">
@@ -496,7 +496,7 @@ export const BalancesView: React.FC = () => {
                 >
                   {comptesCollectifs.map((c) => (
                     <option key={c.id} value={c.id}>
-                      {c.numero} — {c.intitule}
+                      {c.numero} - {c.intitule}
                     </option>
                   ))}
                 </Select2>
@@ -662,7 +662,7 @@ export const BalancesView: React.FC = () => {
               <div className="rounded-lg bg-gray-50 p-3 dark:bg-gray-800/60">
                 <span className="text-gray-500">Compte Collectif de Rattachement</span>
                 <p className="mt-1 font-semibold text-gray-900 dark:text-white font-mono">
-                  {detailLigneAux.compteCollectifNumero} — {detailLigneAux.compteCollectifIntitule}
+                  {detailLigneAux.compteCollectifNumero} - {detailLigneAux.compteCollectifIntitule}
                 </p>
               </div>
 

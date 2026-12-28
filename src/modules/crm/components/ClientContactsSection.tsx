@@ -172,8 +172,8 @@ function ContactRow({
           ) : null}
         </p>
         <p className="text-sm text-gray-500">
-          {contact.jobTitle || "—"} · {contact.email || "—"} ·{" "}
-          {contact.phone || "—"}
+          {contact.jobTitle || "-"} · {contact.email || "-"} ·{" "}
+          {contact.phone || "-"}
         </p>
       </div>
       {canManage ? (
@@ -196,7 +196,7 @@ function ContactRow({
           ) : (
             <span
               className="text-xs text-gray-400"
-              title="RM-C02 — au moins un contact requis"
+              title="RM-C02 - au moins un contact requis"
             >
               Suppression impossible
             </span>

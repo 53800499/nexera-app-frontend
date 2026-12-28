@@ -148,7 +148,7 @@ export default function QuotationDetailsPage({ id }: { id: string }) {
                   <QuotationStatusBadge status={status} />
                 </div>
                 <p className="mt-1 text-sm text-gray-500">
-                  {quotation.client?.companyName ?? "Client"} — émis le{" "}
+                  {quotation.client?.companyName ?? "Client"} - émis le{" "}
                   {formatDate(quotation.issueDate)}
                 </p>
               </div>
@@ -422,7 +422,7 @@ export default function QuotationDetailsPage({ id }: { id: string }) {
                   <div>
                     <dt className="text-gray-500">Client</dt>
                     <dd className="font-medium">
-                      {quotation.client?.companyName ?? "—"}
+                      {quotation.client?.companyName ?? "-"}
                     </dd>
                   </div>
                   <div>
@@ -430,7 +430,7 @@ export default function QuotationDetailsPage({ id }: { id: string }) {
                     <dd>
                       {quotation.expiryDate
                         ? formatDate(quotation.expiryDate)
-                        : "—"}
+                        : "-"}
                     </dd>
                   </div>
                   <div>
@@ -439,7 +439,7 @@ export default function QuotationDetailsPage({ id }: { id: string }) {
                   </div>
                   <div>
                     <dt className="text-gray-500">Conditions de paiement</dt>
-                    <dd>{quotation.paymentTerm?.name ?? "—"}</dd>
+                    <dd>{quotation.paymentTerm?.name ?? "-"}</dd>
                   </div>
                 </dl>
                 {quotation.notes ? (
@@ -474,7 +474,7 @@ export default function QuotationDetailsPage({ id }: { id: string }) {
                       <dt className="text-gray-500">
                         Remise globale ({discountPct}%)
                       </dt>
-                      <dd>—</dd>
+                      <dd>-</dd>
                     </div>
                   ) : null}
                   <div className="flex justify-between">

@@ -110,14 +110,14 @@ export const GrandLivreView: React.FC = () => {
             }
             void exportStructuredPdf({
               fileName: `Grand_Livre_${ex?.annee || "Exercice"}.pdf`,
-              title: `Grand Livre Général — Exercice ${ex?.annee || ""}`,
+              title: `Grand Livre Général - Exercice ${ex?.annee || ""}`,
               orientation: "landscape",
               sections: [
                 {
                   type: "table",
                   headers: ["Compte", "Date", "Libellé", "Débit", "Crédit", "Solde"],
                   rightAlignCols: [3, 4, 5],
-                  rows: rows.length > 0 ? rows : [["—", "—", "Aucun mouvement", "0", "0", "0"]],
+                  rows: rows.length > 0 ? rows : [["-", "-", "Aucun mouvement", "0", "0", "0"]],
                 },
               ],
             });
@@ -280,10 +280,10 @@ export const GrandLivreView: React.FC = () => {
                         )}
                       </td>
                       <td className="py-2.5 px-4 text-right font-mono text-gray-900 dark:text-white">
-                        {l.debit > 0 ? formatCurrency(l.debit) : "—"}
+                        {l.debit > 0 ? formatCurrency(l.debit) : "-"}
                       </td>
                       <td className="py-2.5 px-4 text-right font-mono text-gray-900 dark:text-white">
-                        {l.credit > 0 ? formatCurrency(l.credit) : "—"}
+                        {l.credit > 0 ? formatCurrency(l.credit) : "-"}
                       </td>
                       <td
                         className={`py-2.5 px-4 text-right font-mono font-bold ${

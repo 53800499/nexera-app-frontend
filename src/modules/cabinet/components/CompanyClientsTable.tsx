@@ -78,11 +78,11 @@ export function CompanyClientsTable({ clients }: Props) {
                       ) : null}
                     </div>
                   ) : (
-                    <span className="text-gray-400">—</span>
+                    <span className="text-gray-400">-</span>
                   )}
                 </td>
                 <td className="px-4 py-3 text-sm text-gray-500">
-                  {client.siret || client.taxId || "—"}
+                  {client.siret || client.taxId || "-"}
                 </td>
                 <td className="px-4 py-3 text-sm text-gray-500">
                   <span className="inline-flex items-center gap-1.5 text-xs">

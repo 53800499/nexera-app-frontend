@@ -111,7 +111,7 @@ export const QuickCreateTiersModal: React.FC<QuickCreateTiersModalProps> = ({
               <strong>{isClient ? "Ventes / Clients" : "Achats / Fournisseurs"}</strong>{" "}
               et son compte auxiliaire rattaché au compte{" "}
               <strong className="font-mono">
-                {compteCollectif.numero} — {compteCollectif.intitule}
+                {compteCollectif.numero} - {compteCollectif.intitule}
               </strong>
               , sans perdre votre écriture.
             </p>

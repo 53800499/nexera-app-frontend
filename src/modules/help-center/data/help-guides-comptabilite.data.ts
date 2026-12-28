@@ -72,12 +72,12 @@ export const COMPTABILITE_HELP_ARTICLES: HelpArticle[] = [
     ],
     steps: [
       {
-        title: "Option A — Charger le plan SYSCOHADA officiel en 1 clic",
+        title: "Option A - Charger le plan SYSCOHADA officiel en 1 clic",
         content:
           "Sur Plan Comptable (/comptabilite/plan-comptable), cliquez sur 'Utiliser le plan par défaut' pour installer immédiatement le référentiel SYSCOHADA complet (443 comptes classés et prêts à l'emploi).",
       },
       {
-        title: "Option B — Importer votre propre plan comptable Excel/CSV",
+        title: "Option B - Importer votre propre plan comptable Excel/CSV",
         content:
           "Cliquez sur 'Importer un Plan Comptable', sélectionnez votre fichier (.xlsx, .xls ou .csv). Nexera détecte automatiquement la ligne d'en-tête et normalise les numéros de comptes. Après import, les consignes de format se replient automatiquement pour afficher directement vos comptes importés.",
       },
@@ -309,7 +309,7 @@ export const COMPTABILITE_HELP_ARTICLES: HelpArticle[] = [
     category: "comptabilite",
     categoryLabel: "Comptabilité SYSCOHADA",
     route: "/comptabilite/etats-financiers",
-    legalRef: "SYSCOHADA Révisé — Système Normal (Bilan, CR, TFT & Notes Annexes)",
+    legalRef: "SYSCOHADA Révisé - Système Normal (Bilan, CR, TFT & Notes Annexes)",
     summary:
       "Générer automatiquement le Bilan, le Compte de Résultat, le Tableau des Flux de Trésorerie (TFT) et les Notes Annexes 1 à 35, puis exporter le classeur Excel complet prêt pour révision.",
     readTime: "5 min",

@@ -513,7 +513,7 @@ export const ValidationWorkflowView: React.FC = () => {
                               {numCompte}
                             </span>
                             <span className="font-semibold text-gray-900 dark:text-white truncate" title={intituleCompte}>
-                              {intituleCompte || "—"}
+                              {intituleCompte || "-"}
                             </span>
                           </div>
                           <div className="shrink-0 font-mono font-bold">

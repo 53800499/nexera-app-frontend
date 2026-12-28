@@ -84,7 +84,7 @@ export const ContratDetailModal: React.FC<Props> = ({
     }).format(Number(val) || 0);
 
   const formatDate = (dateStr?: string) => {
-    if (!dateStr) return "—";
+    if (!dateStr) return "-";
     try {
       return new Date(dateStr).toLocaleDateString("fr-FR", {
         day: "2-digit",
@@ -364,7 +364,7 @@ export const ContratDetailModal: React.FC<Props> = ({
                     <div>
                       <span className="text-xs text-gray-400">Poste & Fonction :</span>
                       <p className="font-semibold text-gray-800 dark:text-gray-200">
-                        {contrat.poste?.intitule || "—"} ({contrat.poste?.code || "—"})
+                        {contrat.poste?.intitule || "-"} ({contrat.poste?.code || "-"})
                       </p>
                     </div>
                     <div>
@@ -500,7 +500,7 @@ export const ContratDetailModal: React.FC<Props> = ({
                           <span className="text-xs text-gray-400">Renouvellement écrit unique :</span>
                           <p className="font-bold text-gray-800 dark:text-gray-200 mt-0.5">
                             {essai.estRenouvele
-                              ? `Oui — du ${formatDate(essai.dateDebutRenouvellement)} au ${formatDate(
+                              ? `Oui - du ${formatDate(essai.dateDebutRenouvellement)} au ${formatDate(
                                   essai.dateFinRenouvellement
                                 )}`
                               : "Non renouvelé"}

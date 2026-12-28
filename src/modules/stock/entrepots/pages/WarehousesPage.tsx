@@ -249,7 +249,7 @@ export default function WarehousesPage() {
                           ) : null}
                         </div>
                         <p className="mt-1 text-xs text-gray-400">
-                          {warehouse.locations?.length ?? 0} emplacement(s) —{" "}
+                          {warehouse.locations?.length ?? 0} emplacement(s) -{" "}
                           {isExpanded ? "réduire" : "voir la hiérarchie"}
                         </p>
                       </button>
@@ -321,7 +321,7 @@ export default function WarehousesPage() {
                                   <td className="py-2 pr-3">{loc.rack}</td>
                                   <td className="py-2 pr-3">{loc.bin}</td>
                                   <td className="py-2 pr-3">
-                                    {loc.capacity ?? "—"}
+                                    {loc.capacity ?? "-"}
                                   </td>
                                   <td className="py-2 whitespace-nowrap text-right">
                                     {canManageStock && warehouse.isActive ? (
@@ -432,10 +432,10 @@ export default function WarehousesPage() {
                   required
                   className="h-11 w-full rounded-lg border border-gray-300 bg-white px-4 text-sm dark:border-gray-700 dark:bg-gray-900"
                 >
-                  <option value="">— Choisir —</option>
+                  <option value="">- Choisir -</option>
                   {activeWarehouses.map((w) => (
                     <option key={w.id} value={w.id}>
-                      {w.code} — {w.name}
+                      {w.code} - {w.name}
                     </option>
                   ))}
                 </Select2>
@@ -500,7 +500,7 @@ export default function WarehousesPage() {
               <div className="rounded-lg bg-gray-50 px-3 py-2 text-xs dark:bg-gray-900">
                 <span className="text-gray-500">Code emplacement généré : </span>
                 <span className="font-mono font-medium text-gray-800 dark:text-white/90">
-                  {codePreview || "—"}
+                  {codePreview || "-"}
                 </span>
               </div>
               <Button

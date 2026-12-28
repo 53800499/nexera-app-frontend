@@ -41,16 +41,16 @@ export function CatalogItemDetailsCard({ item }: Props) {
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <Field label="Type">{ITEM_TYPE_LABELS[item.itemType]}</Field>
-        <Field label="Catégorie">{item.category?.name ?? "—"}</Field>
+        <Field label="Catégorie">{item.category?.name ?? "-"}</Field>
         <Field label="Unité">{item.unit}</Field>
         <Field label="Prix HT">{formatPriceHt(item.priceHt)}</Field>
         <Field label="TVA">
           {item.taxRate
             ? `${item.taxRate.name} (${item.taxRate.rate}%)`
-            : "—"}
+            : "-"}
         </Field>
         <Field label="Remise max.">
-          {item.maxDiscountPct != null ? `${item.maxDiscountPct}%` : "—"}
+          {item.maxDiscountPct != null ? `${item.maxDiscountPct}%` : "-"}
         </Field>
         {item.itemType === "product" ? (
           <div>

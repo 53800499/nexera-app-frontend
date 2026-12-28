@@ -316,7 +316,7 @@ export function FormErrorAlert({ error, onClose, className = "" }: FormErrorAler
                   <span className="font-semibold text-gray-700 dark:text-gray-200">
                     {getFieldLabel(field)}
                   </span>
-                  <span className="mx-1.5 text-gray-400">—</span>
+                  <span className="mx-1.5 text-gray-400">-</span>
                   <span className="text-gray-600 dark:text-gray-300">{message}</span>
                 </div>
               </li>

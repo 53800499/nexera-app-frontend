@@ -150,7 +150,7 @@ export default function CommercialDashboardPage() {
                   value={
                     dashboard.quotationConversionRate != null
                       ? `${(dashboard.quotationConversionRate * 100).toFixed(1)} %`
-                      : "—"
+                      : "-"
                   }
                   subtitle="Taux de conversion devis → factures"
                   theme="cyan"

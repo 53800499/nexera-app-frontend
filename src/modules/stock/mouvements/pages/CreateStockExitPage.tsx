@@ -224,10 +224,10 @@ function ExitLineFields({
             required
             className="h-11 w-full rounded-lg border border-gray-300 bg-white px-4 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100"
           >
-            <option value="">— Choisir un article —</option>
+            <option value="">- Choisir un article -</option>
             {(configuredArticles ?? []).map((a) => (
               <option key={a.stockItem!.id} value={a.stockItem!.id}>
-                {a.reference} — {a.name}
+                {a.reference} - {a.name}
               </option>
             ))}
           </Select2>
@@ -351,13 +351,13 @@ function ExitLineFields({
               className="h-11 w-full rounded-lg border border-gray-300 bg-white px-4 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100"
             >
               <option value="">
-                {isFifo ? "— FIFO automatique (plus ancien d'abord) —" : "— Choisir un lot —"}
+                {isFifo ? "- FIFO automatique (plus ancien d'abord) -" : "- Choisir un lot -"}
               </option>
               {(lotsQuery.data?.levels ?? [])
                 .filter((l) => l.lotId)
                 .map((l) => (
                   <option key={l.levelId} value={l.lotId!}>
-                    Lot {l.lotNumber} — dispo {l.qtyAvailable} {item?.storageUnit || "unités"}
+                    Lot {l.lotNumber} - dispo {l.qtyAvailable} {item?.storageUnit || "unités"}
                     {l.locationCode ? ` @ ${l.locationCode}` : ""}
                   </option>
                 ))}
@@ -376,7 +376,7 @@ function ExitLineFields({
               onChange={(e) => onChange({ locationId: e.target.value })}
               className="h-11 w-full rounded-lg border border-gray-300 bg-white px-4 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100"
             >
-              <option value="">— Automatique / Tous —</option>
+              <option value="">- Automatique / Tous -</option>
               {availableLocations.map((loc) => (
                 <option key={loc.id} value={loc.id}>
                   {loc.code}
@@ -644,10 +644,10 @@ export default function CreateStockExitPage() {
                   required
                   className="h-11 w-full rounded-lg border border-gray-300 bg-white px-4 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100"
                 >
-                  <option value="">— Choisir un entrepôt —</option>
+                  <option value="">- Choisir un entrepôt -</option>
                   {(warehousesQuery.data ?? []).map((w) => (
                     <option key={w.id} value={w.id}>
-                      {w.code} — {w.name} {w.isDefault ? "(par défaut)" : ""}
+                      {w.code} - {w.name} {w.isDefault ? "(par défaut)" : ""}
                     </option>
                   ))}
                 </Select2>

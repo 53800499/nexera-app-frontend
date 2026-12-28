@@ -140,7 +140,7 @@ export const ContratListView: React.FC = () => {
     }).format(Number(val) || 0);
 
   const formatDate = (d?: string) => {
-    if (!d) return "—";
+    if (!d) return "-";
     try {
       return new Date(d).toLocaleDateString("fr-FR", {
         day: "2-digit",

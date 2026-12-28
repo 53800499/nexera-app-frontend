@@ -207,10 +207,10 @@ export function CompanyAccountingTab({ companyTenantId }: { companyTenantId: str
                   <td className="px-4 py-2 text-right">{formatCurrency(b.totalDebit)}</td>
                   <td className="px-4 py-2 text-right">{formatCurrency(b.totalCredit)}</td>
                   <td className="px-4 py-2 text-right font-semibold">
-                    {b.soldeDebiteur > 0 ? formatCurrency(b.soldeDebiteur) : "—"}
+                    {b.soldeDebiteur > 0 ? formatCurrency(b.soldeDebiteur) : "-"}
                   </td>
                   <td className="px-4 py-2 text-right font-semibold">
-                    {b.soldeCrediteur > 0 ? formatCurrency(b.soldeCrediteur) : "—"}
+                    {b.soldeCrediteur > 0 ? formatCurrency(b.soldeCrediteur) : "-"}
                   </td>
                 </tr>
               ))}
@@ -593,7 +593,7 @@ export function CompanyFeuillesMaitressesTab({ companyTenantId }: { companyTenan
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           <div>
             <h3 className="text-sm font-semibold text-gray-900 dark:text-white">
-              Feuilles Maîtresses de Révision — Comparatif {data.exerciceN.code} vs{" "}
+              Feuilles Maîtresses de Révision - Comparatif {data.exerciceN.code} vs{" "}
               {data.exerciceN1 ? data.exerciceN1.code : "Aucun N-1"}
             </h3>
             <p className="mt-0.5 text-xs text-gray-600 dark:text-gray-300">
@@ -695,7 +695,7 @@ export function CompanyFeuillesMaitressesTab({ companyTenantId }: { companyTenan
                         <td className="px-4 py-3 text-right font-mono text-gray-600 dark:text-gray-300">
                           {cycle.variationPct !== null
                             ? `${cycle.variationPct > 0 ? "+" : ""}${cycle.variationPct}%`
-                            : "—"}
+                            : "-"}
                         </td>
                         <td className="px-4 py-3 text-center">
                           {isSignificant ? (
@@ -748,7 +748,7 @@ export function CompanyFeuillesMaitressesTab({ companyTenantId }: { companyTenan
                                   {acc.variation > 0 ? "+" : ""}
                                   {formatCurrency(acc.variation)}
                                 </td>
-                                <td className="px-4 py-2 text-right text-gray-400">—</td>
+                                <td className="px-4 py-2 text-right text-gray-400">-</td>
                                 <td className="px-4 py-2 text-center">
                                   {accSig ? (
                                     <span className="text-[11px] font-semibold text-amber-600 dark:text-amber-400">

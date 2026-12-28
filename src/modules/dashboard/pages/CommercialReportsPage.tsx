@@ -320,7 +320,7 @@ export default function CommercialReportsPage() {
                 value={
                   dashboard.quotationConversionRate != null
                     ? `${dashboard.quotationConversionRate.toFixed(1)} %`
-                    : "—"
+                    : "-"
                 }
                 subtitle="Devis convertis / envoyés"
                 icon={<Target className="h-5 w-5" />}

@@ -274,7 +274,7 @@ export function MecefCertificationCard({
               Direction Générale des Impôts (DGI Bénin)
             </span>
             <h3 className="text-base font-bold text-gray-900 dark:text-white">
-              Facture Certifiée Conforme — e-MECeF
+              Facture Certifiée Conforme - e-MECeF
             </h3>
           </div>
         </div>
@@ -312,7 +312,7 @@ export function MecefCertificationCard({
             </span>
             <div className="mt-1 flex items-center gap-2">
               <span className="font-mono text-sm font-bold tracking-wider text-emerald-900 select-all sm:text-base dark:text-emerald-300">
-                {mecefCode || "—"}
+                {mecefCode || "-"}
               </span>
               <button
                 type="button"

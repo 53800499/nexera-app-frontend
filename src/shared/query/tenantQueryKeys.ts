@@ -1,5 +1,5 @@
 /**
- * Fabrique centralisée de clés React Query (Étape 3 — Optimisation Frontend).
+ * Fabrique centralisée de clés React Query (Étape 3 - Optimisation Frontend).
  *
  * Règle de sécurité multi-tenant :
  * Chaque queryKey inclut obligatoirement le `tenantId` actif (et le `companyTenantId`

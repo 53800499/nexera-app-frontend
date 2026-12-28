@@ -1,5 +1,5 @@
 /**
- * Icônes du module Comptabilité — basées sur lucide-react.
+ * Icônes du module Comptabilité - basées sur lucide-react.
  * Les noms d'export historiques sont conservés pour compatibilité.
  */
 import React from "react";

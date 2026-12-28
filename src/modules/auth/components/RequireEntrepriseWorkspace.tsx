@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { AUTH_ROUTES } from "@/modules/auth/constants/routes";
 import { tokenStorage } from "@/modules/auth/services/tokenStorage.service";
@@ -23,6 +23,7 @@ export function RequireEntrepriseWorkspace({ children }: Props) {
   const pathname = usePathname();
   const user = useAuthStore((state) => state.user);
   const isSessionReady = useAuthStore((state) => state.isSessionReady);
+  const hasSwitchedRef = useRef(false);
   const isSharedAdminPath = CABINET_ALLOWED_ADMIN_PATHS.some((path) =>
     pathname.startsWith(path),
   );
@@ -47,6 +48,8 @@ export function RequireEntrepriseWorkspace({ children }: Props) {
       !isSharedAdminPath
     ) {
       if (user.tenantId && user.tenantId !== "platform") {
+        if (hasSwitchedRef.current) return;
+        hasSwitchedRef.current = true;
         const nextUser = {
           ...user,
           workspace:
@@ -57,7 +60,7 @@ export function RequireEntrepriseWorkspace({ children }: Props) {
         tokenStorage.setStoredUser(nextUser);
         useAuthStore.getState().setUser(nextUser);
         if (nextUser.workspace === WORKSPACE_TYPES.CABINET) {
-          router.replace("/cabinet");
+          window.location.replace("/cabinet");
         }
         return;
       }

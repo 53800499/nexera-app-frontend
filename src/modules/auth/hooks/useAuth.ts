@@ -133,7 +133,19 @@ export function useAuth() {
     }
 
     if (sessionQuery.data?.user) {
-      setUser(sessionQuery.data.user);
+      const incoming = sessionQuery.data.user;
+      const current = useAuthStore.getState().user;
+      const changed =
+        !current ||
+        current.id !== incoming.id ||
+        current.tenantId !== incoming.tenantId ||
+        current.workspace !== incoming.workspace ||
+        current.role !== incoming.role ||
+        current.isSuperAdmin !== incoming.isSuperAdmin ||
+        (current.permissions?.length ?? 0) !== (incoming.permissions?.length ?? 0);
+      if (changed) {
+        setUser(incoming);
+      }
     } else if (
       sessionQuery.isSuccess &&
       !sessionQuery.data &&

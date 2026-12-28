@@ -54,7 +54,7 @@ export function LettreMissionPdfModal({
         <div className="flex items-start justify-between border-b-2 border-indigo-700 pb-4 gap-4">
           <div>
             <p className="text-xs font-bold uppercase tracking-widest text-indigo-700">
-              Lettre de Mission — Norme OECCA / SYSCOHADA
+              Lettre de Mission - Norme OECCA / SYSCOHADA
             </p>
             <h2 className="text-xl font-extrabold text-gray-900 mt-1">
               {cabinetName}
@@ -131,8 +131,8 @@ export function LettreMissionPdfModal({
             <p className="text-[11px] text-gray-500 mt-1">L&apos;Expert-Comptable Associé (Cachet &amp; Signature)</p>
           </div>
           <div className="rounded-xl border border-gray-200 p-4 min-h-[110px]">
-            <p className="font-bold text-gray-700">Pour l&apos;Entreprise — {clientName}</p>
-            <p className="text-[11px] text-gray-500 mt-1">« Lu et approuvé — Bon pour accord » (Dirigeant)</p>
+            <p className="font-bold text-gray-700">Pour l&apos;Entreprise - {clientName}</p>
+            <p className="text-[11px] text-gray-500 mt-1">« Lu et approuvé - Bon pour accord » (Dirigeant)</p>
           </div>
         </div>
 
@@ -150,7 +150,7 @@ export function LettreMissionPdfModal({
                 void exportStructuredPdf({
                   fileName: `Lettre_Mission_${clientName.replace(/\s+/g, "_")}.pdf`,
                   title: "LETTRE DE MISSION D'EXPERTISE COMPTABLE",
-                  subtitle: `${cabinetName} — Client : ${clientName}`,
+                  subtitle: `${cabinetName} - Client : ${clientName}`,
                   badge: "NORMES OECCA",
                   meta: [
                     { label: "Cabinet", value: cabinetName },

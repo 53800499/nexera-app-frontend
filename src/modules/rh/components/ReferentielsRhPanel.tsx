@@ -143,7 +143,7 @@ export const ReferentielsRhPanel: React.FC = () => {
     await runAction({
       confirm: {
         title: "Désactiver ce type d'absence ?",
-        message: `${t.code} — ${t.libelle}`,
+        message: `${t.code} - ${t.libelle}`,
         confirmLabel: "Désactiver",
         variant: "danger",
       },
@@ -420,7 +420,7 @@ export const ReferentielsRhPanel: React.FC = () => {
                       const minSalaire = cat.grillesSalariales?.[0]?.salaireMinimumMensuel;
                       return (
                         <div key={cat.id} className="rounded-lg bg-gray-50 p-3 text-xs dark:bg-gray-800/60">
-                          <div className="font-bold text-gray-900 dark:text-white">{cat.code} — {cat.libelle}</div>
+                          <div className="font-bold text-gray-900 dark:text-white">{cat.code} - {cat.libelle}</div>
                           <div className="text-gray-500 mt-1">
                             Essai max : {cat.dureeEssaiMaxMois} mois • {cat.dureeHebdoLegale}h/sem
                           </div>

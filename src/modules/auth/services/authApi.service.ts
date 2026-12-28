@@ -34,8 +34,9 @@ function resolveWorkspace(
   isSuperAdmin?: boolean,
   targetSpace?: "platform" | "cabinet" | "entreprise",
   currentWorkspace?: AuthUser["workspace"],
+  tenantId?: string | null,
 ): AuthUser["workspace"] {
-  if (targetSpace === "platform") {
+  if (targetSpace === "platform" && isSuperAdmin) {
     return WORKSPACE_TYPES.PLATFORM;
   }
   if (targetSpace === "entreprise") {
@@ -50,10 +51,12 @@ function resolveWorkspace(
   if (currentWorkspace === WORKSPACE_TYPES.CABINET) {
     return WORKSPACE_TYPES.CABINET;
   }
-  if (currentWorkspace === WORKSPACE_TYPES.PLATFORM) {
+  if (currentWorkspace === WORKSPACE_TYPES.PLATFORM && isSuperAdmin) {
     return WORKSPACE_TYPES.PLATFORM;
   }
-  if (isSuperAdmin) {
+  // Aucun utilisateur ayant un vrai compte entreprise/cabinet ne doit être redirigé vers Super-Admin par défaut
+  const hasRealTenant = Boolean(tenantId && tenantId !== "platform");
+  if (isSuperAdmin && !hasRealTenant) {
     return WORKSPACE_TYPES.PLATFORM;
   }
   if (tenantType === "cabinet") {
@@ -84,6 +87,7 @@ function mapApiResponse(
     isSuperAdmin,
     targetSpace,
     currentWorkspace,
+    response.user.tenantId,
   );
 
   const user: AuthUser = {
@@ -243,15 +247,16 @@ export class AuthApiService {
           activeSession.user.isSuperAdmin ||
           profile.roles?.some((r) => SUPER_ADMIN_ROLES.has(r.toUpperCase())),
       );
+      const resolvedTenantId = profile.tenantId ?? activeSession.user.tenantId;
       const currentWorkspace = activeSession.user.workspace;
       const workspace =
-        currentWorkspace === WORKSPACE_TYPES.PLATFORM
+        currentWorkspace === WORKSPACE_TYPES.PLATFORM && isSuperAdmin
           ? WORKSPACE_TYPES.PLATFORM
           : currentWorkspace === WORKSPACE_TYPES.ENTREPRISE
           ? WORKSPACE_TYPES.ENTREPRISE
           : currentWorkspace === WORKSPACE_TYPES.CABINET
           ? WORKSPACE_TYPES.CABINET
-          : resolveWorkspace(tenantType, profile.roles, isSuperAdmin);
+          : resolveWorkspace(tenantType, profile.roles, isSuperAdmin, undefined, undefined, resolvedTenantId);
 
       const updatedUser: AuthUser = {
         ...activeSession.user,

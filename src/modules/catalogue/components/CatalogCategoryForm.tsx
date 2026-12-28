@@ -82,7 +82,7 @@ export function CatalogCategoryForm({
             {...register("parentId")}
             className="h-11 w-full rounded-lg border border-gray-300 bg-white px-4 text-sm dark:border-gray-700 dark:bg-gray-900"
           >
-            <option value="">— Racine —</option>
+            <option value="">- Racine -</option>
             {parentOptions.map((category) => (
               <option key={category.id} value={category.id}>
                 {category.name}

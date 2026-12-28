@@ -62,7 +62,7 @@ export default function InvoicesListPage() {
             </h1>
             <p className="text-sm text-gray-500">
               Émission, envoi et suivi des factures commerciales.
-              {isOffline ? " — données locales (mode hors-ligne)." : ""}
+              {isOffline ? " - données locales (mode hors-ligne)." : ""}
             </p>
           </div>
           {canManageInvoices ? (

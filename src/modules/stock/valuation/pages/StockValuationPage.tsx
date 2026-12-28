@@ -142,10 +142,10 @@ export default function StockValuationPage() {
               onChange={(e) => setWarehouseId(e.target.value)}
               className="h-11 w-full rounded-lg border border-gray-300 bg-white px-4 text-sm dark:border-gray-700 dark:bg-gray-900"
             >
-              <option value="">— Tous —</option>
+              <option value="">- Tous -</option>
               {(warehousesQuery.data ?? []).map((w) => (
                 <option key={w.id} value={w.id}>
-                  {w.code} — {w.name}
+                  {w.code} - {w.name}
                 </option>
               ))}
             </Select2>
@@ -247,7 +247,7 @@ export default function StockValuationPage() {
                           <span className="font-medium">{line.reference}</span>
                           <span className="text-gray-500">
                             {" "}
-                            — {line.name}
+                            - {line.name}
                           </span>
                         </td>
                         <td className="px-4 py-3">
@@ -256,11 +256,11 @@ export default function StockValuationPage() {
                         </td>
                         <td className="px-4 py-3">
                           {line.warehouseCode
-                            ? `${line.warehouseCode} — ${line.warehouseName}`
-                            : "—"}
+                            ? `${line.warehouseCode} - ${line.warehouseName}`
+                            : "-"}
                         </td>
                         <td className="px-4 py-3 font-mono text-xs">
-                          {line.lotNumber ?? "—"}
+                          {line.lotNumber ?? "-"}
                         </td>
                         <td className="px-4 py-3 text-right">
                           {formatMoney(line.qty)} {line.unit}
@@ -339,7 +339,7 @@ export default function StockValuationPage() {
                 value={
                   turnover.turnoverRate != null
                     ? `${turnover.turnoverRate.toFixed(2)}×`
-                    : "—"
+                    : "-"
                 }
                 emphasis
               />

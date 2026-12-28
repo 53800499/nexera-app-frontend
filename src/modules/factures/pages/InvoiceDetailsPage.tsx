@@ -58,9 +58,9 @@ import {
 } from "../utils/invoiceStatusRules";
 
 function formatDate(value?: string | Date | null) {
-  if (!value) return "—";
+  if (!value) return "-";
   const date = new Date(value);
-  if (isNaN(date.getTime())) return "—";
+  if (isNaN(date.getTime())) return "-";
   return date.toLocaleDateString("fr-FR");
 }
 
@@ -319,10 +319,10 @@ export default function InvoiceDetailsPage({ id }: { id: string }) {
                   </span>
                 </div>
                 <p className="mt-1 text-sm text-gray-500">
-                  {invoice.client?.companyName ?? "Client"} — émise le{" "}
+                  {invoice.client?.companyName ?? "Client"} - émise le{" "}
                   {formatDate(invoice.issueDate)}
                   {invoice.dueDate
-                    ? ` — échéance ${formatDate(invoice.dueDate)}`
+                    ? ` - échéance ${formatDate(invoice.dueDate)}`
                     : ""}
                 </p>
               </div>
@@ -593,7 +593,7 @@ export default function InvoiceDetailsPage({ id }: { id: string }) {
                   <div>
                     <dt className="text-gray-500">Client</dt>
                     <dd className="font-medium">
-                      {invoice.client?.companyName ?? "—"}
+                      {invoice.client?.companyName ?? "-"}
                     </dd>
                   </div>
                   <div>
@@ -607,7 +607,7 @@ export default function InvoiceDetailsPage({ id }: { id: string }) {
                           {invoice.order.number}
                         </Link>
                       ) : (
-                        "—"
+                        "-"
                       )}
                     </dd>
                   </div>
@@ -622,7 +622,7 @@ export default function InvoiceDetailsPage({ id }: { id: string }) {
                           {invoice.quotation.number}
                         </Link>
                       ) : (
-                        "—"
+                        "-"
                       )}
                     </dd>
                   </div>
@@ -637,7 +637,7 @@ export default function InvoiceDetailsPage({ id }: { id: string }) {
                           {invoice.originalInvoice.number}
                         </Link>
                       ) : (
-                        "—"
+                        "-"
                       )}
                     </dd>
                   </div>
@@ -652,7 +652,7 @@ export default function InvoiceDetailsPage({ id }: { id: string }) {
                   </div>
                   <div>
                     <dt className="text-gray-500">Conditions de paiement</dt>
-                    <dd>{invoice.paymentTerm?.name ?? "—"}</dd>
+                    <dd>{invoice.paymentTerm?.name ?? "-"}</dd>
                   </div>
                 </dl>
                 {invoice.notes ? (
@@ -687,7 +687,7 @@ export default function InvoiceDetailsPage({ id }: { id: string }) {
                       <dt className="text-gray-500">
                         Remise globale ({discountPct}%)
                       </dt>
-                      <dd>—</dd>
+                      <dd>-</dd>
                     </div>
                   ) : null}
                   {invoice.totalTax != null ? (
@@ -856,13 +856,13 @@ export default function InvoiceDetailsPage({ id }: { id: string }) {
                           <div className="flex flex-wrap items-center gap-2">
                             <ReminderLevelBadge level={reminder.level} />
                             <span className="text-xs text-gray-500">
-                              {reminderTypeLabel(reminder.type)} —{" "}
+                              {reminderTypeLabel(reminder.type)} -{" "}
                               {reminderChannelLabel(reminder.channel)}
                             </span>
                           </div>
                           <p className="mt-1 text-xs text-gray-500">
                             {formatDate(reminder.sentAt)}
-                            {reminder.subject ? ` — ${reminder.subject}` : ""}
+                            {reminder.subject ? ` - ${reminder.subject}` : ""}
                           </p>
                         </div>
                       </li>
@@ -905,8 +905,8 @@ export default function InvoiceDetailsPage({ id }: { id: string }) {
                             </p>
                             <p className="text-xs text-gray-500">
                               {formatDate(rawDate)}
-                              {methodLabel ? ` — ${methodLabel}` : ""}
-                              {ref ? ` — ${ref}` : ""}
+                              {methodLabel ? ` - ${methodLabel}` : ""}
+                              {ref ? ` - ${ref}` : ""}
                             </p>
                           </div>
                         </li>
@@ -933,7 +933,7 @@ export default function InvoiceDetailsPage({ id }: { id: string }) {
                           {note.number}
                         </Link>
                         <span className="ml-2 text-gray-500">
-                          {formatDate(note.issueDate)} —{" "}
+                          {formatDate(note.issueDate)} -{" "}
                           {formatMoney(note.totalTtc, invoice.currency)}
                         </span>
                       </li>

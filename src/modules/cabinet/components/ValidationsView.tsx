@@ -285,7 +285,7 @@ export function ValidationsView() {
                     <option value="">Sélectionnez un circuit de validation...</option>
                     {circuits.map((c) => (
                       <option key={c.id} value={c.id}>
-                        {formatObjetMetier(c.typeObjetCible)} — ({c.etapes.length} étapes de visa)
+                        {formatObjetMetier(c.typeObjetCible)} - ({c.etapes.length} étapes de visa)
                       </option>
                     ))}
                   </Select2>

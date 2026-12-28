@@ -61,7 +61,7 @@ function ClientSearchField({
     if (!value || query) return;
     const selected = clients.find((client) => client.id === value);
     if (selected) {
-      setSearch(`${selected.code} — ${selected.companyName}`);
+      setSearch(`${selected.code} - ${selected.companyName}`);
     }
   }, [value, clients, query]);
 
@@ -90,7 +90,7 @@ function ClientSearchField({
                 className="w-full rounded px-2 py-2 text-left text-sm hover:bg-gray-100 dark:hover:bg-gray-800"
                 onMouseDown={() => {
                   onChange(client.id);
-                  setSearch(`${client.code} — ${client.companyName}`);
+                  setSearch(`${client.code} - ${client.companyName}`);
                   setOpen(false);
                 }}
               >
@@ -298,7 +298,7 @@ export function PaymentForm({
                     <td className="px-3 py-2">
                       {invoice.dueDate
                         ? new Date(invoice.dueDate).toLocaleDateString("fr-FR")
-                        : "—"}
+                        : "-"}
                     </td>
                     <td className="px-3 py-2 text-right">
                       {formatPaymentMoney(invoice.amountDue, invoice.currency)}
@@ -400,7 +400,7 @@ export function PaymentForm({
               className="h-11 w-full rounded-lg border border-gray-300 px-3 text-sm dark:border-gray-700 dark:bg-gray-900"
               {...register("allocationMode")}
             >
-              <option value="fifo">Automatique (FIFO — plus ancienne en premier)</option>
+              <option value="fifo">Automatique (FIFO - plus ancienne en premier)</option>
               <option value="manual">Manuelle</option>
             </Select2>
           </div>

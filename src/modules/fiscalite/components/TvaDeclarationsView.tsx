@@ -366,7 +366,7 @@ export const TvaDeclarationsView: React.FC = () => {
                 <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-gray-100 dark:border-gray-700 pb-4">
                   <div>
                     <h2 className="text-xl font-bold text-gray-900 dark:text-white">
-                      Déclaration TVA — Période {selectedDec.periode}
+                      Déclaration TVA - Période {selectedDec.periode}
                     </h2>
                     <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
                       Date limite de déclaration &amp; paiement :{" "}

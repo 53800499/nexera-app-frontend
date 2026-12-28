@@ -203,7 +203,7 @@ export const MesDepensesView: React.FC = () => {
       loadingMessage: "Enregistrement de la dépense...",
       success: {
         title: "Dépense enregistrée",
-        message: `${fournisseur || "Frais professionnel"} — ${formatCurrency(montantTtc)}`,
+        message: `${fournisseur || "Frais professionnel"} - ${formatCurrency(montantTtc)}`,
       },
       error: {
         title: "Erreur d'enregistrement",
@@ -332,7 +332,7 @@ export const MesDepensesView: React.FC = () => {
                     <td className="px-4 py-3">
                       <div className="flex flex-col">
                         <span className="text-gray-900 dark:text-white font-medium">
-                          {dep.fournisseurLibelle || "—"}
+                          {dep.fournisseurLibelle || "-"}
                         </span>
                         {dep.depenseKilometrique && (
                           <span className="inline-flex items-center gap-1 text-[11px] text-brand-600 dark:text-brand-400">
@@ -522,7 +522,7 @@ export const MesDepensesView: React.FC = () => {
                     <p className="text-[11px] text-gray-500 dark:text-gray-400 mt-0.5">
                       {justificatifFileName
                         ? `Fichier joint : ${justificatifFileName}`
-                        : "Glissez-déposez un reçu ou sélectionnez un fichier (JPG, PNG, WEBP ou PDF — max. 2 Mo)"}
+                        : "Glissez-déposez un reçu ou sélectionnez un fichier (JPG, PNG, WEBP ou PDF - max. 2 Mo)"}
                     </p>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
@@ -584,7 +584,7 @@ export const MesDepensesView: React.FC = () => {
                     <option value="">Sélectionnez un rapport de frais...</option>
                     {rapports.map((r) => (
                       <option key={r.id} value={r.id}>
-                        {r.numeroRapport} — {r.objet} ({r.statut})
+                        {r.numeroRapport} - {r.objet} ({r.statut})
                       </option>
                     ))}
                   </Select2>

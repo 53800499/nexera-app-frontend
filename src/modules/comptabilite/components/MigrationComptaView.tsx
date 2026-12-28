@@ -276,7 +276,7 @@ export const MigrationComptaView: React.FC = () => {
             />
             {fileName && (
               <p className="mt-1 text-xs text-emerald-600 font-semibold">
-                {fileName} — {parsedEcritures.length} écriture(s) détectée(s)
+                {fileName} - {parsedEcritures.length} écriture(s) détectée(s)
               </p>
             )}
           </div>

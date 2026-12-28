@@ -179,17 +179,17 @@ export const PLATFORM_HELP_ARTICLES: HelpArticle[] = [
     readTime: "5 min",
     steps: [
       {
-        title: "Onglet 1 — Diagnostic Système, Services Externes & Incidents",
+        title: "Onglet 1 - Diagnostic Système, Services Externes & Incidents",
         content:
           "Contrôlez la latence réelle de PostgreSQL, la mémoire RSS, l'uptime NestJS et la disponibilité de Brevo et du stockage. En cas d'anomalie, cliquez sur « Déclarer un Incident » et suivez son statut jusqu'à « Résolu ».",
       },
       {
-        title: "Onglet 2 — Tâches de Fond (Crons) & Sauvegardes PostgreSQL",
+        title: "Onglet 2 - Tâches de Fond (Crons) & Sauvegardes PostgreSQL",
         content:
           "• Crons : consultez la dernière exécution réelle, la durée en ms et le résumé de chaque tâche (purge sessions JIT expirées, contrôle télémétrie, intégrité audit, échéances fiscales/cabinets, factures échues) et cliquez sur « Exécuter » pour lancer une tâche immédiatement.\n• Sauvegardes : déclenchez un instantané manuel tracé et vérifiez l'historique réel des snapshots.",
       },
       {
-        title: "Onglet 3 — Mode Maintenance & Diffusion Globale (Broadcast)",
+        title: "Onglet 3 - Mode Maintenance & Diffusion Globale (Broadcast)",
         content:
           "• Mode Maintenance : bloquez temporairement l'accès standard à l'ERP lors d'une mise à jour critique tout en gardant l'accès Super Admin ouvert.\n• Diffusion Globale : publiez une bannière d'information ou d'alerte (INFO, WARNING, ALERT) visible immédiatement par tous les utilisateurs Entreprises et Cabinets.",
       },

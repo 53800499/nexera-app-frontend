@@ -236,10 +236,10 @@ export default function CreateStockEntryPage() {
                   required
                   className="h-11 w-full rounded-lg border border-gray-300 bg-white px-4 text-sm dark:border-gray-700 dark:bg-gray-900"
                 >
-                  <option value="">— Choisir —</option>
+                  <option value="">- Choisir -</option>
                   {(warehousesQuery.data ?? []).map((w) => (
                     <option key={w.id} value={w.id}>
-                      {w.code} — {w.name}
+                      {w.code} - {w.name}
                       {w.isDefault ? " (défaut)" : ""}
                     </option>
                   ))}
@@ -358,10 +358,10 @@ export default function CreateStockEntryPage() {
                           required
                           className="h-11 w-full rounded-lg border border-gray-300 bg-white px-4 text-sm dark:border-gray-700 dark:bg-gray-900"
                         >
-                          <option value="">— Choisir —</option>
+                          <option value="">- Choisir -</option>
                           {configuredArticles.map((a) => (
                             <option key={a.stockItem!.id} value={a.stockItem!.id}>
-                              {a.reference} — {a.name}
+                              {a.reference} - {a.name}
                             </option>
                           ))}
                         </Select2>
@@ -420,7 +420,7 @@ export default function CreateStockEntryPage() {
                           }
                           className="h-11 w-full rounded-lg border border-gray-300 bg-white px-4 text-sm dark:border-gray-700 dark:bg-gray-900"
                         >
-                          <option value="">— Aucun —</option>
+                          <option value="">- Aucun -</option>
                           {(selectedWarehouse?.locations ?? [])
                             .filter((l) => l.isActive)
                             .map((l) => (

@@ -368,7 +368,7 @@ export const EcrituresJournalView: React.FC = () => {
       showResult({
         variant: "error",
         title: "Compte de regroupement interdit",
-        message: `On ne passe pas une écriture sur le compte de regroupement « ${regroupementUsed.compteNumero} — ${regroupementUsed.compteIntitule} ». Sélectionnez un sous-compte imputable.`,
+        message: `On ne passe pas une écriture sur le compte de regroupement « ${regroupementUsed.compteNumero} - ${regroupementUsed.compteIntitule} ». Sélectionnez un sous-compte imputable.`,
       });
       return;
     }
@@ -580,7 +580,7 @@ export const EcrituresJournalView: React.FC = () => {
       showResult({
         variant: "error",
         title: "Compte de regroupement interdit",
-        message: `On ne passe pas une écriture sur le compte de regroupement « ${regroupementUsed.compteNumero} — ${regroupementUsed.compteIntitule} ». Sélectionnez un sous-compte imputable.`,
+        message: `On ne passe pas une écriture sur le compte de regroupement « ${regroupementUsed.compteNumero} - ${regroupementUsed.compteIntitule} ». Sélectionnez un sous-compte imputable.`,
       });
       return;
     }
@@ -1015,7 +1015,7 @@ export const EcrituresJournalView: React.FC = () => {
             <option value="">Tous les journaux</option>
             {journaux.map((j) => (
               <option key={j.id} value={j.id}>
-                {j.codeJournal} — {j.libelle}
+                {j.codeJournal} - {j.libelle}
               </option>
             ))}
           </Select2>
@@ -1298,7 +1298,7 @@ export const EcrituresJournalView: React.FC = () => {
               >
                 <option value="">Compte trésorerie (optionnel)</option>
                 {comptesImputables.filter((c) => c.classe === 5).map((c) => (
-                  <option key={c.id} value={c.id}>{c.numero} — {c.intitule}</option>
+                  <option key={c.id} value={c.id}>{c.numero} - {c.intitule}</option>
                 ))}
               </Select2>
               <div className="sm:col-span-4 flex justify-end gap-2">
@@ -1335,7 +1335,7 @@ export const EcrituresJournalView: React.FC = () => {
                       <td className="px-3 py-2">{j.libelle}</td>
                       <td className="px-3 py-2">{j.typeJournal}</td>
                       <td className="px-3 py-2 font-mono">
-                        {j.compteTresorerie?.numero || (j.compteTresorerie as any)?.numeroCompte || "—"}
+                        {j.compteTresorerie?.numero || (j.compteTresorerie as any)?.numeroCompte || "-"}
                       </td>
                       <td className="px-3 py-2 text-right whitespace-nowrap">
                         <button
@@ -1407,7 +1407,7 @@ export const EcrituresJournalView: React.FC = () => {
                   <option value="">Journal par défaut (optionnel)</option>
                   {journaux.map((j) => (
                     <option key={j.id} value={j.id}>
-                      {j.codeJournal} — {j.libelle}
+                      {j.codeJournal} - {j.libelle}
                     </option>
                   ))}
                 </Select2>
@@ -1439,7 +1439,7 @@ export const EcrituresJournalView: React.FC = () => {
                         <option value="">Compte imputable...</option>
                         {comptesImputables.map((c) => (
                           <option key={c.id} value={c.id}>
-                            {c.numero} — {c.intitule}
+                            {c.numero} - {c.intitule}
                           </option>
                         ))}
                       </Select2>
@@ -1607,7 +1607,7 @@ export const EcrituresJournalView: React.FC = () => {
                 >
                   {journaux.map((j) => (
                     <option key={j.id} value={j.id}>
-                      {j.codeJournal} — {j.libelle}
+                      {j.codeJournal} - {j.libelle}
                     </option>
                   ))}
                 </Select2>
@@ -1721,7 +1721,7 @@ export const EcrituresJournalView: React.FC = () => {
                         <option value="">Sélectionner un compte...</option>
                         {comptesImputables.map((c) => (
                           <option key={c.id} value={c.id}>
-                            {c.numero} — {c.intitule}
+                            {c.numero} - {c.intitule}
                           </option>
                         ))}
                       </Select2>
@@ -1742,7 +1742,7 @@ export const EcrituresJournalView: React.FC = () => {
                             <option value="">Section analytique (optionnelle)</option>
                             {sectionsAnalytiques.map((s) => (
                               <option key={s.id} value={s.id}>
-                                {s.code} — {s.libelle}
+                                {s.code} - {s.libelle}
                               </option>
                             ))}
                           </Select2>
@@ -1856,7 +1856,7 @@ export const EcrituresJournalView: React.FC = () => {
                               </option>
                               {filteredAux.map((a) => (
                                 <option key={a.id} value={a.id}>
-                                  {a.codeAuxiliaire} — {a.intitule}
+                                  {a.codeAuxiliaire} - {a.intitule}
                                 </option>
                               ))}
                             </Select2>
@@ -2005,7 +2005,7 @@ export const EcrituresJournalView: React.FC = () => {
               <div className="rounded-lg bg-gray-50 p-2.5 dark:bg-gray-800/60">
                 <span className="text-gray-500 dark:text-gray-400">Journal</span>
                 <p className="mt-0.5 font-semibold text-gray-900 dark:text-white">
-                  {detailEcriture.journal?.codeJournal || "OD"} — {detailEcriture.journal?.libelle || "Journal"}
+                  {detailEcriture.journal?.codeJournal || "OD"} - {detailEcriture.journal?.libelle || "Journal"}
                 </p>
               </div>
               <div className="rounded-lg bg-gray-50 p-2.5 dark:bg-gray-800/60">
@@ -2017,7 +2017,7 @@ export const EcrituresJournalView: React.FC = () => {
               <div className="rounded-lg bg-gray-50 p-2.5 dark:bg-gray-800/60">
                 <span className="text-gray-500 dark:text-gray-400">Date Pièce</span>
                 <p className="mt-0.5 font-semibold text-gray-900 dark:text-white">
-                  {detailEcriture.datePiece ? new Date(detailEcriture.datePiece).toLocaleDateString("fr-FR") : "—"}
+                  {detailEcriture.datePiece ? new Date(detailEcriture.datePiece).toLocaleDateString("fr-FR") : "-"}
                 </p>
               </div>
             </div>
@@ -2046,10 +2046,10 @@ export const EcrituresJournalView: React.FC = () => {
                   {detailEcriture.lignes?.map((l, idx) => (
                     <tr key={l.id || idx} className="hover:bg-gray-50/50 dark:hover:bg-gray-800/30">
                       <td className="py-2.5 px-3 font-mono font-bold text-gray-900 dark:text-white">
-                        {l.compte?.numero || (l as any).compteNumero || "—"}
+                        {l.compte?.numero || (l as any).compteNumero || "-"}
                       </td>
                       <td className="py-2.5 px-3 text-gray-700 dark:text-gray-300">
-                        {l.compte?.intitule || (l as any).compteIntitule || "—"}
+                        {l.compte?.intitule || (l as any).compteIntitule || "-"}
                         {l.compteAuxiliaire && (
                           <span className="ml-1 text-[11px] text-indigo-600 dark:text-indigo-400">
                             ({l.compteAuxiliaire.codeAuxiliaire})
@@ -2060,10 +2060,10 @@ export const EcrituresJournalView: React.FC = () => {
                         {formatEcritureLibelle(l.libelleLigne || detailEcriture.libelle)}
                       </td>
                       <td className="py-2.5 px-3 text-right font-mono text-gray-900 dark:text-white">
-                        {Number(l.montantDebit) > 0 ? formatCurrency(Number(l.montantDebit)) : "—"}
+                        {Number(l.montantDebit) > 0 ? formatCurrency(Number(l.montantDebit)) : "-"}
                       </td>
                       <td className="py-2.5 px-3 text-right font-mono text-gray-900 dark:text-white">
-                        {Number(l.montantCredit) > 0 ? formatCurrency(Number(l.montantCredit)) : "—"}
+                        {Number(l.montantCredit) > 0 ? formatCurrency(Number(l.montantCredit)) : "-"}
                       </td>
                     </tr>
                   ))}
@@ -2096,12 +2096,12 @@ export const EcrituresJournalView: React.FC = () => {
                   onClick={() =>
                     void exportStructuredPdf({
                       fileName: `Piece_${detailEcriture.numEcriture || detailEcriture.id.slice(0, 8)}.pdf`,
-                      title: `Pièce Comptable — ${detailEcriture.numEcriture || "BROUILLON"}`,
+                      title: `Pièce Comptable - ${detailEcriture.numEcriture || "BROUILLON"}`,
                       subtitle: formatEcritureLibelle(detailEcriture.libelle),
                       badge: detailEcriture.statut,
                       meta: [
                         { label: "Date d'écriture", value: new Date(detailEcriture.dateEcriture).toLocaleDateString("fr-FR") },
-                        { label: "Référence pièce", value: formatPieceRef(detailEcriture.pieceRef) || "—" },
+                        { label: "Référence pièce", value: formatPieceRef(detailEcriture.pieceRef) || "-" },
                       ],
                       sections: [
                         {
@@ -2301,7 +2301,7 @@ export const EcrituresJournalView: React.FC = () => {
                           <option value="">Sélectionner un compte...</option>
                           {comptesImputables.map((c) => (
                             <option key={c.id} value={c.id}>
-                              {c.numero} — {c.intitule}
+                              {c.numero} - {c.intitule}
                             </option>
                           ))}
                         </Select2>
@@ -2403,7 +2403,7 @@ export const EcrituresJournalView: React.FC = () => {
                                 </option>
                                 {filteredAux.map((a) => (
                                   <option key={a.id} value={a.id}>
-                                    {a.codeAuxiliaire} — {a.intitule}
+                                    {a.codeAuxiliaire} - {a.intitule}
                                   </option>
                                 ))}
                               </Select2>
@@ -2563,7 +2563,7 @@ j                    </div>
                 quickTiersTarget.tiersType === "CLIENT"
                   ? "Client & auxiliaire créés"
                   : "Fournisseur & auxiliaire créés",
-              message: `${aux.codeAuxiliaire} — ${aux.intitule} a été ajouté et sélectionné sur la ligne.`,
+              message: `${aux.codeAuxiliaire} - ${aux.intitule} a été ajouté et sélectionné sur la ligne.`,
             });
             return;
           }
@@ -2611,7 +2611,7 @@ j                    </div>
               quickTiersTarget.tiersType === "CLIENT"
                 ? "Client & auxiliaire créés"
                 : "Fournisseur & auxiliaire créés",
-            message: `${aux.codeAuxiliaire} — ${aux.intitule} a été ajouté et sélectionné sur la ligne.`,
+            message: `${aux.codeAuxiliaire} - ${aux.intitule} a été ajouté et sélectionné sur la ligne.`,
           });
         }}
       />

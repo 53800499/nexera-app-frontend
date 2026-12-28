@@ -52,7 +52,7 @@ export function formatPermissionLabel(code: string, description?: string | null)
   if (code.startsWith("manage:")) {
     const target = code.slice(7);
     const mod = GROUP_LABELS[target] || target;
-    return `Gestion complète — ${mod}`;
+    return `Gestion complète - ${mod}`;
   }
   const parts = code.split(".");
   if (parts.length >= 2) {
@@ -60,7 +60,7 @@ export function formatPermissionLabel(code: string, description?: string | null)
     const last = parts[parts.length - 1];
     const action = ACTION_LABELS[last] || last;
     const middle = parts.length > 2 ? ` (${parts.slice(1, -1).join(" ")})` : "";
-    return `${action} — ${mod}${middle}`;
+    return `${action} - ${mod}${middle}`;
   }
   return code;
 }

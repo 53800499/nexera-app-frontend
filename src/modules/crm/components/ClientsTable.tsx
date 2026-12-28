@@ -36,13 +36,13 @@ export function ClientsTable({ clients, canManage }: Props) {
       header: "Contact",
       render: (client) => {
         const contact = primaryContact(client);
-        if (!contact) return "—";
+        if (!contact) return "-";
         return (
           <div>
             <p className="text-sm">
               {contact.firstName} {contact.lastName}
             </p>
-            <p className="text-xs text-gray-500">{contact.email ?? "—"}</p>
+            <p className="text-xs text-gray-500">{contact.email ?? "-"}</p>
           </div>
         );
       },

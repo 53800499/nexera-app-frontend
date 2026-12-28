@@ -75,10 +75,10 @@ function InventoriesTable({ sessions }: { sessions: InventorySession[] }) {
               </td>
               <td className="px-4 py-3">
                 {s.warehouse
-                  ? `${s.warehouse.code} — ${s.warehouse.name}`
-                  : "—"}
+                  ? `${s.warehouse.code} - ${s.warehouse.name}`
+                  : "-"}
               </td>
-              <td className="px-4 py-3">{s._count?.lines ?? "—"}</td>
+              <td className="px-4 py-3">{s._count?.lines ?? "-"}</td>
               <td className="px-4 py-3">
                 <span
                   className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium ${statusClass(s.status)}`}

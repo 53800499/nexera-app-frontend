@@ -197,7 +197,7 @@ export const RapprochementBancaireView: React.FC = () => {
         >
           {journauxBanque.map((j) => (
             <option key={j.id} value={j.id}>
-              {j.codeJournal} — {j.libelle} ({j.compteTresorerie?.numero || j.compteContrepartie?.numero || "521"})
+              {j.codeJournal} - {j.libelle} ({j.compteTresorerie?.numero || j.compteContrepartie?.numero || "521"})
             </option>
           ))}
         </Select2>
@@ -276,7 +276,7 @@ export const RapprochementBancaireView: React.FC = () => {
                           {l.libelle} {selectedLigneReleveId === l.id && <span className="ml-1.5 rounded bg-blue-100 px-1.5 py-0.5 text-[10px] font-bold text-blue-700 dark:bg-blue-900/50 dark:text-blue-300">Sélectionnée</span>}
                         </p>
                         <p className="text-[11px] text-gray-500">
-                          {new Date(l.dateOperation).toLocaleDateString("fr-FR")} • Réf: {l.referenceBancaire || "—"}
+                          {new Date(l.dateOperation).toLocaleDateString("fr-FR")} • Réf: {l.referenceBancaire || "-"}
                         </p>
                       </div>
                       <span className="font-mono font-bold text-emerald-600 dark:text-emerald-400">

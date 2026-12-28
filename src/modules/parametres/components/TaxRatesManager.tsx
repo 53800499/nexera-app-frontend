@@ -172,7 +172,7 @@ export function TaxRatesManager({
               >
                 <td className="px-4 py-3">{taxRate.name}</td>
                 <td className="px-4 py-3">{taxRate.rate} %</td>
-                <td className="px-4 py-3">{taxRate.isDefault ? "Oui" : "—"}</td>
+                <td className="px-4 py-3">{taxRate.isDefault ? "Oui" : "-"}</td>
                 <td className="px-4 py-3">{taxRate.isActive ? "Oui" : "Non"}</td>
                 {canManage ? (
                   <td className="px-4 py-3 whitespace-nowrap text-right">

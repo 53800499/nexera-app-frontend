@@ -203,7 +203,7 @@ export default function DossierDetailPage({ companyTenantId }: Props) {
                 {company?.name ?? "Dossier client"}
               </h1>
               <p className="text-sm text-gray-500">
-                Dossier entreprise — consultation et révision selon les droits accordés par le client.
+                Dossier entreprise - consultation et révision selon les droits accordés par le client.
               </p>
             </div>
             {canFullManagement ? (

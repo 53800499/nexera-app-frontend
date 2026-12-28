@@ -245,7 +245,7 @@ export function JournalCaisseMobileMoneyTab() {
                   )}
                   <div>
                     <h3 className="text-sm font-bold text-gray-900 dark:text-white">
-                      {s.codeCaisse} — {s.libelle}
+                      {s.codeCaisse} - {s.libelle}
                     </h3>
                     <p className="text-[11px] text-gray-500">
                       {s.typeCompte === "MOBILE_MONEY"
@@ -447,7 +447,7 @@ export function JournalCaisseMobileMoneyTab() {
         <Modal isOpen={!!movementSession} onClose={() => setMovementSession(null)}>
           <form onSubmit={handleAddMovement} className="p-6 space-y-4 text-xs">
             <h3 className="text-base font-bold text-gray-900 dark:text-white">
-              Nouveau Mouvement — {movementSession.codeCaisse}
+              Nouveau Mouvement - {movementSession.codeCaisse}
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
@@ -506,7 +506,7 @@ export function JournalCaisseMobileMoneyTab() {
         <Modal isOpen={!!closeSession} onClose={() => setCloseSession(null)}>
           <form onSubmit={handleCloseSession} className="p-6 space-y-4 text-xs">
             <h3 className="text-base font-bold text-gray-900 dark:text-white">
-              Clôturer {closeSession.codeCaisse} — Contrôle d&apos;écart
+              Clôturer {closeSession.codeCaisse} - Contrôle d&apos;écart
             </h3>
             <p className="text-gray-600 dark:text-gray-300">
               Solde théorique calculé : <strong>{formatXof(closeSession.soldeTheorique)}</strong>
@@ -566,7 +566,7 @@ export function ImportReleveBancaireTab() {
           const dt = b.match(/<DTPOSTED>([0-9]{8})/i)?.[1] || "";
           const amt = Number(b.match(/<TRNAMT>([-0-9.,]+)/i)?.[1]?.replace(",", ".") || 0);
           const name = (b.match(/<NAME>([^\r\n<]+)/i)?.[1] || b.match(/<MEMO>([^\r\n<]+)/i)?.[1] || "Opération bancaire").trim();
-          const formattedDate = dt ? `${dt.slice(6, 8)}/${dt.slice(4, 6)}/${dt.slice(0, 4)}` : "—";
+          const formattedDate = dt ? `${dt.slice(6, 8)}/${dt.slice(4, 6)}/${dt.slice(0, 4)}` : "-";
           parsed.push({
             date: formattedDate,
             libelle: name,
@@ -583,7 +583,7 @@ export function ImportReleveBancaireTab() {
           const debit = Number(String(cols[2] || "0").replace(/\s/g, "").replace(",", ".")) || 0;
           const credit = Number(String(cols[3] || "0").replace(/\s/g, "").replace(",", ".")) || 0;
           parsed.push({
-            date: cols[0] || "—",
+            date: cols[0] || "-",
             libelle: cols[1] || "Opération bancaire",
             debit: debit < 0 ? Math.abs(debit) : debit,
             credit: credit > 0 ? credit : debit < 0 ? 0 : 0,
@@ -686,10 +686,10 @@ export function ImportReleveBancaireTab() {
                     <td className="px-3 py-2 font-mono">{l.date}</td>
                     <td className="px-3 py-2">{l.libelle}</td>
                     <td className="px-3 py-2 text-right font-mono text-rose-600">
-                      {l.debit > 0 ? formatXof(l.debit) : "—"}
+                      {l.debit > 0 ? formatXof(l.debit) : "-"}
                     </td>
                     <td className="px-3 py-2 text-right font-mono text-emerald-600">
-                      {l.credit > 0 ? formatXof(l.credit) : "—"}
+                      {l.credit > 0 ? formatXof(l.credit) : "-"}
                     </td>
                   </tr>
                 ))}

@@ -11,18 +11,18 @@ export const EXCHANGE_RATE_SOURCE_LABELS: Record<string, string> = {
 };
 
 export function formatTenantValue(value?: string | number | null) {
-  if (value === null || value === undefined || value === "") return "—";
+  if (value === null || value === undefined || value === "") return "-";
   return String(value);
 }
 
 export function formatCompanyAddress(address?: CompanyAddress | null) {
-  if (!address) return "—";
+  if (!address) return "-";
   const parts = [
     address.street,
     [address.postalCode, address.city].filter(Boolean).join(" "),
     address.country,
   ].filter(Boolean);
-  return parts.length > 0 ? parts.join(", ") : "—";
+  return parts.length > 0 ? parts.join(", ") : "-";
 }
 
 export type TenantDisplayField = {
@@ -80,7 +80,7 @@ export function buildTenantOrganizationFields(
       value: settings?.exchangeRateSource
         ? (EXCHANGE_RATE_SOURCE_LABELS[settings.exchangeRateSource] ??
           settings.exchangeRateSource)
-        : "—",
+        : "-",
     },
     {
       label: "Pénalités de retard (%)",

@@ -288,7 +288,7 @@ export function RecurringInvoicesView() {
                     <td className="px-3 py-3 font-mono">
                       {nextDate
                         ? new Date(nextDate).toLocaleDateString("fr-FR")
-                        : "—"}
+                        : "-"}
                     </td>
                     <td className="px-3 py-3 text-right font-mono font-semibold">
                       {formatXof(tpl?.totalTtc)}

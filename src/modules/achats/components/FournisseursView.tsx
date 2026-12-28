@@ -327,7 +327,7 @@ export function FournisseursView() {
                       </span>
                     </TableCell>
                     <TableCell className="py-3 px-3 text-gray-500">
-                      <span className="block">{s.email || "—"}</span>
+                      <span className="block">{s.email || "-"}</span>
                       <span className="text-[11px]">{s.phone || ""}</span>
                     </TableCell>
                     <TableCell className="py-3 px-3 text-right font-mono font-bold text-gray-900 dark:text-white">

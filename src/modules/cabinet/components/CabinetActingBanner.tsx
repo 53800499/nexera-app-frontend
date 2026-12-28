@@ -37,7 +37,7 @@ export function CabinetActingBanner() {
       <div className="flex flex-wrap items-center gap-2">
         <span className="inline-flex h-2.5 w-2.5 rounded-full bg-amber-500" />
         <span>
-          <strong>Mode Tenue Cabinet</strong> — Dossier :{" "}
+          <strong>Mode Tenue Cabinet</strong> - Dossier :{" "}
           <strong className="underline">{session.companyName}</strong>
           {session.actingCollaborateurNom && (
             <span className="ml-1.5 text-[11px] opacity-90">

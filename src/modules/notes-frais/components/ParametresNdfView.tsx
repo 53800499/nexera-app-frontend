@@ -623,7 +623,7 @@ export const ParametresNdfView: React.FC = () => {
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div>
               <h3 className="text-base font-bold text-gray-900 dark:text-white">
-                Barème Fiscal Kilométrique Officiel — République du Bénin (2026)
+                Barème Fiscal Kilométrique Officiel - République du Bénin (2026)
               </h3>
               <p className="text-xs text-gray-500">
                 Plafonds légaux d'indemnisation des déplacements professionnels en véhicule personnel (CGI Bénin 2026 Art. 20 & 22)
@@ -736,7 +736,7 @@ export const ParametresNdfView: React.FC = () => {
           <div className="rounded-xl border border-blue-100 bg-blue-50/60 p-4 text-xs text-blue-900 dark:border-blue-900/40 dark:bg-blue-950/20 dark:text-blue-300">
             <h4 className="font-bold flex items-center gap-1.5 mb-1">
               <IconCheckCircle className="size-3.5 text-blue-600 dark:text-blue-400" />
-              Règle fiscale & déductibilité — République du Bénin (CGI 2026)
+              Règle fiscale & déductibilité - République du Bénin (CGI 2026)
             </h4>
             <p className="leading-relaxed">
               Les indemnités kilométriques versées aux salariés utilisant leur véhicule personnel pour des besoins professionnels

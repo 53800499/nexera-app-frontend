@@ -41,7 +41,7 @@ export function UsersTable({
       render: (user) => (
         <div className="flex flex-wrap gap-1">
           {user.roles.length === 0
-            ? "—"
+            ? "-"
             : user.roles.map((roleItem) => (
                 <span
                   key={roleItem.role.id}

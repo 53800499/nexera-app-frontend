@@ -1,5 +1,5 @@
 export function formatProfileDate(value?: string | null) {
-  if (!value) return "—";
+  if (!value) return "-";
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return value;
   return new Intl.DateTimeFormat("fr-FR", {
@@ -13,5 +13,5 @@ export function formatBoolean(value: boolean) {
 }
 
 export function formatList(values: string[]) {
-  return values.length > 0 ? values.join(", ") : "—";
+  return values.length > 0 ? values.join(", ") : "-";
 }

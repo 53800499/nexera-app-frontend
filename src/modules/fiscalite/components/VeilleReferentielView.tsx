@@ -223,7 +223,7 @@ export const VeilleReferentielView: React.FC = () => {
   const handleDeleteSource = async (source: TaxSourceReglementaire) => {
     const confirmed = await confirm({
       title: "Supprimer cette source réglementaire ?",
-      message: `Êtes-vous sûr de vouloir supprimer la source « ${source.reference} — ${source.titre} » ? Cette action désactivera le texte dans le registre.`,
+      message: `Êtes-vous sûr de vouloir supprimer la source « ${source.reference} - ${source.titre} » ? Cette action désactivera le texte dans le registre.`,
       confirmLabel: "Supprimer",
       cancelLabel: "Annuler",
       variant: "danger",
@@ -487,7 +487,7 @@ export const VeilleReferentielView: React.FC = () => {
   const handleDeleteParametre = async (p: TaxParametrePays) => {
     const confirmed = await confirm({
       title: "Supprimer ce paramètre fiscal ?",
-      message: `Voulez-vous supprimer le paramètre « ${p.codeParametre || p.code} — ${p.libelle} » ?`,
+      message: `Voulez-vous supprimer le paramètre « ${p.codeParametre || p.code} - ${p.libelle} » ?`,
       confirmLabel: "Supprimer",
       cancelLabel: "Annuler",
       variant: "danger",
@@ -577,7 +577,7 @@ export const VeilleReferentielView: React.FC = () => {
   const handleDeleteRegime = async (r: TaxRegimeImposition) => {
     const confirmed = await confirm({
       title: "Supprimer ce régime d'imposition ?",
-      message: `Voulez-vous supprimer le régime « ${r.code} — ${r.libelle} » ?`,
+      message: `Voulez-vous supprimer le régime « ${r.code} - ${r.libelle} » ?`,
       confirmLabel: "Supprimer",
       cancelLabel: "Annuler",
       variant: "danger",
@@ -834,7 +834,7 @@ export const VeilleReferentielView: React.FC = () => {
                 <option value="ALL">Tous les types d'impôt</option>
                 {types.map((t) => (
                   <option key={t.id} value={t.id}>
-                    {t.code} — {t.libelle}
+                    {t.code} - {t.libelle}
                   </option>
                 ))}
               </Select2>
@@ -906,10 +906,10 @@ export const VeilleReferentielView: React.FC = () => {
                           )}
                         </td>
                         <td className="px-4 py-3 text-gray-500 dark:text-gray-400 whitespace-nowrap">
-                          {s.datePublication ? new Date(s.datePublication).toLocaleDateString("fr-FR") : "—"}
+                          {s.datePublication ? new Date(s.datePublication).toLocaleDateString("fr-FR") : "-"}
                         </td>
                         <td className="px-4 py-3 text-gray-700 dark:text-gray-300 font-medium whitespace-nowrap">
-                          {s.dateEntreeVigueur ? new Date(s.dateEntreeVigueur).toLocaleDateString("fr-FR") : "—"}
+                          {s.dateEntreeVigueur ? new Date(s.dateEntreeVigueur).toLocaleDateString("fr-FR") : "-"}
                         </td>
                         <td className="px-4 py-3 text-center whitespace-nowrap">
                           <span
@@ -992,7 +992,7 @@ export const VeilleReferentielView: React.FC = () => {
                       <tr key={b.id} className="hover:bg-amber-50/30 dark:hover:bg-amber-950/10 transition">
                         <td className="px-4 py-3 font-bold text-gray-900 dark:text-white whitespace-nowrap">
                           <span className="font-mono text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/40 px-2 py-0.5 rounded">
-                            {b.taxType?.code || "—"}
+                            {b.taxType?.code || "-"}
                           </span>
                         </td>
                         <td className="px-4 py-3 text-gray-800 dark:text-gray-200 font-medium">
@@ -1008,7 +1008,7 @@ export const VeilleReferentielView: React.FC = () => {
                           {b.sourceReglementaire?.reference || "CGI 2026"}
                         </td>
                         <td className="px-4 py-3 text-gray-500 dark:text-gray-400 whitespace-nowrap">
-                          {b.dateDebutValidite ? new Date(b.dateDebutValidite).toLocaleDateString("fr-FR") : "—"}
+                          {b.dateDebutValidite ? new Date(b.dateDebutValidite).toLocaleDateString("fr-FR") : "-"}
                           {b.dateFinValidite ? ` → ${new Date(b.dateFinValidite).toLocaleDateString("fr-FR")}` : ""}
                         </td>
                         <td className="px-4 py-3 text-center whitespace-nowrap">
@@ -1106,7 +1106,7 @@ export const VeilleReferentielView: React.FC = () => {
                         <td className="px-4 py-3 text-right font-bold text-gray-900 dark:text-white whitespace-nowrap">
                           {p.valeurNumerique !== null && p.valeurNumerique !== undefined
                             ? `${p.valeurNumerique.toLocaleString("fr-FR")} ${p.unite || ""}`
-                            : `${p.valeur || p.valeurTexte || "—"} ${p.unite || ""}`}
+                            : `${p.valeur || p.valeurTexte || "-"} ${p.unite || ""}`}
                         </td>
                         <td className="px-4 py-3 text-gray-600 dark:text-gray-400 font-mono text-[11px] whitespace-nowrap">
                           {p.sourceReglementaire?.reference || "CGI Bénin 2026"}
@@ -1182,7 +1182,7 @@ export const VeilleReferentielView: React.FC = () => {
                           </span>
                         </td>
                         <td className="px-4 py-3 text-gray-500 dark:text-gray-400 whitespace-nowrap">
-                          {r.dateDebutValidite ? new Date(r.dateDebutValidite).toLocaleDateString("fr-FR") : "—"}
+                          {r.dateDebutValidite ? new Date(r.dateDebutValidite).toLocaleDateString("fr-FR") : "-"}
                         </td>
                         <td className="px-4 py-3 text-right whitespace-nowrap">
                           <div className="inline-flex items-center justify-end gap-1.5">
@@ -1383,7 +1383,7 @@ export const VeilleReferentielView: React.FC = () => {
               Qualifier la Veille Réglementaire
             </h3>
             <p className="text-xs text-gray-500 dark:text-gray-400 mb-4">
-              Texte : <span className="font-mono font-bold text-amber-600">{qualifyingSource.reference}</span> — {qualifyingSource.titre}
+              Texte : <span className="font-mono font-bold text-amber-600">{qualifyingSource.reference}</span> - {qualifyingSource.titre}
             </p>
 
             <div className="space-y-2 mb-4">
@@ -1458,13 +1458,13 @@ export const VeilleReferentielView: React.FC = () => {
               <div className="rounded-lg bg-gray-50 dark:bg-gray-900/50 p-3">
                 <span className="text-gray-500 dark:text-gray-400 block text-[11px]">Date publication</span>
                 <span className="font-semibold text-gray-900 dark:text-white">
-                  {viewingSource.datePublication ? new Date(viewingSource.datePublication).toLocaleDateString("fr-FR") : "—"}
+                  {viewingSource.datePublication ? new Date(viewingSource.datePublication).toLocaleDateString("fr-FR") : "-"}
                 </span>
               </div>
               <div className="rounded-lg bg-gray-50 dark:bg-gray-900/50 p-3">
                 <span className="text-gray-500 dark:text-gray-400 block text-[11px]">Date entrée en vigueur</span>
                 <span className="font-semibold text-gray-900 dark:text-white">
-                  {viewingSource.dateEntreeVigueur ? new Date(viewingSource.dateEntreeVigueur).toLocaleDateString("fr-FR") : "—"}
+                  {viewingSource.dateEntreeVigueur ? new Date(viewingSource.dateEntreeVigueur).toLocaleDateString("fr-FR") : "-"}
                 </span>
               </div>
             </div>
@@ -1538,7 +1538,7 @@ export const VeilleReferentielView: React.FC = () => {
                       <option value="">Sélectionner un impôt</option>
                       {types.map((t) => (
                         <option key={t.id} value={t.id}>
-                          {t.code} — {t.libelle}
+                          {t.code} - {t.libelle}
                         </option>
                       ))}
                     </Select2>
@@ -1573,7 +1573,7 @@ export const VeilleReferentielView: React.FC = () => {
                   type="text"
                   value={baremeForm.libelle}
                   onChange={(e) => setBaremeForm({ ...baremeForm, libelle: e.target.value })}
-                  placeholder="Ex: Barème IS Bénin 2026 — Secteur industriel"
+                  placeholder="Ex: Barème IS Bénin 2026 - Secteur industriel"
                   required
                   className="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
                 />
@@ -1861,7 +1861,7 @@ export const VeilleReferentielView: React.FC = () => {
                   <option value="">CGI Bénin 2026 (Par défaut)</option>
                   {sources.map((s) => (
                     <option key={s.id} value={s.id}>
-                      {s.reference} — {s.titre}
+                      {s.reference} - {s.titre}
                     </option>
                   ))}
                 </Select2>
@@ -1948,7 +1948,7 @@ export const VeilleReferentielView: React.FC = () => {
               <span className="text-2xl font-black text-gray-900 dark:text-white">
                 {viewingParametre.valeurNumerique !== null && viewingParametre.valeurNumerique !== undefined
                   ? `${viewingParametre.valeurNumerique.toLocaleString("fr-FR")} ${viewingParametre.unite || ""}`
-                  : `${viewingParametre.valeur || viewingParametre.valeurTexte || "—"} ${viewingParametre.unite || ""}`}
+                  : `${viewingParametre.valeur || viewingParametre.valeurTexte || "-"} ${viewingParametre.unite || ""}`}
               </span>
             </div>
 

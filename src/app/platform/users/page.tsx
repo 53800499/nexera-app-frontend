@@ -462,7 +462,7 @@ export default function PlatformUsersPage() {
                             </Badge>
                           ))
                         ) : (
-                          <span className="text-gray-400 text-xs">—</span>
+                          <span className="text-gray-400 text-xs">-</span>
                         )}
                         {u.isSuperAdmin && (
                           <Badge variant="solid" color="primary" size="sm">

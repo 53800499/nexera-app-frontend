@@ -108,7 +108,7 @@ export default function PlatformDashboardPage() {
           </div>
           <div className="flex items-baseline gap-2">
             <span className="text-2xl font-bold font-mono text-gray-900 dark:text-white">
-              {kpis?.tenants.total ?? '—'}
+              {kpis?.tenants.total ?? '-'}
             </span>
             <span className="text-xs font-medium text-emerald-600 dark:text-emerald-400">
               +{kpis?.tenants.newThisMonth ?? 0} ce mois
@@ -130,7 +130,7 @@ export default function PlatformDashboardPage() {
           </div>
           <div className="flex items-baseline gap-2">
             <span className="text-2xl font-bold font-mono text-gray-900 dark:text-white">
-              {kpis?.users.total ?? '—'}
+              {kpis?.users.total ?? '-'}
             </span>
             <span className="text-xs text-gray-500">
               ({kpis?.users.active ?? 0} actifs)
@@ -183,8 +183,8 @@ export default function PlatformDashboardPage() {
             <span className="text-xs text-gray-500">Latence DB</span>
           </div>
           <div className="pt-2 border-t border-gray-100 dark:border-gray-800 flex items-center justify-between text-xs text-gray-500 dark:text-gray-400">
-            <span>Uptime : <strong className="text-gray-900 dark:text-white">{health?.process.uptimeFormatted ?? '—'}</strong></span>
-            <span>RAM : <strong className="text-gray-900 dark:text-white">{health?.process.memory.rssMb ?? '—'} MB</strong></span>
+            <span>Uptime : <strong className="text-gray-900 dark:text-white">{health?.process.uptimeFormatted ?? '-'}</strong></span>
+            <span>RAM : <strong className="text-gray-900 dark:text-white">{health?.process.memory.rssMb ?? '-'} MB</strong></span>
           </div>
         </div>
       </div>

@@ -448,7 +448,7 @@ export function MandatsView() {
                   </div>
                 </div>
                 <div>
-                  <label className="block font-medium mb-1">IFU (Optionnel — 13 chiffres)</label>
+                  <label className="block font-medium mb-1">IFU (Optionnel - 13 chiffres)</label>
                   <input
                     type="text"
                     value={invIfu}

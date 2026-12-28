@@ -21,7 +21,7 @@ export function PaymentBehaviorPanel() {
     if (!clientId || query) return;
     const selected = clients.find((client) => client.id === clientId);
     if (selected) {
-      setSearch(`${selected.code} — ${selected.companyName}`);
+      setSearch(`${selected.code} - ${selected.companyName}`);
     }
   }, [clientId, clients, query]);
 
@@ -54,7 +54,7 @@ export function PaymentBehaviorPanel() {
                   className="w-full rounded px-2 py-2 text-left text-sm hover:bg-gray-100 dark:hover:bg-gray-800"
                   onMouseDown={() => {
                     setClientId(client.id);
-                    setSearch(`${client.code} — ${client.companyName}`);
+                    setSearch(`${client.code} - ${client.companyName}`);
                     setOpen(false);
                   }}
                 >

@@ -440,7 +440,7 @@ export function CabinetSuiteView() {
       <div className="space-y-6">
         <CabinetPageHeader
           pageTitle="Suite Cabinet Expert"
-          heading="Suite Cabinet Expert OHADA — Gestion Interne, Groupes & Accessoires"
+          heading="Suite Cabinet Expert OHADA - Gestion Interne, Groupes & Accessoires"
           description="Pilotage interne du cabinet, rentabilité par dossier, consolidation multi-sociétés, dossier permanent, secrétariat juridique AGO, attestations OECCA et reprise de balance N-1."
           icon={<Building2 className="w-5 h-5" />}
           actions={
@@ -587,7 +587,7 @@ export function CabinetSuiteView() {
                               {formatXof(d.margeNette)}
                             </td>
                             <td className="px-4 py-2.5 text-center">
-                              {d.tauxMarge !== null ? `${d.tauxMarge}%` : "—"}
+                              {d.tauxMarge !== null ? `${d.tauxMarge}%` : "-"}
                             </td>
                           </tr>
                         ))}
@@ -742,7 +742,7 @@ export function CabinetSuiteView() {
                     }`}
                   >
                     <p className="font-bold text-gray-900 dark:text-white">
-                      {g.code} — {g.nom}
+                      {g.code} - {g.nom}
                     </p>
                     <p className="text-gray-500 mt-0.5">{g.membres?.length || 0} société(s) liée(s)</p>
                   </button>
@@ -786,7 +786,7 @@ export function CabinetSuiteView() {
                 {consolidation && (
                   <div className="rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-gray-900 space-y-3">
                     <h3 className="text-sm font-bold text-gray-900 dark:text-white">
-                      Consolidation Multi-Sociétés — {consolidation.groupe.nom}
+                      Consolidation Multi-Sociétés - {consolidation.groupe.nom}
                     </h3>
                     <div className="overflow-x-auto">
                       <table className="w-full text-left text-xs">
@@ -926,7 +926,7 @@ export function CabinetSuiteView() {
                       <td className="px-4 py-2.5 font-semibold">{getCompanyName(d.companyTenantId)}</td>
                       <td className="px-4 py-2.5">{d.rubrique.replace(/_/g, " ")}</td>
                       <td className="px-4 py-2.5 font-medium">{d.titre}</td>
-                      <td className="px-4 py-2.5 font-mono text-gray-500">{d.reference || "—"}</td>
+                      <td className="px-4 py-2.5 font-mono text-gray-500">{d.reference || "-"}</td>
                       <td className="px-4 py-2.5 text-right">
                         <button
                           type="button"
@@ -1049,7 +1049,7 @@ export function CabinetSuiteView() {
                     onClick={() =>
                       void exportStructuredPdf({
                         fileName: `PV_AGO_${previewAgo.exerciceAnnee}.pdf`,
-                        title: `Procès-Verbal d'Assemblée Générale Ordinaire — Exercice ${previewAgo.exerciceAnnee}`,
+                        title: `Procès-Verbal d'Assemblée Générale Ordinaire - Exercice ${previewAgo.exerciceAnnee}`,
                         subtitle: getCompanyName(previewAgo.companyTenantId),
                         badge: "AUSCGIE OHADA",
                         sections: [
@@ -1071,7 +1071,7 @@ export function CabinetSuiteView() {
                   </Button>
                 </div>
                 <h3 className="text-center text-base font-bold uppercase">
-                  Procès-Verbal d&apos;Assemblée Générale Ordinaire — Exercice {previewAgo.exerciceAnnee}
+                  Procès-Verbal d&apos;Assemblée Générale Ordinaire - Exercice {previewAgo.exerciceAnnee}
                 </h3>
                 <p>
                   Société : <strong>{getCompanyName(previewAgo.companyTenantId)}</strong>
@@ -1139,8 +1139,8 @@ export function CabinetSuiteView() {
                       docType === "LETTRE_MISSION"
                         ? "Lettre de Mission d'Expertise Comptable (Normes OECCA)"
                         : docType === "ATTESTATION_COMPTES"
-                          ? `Attestation de Présentation des Comptes Annuels SYSCOHADA — Exercice ${docExercice}`
-                          : `Attestation de Conformité & Régularité Fiscale — Exercice ${docExercice}`,
+                          ? `Attestation de Présentation des Comptes Annuels SYSCOHADA - Exercice ${docExercice}`
+                          : `Attestation de Conformité & Régularité Fiscale - Exercice ${docExercice}`,
                     subtitle: selectedDocCompany?.name || "Client du Cabinet",
                     badge: "MODÈLE OECCA",
                     meta: [
@@ -1178,8 +1178,8 @@ export function CabinetSuiteView() {
                 {docType === "LETTRE_MISSION"
                   ? "Lettre de Mission d'Expertise Comptable (Normes OECCA)"
                   : docType === "ATTESTATION_COMPTES"
-                    ? `Attestation de Présentation des Comptes Annuels SYSCOHADA — Exercice ${docExercice}`
-                    : `Attestation de Conformité & Régularité Fiscale — Exercice ${docExercice}`}
+                    ? `Attestation de Présentation des Comptes Annuels SYSCOHADA - Exercice ${docExercice}`
+                    : `Attestation de Conformité & Régularité Fiscale - Exercice ${docExercice}`}
               </h3>
               <p>
                 Client : <strong>{selectedDocCompany?.name || "[Sélectionner une entreprise]"}</strong>
@@ -1196,7 +1196,7 @@ export function CabinetSuiteView() {
                 <p className="leading-relaxed">
                   En notre qualité d&apos;Expert-Comptable inscrit au tableau de l&apos;OECCA, nous avons
                   effectué une mission de présentation des comptes annuels de la société{" "}
-                  <strong>{selectedDocCompany?.name || "—"}</strong> relatifs à l&apos;exercice{" "}
+                  <strong>{selectedDocCompany?.name || "-"}</strong> relatifs à l&apos;exercice{" "}
                   <strong>{docExercice}</strong>. Sur la base de nos diligences, nous n&apos;avons pas
                   relevé d&apos;éléments remettant en cause la cohérence et la vraisemblance des comptes
                   annuels établis conformément au référentiel SYSCOHADA Révisé.
@@ -1204,7 +1204,7 @@ export function CabinetSuiteView() {
               ) : (
                 <p className="leading-relaxed">
                   Nous attestons que les déclarations fiscales (TVA, IS, AIB, ITS/VPS) de la société{" "}
-                  <strong>{selectedDocCompany?.name || "—"}</strong> au titre de l&apos;exercice{" "}
+                  <strong>{selectedDocCompany?.name || "-"}</strong> au titre de l&apos;exercice{" "}
                   <strong>{docExercice}</strong> ont été établies et contrôlées conformément aux
                   dispositions du Code Général des Impôts du Bénin.
                 </p>

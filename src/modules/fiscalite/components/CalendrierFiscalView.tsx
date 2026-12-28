@@ -302,7 +302,7 @@ export const CalendrierFiscalView: React.FC = () => {
                       </span>
                     </td>
                     <td className="px-4 py-3 text-right font-bold text-gray-900 dark:text-white">
-                      {e.montantEstime ? formatCurrency(e.montantEstime) : "—"}
+                      {e.montantEstime ? formatCurrency(e.montantEstime) : "-"}
                     </td>
                     <td className="px-4 py-3 text-center">
                       <span

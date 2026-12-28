@@ -287,8 +287,8 @@ export const ImportPlanComptableModal: React.FC<ImportPlanComptableModalProps> =
           const rawActif = colActif >= 0 ? row[colActif] : "";
 
           // Cas où numéro et intitulé sont dans la même cellule ("411000 - Clients")
-          if (!rawLibelle && /^([0-9]{2,13}|4[0-9A-Za-z]{1,12})\s*[-–—:]\s*(.+)$/.test(rawCompte)) {
-            const m = rawCompte.match(/^([0-9]{2,13}|4[0-9A-Za-z]{1,12})\s*[-–—:]\s*(.+)$/);
+          if (!rawLibelle && /^([0-9]{2,13}|4[0-9A-Za-z]{1,12})\s*[-–:]\s*(.+)$/.test(rawCompte)) {
+            const m = rawCompte.match(/^([0-9]{2,13}|4[0-9A-Za-z]{1,12})\s*[-–:]\s*(.+)$/);
             if (m) {
               rawCompte = m[1].trim();
               rawLibelle = m[2].trim();
@@ -784,10 +784,10 @@ export const ImportPlanComptableModal: React.FC<ImportPlanComptableModalProps> =
                       <tr key={i} className={!r.valide ? "bg-rose-50/50 dark:bg-rose-950/20" : ""}>
                         <td className="px-3 py-1.5 text-gray-400 font-mono">{r.ligne}</td>
                         <td className="px-3 py-1.5 font-bold font-mono text-gray-900 dark:text-white">
-                          {r.numeroCompte || "—"}
+                          {r.numeroCompte || "-"}
                         </td>
                         <td className="px-3 py-1.5 text-gray-800 dark:text-gray-200">
-                          {r.libelle || "—"}
+                          {r.libelle || "-"}
                         </td>
                         <td className="px-3 py-1.5">
                           <span className="rounded bg-gray-100 px-1.5 py-0.5 font-semibold text-gray-600 dark:bg-gray-800 dark:text-gray-300">

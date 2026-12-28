@@ -24,7 +24,7 @@ export function SettingsShell({ children }: Props) {
         <div className="min-w-0 flex-1 space-y-6">
           {isSubPage && !canManageSettings ? (
             <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-100">
-              Mode lecture seule — vous pouvez consulter ces paramètres mais pas
+              Mode lecture seule - vous pouvez consulter ces paramètres mais pas
               les modifier.
             </div>
           ) : null}

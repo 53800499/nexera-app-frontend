@@ -51,7 +51,7 @@ export const ContratPeriodeEssaiModal: React.FC<Props> = ({
   const essai = contrat.periodeEssai || (contrat.periodesEssai && contrat.periodesEssai[0]);
 
   const formatDate = (dateStr?: string) => {
-    if (!dateStr) return "—";
+    if (!dateStr) return "-";
     try {
       return new Date(dateStr).toLocaleDateString("fr-FR");
     } catch {

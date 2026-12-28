@@ -58,8 +58,8 @@ function MovementsTable({ movements }: { movements: StockMovement[] }) {
               </td>
               <td className="px-4 py-3">
                 {m.warehouse
-                  ? `${m.warehouse.code} — ${m.warehouse.name}`
-                  : "—"}
+                  ? `${m.warehouse.code} - ${m.warehouse.name}`
+                  : "-"}
               </td>
               <td className="px-4 py-3">{m.movementDate?.slice(0, 10)}</td>
               <td className="px-4 py-3">

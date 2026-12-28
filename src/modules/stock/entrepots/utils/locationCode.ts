@@ -1,5 +1,5 @@
 /**
- * RM-E01 — format : [CODE_ENTREPÔT]-[ZONE]-[ALLÉE]-[RAYON]-[CASE]
+ * RM-E01 - format : [CODE_ENTREPÔT]-[ZONE]-[ALLÉE]-[RAYON]-[CASE]
  */
 export function buildLocationCodePreview(parts: {
   warehouseCode: string;

@@ -57,7 +57,7 @@ export const OnboardingPlanComptableBanner: React.FC<OnboardingPlanComptableBann
       <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <div className="space-y-1.5">
           <span className="inline-flex items-center rounded-full bg-indigo-100 px-2.5 py-0.5 text-xs font-semibold text-indigo-800 dark:bg-indigo-900/50 dark:text-indigo-300">
-            Première configuration — Nouvelle entreprise
+            Première configuration - Nouvelle entreprise
           </span>
           <h2 className="text-lg font-bold text-gray-900 dark:text-white">
             Choisissez le Plan Comptable de démarrage de votre entreprise

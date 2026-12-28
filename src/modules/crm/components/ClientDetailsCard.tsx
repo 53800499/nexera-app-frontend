@@ -5,7 +5,7 @@ import { DEFAULT_CURRENCY } from "@/shared/constants/currencies";
 import { ClientStatusBadge } from "./ClientStatusBadge";
 
 function formatAddress(address?: Address | null) {
-  if (!address) return "—";
+  if (!address) return "-";
   const country =
     address.country && /^[A-Z]{2}$/.test(address.country)
       ? new Intl.DisplayNames(["fr"], { type: "region" }).of(address.country) ??
@@ -16,7 +16,7 @@ function formatAddress(address?: Address | null) {
     [address.postalCode, address.city].filter(Boolean).join(" "),
     country,
   ].filter(Boolean);
-  return parts.join(", ") || "—";
+  return parts.join(", ") || "-";
 }
 
 type Props = {
@@ -57,12 +57,12 @@ export function ClientDetailsCard({ client }: Props) {
             <div>
               <p className="text-xs uppercase text-gray-500">SIRET / IFU</p>
               <p className="mt-1 text-sm">
-                {client.siret || "—"} / {client.taxId || "—"}
+                {client.siret || "-"} / {client.taxId || "-"}
               </p>
             </div>
             <div>
               <p className="text-xs uppercase text-gray-500">Secteur</p>
-              <p className="mt-1 text-sm">{client.sector || "—"}</p>
+              <p className="mt-1 text-sm">{client.sector || "-"}</p>
             </div>
           </>
         ) : null}
@@ -71,7 +71,7 @@ export function ClientDetailsCard({ client }: Props) {
           <p className="mt-1 text-sm">
             {primary
               ? `${primary.firstName} ${primary.lastName}`
-              : "—"}
+              : "-"}
           </p>
           <p className="text-xs text-gray-500">{primary?.email ?? ""}</p>
         </div>
@@ -96,7 +96,7 @@ export function ClientDetailsCard({ client }: Props) {
           <p className="mt-1 text-sm">
             {client.creditLimit != null
               ? `${client.creditLimit} ${client.defaultCurrency ?? DEFAULT_CURRENCY}`
-              : "—"}
+              : "-"}
           </p>
         </div>
         <div>

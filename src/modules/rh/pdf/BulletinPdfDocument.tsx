@@ -300,11 +300,11 @@ export const BulletinPdfDocument: React.FC<BulletinPdfDocumentProps> = ({
             </View>
             <View style={styles.infoRow}>
               <Text style={styles.label}>Matricule :</Text>
-              <Text style={styles.value}>{employe?.matricule || "—"}</Text>
+              <Text style={styles.value}>{employe?.matricule || "-"}</Text>
             </View>
             <View style={styles.infoRow}>
               <Text style={styles.label}>NPI (Identifiant Unique) :</Text>
-              <Text style={styles.value}>{employe?.npi || "—"}</Text>
+              <Text style={styles.value}>{employe?.npi || "-"}</Text>
             </View>
             <View style={styles.infoRow}>
               <Text style={styles.label}>N° CNSS Salarié :</Text>
@@ -312,7 +312,7 @@ export const BulletinPdfDocument: React.FC<BulletinPdfDocumentProps> = ({
             </View>
             <View style={styles.infoRow}>
               <Text style={styles.label}>N° IFU Personnel :</Text>
-              <Text style={styles.value}>{employe?.numeroIfu || "—"}</Text>
+              <Text style={styles.value}>{employe?.numeroIfu || "-"}</Text>
             </View>
             <View style={styles.infoRow}>
               <Text style={styles.label}>Charges familiales :</Text>
@@ -384,12 +384,12 @@ export const BulletinPdfDocument: React.FC<BulletinPdfDocumentProps> = ({
                 <Text style={styles.colCode}>{ligne.codeRubrique}</Text>
                 <Text style={styles.colLibelle}>{ligne.libelleRubrique}</Text>
                 <Text style={styles.colBase}>
-                  {ligne.base ? formatPdfMoney(ligne.base, currency) : "—"}
+                  {ligne.base ? formatPdfMoney(ligne.base, currency) : "-"}
                 </Text>
                 <Text style={styles.colTaux}>
                   {ligne.taux !== undefined && ligne.taux !== null
                     ? `${Number(ligne.taux).toLocaleString("fr-FR", { maximumFractionDigits: 2, minimumFractionDigits: 0 })} %`
-                    : "—"}
+                    : "-"}
                 </Text>
                 <Text style={styles.colGain}>
                   {ligne.montantGain > 0
@@ -422,8 +422,8 @@ export const BulletinPdfDocument: React.FC<BulletinPdfDocumentProps> = ({
                 <View style={[styles.tableRow, styles.tableRowAlt]}>
                   <Text style={styles.colCode}>1100</Text>
                   <Text style={styles.colLibelle}>Primes & Indemnités</Text>
-                  <Text style={styles.colBase}>—</Text>
-                  <Text style={styles.colTaux}>—</Text>
+                  <Text style={styles.colBase}>-</Text>
+                  <Text style={styles.colTaux}>-</Text>
                   <Text style={styles.colGain}>
                     {formatPdfMoney(bulletin.montantPrimesIndemnitesBrutes, currency)}
                   </Text>

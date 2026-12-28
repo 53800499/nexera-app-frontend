@@ -539,7 +539,7 @@ export function CabinetExpertEngineView({ companies }: { companies: CompanyOptio
               }
               void exportStructuredPdf({
                 fileName: `Rapport_Expert_${annee}.pdf`,
-                title: `Rapport Expert-Comptable — Exercice ${annee}`,
+                title: `Rapport Expert-Comptable - Exercice ${annee}`,
                 subtitle: auditData?.company?.name || plaquette?.company?.name || "Dossier Client",
                 badge: "EXPERT V2.4",
                 sections:
@@ -664,7 +664,7 @@ export function CabinetExpertEngineView({ companies }: { companies: CompanyOptio
                             key={idx}
                             className="rounded border border-gray-200 bg-white px-2 py-0.5 font-mono text-[11px] text-gray-700 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300"
                           >
-                            {el.reference} — {el.libelle}
+                            {el.reference} - {el.libelle}
                             {el.montant ? ` (${formatXof(el.montant)})` : ""}
                           </span>
                         ))}
@@ -899,8 +899,8 @@ export function CabinetExpertEngineView({ companies }: { companies: CompanyOptio
                     <td className="px-4 py-2.5 font-medium text-gray-900 dark:text-white">{w.titre}</td>
                     <td className="px-4 py-2.5 text-right font-mono">{formatXof(w.soldeComptable)}</td>
                     <td className="px-4 py-2.5 text-[11px]">
-                      <div>Collab : <strong>{w.viseCollaborateurPar || "—"}</strong></div>
-                      <div>Associé : <strong className="text-emerald-600">{w.viseAssociePar || "—"}</strong></div>
+                      <div>Collab : <strong>{w.viseCollaborateurPar || "-"}</strong></div>
+                      <div>Associé : <strong className="text-emerald-600">{w.viseAssociePar || "-"}</strong></div>
                     </td>
                     <td className="px-4 py-2.5 text-right whitespace-nowrap">
                       <div className="inline-flex gap-1.5">
@@ -950,7 +950,7 @@ export function CabinetExpertEngineView({ companies }: { companies: CompanyOptio
               <div className="flex items-center justify-between border-b pb-3">
                 <div>
                   <h4 className="text-base font-bold text-gray-900 dark:text-white">
-                    ATTESTATION OFFICIELLE — {previewAtt.typeMission} ({previewAtt.numeroAttestation})
+                    ATTESTATION OFFICIELLE - {previewAtt.typeMission} ({previewAtt.numeroAttestation})
                   </h4>
                   <p className="text-xs text-gray-500">Exercice {previewAtt.exerciceAnnee} • Ordre : {previewAtt.numeroOrdre}</p>
                 </div>
@@ -960,12 +960,12 @@ export function CabinetExpertEngineView({ companies }: { companies: CompanyOptio
                   onClick={() =>
                     void exportStructuredPdf({
                       fileName: `Attestation_${previewAtt.numeroAttestation}.pdf`,
-                      title: `ATTESTATION OFFICIELLE — ${previewAtt.typeMission}`,
+                      title: `ATTESTATION OFFICIELLE - ${previewAtt.typeMission}`,
                       subtitle: `N° ${previewAtt.numeroAttestation} • Exercice ${previewAtt.exerciceAnnee}`,
                       badge: "SCELLÉE SHA-256",
                       meta: [
                         { label: "Signataire", value: previewAtt.signataireNom || "Expert-Comptable" },
-                        { label: "N° Inscription ONECCA", value: previewAtt.numeroOrdre || "—" },
+                        { label: "N° Inscription ONECCA", value: previewAtt.numeroOrdre || "-" },
                         { label: "Total Bilan", value: formatXof(previewAtt.totalBilan) },
                         { label: "Chiffre d'Affaires", value: formatXof(previewAtt.chiffreAffaires) },
                         { label: "Résultat Net", value: formatXof(previewAtt.resultatNet) },
@@ -1083,10 +1083,10 @@ export function CabinetExpertEngineView({ companies }: { companies: CompanyOptio
               </h3>
               <div className="grid grid-cols-2 gap-2">
                 <Select2 value={cutType} onChange={(e) => setCutType(e.target.value as any)} className="rounded border border-gray-300 p-2 text-xs dark:border-gray-700 dark:bg-gray-800">
-                  <option value="CCA">CCA — Charge constatée d&apos;avance (476)</option>
-                  <option value="PCA">PCA — Produit constaté d&apos;avance (477)</option>
-                  <option value="FNP">FNP — Facture non parvenue (4081)</option>
-                  <option value="FAE">FAE — Facture à établir (4181)</option>
+                  <option value="CCA">CCA - Charge constatée d&apos;avance (476)</option>
+                  <option value="PCA">PCA - Produit constaté d&apos;avance (477)</option>
+                  <option value="FNP">FNP - Facture non parvenue (4081)</option>
+                  <option value="FAE">FAE - Facture à établir (4181)</option>
                   <option value="PROVISION_CLIENT">Provision créance douteuse (491)</option>
                 </Select2>
                 <input type="number" required placeholder="Montant FCFA" value={cutMontant || ""} onChange={(e) => setCutMontant(Number(e.target.value) || 0)} className={INPUT_CLASS} />
@@ -1168,7 +1168,7 @@ export function CabinetExpertEngineView({ companies }: { companies: CompanyOptio
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                 <div className="rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-gray-900 space-y-2.5">
                   <h4 className="text-sm font-bold text-gray-900 dark:text-white">
-                    Soldes Intermédiaires de Gestion (SIG SYSCOHADA — {plaquette.exerciceAnnee})
+                    Soldes Intermédiaires de Gestion (SIG SYSCOHADA - {plaquette.exerciceAnnee})
                   </h4>
                   {[
                     ["Chiffre d'Affaires (70)", plaquette.sig.chiffreAffaires],

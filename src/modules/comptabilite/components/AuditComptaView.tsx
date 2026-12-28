@@ -86,7 +86,7 @@ const STATUT_LABELS: Record<string, string> = {
 
 function formatCodeFallback(value: string): string {
   const cleaned = value.replace(/_/g, " ").toLowerCase().trim();
-  return cleaned ? cleaned.charAt(0).toUpperCase() + cleaned.slice(1) : "—";
+  return cleaned ? cleaned.charAt(0).toUpperCase() + cleaned.slice(1) : "-";
 }
 
 function formatAmount(val: unknown): string {
@@ -115,7 +115,7 @@ function formatAction(action: string): string {
 }
 
 function formatEntity(log: ComptaAuditEntry): string {
-  if (!log.entiteType) return "—";
+  if (!log.entiteType) return "-";
   return ENTITY_LABELS[log.entiteType] ?? log.entiteType;
 }
 
@@ -199,7 +199,7 @@ function formatAuditDetails(log: ComptaAuditEntry): string {
       const parts: string[] = [];
       if (d.codeJournal) parts.push(`Journal ${d.codeJournal}`);
       if (d.libelle) parts.push(`Intitulé : « ${d.libelle} »`);
-      return parts.join(" — ") || "Journal comptable mis à jour";
+      return parts.join(" - ") || "Journal comptable mis à jour";
     }
 
     case "CLOTURE_PERIODE":
@@ -214,7 +214,7 @@ function formatAuditDetails(log: ComptaAuditEntry): string {
 
     case "REOUVERTURE_EXERCICE":
       return d.motif
-        ? `Réouverture autorisée — Motif : « ${d.motif} »`
+        ? `Réouverture autorisée - Motif : « ${d.motif} »`
         : "Exercice rouvert pour régularisation";
 
     case "ARCHIVAGE_EXERCICE": {

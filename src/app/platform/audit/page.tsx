@@ -237,7 +237,7 @@ export default function PlatformAuditPage() {
                     </TableCell>
 
                     <TableCell className="py-3 px-4 font-mono text-xs text-gray-500">
-                      {log.ipAddress || '—'}
+                      {log.ipAddress || '-'}
                     </TableCell>
 
                     <TableCell className="py-3 px-4 text-right">
@@ -251,7 +251,7 @@ export default function PlatformAuditPage() {
                           Voir JSON
                         </Button>
                       ) : (
-                        <span className="text-gray-400 text-xs">—</span>
+                        <span className="text-gray-400 text-xs">-</span>
                       )}
                     </TableCell>
                   </TableRow>

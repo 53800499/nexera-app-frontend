@@ -276,7 +276,7 @@ export const LiasseFiscaleView: React.FC = () => {
             <div className="space-y-1">
               <div className="flex items-center gap-3">
                 <span className="text-base font-bold text-gray-900 dark:text-white">
-                  Liasse Fiscale — Gestion {liasseData.exercice?.dateDebut ? new Date(liasseData.exercice.dateDebut).getFullYear() : "2026"}
+                  Liasse Fiscale - Gestion {liasseData.exercice?.dateDebut ? new Date(liasseData.exercice.dateDebut).getFullYear() : "2026"}
                 </span>
                 <span
                   className={`px-3 py-0.5 rounded-full text-xs font-bold ${liasseData.statut === "DEPOSEE"

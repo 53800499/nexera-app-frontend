@@ -1,14 +1,14 @@
 import { DEFAULT_CURRENCY } from "@/shared/constants/currencies";
 
 export function formatPdfDate(value?: string | null) {
-  if (!value) return "—";
+  if (!value) return "-";
   return new Date(value).toLocaleDateString("fr-FR");
 }
 
 export function formatPdfDateTime(value?: string | null) {
-  if (!value) return "—";
+  if (!value) return "-";
   const date = new Date(value);
-  if (isNaN(date.getTime())) return "—";
+  if (isNaN(date.getTime())) return "-";
   const datePart = date.toLocaleDateString("fr-FR");
   const timePart = date.toLocaleTimeString("fr-FR", {
     hour: "2-digit",

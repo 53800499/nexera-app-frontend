@@ -376,7 +376,7 @@ export const AutresTaxesView: React.FC = () => {
                         {d.periodeOuExercice}
                       </td>
                       <td className="px-3 py-2.5 text-right text-gray-700 dark:text-gray-300">
-                        {d.baseImposable ? formatCurrency(d.baseImposable) : "—"}
+                        {d.baseImposable ? formatCurrency(d.baseImposable) : "-"}
                       </td>
                       <td className="px-3 py-2.5 text-right font-bold text-gray-900 dark:text-white">
                         {formatCurrency(d.montantCalcule)}
@@ -637,7 +637,7 @@ export const AutresTaxesView: React.FC = () => {
               <div className="flex items-center justify-between">
                 <span className="text-gray-500 dark:text-gray-400">Base Imposable :</span>
                 <span className="font-semibold text-gray-800 dark:text-gray-200">
-                  {viewingDeclaration.baseImposable ? formatCurrency(viewingDeclaration.baseImposable) : "—"}
+                  {viewingDeclaration.baseImposable ? formatCurrency(viewingDeclaration.baseImposable) : "-"}
                 </span>
               </div>
               <div className="flex items-center justify-between pt-2 border-t border-gray-200 dark:border-gray-700">

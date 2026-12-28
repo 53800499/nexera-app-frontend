@@ -1,5 +1,5 @@
 /**
- * Bibliothèque d'icônes centralisée — 100 % lucide-react.
+ * Bibliothèque d'icônes centralisée - 100 % lucide-react.
  *
  * Les noms d'export historiques (PlusIcon, TrashBinIcon, CalenderIcon, ...) sont
  * conservés afin de ne casser aucun import existant (`import { X } from "@/icons"`).

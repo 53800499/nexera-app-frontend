@@ -285,7 +285,7 @@ export function InvoicePdfDocument({ ctx }: { ctx: InvoicePdfContext }) {
               </Text>
             ) : (
               <Text style={[styles.docNumber, { marginTop: 2 }]}>
-                {invoiceTypeLabel(invoice.invoiceType)} —{" "}
+                {invoiceTypeLabel(invoice.invoiceType)} -{" "}
                 {invoiceStatusLabel(invoice.status)}
               </Text>
             )}
@@ -296,7 +296,7 @@ export function InvoicePdfDocument({ ctx }: { ctx: InvoicePdfContext }) {
           <View style={styles.metaBlock}>
             <Text style={styles.sectionTitle}>Client</Text>
             <Text style={{ fontSize: 10, fontWeight: "bold" }}>
-              {invoice.client?.companyName ?? "—"}
+              {invoice.client?.companyName ?? "-"}
             </Text>
             {invoice.client?.code ? (
               <Text style={styles.companyLine}>
@@ -360,7 +360,7 @@ export function InvoicePdfDocument({ ctx }: { ctx: InvoicePdfContext }) {
                 {formatPdfMoney(line.unitPriceHt, currency)}
               </Text>
               <Text style={styles.colDisc}>
-                {line.discountPct > 0 ? `${line.discountPct}%` : "—"}
+                {line.discountPct > 0 ? `${line.discountPct}%` : "-"}
               </Text>
               <Text style={styles.colTax}>
                 {(line.taxRate?.rate ?? 0).toFixed(1)}%
@@ -436,7 +436,7 @@ export function InvoicePdfDocument({ ctx }: { ctx: InvoicePdfContext }) {
           <View style={styles.mecefBox}>
             <View style={styles.mecefHeader}>
               <Text style={styles.mecefHeaderText}>
-                FACTURE NORMALISÉE — DIRECTION GÉNÉRALE DES IMPÔTS (DGI BÉNIN)
+                FACTURE NORMALISÉE - DIRECTION GÉNÉRALE DES IMPÔTS (DGI BÉNIN)
               </Text>
             </View>
             <View style={styles.mecefBody}>
@@ -462,7 +462,7 @@ export function InvoicePdfDocument({ ctx }: { ctx: InvoicePdfContext }) {
                 <View style={styles.mecefRow}>
                   <Text style={styles.mecefLabel}>Code MECeF (DGI) :</Text>
                   <Text style={styles.mecefCodeValue}>
-                    {invoice.mecefCode || "—"}
+                    {invoice.mecefCode || "-"}
                   </Text>
                 </View>
                 <View style={styles.mecefRow}>

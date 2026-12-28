@@ -36,7 +36,7 @@ export function RemindersTable({ reminders }: Props) {
       header: "Client",
       render: (row) => (
         <div>
-          <p className="text-sm font-medium">{row.clientName ?? "—"}</p>
+          <p className="text-sm font-medium">{row.clientName ?? "-"}</p>
           <Link
             href={`/clients/${row.clientId}`}
             className="text-xs text-brand-600 hover:underline"
@@ -76,7 +76,7 @@ export function RemindersTable({ reminders }: Props) {
     {
       key: "subject",
       header: "Objet",
-      render: (row) => row.subject ?? "—",
+      render: (row) => row.subject ?? "-",
     },
   ];
 

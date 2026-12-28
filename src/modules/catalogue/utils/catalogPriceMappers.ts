@@ -60,5 +60,5 @@ export function priceTargetLabel(price: CatalogItemPrice) {
   if (price.clientId) {
     return `Client ${price.clientId.slice(0, 8)}…`;
   }
-  return price.groupName ?? "—";
+  return price.groupName ?? "-";
 }

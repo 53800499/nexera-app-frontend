@@ -103,7 +103,7 @@ export default function StockArticleConfigPage({
                   : "Configurer le stock"}
               </h1>
               <p className="text-sm text-gray-500">
-                {bundleQuery.data.catalogItem.name} —{" "}
+                {bundleQuery.data.catalogItem.name} -{" "}
                 {bundleQuery.data.catalogItem.reference}
               </p>
             </div>
@@ -136,7 +136,7 @@ export default function StockArticleConfigPage({
               />
             ) : bundleQuery.data.stockItem ? (
               <p className="text-sm text-gray-500">
-                Lecture seule — vous n&apos;avez pas la permission de modifier
+                Lecture seule - vous n&apos;avez pas la permission de modifier
                 la configuration stock.
               </p>
             ) : (

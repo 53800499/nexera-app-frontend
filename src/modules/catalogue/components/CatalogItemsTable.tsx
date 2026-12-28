@@ -38,7 +38,7 @@ export function CatalogItemsTable({ items, canManage }: Props) {
     {
       key: "category",
       header: "Catégorie",
-      render: (item) => item.category?.name ?? "—",
+      render: (item) => item.category?.name ?? "-",
     },
     {
       key: "price",
@@ -49,7 +49,7 @@ export function CatalogItemsTable({ items, canManage }: Props) {
       key: "tax",
       header: "TVA",
       render: (item) =>
-        item.taxRate ? `${item.taxRate.name} (${item.taxRate.rate}%)` : "—",
+        item.taxRate ? `${item.taxRate.name} (${item.taxRate.rate}%)` : "-",
     },
     {
       key: "stock",
@@ -72,7 +72,7 @@ export function CatalogItemsTable({ items, canManage }: Props) {
             </span>
           </Link>
         ) : (
-          <span className="text-xs text-gray-400">—</span>
+          <span className="text-xs text-gray-400">-</span>
         ),
     },
     {

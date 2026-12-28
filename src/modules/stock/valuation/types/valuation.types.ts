@@ -52,7 +52,7 @@ export type CmupHistoryResponse = {
   history: CmupHistoryEntry[];
 };
 
-/** §3.3 — taux de rotation */
+/** §3.3 - taux de rotation */
 export type TurnoverReport = {
   from: string;
   to: string;

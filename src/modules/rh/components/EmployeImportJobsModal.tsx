@@ -250,7 +250,7 @@ export const EmployeImportSimulationModal: React.FC<EmployeImportDialogProps> = 
       <div className="space-y-5 max-h-[82vh] overflow-y-auto pr-1">
         <div className="border-b border-gray-100 pb-3 dark:border-gray-800">
           <h2 className="text-lg font-bold text-gray-900 dark:text-white">
-            Importation Salariés — Mapping &amp; Simulation (EF-052 / EF-054)
+            Importation Salariés - Mapping &amp; Simulation (EF-052 / EF-054)
           </h2>
           <p className="text-xs text-gray-500">
             Chargez un fichier Excel/CSV, associez les colonnes et lancez une simulation avant écriture en base.
@@ -271,7 +271,7 @@ export const EmployeImportSimulationModal: React.FC<EmployeImportDialogProps> = 
             />
             {fileName && (
               <p className="mt-1.5 text-xs text-emerald-600 dark:text-emerald-400 font-medium">
-                {fileName} — {rawRows.length} ligne(s) détectée(s)
+                {fileName} - {rawRows.length} ligne(s) détectée(s)
               </p>
             )}
           </div>
@@ -510,7 +510,7 @@ export const EmployeImportJobsHistoryModal: React.FC<ImportJobsHistoryProps> = (
                     <td className="px-4 py-2.5 font-semibold">{job.typeOperation}</td>
                     <td className="px-4 py-2.5">
                       <div className="font-medium text-gray-900 dark:text-white">
-                        {job.nomFichier || "—"}
+                        {job.nomFichier || "-"}
                       </div>
                       {job.connecteur && (
                         <div className="text-[11px] text-gray-400">
@@ -552,7 +552,7 @@ export const EmployeImportJobsHistoryModal: React.FC<ImportJobsHistoryProps> = (
                           )}
                         </div>
                       ) : (
-                        <span className="text-gray-400">—</span>
+                        <span className="text-gray-400">-</span>
                       )}
                     </td>
                   </tr>

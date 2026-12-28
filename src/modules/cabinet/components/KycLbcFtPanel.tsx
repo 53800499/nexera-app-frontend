@@ -343,7 +343,7 @@ export function KycLbcFtPanel({
                 </p>
                 <div className="flex flex-wrap gap-3 text-[11px] font-mono text-gray-500">
                   <span>
-                    Pièce : {k.pieceIdentiteType} {k.pieceIdentiteNumero || "—"}
+                    Pièce : {k.pieceIdentiteType} {k.pieceIdentiteNumero || "-"}
                   </span>
                   {k.ifuClient && <span>IFU : {k.ifuClient}</span>}
                   {k.rccmClient && <span>RCCM : {k.rccmClient}</span>}

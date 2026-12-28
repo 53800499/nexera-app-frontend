@@ -506,7 +506,7 @@ export function AchatsView() {
                       </TableCell>
                       <TableCell className="py-3 px-3">
                         <span className="font-medium text-gray-900 dark:text-white block">
-                          {inv.supplier?.name || "—"}
+                          {inv.supplier?.name || "-"}
                         </span>
                         <span className="text-[11px] text-gray-400 font-mono">
                           {inv.supplier?.ifu ? `IFU ${inv.supplier.ifu}` : "Sans IFU (AIB 5%)"}
@@ -524,7 +524,7 @@ export function AchatsView() {
                         </div>
                       </TableCell>
                       <TableCell className="py-3 px-3 text-right font-mono text-indigo-600 dark:text-indigo-400">
-                        {inv.aibAmount > 0 ? `${formatXof(inv.aibAmount)} (${inv.aibRate}%)` : "—"}
+                        {inv.aibAmount > 0 ? `${formatXof(inv.aibAmount)} (${inv.aibRate}%)` : "-"}
                       </TableCell>
                       <TableCell className="py-3 px-3 text-right font-mono">
                         <div className="font-bold text-gray-900 dark:text-white">
@@ -673,7 +673,7 @@ export function AchatsView() {
                 <option value="">Sélectionner un fournisseur...</option>
                 {suppliers.map((s) => (
                   <option key={s.id} value={s.id}>
-                    {s.code} — {s.name} {s.ifu ? `(IFU ${s.ifu})` : "(Sans IFU — AIB 5%)"}
+                    {s.code} - {s.name} {s.ifu ? `(IFU ${s.ifu})` : "(Sans IFU - AIB 5%)"}
                   </option>
                 ))}
               </Select2>
@@ -874,7 +874,7 @@ export function AchatsView() {
           <form onSubmit={handleRecordPayment} className="p-5 sm:p-6 space-y-4 text-xs">
             <div className="border-b border-gray-100 pb-3 dark:border-gray-800">
               <h3 className="text-base font-bold text-gray-900 dark:text-white">
-                Régler {payingInvoice.internalNumber} — {payingInvoice.supplier?.name}
+                Régler {payingInvoice.internalNumber} - {payingInvoice.supplier?.name}
               </h3>
               <p className="text-gray-500 mt-0.5">
                 Solde restant dû :{" "}
@@ -962,7 +962,7 @@ export function AchatsView() {
             <div className="flex items-start justify-between border-b border-gray-100 pb-3 dark:border-gray-800">
               <div>
                 <h3 className="text-base font-bold text-gray-900 dark:text-white">
-                  {detailInvoice.internalNumber} — {detailInvoice.supplier?.name}
+                  {detailInvoice.internalNumber} - {detailInvoice.supplier?.name}
                 </h3>
                 <p className="text-[11px] text-gray-500 mt-0.5">
                   Réf. fournisseur : {detailInvoice.supplierInvoiceRef} • Émise le{" "}

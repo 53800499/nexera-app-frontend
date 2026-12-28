@@ -182,7 +182,7 @@ const BUSINESS_MESSAGE_PATTERNS: { pattern: RegExp; message: string }[] = [
   },
   {
     pattern: /must be an email|invalid email address/i,
-    message: "Adresse e-mail invalide — utilisez un format valide (ex. nom@domaine.fr).",
+    message: "Adresse e-mail invalide - utilisez un format valide (ex. nom@domaine.fr).",
   },
   {
     pattern: /firstName.*(short|long|length|characters)|first name/i,

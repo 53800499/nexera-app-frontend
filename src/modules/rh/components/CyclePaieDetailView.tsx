@@ -1138,7 +1138,7 @@ export const CyclePaieDetailView: React.FC<Props> = ({ cycleId }) => {
         <form onSubmit={handleSaveBatchVariables} className="space-y-4">
           <div className="border-b border-gray-100 pb-3 dark:border-gray-800">
             <h2 className="text-lg font-bold text-gray-900 dark:text-white">
-              Saisie en Lot — Éléments Variables
+              Saisie en Lot - Éléments Variables
             </h2>
             <p className="text-xs text-gray-500">
               Attribuez rapidement une même rubrique (prime, indemnité, retenue) à plusieurs salariés.

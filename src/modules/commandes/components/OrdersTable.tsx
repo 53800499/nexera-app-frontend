@@ -34,7 +34,7 @@ export function OrdersTable({ orders, canManage }: Props) {
       header: "Client",
       render: (row) => (
         <div>
-          <p className="text-sm">{row.client?.companyName ?? "—"}</p>
+          <p className="text-sm">{row.client?.companyName ?? "-"}</p>
           <p className="text-xs text-gray-500">{row.client?.code ?? ""}</p>
         </div>
       ),
@@ -51,7 +51,7 @@ export function OrdersTable({ orders, canManage }: Props) {
             {row.quotation.number}
           </Link>
         ) : (
-          "—"
+          "-"
         ),
     },
     {

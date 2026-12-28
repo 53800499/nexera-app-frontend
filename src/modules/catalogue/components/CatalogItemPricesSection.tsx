@@ -30,11 +30,11 @@ function PriceRow({
       <td className="px-4 py-3 text-sm text-gray-500">
         {price.validFrom
           ? new Date(price.validFrom).toLocaleDateString("fr-FR")
-          : "—"}
+          : "-"}
         {" → "}
         {price.validTo
           ? new Date(price.validTo).toLocaleDateString("fr-FR")
-          : "—"}
+          : "-"}
       </td>
       <td className="px-4 py-3 text-sm">
         <span
@@ -104,7 +104,7 @@ export function CatalogItemPricesSection({ itemId, canManage }: Props) {
                   colSpan={canManage ? 5 : 4}
                   className="px-4 py-6 text-center text-sm text-gray-500"
                 >
-                  Aucun tarif spécifique — le prix catalogue s&apos;applique.
+                  Aucun tarif spécifique - le prix catalogue s&apos;applique.
                 </td>
               </tr>
             ) : (

@@ -31,7 +31,7 @@ export function formatDashboardMoneyPrecise(
 }
 
 export function formatDashboardPercent(value: number | null | undefined) {
-  if (value == null || Number.isNaN(value)) return "—";
+  if (value == null || Number.isNaN(value)) return "-";
   const sign = value > 0 ? "+" : "";
   return `${sign}${value.toFixed(1)} %`;
 }
@@ -41,5 +41,5 @@ export function formatDashboardDate(value: string) {
 }
 
 export function formatPeriodLabel(from: string, to: string) {
-  return `${formatDashboardDate(from)} — ${formatDashboardDate(to)}`;
+  return `${formatDashboardDate(from)} - ${formatDashboardDate(to)}`;
 }

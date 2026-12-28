@@ -4,7 +4,7 @@
  */
 
 export function formatTypeMandat(type?: string | null): string {
-  if (!type) return "—";
+  if (!type) return "-";
   const map: Record<string, string> = {
     TENUE_COMPTABLE: "Tenue comptable mensuelle",
     REVISION_ANNUELLE: "Révision & Clôture annuelle",
@@ -17,7 +17,7 @@ export function formatTypeMandat(type?: string | null): string {
 }
 
 export function formatStatutMandat(statut?: string | null): string {
-  if (!statut) return "—";
+  if (!statut) return "-";
   const map: Record<string, string> = {
     ACTIF: "Actif",
     SUSPENDU: "Suspendu",
@@ -28,7 +28,7 @@ export function formatStatutMandat(statut?: string | null): string {
 }
 
 export function formatTypeMission(type?: string | null): string {
-  if (!type) return "—";
+  if (!type) return "-";
   const map: Record<string, string> = {
     RECURRENTE: "Mission récurrente",
     PONCTUELLE: "Mission ponctuelle",
@@ -38,7 +38,7 @@ export function formatTypeMission(type?: string | null): string {
 }
 
 export function formatStatutMission(statut?: string | null): string {
-  if (!statut) return "—";
+  if (!statut) return "-";
   const map: Record<string, string> = {
     PLANIFIEE: "Planifiée",
     EN_COURS: "En cours",
@@ -50,7 +50,7 @@ export function formatStatutMission(statut?: string | null): string {
 }
 
 export function formatStatutTache(statut?: string | null): string {
-  if (!statut) return "—";
+  if (!statut) return "-";
   const map: Record<string, string> = {
     A_FAIRE: "À faire",
     EN_COURS: "En cours",
@@ -61,7 +61,7 @@ export function formatStatutTache(statut?: string | null): string {
 }
 
 export function formatStatutEcheance(statut?: string | null, isLate?: boolean): string {
-  if (!statut) return "—";
+  if (!statut) return "-";
   if (isLate && statut !== "TRAITEE") return "En retard";
   const map: Record<string, string> = {
     A_VENIR: "À venir",
@@ -73,7 +73,7 @@ export function formatStatutEcheance(statut?: string | null, isLate?: boolean): 
 }
 
 export function formatModuleSource(module?: string | null): string {
-  if (!module) return "—";
+  if (!module) return "-";
   const map: Record<string, string> = {
     M1_STOCK: "Stocks & Achats",
     M2_GESTION_COMMERCIALE: "Facturation & Ventes",
@@ -111,7 +111,7 @@ export function formatObjetMetier(type?: string | null): string {
 }
 
 export function formatNiveauSeverite(niveau?: string | null): string {
-  if (!niveau) return "—";
+  if (!niveau) return "-";
   const map: Record<string, string> = {
     BLOQUANT: "Bloquant",
     A_CORRIGER: "À corriger",
@@ -121,7 +121,7 @@ export function formatNiveauSeverite(niveau?: string | null): string {
 }
 
 export function formatStatutPointRevue(statut?: string | null): string {
-  if (!statut) return "—";
+  if (!statut) return "-";
   const map: Record<string, string> = {
     OUVERT: "Ouvert",
     EN_TRAITEMENT: "En traitement",
@@ -132,7 +132,7 @@ export function formatStatutPointRevue(statut?: string | null): string {
 }
 
 export function formatDecisionValidation(decision?: string | null): string {
-  if (!decision) return "—";
+  if (!decision) return "-";
   const map: Record<string, string> = {
     APPROUVE: "Approuvé",
     REJETE: "Rejeté",
@@ -142,7 +142,7 @@ export function formatDecisionValidation(decision?: string | null): string {
 }
 
 export function formatMethodeSignature(methode?: string | null): string {
-  if (!methode) return "—";
+  if (!methode) return "-";
   const map: Record<string, string> = {
     SIGNATURE_ELECTRONIQUE_QUALIFIEE: "Signature Électronique Qualifiée (SEQ)",
     SIGNATURE_ELECTRONIQUE_SIMPLE: "Signature Électronique Simple (SES)",
@@ -167,7 +167,7 @@ export function formatRoleCode(roleCode?: string | null): string {
 }
 
 export function formatStatutNoteHonoraires(statut?: string | null): string {
-  if (!statut) return "—";
+  if (!statut) return "-";
   const map: Record<string, string> = {
     BROUILLON: "Brouillon",
     EMISE: "Émise",
@@ -179,7 +179,7 @@ export function formatStatutNoteHonoraires(statut?: string | null): string {
 }
 
 export function formatStatutDemandePiece(statut?: string | null): string {
-  if (!statut) return "—";
+  if (!statut) return "-";
   const map: Record<string, string> = {
     EN_ATTENTE: "En attente du client",
     RECUE: "Pièce reçue",
@@ -190,7 +190,7 @@ export function formatStatutDemandePiece(statut?: string | null): string {
 }
 
 export function formatNiveauHabilitation(niveau?: string | null): string {
-  if (!niveau) return "—";
+  if (!niveau) return "-";
   const map: Record<string, string> = {
     CONSULTATION: "Consultation seule",
     ANNOTATION: "Annotation & Revue",
@@ -201,7 +201,7 @@ export function formatNiveauHabilitation(niveau?: string | null): string {
 }
 
 export function formatDecisionConflit(decision?: string | null): string {
-  if (!decision) return "—";
+  if (!decision) return "-";
   const map: Record<string, string> = {
     AUCUNE_ACTION: "Aucune action requise",
     RETRAIT_DU_DOSSIER: "Retrait du dossier",
@@ -229,6 +229,6 @@ export function formatMandatSelectOption(
   if (!mandat) return "Dossier client";
   const client = companyName || "Dossier client";
   const type = formatTypeMandat(mandat.typeMandat);
-  return `${client} — ${type}`;
+  return `${client} - ${type}`;
 }
 

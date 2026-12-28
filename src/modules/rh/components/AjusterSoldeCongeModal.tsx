@@ -127,7 +127,7 @@ export const AjusterSoldeCongeModal: React.FC<AjusterSoldeCongeModalProps> = ({
                 Régularisation du Compteur de Congés
               </h2>
               <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
-                Salarié : <span className="font-semibold text-brand-600 dark:text-brand-400">{employeNom}</span> — Année de référence {form.anneeReference}
+                Salarié : <span className="font-semibold text-brand-600 dark:text-brand-400">{employeNom}</span> - Année de référence {form.anneeReference}
               </p>
             </div>
             <span className="rounded-xl bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-700 dark:bg-amber-950/50 dark:text-amber-300">

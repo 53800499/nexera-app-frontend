@@ -21,7 +21,7 @@ export class AuthSocketService {
     });
 
     this.socket.on("connect_error", () => {
-      // Le backend peut ne pas exposer Socket.io encore — connexion silencieuse.
+      // Le backend peut ne pas exposer Socket.io encore - connexion silencieuse.
     });
 
     this.socket.on("auth:session_revoked", () => {

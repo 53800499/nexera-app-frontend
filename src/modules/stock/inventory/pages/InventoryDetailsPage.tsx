@@ -162,7 +162,7 @@ export default function InventoryDetailsPage({
               {session.number}
             </h1>
             <p className="text-sm text-gray-500">
-              {INVENTORY_TYPE_LABELS[session.type]} —{" "}
+              {INVENTORY_TYPE_LABELS[session.type]} -{" "}
               {INVENTORY_STATUS_LABELS[session.status]}
             </p>
           </div>
@@ -324,8 +324,8 @@ export default function InventoryDetailsPage({
             <p className="text-gray-500">Entrepôt</p>
             <p className="font-medium">
               {session.warehouse
-                ? `${session.warehouse.code} — ${session.warehouse.name}`
-                : "—"}
+                ? `${session.warehouse.code} - ${session.warehouse.name}`
+                : "-"}
             </p>
           </div>
           <div>
@@ -334,7 +334,7 @@ export default function InventoryDetailsPage({
           </div>
           <div>
             <p className="text-gray-500">Date prévue</p>
-            <p>{session.plannedDate?.slice(0, 10) ?? "—"}</p>
+            <p>{session.plannedDate?.slice(0, 10) ?? "-"}</p>
           </div>
           <div>
             <p className="text-gray-500">Seuil double comptage</p>
@@ -395,14 +395,14 @@ export default function InventoryDetailsPage({
                         <tr key={line.id}>
                           <td className="px-4 py-3">
                             {line.stockItem?.commercialItem
-                              ? `${line.stockItem.commercialItem.reference} — ${line.stockItem.commercialItem.name}`
+                              ? `${line.stockItem.commercialItem.reference} - ${line.stockItem.commercialItem.name}`
                               : line.stockItemId}
                           </td>
                           <td className="px-4 py-3 font-mono text-xs">
-                            {line.lot?.lotNumber ?? "—"}
+                            {line.lot?.lotNumber ?? "-"}
                           </td>
                           <td className="px-4 py-3">
-                            {line.location?.code ?? "—"}
+                            {line.location?.code ?? "-"}
                           </td>
                           <td className="px-4 py-3 text-right">
                             {canManageStock ? (
@@ -425,7 +425,7 @@ export default function InventoryDetailsPage({
                             ) : (
                               (status === "recount"
                                 ? line.qtyCounted2
-                                : line.qtyCounted1) ?? "—"
+                                : line.qtyCounted1) ?? "-"
                             )}
                           </td>
                         </tr>
@@ -480,7 +480,7 @@ export default function InventoryDetailsPage({
                   {(variancesQuery.data?.lines ?? []).map((line) => (
                     <tr key={line.id}>
                       <td className="px-4 py-3">
-                        {line.reference} — {line.name}
+                        {line.reference} - {line.name}
                       </td>
                       <td className="px-4 py-3 text-right">
                         {line.qtyTheoretical}

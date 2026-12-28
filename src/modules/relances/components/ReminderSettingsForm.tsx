@@ -136,7 +136,7 @@ export function ReminderSettingsForm({
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <div data-form-field="level1DaysAfterDue">
-          <Label>Niveau 1 — Rappel (J+)</Label>
+          <Label>Niveau 1 - Rappel (J+)</Label>
           <Input
             type="number"
             min={0}
@@ -149,7 +149,7 @@ export function ReminderSettingsForm({
           ) : null}
         </div>
         <div data-form-field="level2DaysAfterDue">
-          <Label>Niveau 2 — Relance (J+)</Label>
+          <Label>Niveau 2 - Relance (J+)</Label>
           <Input
             type="number"
             min={0}
@@ -162,7 +162,7 @@ export function ReminderSettingsForm({
           ) : null}
         </div>
         <div data-form-field="level3DaysAfterDue">
-          <Label>Niveau 3 — Mise en demeure (J+)</Label>
+          <Label>Niveau 3 - Mise en demeure (J+)</Label>
           <Input
             type="number"
             min={0}

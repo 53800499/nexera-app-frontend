@@ -128,10 +128,10 @@ export default function CreateInventoryPage() {
                 required
                 className="h-11 w-full rounded-lg border border-gray-300 bg-white px-4 text-sm dark:border-gray-700 dark:bg-gray-900"
               >
-                <option value="">— Choisir —</option>
+                <option value="">- Choisir -</option>
                 {(warehousesQuery.data ?? []).map((w) => (
                   <option key={w.id} value={w.id}>
-                    {w.code} — {w.name}
+                    {w.code} - {w.name}
                   </option>
                 ))}
               </Select2>

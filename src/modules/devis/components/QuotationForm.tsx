@@ -68,7 +68,7 @@ function ClientSearchField({
     if (!value || query) return;
     const selected = clients.find((client) => client.id === value);
     if (selected) {
-      setSearch(`${selected.code} — ${selected.companyName}`);
+      setSearch(`${selected.code} - ${selected.companyName}`);
     }
   }, [value, clients, query]);
 
@@ -98,7 +98,7 @@ function ClientSearchField({
                 className="w-full rounded px-2 py-2 text-left text-sm hover:bg-gray-100 dark:hover:bg-gray-800"
                 onMouseDown={() => {
                   onChange(client.id, client);
-                  setSearch(`${client.code} — ${client.companyName}`);
+                  setSearch(`${client.code} - ${client.companyName}`);
                   setOpen(false);
                 }}
               >
@@ -152,7 +152,7 @@ function ItemPicker({
                 }}
               >
                 <div className="font-medium">
-                  {item.reference} — {item.name}
+                  {item.reference} - {item.name}
                 </div>
                 <div className="flex items-center justify-between text-xs mt-0.5">
                   <span className="text-gray-500">
@@ -516,7 +516,7 @@ export function QuotationForm({
                   className="h-11 w-full rounded-lg border border-gray-300 px-3 text-sm dark:border-gray-700 dark:bg-gray-900"
                   {...register("paymentTermId")}
                 >
-                  <option value="">— Aucune —</option>
+                  <option value="">- Aucune -</option>
                   {paymentTerms.map((term) => (
                     <option key={term.id} value={term.id}>
                       {term.name}
@@ -605,7 +605,7 @@ export function buildCreateQuotationPayload(
   };
 }
 
-/** Payload mise à jour — en-tête + lignes. */
+/** Payload mise à jour - en-tête + lignes. */
 export function buildUpdateQuotationPayload(
   values: QuotationFormValues,
 ): UpdateQuotationPayload {

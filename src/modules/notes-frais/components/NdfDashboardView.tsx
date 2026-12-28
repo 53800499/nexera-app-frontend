@@ -291,13 +291,13 @@ export const NdfDashboardView: React.FC = () => {
                       <td className="py-3 font-medium text-gray-900 dark:text-white">
                         {dep.rapportFrais?.employe
                           ? `${dep.rapportFrais.employe.nom} ${dep.rapportFrais.employe.prenoms}`
-                          : "—"}
+                          : "-"}
                       </td>
                       <td className="py-3 text-gray-600 dark:text-gray-300">
                         {dep.categorieDepense?.libelle || "Frais"}
                       </td>
                       <td className="py-3 text-gray-600 dark:text-gray-400">
-                        {dep.fournisseurLibelle || "—"}
+                        {dep.fournisseurLibelle || "-"}
                       </td>
                       <td className="py-3 text-right font-semibold text-gray-900 dark:text-white">
                         {formatCurrency(dep.montantTtc)}

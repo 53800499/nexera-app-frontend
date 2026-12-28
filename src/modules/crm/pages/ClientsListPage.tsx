@@ -33,7 +33,7 @@ export default function ClientsListPage() {
             </h1>
             <p className="text-sm text-gray-500">
               Référentiel clients, contacts et historique commercial (CRM).
-              {isOffline ? " — données locales (mode hors-ligne)." : ""}
+              {isOffline ? " - données locales (mode hors-ligne)." : ""}
             </p>
           </div>
           {canManageClients ? (
@@ -85,7 +85,7 @@ export default function ClientsListPage() {
           <>
             {query ? (
               <p className="text-xs text-gray-500">
-                {clientsQuery.data.total} résultat(s) — recherche rapide (max 20
+                {clientsQuery.data.total} résultat(s) - recherche rapide (max 20
                 affichés via GET /clients/search).
               </p>
             ) : null}

@@ -45,7 +45,7 @@ export default function PaymentDetailsPage({ id }: { id: string }) {
   const payment = paymentQuery.data;
   const paymentLabel =
     payment?.reference?.trim() ||
-    `${payment?.clientName ?? "Client"} — ${payment ? formatDate(payment.paymentDate) : ""}`;
+    `${payment?.clientName ?? "Client"} - ${payment ? formatDate(payment.paymentDate) : ""}`;
 
   const handlePreview = () => {
     if (!payment) return;
@@ -158,7 +158,7 @@ export default function PaymentDetailsPage({ id }: { id: string }) {
                   <PaymentStatusBadge isCancelled={payment.isCancelled} />
                 </div>
                 <p className="mt-1 text-sm text-gray-500">
-                  {payment.clientName ?? payment.clientId} —{" "}
+                  {payment.clientName ?? payment.clientId} -{" "}
                   {formatDate(payment.paymentDate)}
                 </p>
               </div>
@@ -244,8 +244,8 @@ export default function PaymentDetailsPage({ id }: { id: string }) {
                 Annulé le{" "}
                 {payment.cancelledAt
                   ? formatDate(payment.cancelledAt)
-                  : "—"}{" "}
-                — Motif : {payment.cancelReason}
+                  : "-"}{" "}
+                - Motif : {payment.cancelReason}
               </p>
             ) : null}
 
@@ -265,7 +265,7 @@ export default function PaymentDetailsPage({ id }: { id: string }) {
                   </div>
                   <div className="flex justify-between">
                     <dt className="text-gray-500">Référence</dt>
-                    <dd>{payment.reference ?? "—"}</dd>
+                    <dd>{payment.reference ?? "-"}</dd>
                   </div>
                   <div className="flex justify-between">
                     <dt className="text-gray-500">Taux de change</dt>
@@ -279,7 +279,7 @@ export default function PaymentDetailsPage({ id }: { id: string }) {
                             payment.unallocatedAmount,
                             payment.currency,
                           )
-                        : "—"}
+                        : "-"}
                     </dd>
                   </div>
                 </dl>
@@ -292,7 +292,7 @@ export default function PaymentDetailsPage({ id }: { id: string }) {
 
               <div className="rounded-xl border border-gray-200 bg-gray-50 p-4 dark:border-gray-800 dark:bg-gray-900/50">
                 <h2 className="mb-3 font-medium">Client</h2>
-                <p className="font-medium">{payment.clientName ?? "—"}</p>
+                <p className="font-medium">{payment.clientName ?? "-"}</p>
                 <Link
                   href={`/clients/${payment.clientId}`}
                   className="mt-2 inline-block text-sm text-brand-600 hover:underline"

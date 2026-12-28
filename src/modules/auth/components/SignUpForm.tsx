@@ -160,7 +160,7 @@ export default function SignUpForm() {
                   href={`${AUTH_ROUTES.signIn}?invite=${encodeURIComponent(inviteToken)}`}
                   className="inline-flex items-center justify-center rounded-lg bg-brand-500 px-3.5 py-2 text-xs font-semibold text-white hover:bg-brand-600 transition"
                 >
-                  J&apos;ai déjà un compte — Se connecter &amp; relier le cabinet →
+                  J&apos;ai déjà un compte - Se connecter &amp; relier le cabinet →
                 </Link>
               </div>
             </div>

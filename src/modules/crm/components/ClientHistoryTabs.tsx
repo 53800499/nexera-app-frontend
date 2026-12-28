@@ -96,7 +96,7 @@ const paymentColumns: DataTableColumn<PaymentSummary>[] = [
   {
     key: "method",
     header: "Mode",
-    render: (row) => row.paymentMethod || "—",
+    render: (row) => row.paymentMethod || "-",
   },
   {
     key: "amount",
