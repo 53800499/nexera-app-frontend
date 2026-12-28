@@ -34,6 +34,10 @@ import { authorizedFetch } from "@/shared/http/authorizedFetch";
 import { QuickCreateCompteModal } from "./QuickCreateCompteModal";
 import { QuickCreateTiersModal } from "./QuickCreateTiersModal";
 import { exportStructuredPdf } from "@/shared/utils/exportGenericPdf";
+import {
+  resolveDefaultExercice,
+  setStoredActiveExerciceId,
+} from "../utils/activeExercice";
 
 interface NouvelleLigne {
   compteId: string;
@@ -104,6 +108,7 @@ export const EcrituresJournalView: React.FC = () => {
   const [selectedJournal, setSelectedJournal] = useState<string>("");
   const [selectedExercice, setSelectedExercice] = useState<string>("");
   const [selectedStatut, setSelectedStatut] = useState<string>("");
+  const [isInitialized, setIsInitialized] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
 
   // Modal Saisie
@@ -137,10 +142,12 @@ export const EcrituresJournalView: React.FC = () => {
   }, []);
 
   useEffect(() => {
+    if (!isInitialized) return;
     chargerEcritures();
-  }, [selectedJournal, selectedExercice, selectedStatut]);
+  }, [isInitialized, selectedJournal, selectedExercice, selectedStatut]);
 
   const initialiser = async () => {
+    setIsLoading(true);
     try {
       const [jRes, eRes, cRes, aRes] = await Promise.allSettled([
         comptabiliteApi.getJournaux(),
@@ -159,7 +166,7 @@ export const EcrituresJournalView: React.FC = () => {
       setComptes(cList);
       setAuxiliaires(aList);
 
-      const exActif = eList.find((e) => e.statut === "OUVERT") || eList[0];
+      const exActif = resolveDefaultExercice(eList, tenantId);
       if (exActif) {
         setSelectedExercice(exActif.id);
         setExerciceId(exActif.id);
@@ -178,6 +185,8 @@ export const EcrituresJournalView: React.FC = () => {
         title: "Chargement impossible",
         message: msg,
       });
+    } finally {
+      setIsInitialized(true);
     }
   };
 
@@ -986,7 +995,11 @@ export const EcrituresJournalView: React.FC = () => {
           </label>
           <Select2
             value={selectedExercice}
-            onChange={(e) => setSelectedExercice(e.target.value)}
+            onChange={(e) => {
+              const nextId = e.target.value;
+              setSelectedExercice(nextId);
+              setStoredActiveExerciceId(nextId, tenantId);
+            }}
             className="mt-1 w-full rounded-lg border border-gray-300 p-2 text-xs dark:border-gray-700 dark:bg-gray-800 dark:text-white"
           >
             {exercices.map((ex) => (

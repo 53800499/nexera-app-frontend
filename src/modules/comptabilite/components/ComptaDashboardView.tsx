@@ -27,8 +27,11 @@ import {
 } from "./ComptaIcons";
 import { OnboardingPlanComptableBanner } from "./OnboardingPlanComptableBanner";
 import { ImportPlanComptableModal } from "./ImportPlanComptableModal";
+import { useAuthStore } from "@/modules/auth/store/authStore";
+import { resolveDefaultExercice } from "../utils/activeExercice";
 
 export const ComptaDashboardView: React.FC = () => {
+  const tenantId = useAuthStore((s) => s.user?.tenantId);
   const [exercices, setExercices] = useState<ComptaExercice[]>([]);
   const [exerciceCourant, setExerciceCourant] = useState<ComptaExercice | null>(null);
   const [balance, setBalance] = useState<BalanceGeneraleResponse | null>(null);
@@ -53,7 +56,7 @@ export const ComptaDashboardView: React.FC = () => {
       ]);
       setExercices(exs);
       setIsPlanEmpty(Array.isArray(planRes) && planRes.length === 0);
-      const courant = exs.find((e) => e.statut === "OUVERT") || exs[0];
+      const courant = resolveDefaultExercice(exs, tenantId);
       setExerciceCourant(courant || null);
 
       if (courant) {

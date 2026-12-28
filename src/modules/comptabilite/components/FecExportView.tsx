@@ -6,9 +6,15 @@ import { comptabiliteApi } from "../services/comptabiliteApi.service";
 import type { ComptaExercice, ComptaFecExport } from "../types/comptabilite.types";
 import { DocumentArrowDownIcon, EyeIcon } from "./ComptaIcons";
 import { Select2 } from "@/components/ui/Select2";
+import { useAuthStore } from "@/modules/auth/store/authStore";
+import {
+  resolveDefaultExercice,
+  setStoredActiveExerciceId,
+} from "../utils/activeExercice";
 
 export const FecExportView: React.FC = () => {
   const { showResult } = useActionFeedback();
+  const tenantId = useAuthStore((s) => s.user?.tenantId);
   const [exercices, setExercices] = useState<ComptaExercice[]>([]);
   const [selectedExercice, setSelectedExercice] = useState<string>("");
   const [format, setFormat] = useState<"CSV" | "TXT_TAB" | "TXT_PIPE">("CSV");
@@ -22,9 +28,10 @@ export const FecExportView: React.FC = () => {
       .getExercices()
       .then((exs) => {
         setExercices(exs);
-        if (exs.length > 0) {
-          setSelectedExercice(exs[0].id);
-          chargerHistorique(exs[0].id);
+        const courant = resolveDefaultExercice(exs, tenantId);
+        if (courant) {
+          setSelectedExercice(courant.id);
+          chargerHistorique(courant.id);
         }
       })
       .catch((err) => {
@@ -126,6 +133,7 @@ export const FecExportView: React.FC = () => {
               value={selectedExercice}
               onChange={(e) => {
                 setSelectedExercice(e.target.value);
+                setStoredActiveExerciceId(e.target.value, tenantId);
                 chargerHistorique(e.target.value);
               }}
               className="mt-1 w-full rounded-lg border border-gray-300 p-2.5 text-xs dark:border-gray-700 dark:bg-gray-800 dark:text-white"

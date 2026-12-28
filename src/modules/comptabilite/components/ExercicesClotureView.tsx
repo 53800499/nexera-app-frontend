@@ -4,6 +4,11 @@ import React, { useEffect, useState } from "react";
 import { useActionFeedback, useActionFeedbackStore } from "@/shared/components/feedback";
 import { comptabiliteApi } from "../services/comptabiliteApi.service";
 import type { ComptaExercice, ComptaPeriode } from "../types/comptabilite.types";
+import { useAuthStore } from "@/modules/auth/store/authStore";
+import {
+  resolveDefaultExercice,
+  setStoredActiveExerciceId,
+} from "../utils/activeExercice";
 import {
   LockClosedIcon,
   PlusIcon,
@@ -75,6 +80,7 @@ function getPeriodeNumero(p: ComptaPeriode): number {
 
 export const ExercicesClotureView: React.FC = () => {
   const { confirm, showResult } = useActionFeedback();
+  const tenantId = useAuthStore((s) => s.user?.tenantId);
   const [exercices, setExercices] = useState<ComptaExercice[]>([]);
   const [selectedExercice, setSelectedExercice] = useState<ComptaExercice | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
@@ -109,7 +115,7 @@ export const ExercicesClotureView: React.FC = () => {
           const updated = data.find((e) => e.id === targetId);
           if (updated) return updated;
         }
-        return data.find((e) => e.statut === "OUVERT") || data[0] || null;
+        return resolveDefaultExercice(data, tenantId);
       });
     } catch (err: any) {
       const msg = err?.message || "Impossible de charger les exercices comptables.";
@@ -479,7 +485,10 @@ export const ExercicesClotureView: React.FC = () => {
                       {!isSelected && (
                         <button
                           type="button"
-                          onClick={() => setSelectedExercice(ex)}
+                          onClick={() => {
+                            setSelectedExercice(ex);
+                            setStoredActiveExerciceId(ex.id, tenantId);
+                          }}
                           title="Sélectionner pour afficher les périodes"
                           aria-label="Sélectionner"
                           className="inline-flex gap-1.5 px-2.5 py-1.5 text-xs font-medium whitespace-nowrap items-center justify-center rounded-lg border border-brand-200 bg-brand-50/70 text-brand-600 hover:bg-brand-100 disabled:opacity-50 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-400 dark:hover:bg-brand-500/20 transition shadow-theme-xs"

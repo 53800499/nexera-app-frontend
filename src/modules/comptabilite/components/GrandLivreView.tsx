@@ -10,9 +10,15 @@ import type {
 import { Select2 } from "@/components/ui/Select2";
 import { formatEcritureLibelle, formatPieceRef } from "../utils/ecritureFormat";
 import { exportStructuredPdf } from "@/shared/utils/exportGenericPdf";
+import { useAuthStore } from "@/modules/auth/store/authStore";
+import {
+  resolveDefaultExercice,
+  setStoredActiveExerciceId,
+} from "../utils/activeExercice";
 
 export const GrandLivreView: React.FC = () => {
   const { showResult } = useActionFeedback();
+  const tenantId = useAuthStore((s) => s.user?.tenantId);
   const [exercices, setExercices] = useState<ComptaExercice[]>([]);
   const [selectedExercice, setSelectedExercice] = useState<string>("");
   const [compteNumero, setCompteNumero] = useState<string>("");
@@ -26,7 +32,7 @@ export const GrandLivreView: React.FC = () => {
       .getExercices()
       .then((exs) => {
         setExercices(exs);
-        const courant = exs.find((e) => e.statut === "OUVERT") || exs[0];
+        const courant = resolveDefaultExercice(exs, tenantId);
         if (courant) {
           setSelectedExercice(courant.id);
           chargerGrandLivre(courant.id);
@@ -138,6 +144,7 @@ export const GrandLivreView: React.FC = () => {
             value={selectedExercice}
             onChange={(e) => {
               setSelectedExercice(e.target.value);
+              setStoredActiveExerciceId(e.target.value, tenantId);
               chargerGrandLivre(e.target.value);
             }}
             className="mt-1 w-full rounded-lg border border-gray-300 p-2 text-xs dark:border-gray-700 dark:bg-gray-800 dark:text-white"

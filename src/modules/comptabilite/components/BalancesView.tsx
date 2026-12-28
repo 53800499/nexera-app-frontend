@@ -11,9 +11,15 @@ import type {
 import { PlusIcon, EyeIcon, LinkIcon } from "./ComptaIcons";
 import { Select2 } from "@/components/ui/Select2";
 import { exportStructuredPdf } from "@/shared/utils/exportGenericPdf";
+import { useAuthStore } from "@/modules/auth/store/authStore";
+import {
+  resolveDefaultExercice,
+  setStoredActiveExerciceId,
+} from "../utils/activeExercice";
 
 export const BalancesView: React.FC = () => {
   const { showResult } = useActionFeedback();
+  const tenantId = useAuthStore((s) => s.user?.tenantId);
   const [exercices, setExercices] = useState<ComptaExercice[]>([]);
   const [selectedExercice, setSelectedExercice] = useState<string>("");
   const [activeTab, setActiveTab] = useState<"GENERALE" | "AUXILIAIRE">("GENERALE");
@@ -39,7 +45,7 @@ export const BalancesView: React.FC = () => {
       .getExercices()
       .then((exs) => {
         setExercices(exs);
-        const courant = exs.find((e) => e.statut === "OUVERT") || exs[0];
+        const courant = resolveDefaultExercice(exs, tenantId);
         if (courant) {
           setSelectedExercice(courant.id);
           chargerDonnees(courant.id);
@@ -161,6 +167,7 @@ export const BalancesView: React.FC = () => {
             value={selectedExercice}
             onChange={(e) => {
               setSelectedExercice(e.target.value);
+              setStoredActiveExerciceId(e.target.value, tenantId);
               chargerDonnees(e.target.value);
             }}
             className="rounded-lg border border-gray-300 bg-white p-2 text-xs font-semibold text-gray-700 shadow-sm dark:border-gray-700 dark:bg-gray-800 dark:text-white"
