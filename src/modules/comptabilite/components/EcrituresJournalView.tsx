@@ -49,8 +49,8 @@ interface NouvelleLigne {
   compteAuxiliaireId?: string | null;
   sectionAnalytiqueId?: string | null;
   libelleLigne: string;
-  montantDebit: number;
-  montantCredit: number;
+  montantDebit: number | string;
+  montantCredit: number | string;
 }
 
 export const EcrituresJournalView: React.FC = () => {
@@ -221,20 +221,26 @@ export const EcrituresJournalView: React.FC = () => {
   const totDebit = lignes.reduce((sum, l) => sum + (Number(l.montantDebit) || 0), 0);
   const totCredit = lignes.reduce((sum, l) => sum + (Number(l.montantCredit) || 0), 0);
   const ecart = Math.abs(totDebit - totCredit);
-  const estEquilibree = ecart < 0.01 && totDebit > 0;
+  const hasNonZeroAmount = lignes.some(
+    (l) => (Number(l.montantDebit) || 0) !== 0 || (Number(l.montantCredit) || 0) !== 0,
+  );
+  const estEquilibree = ecart < 0.01 && hasNonZeroAmount;
 
   const getSaisieStatus = (rows: NouvelleLigne[], generalLibelle: string) => {
     const nonVides = rows.filter(
       (l) =>
         (l.compteId && l.compteId.trim().length > 0) ||
-        Number(l.montantDebit || 0) > 0 ||
-        Number(l.montantCredit || 0) > 0,
+        (Number(l.montantDebit) || 0) !== 0 ||
+        (Number(l.montantCredit) || 0) !== 0,
     );
     const deb = nonVides.reduce((s, l) => s + (Number(l.montantDebit) || 0), 0);
     const cred = nonVides.reduce((s, l) => s + (Number(l.montantCredit) || 0), 0);
     const diff = Math.abs(deb - cred);
+    const anyAmount = nonVides.some(
+      (l) => (Number(l.montantDebit) || 0) !== 0 || (Number(l.montantCredit) || 0) !== 0,
+    );
 
-    if (deb === 0 && cred === 0) {
+    if (!anyAmount) {
       return {
         ready: false,
         label: "En attente de montants (au moins 2 lignes équilibrées)",
@@ -345,8 +351,8 @@ export const EcrituresJournalView: React.FC = () => {
     const lignesNonVides = lignes.filter(
       (l) =>
         (l.compteId && l.compteId.trim().length > 0) ||
-        Number(l.montantDebit || 0) > 0 ||
-        Number(l.montantCredit || 0) > 0
+        (Number(l.montantDebit) || 0) !== 0 ||
+        (Number(l.montantCredit) || 0) !== 0
     );
 
     // 2. Vérifier que chaque ligne renseignée possède un compte sélectionné
@@ -385,8 +391,11 @@ export const EcrituresJournalView: React.FC = () => {
     const totalDeb = lignesNonVides.reduce((sum, l) => sum + (Number(l.montantDebit) || 0), 0);
     const totalCred = lignesNonVides.reduce((sum, l) => sum + (Number(l.montantCredit) || 0), 0);
     const ecart = Math.abs(totalDeb - totalCred);
+    const hasAnyAmount = lignesNonVides.some(
+      (l) => (Number(l.montantDebit) || 0) !== 0 || (Number(l.montantCredit) || 0) !== 0,
+    );
 
-    if (ecart > 0.01 || totalDeb <= 0) {
+    if (ecart > 0.01 || !hasAnyAmount) {
       showResult({
         variant: "error",
         title: "Écriture non équilibrée",
@@ -553,8 +562,8 @@ export const EcrituresJournalView: React.FC = () => {
     const lignesNonVides = editLignes.filter(
       (l) =>
         (l.compteId && l.compteId.trim().length > 0) ||
-        Number(l.montantDebit || 0) > 0 ||
-        Number(l.montantCredit || 0) > 0
+        (Number(l.montantDebit) || 0) !== 0 ||
+        (Number(l.montantCredit) || 0) !== 0
     );
 
     // 2. Vérifier que chaque ligne renseignée possède un compte sélectionné
@@ -593,8 +602,11 @@ export const EcrituresJournalView: React.FC = () => {
     const totDeb = lignesNonVides.reduce((s, l) => s + (Number(l.montantDebit) || 0), 0);
     const totCred = lignesNonVides.reduce((s, l) => s + (Number(l.montantCredit) || 0), 0);
     const ecart = Math.abs(totDeb - totCred);
+    const hasAnyAmount = lignesNonVides.some(
+      (l) => (Number(l.montantDebit) || 0) !== 0 || (Number(l.montantCredit) || 0) !== 0,
+    );
 
-    if (ecart > 0.01 || totDeb <= 0) {
+    if (ecart > 0.01 || !hasAnyAmount) {
       showResult({
         variant: "error",
         title: "Écriture non équilibrée",
@@ -1794,15 +1806,19 @@ export const EcrituresJournalView: React.FC = () => {
 
                     <div className="col-span-2">
                       <input
-                        type="number"
+                        type="text"
+                        inputMode="decimal"
                         placeholder="Débit"
-                        value={ligne.montantDebit || ""}
+                        value={ligne.montantDebit === 0 ? "" : String(ligne.montantDebit)}
                         onChange={(e) => {
-                          const val = parseFloat(e.target.value) || 0;
+                          const raw = e.target.value.replace(",", ".");
+                          if (raw !== "" && !/^-?\d*\.?\d*$/.test(raw)) return;
+                          const numVal = parseFloat(raw);
                           setLignes((prev) => {
                             const copy = [...prev];
-                            copy[idx].montantDebit = val;
-                            if (val > 0) copy[idx].montantCredit = 0;
+                            copy[idx].montantDebit =
+                              raw === "" ? 0 : raw === "-" || raw.endsWith(".") ? raw : Number.isFinite(numVal) ? numVal : raw;
+                            if (Number.isFinite(numVal) && numVal !== 0) copy[idx].montantCredit = 0;
                             return copy;
                           });
                         }}
@@ -1812,15 +1828,19 @@ export const EcrituresJournalView: React.FC = () => {
 
                     <div className="col-span-1">
                       <input
-                        type="number"
+                        type="text"
+                        inputMode="decimal"
                         placeholder="Crédit"
-                        value={ligne.montantCredit || ""}
+                        value={ligne.montantCredit === 0 ? "" : String(ligne.montantCredit)}
                         onChange={(e) => {
-                          const val = parseFloat(e.target.value) || 0;
+                          const raw = e.target.value.replace(",", ".");
+                          if (raw !== "" && !/^-?\d*\.?\d*$/.test(raw)) return;
+                          const numVal = parseFloat(raw);
                           setLignes((prev) => {
                             const copy = [...prev];
-                            copy[idx].montantCredit = val;
-                            if (val > 0) copy[idx].montantDebit = 0;
+                            copy[idx].montantCredit =
+                              raw === "" ? 0 : raw === "-" || raw.endsWith(".") ? raw : Number.isFinite(numVal) ? numVal : raw;
+                            if (Number.isFinite(numVal) && numVal !== 0) copy[idx].montantDebit = 0;
                             return copy;
                           });
                         }}
@@ -2349,16 +2369,18 @@ export const EcrituresJournalView: React.FC = () => {
                       </div>
                       <div className="col-span-2">
                         <input
-                          type="number"
-                          min="0"
-                          step="any"
-                          value={ligne.montantDebit || ""}
+                          type="text"
+                          inputMode="decimal"
+                          value={ligne.montantDebit === 0 ? "" : String(ligne.montantDebit)}
                           onChange={(e) => {
-                            const val = parseFloat(e.target.value) || 0;
+                            const raw = e.target.value.replace(",", ".");
+                            if (raw !== "" && !/^-?\d*\.?\d*$/.test(raw)) return;
+                            const numVal = parseFloat(raw);
                             setEditLignes((prev) => {
                               const copy = [...prev];
-                              copy[index].montantDebit = val;
-                              if (val > 0) copy[index].montantCredit = 0;
+                              copy[index].montantDebit =
+                                raw === "" ? 0 : raw === "-" || raw.endsWith(".") ? raw : Number.isFinite(numVal) ? numVal : raw;
+                              if (Number.isFinite(numVal) && numVal !== 0) copy[index].montantCredit = 0;
                               return copy;
                             });
                           }}
@@ -2368,16 +2390,18 @@ export const EcrituresJournalView: React.FC = () => {
                       </div>
                       <div className="col-span-2 flex items-center gap-1">
                         <input
-                          type="number"
-                          min="0"
-                          step="any"
-                          value={ligne.montantCredit || ""}
+                          type="text"
+                          inputMode="decimal"
+                          value={ligne.montantCredit === 0 ? "" : String(ligne.montantCredit)}
                           onChange={(e) => {
-                            const val = parseFloat(e.target.value) || 0;
+                            const raw = e.target.value.replace(",", ".");
+                            if (raw !== "" && !/^-?\d*\.?\d*$/.test(raw)) return;
+                            const numVal = parseFloat(raw);
                             setEditLignes((prev) => {
                               const copy = [...prev];
-                              copy[index].montantCredit = val;
-                              if (val > 0) copy[index].montantDebit = 0;
+                              copy[index].montantCredit =
+                                raw === "" ? 0 : raw === "-" || raw.endsWith(".") ? raw : Number.isFinite(numVal) ? numVal : raw;
+                              if (Number.isFinite(numVal) && numVal !== 0) copy[index].montantDebit = 0;
                               return copy;
                             });
                           }}

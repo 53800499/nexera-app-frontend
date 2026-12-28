@@ -52,10 +52,14 @@ export const ContextualHelpDrawer: React.FC = () => {
         onClick={() => openHelp()}
         title={activeArticle ? `Guide : ${activeArticle.title}` : "Ouvrir le guide contextuel"}
         aria-label="Ouvrir le guide contextuel"
-        className="fixed bottom-5 right-5 z-40 print:hidden inline-flex items-center gap-2 rounded-full border border-brand-200 bg-white/95 px-3.5 py-2.5 text-xs font-semibold text-brand-700 shadow-lg backdrop-blur-md hover:bg-brand-50 hover:border-brand-300 focus:outline-hidden focus:ring-4 focus:ring-brand-500/20 dark:border-brand-500/40 dark:bg-gray-900/95 dark:text-brand-300 dark:hover:bg-gray-800 transition"
+        className="fixed bottom-20 right-5 z-40 print:hidden inline-flex items-center gap-2 rounded-full border border-white/25 bg-gradient-to-r from-brand-600 to-indigo-600 px-4 py-2.5 text-xs font-bold tracking-wide text-white shadow-xl shadow-brand-600/35 ring-2 ring-brand-400/30 hover:from-brand-700 hover:to-indigo-700 hover:scale-105 focus:outline-hidden focus:ring-4 focus:ring-brand-500/35 transition-all"
       >
-        <CircleHelp className="h-4 w-4 text-brand-600 dark:text-brand-400" />
-        <span className="hidden sm:inline">Guide</span>
+        <span className="relative flex h-2 w-2">
+          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-300 opacity-80" />
+          <span className="relative inline-flex rounded-full h-2 w-2 bg-amber-300" />
+        </span>
+        <CircleHelp className="h-4 w-4 text-white" />
+        <span className="hidden sm:inline">Guide d&apos;aide</span>
       </button>
     );
   }
