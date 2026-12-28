@@ -17,6 +17,8 @@ import {
   PowerIcon,
 } from "./ComptaIcons";
 import { Select2 } from "@/components/ui/Select2";
+import { usePagination } from "@/shared/components/table/usePagination";
+import { TablePaginationBar } from "@/shared/components/table/TablePaginationBar";
 const ImportPlanComptableModal = dynamic(
   () => import("./ImportPlanComptableModal").then((m) => m.ImportPlanComptableModal),
   { ssr: false },
@@ -378,6 +380,8 @@ export const PlanComptableView: React.FC = () => {
 
   const comptesFiltres = filtrerComptes();
 
+  const comptesPagination = usePagination(comptesFiltres, 25);
+
   return (
     <div className="space-y-6">
       {/* Title & Actions */}
@@ -513,7 +517,7 @@ export const PlanComptableView: React.FC = () => {
                 </td>
               </tr>
             ) : (
-              comptesFiltres.map((c) => (
+              comptesPagination.paginatedItems.map((c) => (
                 <tr
                   key={c.id}
                   className="hover:bg-gray-50/75 transition dark:hover:bg-gray-800/50"
@@ -628,6 +632,17 @@ export const PlanComptableView: React.FC = () => {
             )}
           </tbody>
         </table>
+        <TablePaginationBar
+          currentPage={comptesPagination.currentPage}
+          totalPages={comptesPagination.totalPages}
+          totalItems={comptesPagination.totalItems}
+          pageSize={comptesPagination.pageSize}
+          startItem={comptesPagination.startItem}
+          endItem={comptesPagination.endItem}
+          onPageChange={comptesPagination.setCurrentPage}
+          onPageSizeChange={comptesPagination.setPageSize}
+          itemLabel="comptes"
+        />
       </div>
 
       {/* Modal Créer un Compte */}

@@ -5,6 +5,8 @@ import { Select2 } from "@/components/ui/Select2";
 import { Modal } from "@/components/ui/modal";
 import { Eye, Globe, Monitor } from "lucide-react";
 import { ErrorState, LoadingBlock } from "@/shared/components/feedback";
+import { usePagination } from "@/shared/components/table/usePagination";
+import { TablePaginationBar } from "@/shared/components/table/TablePaginationBar";
 import { rhApi } from "../services/rhApi.service";
 import type { RhJournalAuditEntry } from "../types/rh.types";
 
@@ -50,6 +52,7 @@ export const AuditRhView: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [selectedLog, setSelectedLog] = useState<RhJournalAuditEntry | null>(null);
+  const pagination = usePagination(logs, 15);
 
   const loadLogs = async () => {
     try {
@@ -138,7 +141,7 @@ export const AuditRhView: React.FC = () => {
                     </td>
                   </tr>
                 ) : (
-                  logs.map((log) => {
+                  pagination.paginatedItems.map((log) => {
                     const actionInfo = ACTION_LABELS[log.actionAudit] || {
                       label: log.actionAudit,
                       cls: "bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300",
@@ -177,6 +180,17 @@ export const AuditRhView: React.FC = () => {
               </tbody>
             </table>
           </div>
+          <TablePaginationBar
+            currentPage={pagination.currentPage}
+            totalPages={pagination.totalPages}
+            totalItems={pagination.totalItems}
+            pageSize={pagination.pageSize}
+            startItem={pagination.startItem}
+            endItem={pagination.endItem}
+            onPageChange={pagination.setCurrentPage}
+            onPageSizeChange={pagination.setPageSize}
+            itemLabel="traces d'audit RH"
+          />
         </div>
       )}
 

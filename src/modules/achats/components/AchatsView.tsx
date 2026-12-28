@@ -1,5 +1,8 @@
 "use client";
 
+import { usePagination } from "@/shared/components/table/usePagination";
+import { TablePaginationBar } from "@/shared/components/table/TablePaginationBar";
+
 import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
@@ -59,6 +62,7 @@ export function AchatsView() {
   const [summary, setSummary] = useState<AchatsSummary | null>(null);
   const [invoices, setInvoices] = useState<PurchaseInvoiceItem[]>([]);
   const [suppliers, setSuppliers] = useState<SupplierItem[]>([]);
+  const invoicesPagination = usePagination(invoices, 15);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -491,7 +495,7 @@ export function AchatsView() {
                   </TableCell>
                 </TableRow>
               ) : (
-                invoices.map((inv) => {
+                invoicesPagination.paginatedItems.map((inv) => {
                   const st = STATUS_META[inv.status] || STATUS_META.DRAFT;
                   const restant = Math.max(0, inv.netAPayer - inv.amountPaid);
                   return (
@@ -637,6 +641,17 @@ export function AchatsView() {
               )}
             </TableBody>
           </Table>
+          <TablePaginationBar
+            currentPage={invoicesPagination.currentPage}
+            totalPages={invoicesPagination.totalPages}
+            totalItems={invoicesPagination.totalItems}
+            pageSize={invoicesPagination.pageSize}
+            startItem={invoicesPagination.startItem}
+            endItem={invoicesPagination.endItem}
+            onPageChange={invoicesPagination.setCurrentPage}
+            onPageSizeChange={invoicesPagination.setPageSize}
+            itemLabel="factures d'achat"
+          />
         </div>
       </ComponentCard>
 

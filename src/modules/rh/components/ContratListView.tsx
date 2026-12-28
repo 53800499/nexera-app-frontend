@@ -15,6 +15,8 @@ import { formatContractStatus, formatProbationStatus, formatContractType } from 
 import { ErrorState, LoadingBlock } from "@/shared/components/feedback";
 import { useRhAccess } from "../hooks/useRhAccess";
 import { Select2 } from "@/components/ui/Select2";
+import { usePagination } from "@/shared/components/table/usePagination";
+import { TablePaginationBar } from "@/shared/components/table/TablePaginationBar";
 
 export const ContratListView: React.FC = () => {
   const { canManageContracts } = useRhAccess();
@@ -100,6 +102,8 @@ export const ContratListView: React.FC = () => {
       );
     });
   }, [contrats, search]);
+
+  const pagination = usePagination(filteredContrats, 15);
 
   // Métriques KPI
   const kpis = useMemo(() => {
@@ -434,7 +438,7 @@ export const ContratListView: React.FC = () => {
                   </td>
                 </tr>
               ) : (
-                filteredContrats.map((c) => {
+                pagination.paginatedItems.map((c) => {
                   const essai = c.periodeEssai || (c.periodesEssai && c.periodesEssai[0]);
                   const isMenuOpen = openDropdownId === c.id;
 
@@ -664,6 +668,17 @@ export const ContratListView: React.FC = () => {
             </tbody>
           </table>
         </div>
+        <TablePaginationBar
+          currentPage={pagination.currentPage}
+          totalPages={pagination.totalPages}
+          totalItems={pagination.totalItems}
+          pageSize={pagination.pageSize}
+          startItem={pagination.startItem}
+          endItem={pagination.endItem}
+          onPageChange={pagination.setCurrentPage}
+          onPageSizeChange={pagination.setPageSize}
+          itemLabel="contrats"
+        />
       </div>
 
       {/* MODALS D'ACTION */}

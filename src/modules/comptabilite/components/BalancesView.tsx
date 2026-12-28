@@ -17,6 +17,8 @@ import {
   resolveDefaultExercice,
   setStoredActiveExerciceId,
 } from "../utils/activeExercice";
+import { usePagination } from "@/shared/components/table/usePagination";
+import { TablePaginationBar } from "@/shared/components/table/TablePaginationBar";
 
 export const BalancesView: React.FC = () => {
   const { showResult } = useActionFeedback();
@@ -27,6 +29,8 @@ export const BalancesView: React.FC = () => {
   const [balanceGenerale, setBalanceGenerale] = useState<BalanceGeneraleResponse | null>(null);
   const [balanceAuxiliaire, setBalanceAuxiliaire] = useState<LigneBalanceAuxiliaire[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const balGenPagination = usePagination(balanceGenerale?.lignes || [], 25);
+  const balAuxPagination = usePagination(balanceAuxiliaire, 25);
 
   // Modal Nouveau Tiers Auxiliaire
   const [showAddAuxModal, setShowAddAuxModal] = useState(false);
@@ -325,7 +329,7 @@ export const BalancesView: React.FC = () => {
                     </td>
                   </tr>
                 ) : (
-                  balanceGenerale.lignes.map((l) => (
+                  balGenPagination.paginatedItems.map((l) => (
                     <tr key={l.compteId} className="hover:bg-gray-50/60 dark:hover:bg-gray-800/30">
                       <td className="py-2 px-4 font-mono font-bold text-gray-900 dark:text-white">
                         {l.numero}
@@ -393,6 +397,17 @@ export const BalancesView: React.FC = () => {
               )}
             </table>
           </div>
+          <TablePaginationBar
+            currentPage={balGenPagination.currentPage}
+            totalPages={balGenPagination.totalPages}
+            totalItems={balGenPagination.totalItems}
+            pageSize={balGenPagination.pageSize}
+            startItem={balGenPagination.startItem}
+            endItem={balGenPagination.endItem}
+            onPageChange={balGenPagination.setCurrentPage}
+            onPageSizeChange={balGenPagination.setPageSize}
+            itemLabel="comptes"
+          />
         </div>
       )}
 
@@ -426,7 +441,7 @@ export const BalancesView: React.FC = () => {
                   </td>
                 </tr>
               ) : (
-                balanceAuxiliaire.map((aux) => (
+                balAuxPagination.paginatedItems.map((aux) => (
                   <tr key={aux.compteAuxiliaireId} className="hover:bg-gray-50/60 dark:hover:bg-gray-800/30">
                     <td className="py-2.5 px-4 font-mono font-bold text-gray-900 dark:text-white">
                       {aux.codeAuxiliaire}
@@ -473,6 +488,17 @@ export const BalancesView: React.FC = () => {
               )}
             </tbody>
           </table>
+          <TablePaginationBar
+            currentPage={balAuxPagination.currentPage}
+            totalPages={balAuxPagination.totalPages}
+            totalItems={balAuxPagination.totalItems}
+            pageSize={balAuxPagination.pageSize}
+            startItem={balAuxPagination.startItem}
+            endItem={balAuxPagination.endItem}
+            onPageChange={balAuxPagination.setCurrentPage}
+            onPageSizeChange={balAuxPagination.setPageSize}
+            itemLabel="tiers auxiliaires"
+          />
         </div>
       )}
 

@@ -39,6 +39,8 @@ import {
   resolveDefaultExercice,
   setStoredActiveExerciceId,
 } from "../utils/activeExercice";
+import { usePagination } from "@/shared/components/table/usePagination";
+import { TablePaginationBar } from "@/shared/components/table/TablePaginationBar";
 
 interface NouvelleLigne {
   compteId: string;
@@ -111,6 +113,7 @@ export const EcrituresJournalView: React.FC = () => {
   const [selectedStatut, setSelectedStatut] = useState<string>("");
   const [isInitialized, setIsInitialized] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
+  const ecrituresPagination = usePagination(ecritures, 15);
 
   // Modal Saisie
   const [showModal, setShowModal] = useState(false);
@@ -1067,7 +1070,7 @@ export const EcrituresJournalView: React.FC = () => {
                 </td>
               </tr>
             ) : (
-              ecritures.map((e) => {
+              ecrituresPagination.paginatedItems.map((e) => {
                 const totalDeb = e.lignes.reduce((s, l) => s + Number(l.montantDebit || 0), 0);
                 const totalCred = e.lignes.reduce((s, l) => s + Number(l.montantCredit || 0), 0);
 
@@ -1211,6 +1214,17 @@ export const EcrituresJournalView: React.FC = () => {
             )}
           </tbody>
         </table>
+        <TablePaginationBar
+          currentPage={ecrituresPagination.currentPage}
+          totalPages={ecrituresPagination.totalPages}
+          totalItems={ecrituresPagination.totalItems}
+          pageSize={ecrituresPagination.pageSize}
+          startItem={ecrituresPagination.startItem}
+          endItem={ecrituresPagination.endItem}
+          onPageChange={ecrituresPagination.setCurrentPage}
+          onPageSizeChange={ecrituresPagination.setPageSize}
+          itemLabel="écritures"
+        />
       </div>
 
       {/* Modal Gestion des Journaux (UC-03) */}

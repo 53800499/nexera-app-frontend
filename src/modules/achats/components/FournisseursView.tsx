@@ -1,5 +1,8 @@
 "use client";
 
+import { usePagination } from "@/shared/components/table/usePagination";
+import { TablePaginationBar } from "@/shared/components/table/TablePaginationBar";
+
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import {
@@ -43,6 +46,7 @@ export function FournisseursView() {
   const { confirm, showResult } = useActionFeedback();
   const { openHelp } = useHelpDrawer();
   const [suppliers, setSuppliers] = useState<SupplierItem[]>([]);
+  const suppliersPagination = usePagination(suppliers, 15);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState("");
@@ -294,7 +298,7 @@ export function FournisseursView() {
                   </TableCell>
                 </TableRow>
               ) : (
-                suppliers.map((s) => (
+                suppliersPagination.paginatedItems.map((s) => (
                   <TableRow key={s.id} className="hover:bg-gray-50/50 dark:hover:bg-white/[0.02]">
                     <TableCell className="py-3 px-3">
                       <span className="font-semibold text-gray-900 dark:text-white block">
@@ -365,6 +369,17 @@ export function FournisseursView() {
               )}
             </TableBody>
           </Table>
+          <TablePaginationBar
+            currentPage={suppliersPagination.currentPage}
+            totalPages={suppliersPagination.totalPages}
+            totalItems={suppliersPagination.totalItems}
+            pageSize={suppliersPagination.pageSize}
+            startItem={suppliersPagination.startItem}
+            endItem={suppliersPagination.endItem}
+            onPageChange={suppliersPagination.setCurrentPage}
+            onPageSizeChange={suppliersPagination.setPageSize}
+            itemLabel="fournisseurs"
+          />
         </div>
       </ComponentCard>
 

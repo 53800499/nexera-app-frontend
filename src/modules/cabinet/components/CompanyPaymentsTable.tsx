@@ -5,6 +5,8 @@ import {
   formatPaymentMoney,
 } from "@/modules/encaissements/utils/paymentLabels";
 import type { CabinetCompanyPayment } from "../types/cabinet.types";
+import { usePagination } from "@/shared/components/table/usePagination";
+import { TablePaginationBar } from "@/shared/components/table/TablePaginationBar";
 
 type Props = {
   payments: CabinetCompanyPayment[];
@@ -20,6 +22,7 @@ function formatDate(value: string | null) {
 }
 
 export function CompanyPaymentsTable({ payments }: Props) {
+  const pagination = usePagination(payments, 15);
   if (payments.length === 0) {
     return (
       <p className="text-sm text-gray-500">
@@ -57,7 +60,7 @@ export function CompanyPaymentsTable({ payments }: Props) {
           </tr>
         </thead>
         <tbody className="divide-y divide-gray-200 bg-white dark:divide-gray-800 dark:bg-gray-900">
-          {payments.map((payment) => {
+          {pagination.paginatedItems.map((payment) => {
             const hasImputations = Boolean(payment.imputations && payment.imputations.length > 0);
 
             return (
@@ -113,6 +116,17 @@ export function CompanyPaymentsTable({ payments }: Props) {
           })}
         </tbody>
       </table>
+      <TablePaginationBar
+        currentPage={pagination.currentPage}
+        totalPages={pagination.totalPages}
+        totalItems={pagination.totalItems}
+        pageSize={pagination.pageSize}
+        startItem={pagination.startItem}
+        endItem={pagination.endItem}
+        onPageChange={pagination.setCurrentPage}
+        onPageSizeChange={pagination.setPageSize}
+        itemLabel="encaissements"
+      />
     </div>
   );
 }

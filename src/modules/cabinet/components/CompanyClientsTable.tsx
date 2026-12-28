@@ -1,12 +1,15 @@
 "use client";
 
 import type { CabinetCompanyClient } from "../types/cabinet.types";
+import { usePagination } from "@/shared/components/table/usePagination";
+import { TablePaginationBar } from "@/shared/components/table/TablePaginationBar";
 
 type Props = {
   clients: CabinetCompanyClient[];
 };
 
 export function CompanyClientsTable({ clients }: Props) {
+  const pagination = usePagination(clients, 15);
   if (clients.length === 0) {
     return (
       <p className="text-sm text-gray-500">
@@ -44,7 +47,7 @@ export function CompanyClientsTable({ clients }: Props) {
           </tr>
         </thead>
         <tbody className="divide-y divide-gray-200 bg-white dark:divide-gray-800 dark:bg-gray-900">
-          {clients.map((client) => {
+          {pagination.paginatedItems.map((client) => {
             const primaryContact = client.contacts?.[0];
             const invoiceCount = client._count?.invoices ?? 0;
             const paymentCount = client._count?.payments ?? 0;
@@ -110,6 +113,17 @@ export function CompanyClientsTable({ clients }: Props) {
           })}
         </tbody>
       </table>
+      <TablePaginationBar
+        currentPage={pagination.currentPage}
+        totalPages={pagination.totalPages}
+        totalItems={pagination.totalItems}
+        pageSize={pagination.pageSize}
+        startItem={pagination.startItem}
+        endItem={pagination.endItem}
+        onPageChange={pagination.setCurrentPage}
+        onPageSizeChange={pagination.setPageSize}
+        itemLabel="clients"
+      />
     </div>
   );
 }

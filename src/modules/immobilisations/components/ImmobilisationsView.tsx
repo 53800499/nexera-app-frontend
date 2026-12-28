@@ -1,5 +1,8 @@
 "use client";
 
+import { usePagination } from "@/shared/components/table/usePagination";
+import { TablePaginationBar } from "@/shared/components/table/TablePaginationBar";
+
 import React, { useEffect, useState } from "react";
 import {
   Archive,
@@ -58,6 +61,7 @@ export function ImmobilisationsView() {
   const { openHelp } = useHelpDrawer();
   const [summary, setSummary] = useState<ImmobilisationsSummary | null>(null);
   const [assets, setAssets] = useState<FixedAssetItem[]>([]);
+  const assetsPagination = usePagination(assets, 15);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -491,7 +495,7 @@ export function ImmobilisationsView() {
                   </TableCell>
                 </TableRow>
               ) : (
-                assets.map((a) => (
+                assetsPagination.paginatedItems.map((a) => (
                   <TableRow key={a.id} className="hover:bg-gray-50/50 dark:hover:bg-white/[0.02]">
                     <TableCell className="py-3 px-3">
                       <span className="font-semibold text-gray-900 dark:text-white block">
@@ -574,6 +578,17 @@ export function ImmobilisationsView() {
               )}
             </TableBody>
           </Table>
+          <TablePaginationBar
+            currentPage={assetsPagination.currentPage}
+            totalPages={assetsPagination.totalPages}
+            totalItems={assetsPagination.totalItems}
+            pageSize={assetsPagination.pageSize}
+            startItem={assetsPagination.startItem}
+            endItem={assetsPagination.endItem}
+            onPageChange={assetsPagination.setCurrentPage}
+            onPageSizeChange={assetsPagination.setPageSize}
+            itemLabel="immobilisations"
+          />
         </div>
       </ComponentCard>
 

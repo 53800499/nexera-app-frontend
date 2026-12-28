@@ -7,6 +7,8 @@ import type { ComptaAuditEntry } from "../types/comptabilite.types";
 import { Select2 } from "@/components/ui/Select2";
 import { Modal } from "@/components/ui/modal";
 import { Eye, Globe, Monitor } from "lucide-react";
+import { usePagination } from "@/shared/components/table/usePagination";
+import { TablePaginationBar } from "@/shared/components/table/TablePaginationBar";
 
 const CATEGORY_LABELS: Record<string, string> = {
   PLAN_COMPTABLE: "Plan comptable",
@@ -364,6 +366,8 @@ export const AuditComptaView: React.FC = () => {
     });
   }, [actionFilter, logs]);
 
+  const pagination = usePagination(filteredLogs, 15);
+
   const handleExportAudit = async () => {
     const XLSX = await import("xlsx");
     const rows = filteredLogs.map((l) => ({
@@ -473,7 +477,7 @@ export const AuditComptaView: React.FC = () => {
                 </td>
               </tr>
             ) : (
-              filteredLogs.map((log) => (
+              pagination.paginatedItems.map((log) => (
                 <tr key={log.id} className="hover:bg-gray-50/60 dark:hover:bg-gray-800/40">
                   <td className="py-3 px-4 text-gray-700 dark:text-gray-300 whitespace-nowrap">
                     {new Date(log.horodatage).toLocaleString("fr-FR")}
@@ -510,6 +514,17 @@ export const AuditComptaView: React.FC = () => {
             )}
           </tbody>
         </table>
+        <TablePaginationBar
+          currentPage={pagination.currentPage}
+          totalPages={pagination.totalPages}
+          totalItems={pagination.totalItems}
+          pageSize={pagination.pageSize}
+          startItem={pagination.startItem}
+          endItem={pagination.endItem}
+          onPageChange={pagination.setCurrentPage}
+          onPageSizeChange={pagination.setPageSize}
+          itemLabel="traces d'audit"
+        />
       </div>
 
       {/* Modal Détails d'Audit Comptable */}

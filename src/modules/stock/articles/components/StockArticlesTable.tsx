@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import type { StockArticleRow } from "../../types/stock.types";
+import { usePagination } from "@/shared/components/table/usePagination";
+import { TablePaginationBar } from "@/shared/components/table/TablePaginationBar";
 
 type Props = {
   articles: StockArticleRow[];
@@ -9,6 +11,7 @@ type Props = {
 };
 
 export function StockArticlesTable({ articles, canManage }: Props) {
+  const pagination = usePagination(articles, 15);
   if (articles.length === 0) {
     return (
       <p className="rounded-lg border border-dashed border-gray-300 p-8 text-center text-sm text-gray-500 dark:border-gray-700">
@@ -41,7 +44,7 @@ export function StockArticlesTable({ articles, canManage }: Props) {
           </tr>
         </thead>
         <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
-          {articles.map((row) => (
+          {pagination.paginatedItems.map((row) => (
             <tr key={row.catalogItemId} className="bg-white dark:bg-transparent">
               <td className="px-4 py-3 font-mono text-xs text-gray-700 dark:text-gray-300">
                 {row.reference}
@@ -87,6 +90,17 @@ export function StockArticlesTable({ articles, canManage }: Props) {
           ))}
         </tbody>
       </table>
+      <TablePaginationBar
+        currentPage={pagination.currentPage}
+        totalPages={pagination.totalPages}
+        totalItems={pagination.totalItems}
+        pageSize={pagination.pageSize}
+        startItem={pagination.startItem}
+        endItem={pagination.endItem}
+        onPageChange={pagination.setCurrentPage}
+        onPageSizeChange={pagination.setPageSize}
+        itemLabel="articles"
+      />
     </div>
   );
 }

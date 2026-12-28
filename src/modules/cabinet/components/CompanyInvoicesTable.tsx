@@ -6,7 +6,9 @@ import {
   normalizeInvoiceStatus,
   invoiceTypeLabel,
 } from "@/modules/factures/utils/invoiceLabels";
-import { DEFAULT_CURRENCY } from "@/shared/constants/currencies";
+import { formatAppCurrency } from "@/shared/utils/currency";
+import { usePagination } from "@/shared/components/table/usePagination";
+import { TablePaginationBar } from "@/shared/components/table/TablePaginationBar";
 import type { CabinetInvoice } from "../types/cabinet.types";
 
 type Props = {
@@ -23,13 +25,11 @@ function formatDate(value: string | null) {
 }
 
 function formatAmount(value: number, currency: string) {
-  return new Intl.NumberFormat("fr-FR", {
-    style: "currency",
-    currency: currency || DEFAULT_CURRENCY,
-  }).format(value);
+  return formatAppCurrency(value, currency);
 }
 
 export function CompanyInvoicesTable({ invoices }: Props) {
+  const pagination = usePagination(invoices, 15);
   if (invoices.length === 0) {
     return (
       <p className="text-sm text-gray-500">
@@ -67,7 +67,7 @@ export function CompanyInvoicesTable({ invoices }: Props) {
           </tr>
         </thead>
         <tbody className="divide-y divide-gray-200 bg-white dark:divide-gray-800 dark:bg-gray-900">
-          {invoices.map((invoice) => {
+          {pagination.paginatedItems.map((invoice) => {
             const statusKey = normalizeInvoiceStatus(invoice.status);
             const statusClass =
               INVOICE_STATUS_CLASSES[statusKey] ??
@@ -105,6 +105,17 @@ export function CompanyInvoicesTable({ invoices }: Props) {
           })}
         </tbody>
       </table>
+      <TablePaginationBar
+        currentPage={pagination.currentPage}
+        totalPages={pagination.totalPages}
+        totalItems={pagination.totalItems}
+        pageSize={pagination.pageSize}
+        startItem={pagination.startItem}
+        endItem={pagination.endItem}
+        onPageChange={pagination.setCurrentPage}
+        onPageSizeChange={pagination.setPageSize}
+        itemLabel="factures"
+      />
     </div>
   );
 }

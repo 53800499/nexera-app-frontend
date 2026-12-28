@@ -8,6 +8,8 @@ import {
   CABINET_SCOPE_PERMISSIONS,
   hasCabinetScopePermission,
 } from "../constants/cabinetPermissionLabels";
+import { usePagination } from "@/shared/components/table/usePagination";
+import { TablePaginationBar } from "@/shared/components/table/TablePaginationBar";
 
 type Props = {
   companies: LinkedCompany[];
@@ -23,6 +25,7 @@ function formatDate(value?: string) {
 }
 
 export function LinkedCompaniesTable({ companies }: Props) {
+  const pagination = usePagination(companies, 15);
   if (companies.length === 0) {
     return (
       <div className="rounded-xl border border-dashed border-gray-200 bg-gray-50 px-6 py-10 text-center dark:border-gray-800 dark:bg-gray-900/40">
@@ -58,7 +61,7 @@ export function LinkedCompaniesTable({ companies }: Props) {
           </tr>
         </thead>
         <tbody className="divide-y divide-gray-200 bg-white dark:divide-gray-800 dark:bg-gray-900">
-          {companies.map((company) => {
+          {pagination.paginatedItems.map((company) => {
             const hasAnyPermission = Boolean(
               company.permissions && company.permissions.length > 0,
             );
@@ -99,6 +102,17 @@ export function LinkedCompaniesTable({ companies }: Props) {
           })}
         </tbody>
       </table>
+      <TablePaginationBar
+        currentPage={pagination.currentPage}
+        totalPages={pagination.totalPages}
+        totalItems={pagination.totalItems}
+        pageSize={pagination.pageSize}
+        startItem={pagination.startItem}
+        endItem={pagination.endItem}
+        onPageChange={pagination.setCurrentPage}
+        onPageSizeChange={pagination.setPageSize}
+        itemLabel="dossiers"
+      />
     </div>
   );
 }

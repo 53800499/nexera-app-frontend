@@ -16,6 +16,8 @@ import { useActionFeedback, ErrorState, LoadingBlock } from "@/shared/components
 import { getEmployeeStatusBadge } from "../utils/rhFormatters";
 import { useRhAccess } from "../hooks/useRhAccess";
 import { Select2 } from "@/components/ui/Select2";
+import { usePagination } from "@/shared/components/table/usePagination";
+import { TablePaginationBar } from "@/shared/components/table/TablePaginationBar";
 
 export const EmployeListView: React.FC = () => {
   const { runAction } = useActionFeedback();
@@ -126,6 +128,7 @@ export const EmployeListView: React.FC = () => {
   };
 
   const safeEmployes = Array.isArray(employes) ? employes : [];
+  const pagination = usePagination(safeEmployes, 15);
 
   return (
     <div className="space-y-6">
@@ -278,7 +281,7 @@ export const EmployeListView: React.FC = () => {
                   </td>
                 </tr>
               ) : (
-                safeEmployes.map((emp) => {
+                pagination.paginatedItems.map((emp) => {
                   const affectation = emp.affectations?.find((a) => a.estActuelle) || emp.affectations?.[0];
                   const dateEntree = emp.dateEntreeEntreprise || emp.dateEntree;
                   const contactInfo = emp.emailProfessionnel || emp.telephone1 || emp.telephonePrincipal || "-";
@@ -385,6 +388,17 @@ export const EmployeListView: React.FC = () => {
             </tbody>
           </table>
         </div>
+        <TablePaginationBar
+          currentPage={pagination.currentPage}
+          totalPages={pagination.totalPages}
+          totalItems={pagination.totalItems}
+          pageSize={pagination.pageSize}
+          startItem={pagination.startItem}
+          endItem={pagination.endItem}
+          onPageChange={pagination.setCurrentPage}
+          onPageSizeChange={pagination.setPageSize}
+          itemLabel="salariés"
+        />
       </div>
 
       {/* Modale Dossier 360° */}
