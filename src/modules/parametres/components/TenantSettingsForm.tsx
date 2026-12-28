@@ -7,7 +7,10 @@ import ComponentCard from "@/components/common/ComponentCard";
 import Input from "@/components/form/input/InputField";
 import Label from "@/components/form/Label";
 import Button from "@/components/ui/button/Button";
-import { DEFAULT_CURRENCY } from "@/shared/constants/currencies";
+import {
+  CURRENCY_OPTIONS,
+  DEFAULT_CURRENCY,
+} from "@/shared/constants/currencies";
 import {
   buildFormHydrationKey,
   useHydrateFormDefaults,
@@ -30,6 +33,7 @@ type Props = {
 
 function toFormValues(settings: TenantSettings): TenantSettingsFormValues {
   return {
+    tenantName: settings.tenantName ?? settings.legalName ?? settings.tradeName ?? "",
     primaryCurrency: settings.primaryCurrency ?? DEFAULT_CURRENCY,
     exchangeRateSource: settings.exchangeRateSource ?? "manual",
     latePaymentPenaltyRate:
@@ -113,13 +117,27 @@ export function TenantSettingsForm({
       >
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <div data-form-field="primaryCurrency">
-            <Label>Devise principale</Label>
-            <Input
+            <Label>
+              Devise principale <span className="text-error-500">*</span>
+            </Label>
+            <Select2
               {...register("primaryCurrency")}
               disabled={readOnly}
-              error={Boolean(errors.primaryCurrency)}
-              hint={errors.primaryCurrency?.message}
-            />
+              className="h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 text-sm dark:border-gray-700 dark:bg-gray-900"
+            >
+              {CURRENCY_OPTIONS.map((opt) => (
+                <option key={opt.value} value={opt.value}>
+                  {opt.value === "XOF" ? "FCFA (XOF) - Franc CFA (BCEAO)" : opt.label}
+                </option>
+              ))}
+            </Select2>
+            {errors.primaryCurrency?.message ? (
+              <p className="mt-1 text-xs text-error-500">{errors.primaryCurrency.message}</p>
+            ) : (
+              <p className="mt-1 text-xs text-gray-500">
+                Devise par défaut utilisée sur tous les écrans, tableaux de bord, factures et états comptables (FCFA par défaut).
+              </p>
+            )}
           </div>
           <div>
             <Label>Source des taux de change</Label>
@@ -163,6 +181,24 @@ export function TenantSettingsForm({
         className="!bg-transparent !shadow-none"
       >
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <div className="md:col-span-2" data-form-field="tenantName">
+            <Label>
+              {isCabinet
+                ? "Nom du cabinet (saisi à l'inscription)"
+                : "Nom de l'entreprise (saisi à l'inscription)"}{" "}
+              <span className="text-error-500">*</span>
+            </Label>
+            <Input
+              placeholder={isCabinet ? "Ex: Cabinet Fiduciaire Excellence" : "Ex: Ma Société SARL"}
+              {...register("tenantName")}
+              disabled={readOnly}
+              error={Boolean(errors.tenantName)}
+              hint={errors.tenantName?.message}
+            />
+            <p className="mt-1 text-xs text-gray-500">
+              Ce nom identifie votre organisation dans l&apos;espace de travail, les invitations et vos documents officiels.
+            </p>
+          </div>
           <div data-form-field="legalName">
             <Label>
               {isCabinet ? "Raison sociale du cabinet" : "Raison sociale"}

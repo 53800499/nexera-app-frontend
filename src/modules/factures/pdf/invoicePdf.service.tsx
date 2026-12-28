@@ -1,3 +1,4 @@
+import { getActiveCurrencyCode } from "@/shared/utils/currency";
 import { pdf } from "@react-pdf/renderer";
 import QRCode from "qrcode";
 import type {
@@ -17,7 +18,7 @@ import { InvoicePdfDocument } from "./InvoicePdfDocument";
 import type { InvoicePdfContext, InvoicePdfMode } from "./invoicePdf.types";
 
 const DEFAULT_TENANT: TenantSettings = {
-  primaryCurrency: "EUR",
+  primaryCurrency: getActiveCurrencyCode(),
   exchangeRateSource: "manual",
 };
 

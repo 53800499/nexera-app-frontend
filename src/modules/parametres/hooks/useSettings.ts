@@ -2,6 +2,9 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useQueryEnabled } from "@/shared/hooks/useQueryEnabled";
+import { setActiveCurrencyCode } from "@/shared/utils/currency";
+import { AUTH_QUERY_KEYS } from "@/modules/auth/constants/routes";
+import { useAuthStore } from "@/modules/auth/store/authStore";
 import { readReferenceDataWithCache } from "@/shared/offline/referenceDataOffline.service";
 import { settingsApi } from "../services/settingsApi.service";
 import type {
@@ -43,19 +46,32 @@ export function useSettingsOverview() {
 export function useTenantSettings(enabled = true) {
   const queryClient = useQueryClient();
   const queryEnabled = useQueryEnabled(enabled);
+  const tenantId = useAuthStore((s) => s.user?.tenantId);
 
   const tenantQuery = useQuery({
     queryKey: TENANT_SETTINGS_KEY,
-    queryFn: settingsApi.getTenant,
+    queryFn: async () => {
+      const data = await settingsApi.getTenant();
+      if (data?.primaryCurrency) {
+        setActiveCurrencyCode(data.primaryCurrency, tenantId);
+      }
+      return data;
+    },
     enabled: queryEnabled,
   });
 
   const updateMutation = useMutation({
     mutationFn: (payload: UpdateTenantSettingsPayload) =>
       settingsApi.updateTenant(payload),
-    onSuccess: () => {
+    onSuccess: (updated) => {
+      if (updated?.primaryCurrency) {
+        setActiveCurrencyCode(updated.primaryCurrency, tenantId);
+      }
       queryClient.invalidateQueries({ queryKey: TENANT_SETTINGS_KEY });
       queryClient.invalidateQueries({ queryKey: SETTINGS_OVERVIEW_KEY });
+      queryClient.invalidateQueries({ queryKey: CURRENCIES_KEY });
+      queryClient.invalidateQueries({ queryKey: ["profile"] });
+      queryClient.invalidateQueries({ queryKey: AUTH_QUERY_KEYS.currentUser });
     },
   });
 

@@ -1,4 +1,5 @@
 "use client";
+import { formatAppCurrency } from "@/shared/utils/currency";
 
 import React, { useState } from "react";
 import { useEmployes } from "@/modules/rh/hooks/useEmployes";
@@ -93,11 +94,7 @@ export const MissionsAvancesView: React.FC = () => {
   };
 
   const formatCurrency = (val?: number) =>
-    new Intl.NumberFormat("fr-FR", {
-      style: "currency",
-      currency: "XOF",
-      maximumFractionDigits: 0,
-    }).format(val || 0);
+    formatAppCurrency(val || 0);
 
   return (
     <div className="space-y-6">

@@ -1,4 +1,5 @@
 "use client";
+import { formatAppCurrency } from "@/shared/utils/currency";
 
 import React, { useEffect, useState } from "react";
 import { LoadingBlock, useToast } from "@/shared/components/feedback";
@@ -37,11 +38,7 @@ export const FiscaliteDashboardView: React.FC = () => {
   }, []);
 
   const formatCurrency = (val?: number) =>
-    new Intl.NumberFormat("fr-FR", {
-      style: "currency",
-      currency: "XOF",
-      maximumFractionDigits: 0,
-    }).format(val || 0);
+    formatAppCurrency(val || 0);
 
   if (isLoading) {
     return <LoadingBlock label="Chargement en cours" minHeight="min-h-[256px]" />;

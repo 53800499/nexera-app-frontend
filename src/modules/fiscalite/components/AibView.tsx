@@ -1,4 +1,5 @@
 "use client";
+import { formatAppCurrency } from "@/shared/utils/currency";
 
 import React, { useEffect, useState } from "react";
 import { LoadingBlock, useToast } from "@/shared/components/feedback";
@@ -81,11 +82,7 @@ export const AibView: React.FC = () => {
   };
 
   const formatCurrency = (val?: number) =>
-    new Intl.NumberFormat("fr-FR", {
-      style: "currency",
-      currency: "XOF",
-      maximumFractionDigits: 0,
-    }).format(val || 0);
+    formatAppCurrency(val || 0);
 
   const countSubies = retenues.filter((r) => r.natureAib ? r.natureAib === "SUBIE" : (r.imputableIs ?? true)).length;
   const countOperes = retenues.filter((r) => r.natureAib ? r.natureAib === "OPERE" : !(r.imputableIs ?? true)).length;

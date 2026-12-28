@@ -1,4 +1,5 @@
 "use client";
+import { formatAppCurrency } from "@/shared/utils/currency";
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
@@ -82,11 +83,7 @@ export const ComptaDashboardView: React.FC = () => {
   };
 
   const formatCurrency = (val?: number) =>
-    new Intl.NumberFormat("fr-FR", {
-      style: "currency",
-      currency: "XOF",
-      maximumFractionDigits: 0,
-    }).format(val || 0);
+    formatAppCurrency(val || 0);
 
   // Calculs Trésorerie, Produits, Charges
   let totalTresorerie = 0;

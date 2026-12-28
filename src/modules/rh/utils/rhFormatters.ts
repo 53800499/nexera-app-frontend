@@ -4,6 +4,7 @@
  * clairs et compréhensibles par les utilisateurs finaux.
  */
 
+import { formatAppCurrency } from "@/shared/utils/currency";
 import type {
   RhEmployeeStatus,
   RhContractType,
@@ -31,13 +32,7 @@ export function humanizeCode(code?: string | null): string {
 }
 
 export function formatCurrencyXOF(amount?: number | null): string {
-  if (amount === undefined || amount === null || isNaN(amount)) return "0 FCFA";
-  return new Intl.NumberFormat("fr-FR", {
-    style: "currency",
-    currency: "XOF",
-    maximumFractionDigits: 2,
-    minimumFractionDigits: 0,
-  }).format(amount);
+  return formatAppCurrency(amount);
 }
 
 /**

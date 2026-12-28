@@ -1,3 +1,4 @@
+import { getActiveCurrencyCode } from "@/shared/utils/currency";
 import { pdf } from "@react-pdf/renderer";
 import type {
   PdfTemplate,
@@ -14,7 +15,7 @@ import { OrderPdfDocument } from "./OrderPdfDocument";
 import type { OrderPdfContext, OrderPdfMode } from "./orderPdf.types";
 
 const DEFAULT_TENANT: TenantSettings = {
-  primaryCurrency: "EUR",
+  primaryCurrency: getActiveCurrencyCode(),
   exchangeRateSource: "manual",
 };
 

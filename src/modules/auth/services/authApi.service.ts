@@ -3,6 +3,7 @@ import { OfflineError } from "@/shared/core/OfflineError";
 import { isBrowserOnline } from "@/shared/hooks/useNetworkStatus";
 import { env } from "@/shared/config/env";
 import { apiClient } from "@/shared/http/apiClient";
+import { setActiveCurrencyCode } from "@/shared/utils/currency";
 import { authorizedFetch } from "@/shared/http/authorizedFetch";
 import type { ProfileResponse } from "@/modules/profile/types/profile.types";
 import type {
@@ -250,6 +251,9 @@ export class AuthApiService {
           profile.roles?.some((r) => SUPER_ADMIN_ROLES.has(r.toUpperCase())),
       );
       const resolvedTenantId = profile.tenantId ?? activeSession.user.tenantId;
+      if (profile.tenant?.primaryCurrency) {
+        setActiveCurrencyCode(profile.tenant.primaryCurrency, resolvedTenantId);
+      }
       const currentWorkspace = activeSession.user.workspace;
       const workspace =
         currentWorkspace === WORKSPACE_TYPES.PLATFORM && isSuperAdmin

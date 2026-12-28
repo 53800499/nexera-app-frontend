@@ -1,3 +1,4 @@
+import { getActiveCurrencyCode } from "@/shared/utils/currency";
 import { pdf } from "@react-pdf/renderer";
 import type {
   PdfTemplate,
@@ -17,7 +18,7 @@ import type {
 } from "./quotationPdf.types";
 
 const DEFAULT_TENANT: TenantSettings = {
-  primaryCurrency: "EUR",
+  primaryCurrency: getActiveCurrencyCode(),
   exchangeRateSource: "manual",
 };
 

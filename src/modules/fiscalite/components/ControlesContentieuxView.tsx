@@ -1,4 +1,5 @@
 "use client";
+import { formatAppCurrency } from "@/shared/utils/currency";
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
@@ -152,11 +153,7 @@ export const ControlesContentieuxView: React.FC = () => {
   };
 
   const formatCurrency = (val?: number) =>
-    new Intl.NumberFormat("fr-FR", {
-      style: "currency",
-      currency: "XOF",
-      maximumFractionDigits: 0,
-    }).format(val || 0);
+    formatAppCurrency(val || 0);
 
   return (
     <div className="space-y-6">

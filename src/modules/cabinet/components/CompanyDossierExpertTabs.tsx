@@ -1,4 +1,5 @@
 "use client";
+import { formatAppCurrency } from "@/shared/utils/currency";
 
 import React, { useEffect, useState } from "react";
 import { ErrorState, LoadingBlock, useActionFeedback } from "@/shared/components/feedback";
@@ -6,11 +7,7 @@ import { cabinetApi } from "../services/cabinetApi.service";
 import { formatEcritureLibelle, formatEcritureOrigine } from "@/modules/comptabilite/utils/ecritureFormat";
 
 const formatCurrency = (val?: number | null) =>
-  new Intl.NumberFormat("fr-FR", {
-    style: "currency",
-    currency: "XOF",
-    maximumFractionDigits: 0,
-  }).format(Number(val || 0));
+  formatAppCurrency(Number(val || 0));
 
 export function CompanyAccountingTab({ companyTenantId }: { companyTenantId: string }) {
   const { confirm, showResult } = useActionFeedback();

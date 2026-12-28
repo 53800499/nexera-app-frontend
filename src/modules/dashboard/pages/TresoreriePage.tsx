@@ -1,4 +1,5 @@
 "use client";
+import { formatAppCurrency } from "@/shared/utils/currency";
 
 import React, { useState } from "react";
 import Link from "next/link";
@@ -66,11 +67,7 @@ interface TresorerieForecast {
 }
 
 const formatCurrency = (val?: number | null) =>
-  new Intl.NumberFormat("fr-FR", {
-    style: "currency",
-    currency: "XOF",
-    maximumFractionDigits: 0,
-  }).format(Number(val || 0));
+  formatAppCurrency(Number(val || 0));
 
 const formatDate = (iso?: string | null) => {
   if (!iso) return "-";

@@ -8,6 +8,7 @@ export type CompanyAddress = {
 };
 
 export type TenantSettings = {
+  tenantName?: string | null;
   primaryCurrency: string;
   exchangeRateSource: ExchangeRateSource;
   latePaymentPenaltyRate?: number | null;

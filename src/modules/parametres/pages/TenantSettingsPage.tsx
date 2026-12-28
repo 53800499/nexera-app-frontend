@@ -16,6 +16,7 @@ import type { TenantSettingsFormValues } from "../schemas/settingsForm.schema";
 
 function buildTenantPayload(values: TenantSettingsFormValues) {
   return {
+    tenantName: values.tenantName?.trim() || undefined,
     primaryCurrency: values.primaryCurrency,
     exchangeRateSource: values.exchangeRateSource,
     latePaymentPenaltyRate:
@@ -57,6 +58,7 @@ export default function TenantSettingsPage() {
 
   const handleSubmit = async (values: TenantSettingsFormValues) => {
     const label =
+      values.tenantName ||
       values.tradeName ||
       values.legalName ||
       (isCabinet ? "votre cabinet" : "votre entreprise");

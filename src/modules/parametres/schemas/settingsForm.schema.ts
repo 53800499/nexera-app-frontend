@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 export const tenantSettingsSchema = z.object({
+  tenantName: z.string().trim().min(1, "Nom de l'entreprise obligatoire"),
   primaryCurrency: z.string().trim().min(1, "Devise obligatoire"),
   exchangeRateSource: z.enum(["manual", "api"]),
   latePaymentPenaltyRate: z.string().optional(),
