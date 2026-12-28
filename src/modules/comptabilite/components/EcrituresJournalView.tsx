@@ -33,7 +33,6 @@ import { formatComptaErrorMessage } from "../utils/comptaErrorGuide";
 import { authorizedFetch } from "@/shared/http/authorizedFetch";
 import { QuickCreateCompteModal } from "./QuickCreateCompteModal";
 import { QuickCreateTiersModal } from "./QuickCreateTiersModal";
-import { QuickKilometerSaisiePanel } from "./QuickKilometerSaisiePanel";
 import { exportStructuredPdf } from "@/shared/utils/exportGenericPdf";
 
 interface NouvelleLigne {
@@ -56,13 +55,11 @@ export const EcrituresJournalView: React.FC = () => {
   const [comptes, setComptes] = useState<ComptaCompte[]>([]);
   const [auxiliaires, setAuxiliaires] = useState<ComptaCompteAuxiliaire[]>([]);
   const [quickTiersTarget, setQuickTiersTarget] = useState<{
-    mode: "create" | "edit" | "kilometer";
+    mode: "create" | "edit";
     lineIndex: number;
     compte: ComptaCompte;
     tiersType: "CLIENT" | "FOURNISSEUR";
-    onDone?: (aux: ComptaCompteAuxiliaire) => void;
   } | null>(null);
-  const [showKilometerMode, setShowKilometerMode] = useState(false);
   const sectionsQuery = useQuery<Array<{ id: string; code: string; libelle: string; actif?: boolean }>>({
     queryKey: TENANT_QUERY_KEYS.analytiqueSections(tenantId),
     queryFn: async () => {
@@ -77,9 +74,8 @@ export const EcrituresJournalView: React.FC = () => {
   const [modelesSaisie, setModelesSaisie] = useState<ComptaModeleSaisie[]>([]);
   const [showJournauxModal, setShowJournauxModal] = useState(false);
   const [quickCompteTarget, setQuickCompteTarget] = useState<{
-    mode: "create" | "edit" | "kilometer";
+    mode: "create" | "edit";
     lineIndex: number;
-    onDone?: (compte: ComptaCompte) => void;
   } | null>(null);
   const [newJournalCode, setNewJournalCode] = useState("");
   const [newJournalLibelle, setNewJournalLibelle] = useState("");
@@ -937,51 +933,14 @@ export const EcrituresJournalView: React.FC = () => {
             Saisie manuelle multi-lignes, contrôle strict d'équilibre Débit/Crédit et traçabilité par journal.
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setShowKilometerMode((v) => !v)}
-            className={`inline-flex items-center gap-2 rounded-lg border px-4 py-2.5 text-sm font-medium shadow-theme-xs transition justify-center ${
-              showKilometerMode
-                ? "border-brand-500 bg-brand-50 text-brand-700 dark:border-brand-400 dark:bg-brand-500/15 dark:text-brand-300"
-                : "border-gray-300 bg-white text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700"
-            }`}
-          >
-            {showKilometerMode ? "Masquer saisie rapide" : "Saisie rapide (clavier)"}
-          </button>
-          <button
-            onClick={() => setShowModal(true)}
-            className="inline-flex items-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white shadow-theme-xs hover:bg-brand-600 transition justify-center"
-          >
-            <PlusIcon className="w-4 h-4" />
-            Saisir une Écriture
-          </button>
-        </div>
+        <button
+          onClick={() => setShowModal(true)}
+          className="inline-flex items-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white shadow-theme-xs hover:bg-brand-600 transition justify-center"
+        >
+          <PlusIcon className="w-4 h-4" />
+          Saisir une Écriture
+        </button>
       </div>
-
-      {/* Mode Saisie Rapide au Clavier (façon Perfecto) */}
-      {showKilometerMode && (
-        <QuickKilometerSaisiePanel
-          journaux={journaux}
-          comptesImputables={comptesImputables}
-          auxiliaires={auxiliaires}
-          defaultJournalId={selectedJournal || journalId || journaux[0]?.id}
-          onClose={() => setShowKilometerMode(false)}
-          onEntrySaved={chargerEcritures}
-          onRequestCreateCompte={(cb) =>
-            setQuickCompteTarget({ mode: "kilometer", lineIndex: 0, onDone: cb })
-          }
-          onRequestCreateTiers={(compte, tiersType, cb) =>
-            setQuickTiersTarget({
-              mode: "kilometer",
-              lineIndex: 0,
-              compte,
-              tiersType,
-              onDone: cb,
-            })
-          }
-        />
-      )}
 
       {/* Barre d'outils Journaux (UC-03) & Modèles de Saisie (UC-05) */}
       <div className="flex flex-wrap items-center justify-end gap-2">
@@ -1615,12 +1574,32 @@ export const EcrituresJournalView: React.FC = () => {
 
               <div>
                 <label className="text-xs font-medium text-gray-700 dark:text-gray-300">
-                  Date d'écriture
+                  Date d'écriture <span className="text-rose-500">*</span>
                 </label>
                 <input
                   type="date"
                   value={dateEcriture}
-                  onChange={(e) => setDateEcriture(e.target.value)}
+                  onChange={(e) => {
+                    const nextDate = e.target.value;
+                    setDateEcriture(nextDate);
+                    if (nextDate && nextDate.length >= 7) {
+                      const ym = nextDate.slice(0, 7);
+                      const matchedEx = exercices.find(
+                        (ex) =>
+                          nextDate >= String(ex.dateDebut || "").slice(0, 10) &&
+                          nextDate <= String(ex.dateFin || "").slice(0, 10),
+                      );
+                      if (matchedEx) {
+                        setExerciceId(matchedEx.id);
+                        const matchedPer = matchedEx.periodes?.find(
+                          (p) =>
+                            String(p.dateDebut || "").slice(0, 7) === ym ||
+                            String((p as any).anneeMois || "") === ym,
+                        );
+                        if (matchedPer) setPeriodeId(matchedPer.id);
+                      }
+                    }
+                  }}
                   className="mt-1 w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
                 />
               </div>
@@ -1640,21 +1619,43 @@ export const EcrituresJournalView: React.FC = () => {
 
               <div>
                 <label className="text-xs font-medium text-gray-700 dark:text-gray-300">
-                  Période
+                  Période (automatique)
                 </label>
-                <Select2
-                  value={periodeId}
-                  onChange={(e) => setPeriodeId(e.target.value)}
-                  className="mt-1 w-full rounded border border-gray-300 p-2 text-xs dark:border-gray-700 dark:bg-gray-800 dark:text-white"
-                >
-                  {exercices
-                    .find((e) => e.id === exerciceId)
-                    ?.periodes?.map((p) => (
-                      <option key={p.id} value={p.id}>
-                        {p.libelle} ({p.statut})
-                      </option>
-                    ))}
-                </Select2>
+                {(() => {
+                  const ym = dateEcriture ? dateEcriture.slice(0, 7) : "";
+                  const matchedEx = exercices.find(
+                    (ex) =>
+                      dateEcriture &&
+                      dateEcriture >= String(ex.dateDebut || "").slice(0, 10) &&
+                      dateEcriture <= String(ex.dateFin || "").slice(0, 10),
+                  );
+                  const matchedPer = matchedEx?.periodes?.find(
+                    (p) =>
+                      String(p.dateDebut || "").slice(0, 7) === ym ||
+                      String((p as any).anneeMois || "") === ym,
+                  );
+                  const isClosed = matchedPer?.statut === "CLOTUREE";
+                  return (
+                    <div
+                      className={`mt-1 flex h-11 items-center justify-between rounded-lg border px-3 text-xs font-medium ${
+                        !matchedPer
+                          ? "border-amber-200 bg-amber-50/70 text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-300"
+                          : isClosed
+                            ? "border-rose-200 bg-rose-50/70 text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300"
+                            : "border-gray-200 bg-gray-50 text-gray-700 dark:border-gray-700 dark:bg-gray-800/60 dark:text-gray-200"
+                      }`}
+                    >
+                      <span className="truncate">
+                        {matchedPer ? matchedPer.libelle : "Aucun exercice pour cette date"}
+                      </span>
+                      {matchedPer && (
+                        <span className="ml-2 shrink-0 text-[10px] font-bold uppercase">
+                          {matchedPer.statut}
+                        </span>
+                      )}
+                    </div>
+                  );
+                })()}
               </div>
             </div>
 
@@ -2319,7 +2320,7 @@ export const EcrituresJournalView: React.FC = () => {
                             });
                           }}
                           placeholder="Libellé de la ligne"
-                          className="w-full h-9 rounded-lg border border-gray-300 bg-white px-2.5 py-1.5 text-xs text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
+                          className="w-full h-11 rounded-lg border border-gray-300 bg-white px-2.5 py-1.5 text-xs text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
                         />
                       </div>
                       <div className="col-span-2">
@@ -2426,7 +2427,7 @@ export const EcrituresJournalView: React.FC = () => {
                           </div>
                         );
                       })()}
-j                    </div>
+                    </div>
                   ))}
                 </div>
               </div>
@@ -2494,10 +2495,6 @@ j                    </div>
             );
           });
           if (!quickCompteTarget) return;
-          if (quickCompteTarget.mode === "kilometer") {
-            quickCompteTarget.onDone?.(created);
-            return;
-          }
           if (quickCompteTarget.mode === "create") {
             const nextLabel = created.intitule || created.libelle || "";
             setLignes((prev) => {
@@ -2555,18 +2552,6 @@ j                    </div>
             );
           });
           if (!quickTiersTarget) return;
-          if (quickTiersTarget.mode === "kilometer") {
-            quickTiersTarget.onDone?.(aux);
-            showResult({
-              variant: "success",
-              title:
-                quickTiersTarget.tiersType === "CLIENT"
-                  ? "Client & auxiliaire créés"
-                  : "Fournisseur & auxiliaire créés",
-              message: `${aux.codeAuxiliaire} - ${aux.intitule} a été ajouté et sélectionné sur la ligne.`,
-            });
-            return;
-          }
           const prefixLabel =
             quickTiersTarget.tiersType === "CLIENT" ? "Client" : "Fournisseur";
           const suggestedLineLabel = `${prefixLabel} ${aux.intitule}`;
