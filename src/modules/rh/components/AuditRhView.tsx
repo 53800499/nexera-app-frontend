@@ -2,6 +2,8 @@
 
 import React, { useEffect, useState } from "react";
 import { Select2 } from "@/components/ui/Select2";
+import { Modal } from "@/components/ui/modal";
+import { Eye, Globe, Monitor } from "lucide-react";
 import { ErrorState, LoadingBlock } from "@/shared/components/feedback";
 import { rhApi } from "../services/rhApi.service";
 import type { RhJournalAuditEntry } from "../types/rh.types";
@@ -47,6 +49,7 @@ export const AuditRhView: React.FC = () => {
   const [actionFilter, setActionFilter] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [selectedLog, setSelectedLog] = useState<RhJournalAuditEntry | null>(null);
 
   const loadLogs = async () => {
     try {
@@ -119,18 +122,19 @@ export const AuditRhView: React.FC = () => {
                   <th className="px-6 py-3">Action</th>
                   <th className="px-6 py-3">Utilisateur</th>
                   <th className="px-6 py-3">Détails</th>
+                  <th className="px-6 py-3 text-right">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
                 {loading ? (
                   <tr>
-                    <td colSpan={5} className="py-6 text-center">
+                    <td colSpan={6} className="py-6 text-center">
                       <LoadingBlock bare size="md" label="Chargement en cours" />
                     </td>
                   </tr>
                 ) : logs.length === 0 ? (
                   <tr>
-                    <td colSpan={5} className="py-10 text-center text-gray-400">
+                    <td colSpan={6} className="py-10 text-center text-gray-400">
                       Aucune trace d&apos;audit RH enregistrée pour ces filtres.
                     </td>
                   </tr>
@@ -160,6 +164,16 @@ export const AuditRhView: React.FC = () => {
                         <td className="px-6 py-3 text-xs text-gray-600 dark:text-gray-300 max-w-md truncate">
                           {formatAuditDetails(log.champsModifiesJson)}
                         </td>
+                        <td className="px-6 py-3 text-right whitespace-nowrap">
+                          <button
+                            type="button"
+                            onClick={() => setSelectedLog(log)}
+                            className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-2.5 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 hover:text-gray-900 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700 transition"
+                          >
+                            <Eye className="h-3.5 w-3.5" />
+                            <span>Détails</span>
+                          </button>
+                        </td>
                       </tr>
                     );
                   })
@@ -169,6 +183,85 @@ export const AuditRhView: React.FC = () => {
           </div>
         </div>
       )}
+
+      {/* Modal Détails d'Audit RH */}
+      <Modal
+        isOpen={Boolean(selectedLog)}
+        onClose={() => setSelectedLog(null)}
+        className="max-w-xl p-4 sm:p-6 max-h-[85vh] overflow-y-auto"
+      >
+        {selectedLog && (
+          <div className="space-y-4">
+            <div className="border-b border-gray-200 pb-3 dark:border-gray-800">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-semibold text-gray-700 dark:bg-gray-800 dark:text-gray-200">
+                  {ENTITY_LABELS[selectedLog.entiteNom] || selectedLog.entiteNom}
+                </span>
+                <span className="font-mono text-xs text-gray-400">
+                  {new Date(selectedLog.dateAction).toLocaleString("fr-FR")}
+                </span>
+              </div>
+              <h3 className="mt-1.5 text-base font-bold text-gray-900 dark:text-white">
+                {ACTION_LABELS[selectedLog.actionAudit]?.label || selectedLog.actionAudit}
+              </h3>
+              <p className="mt-0.5 text-xs text-gray-500">
+                Utilisateur :{" "}
+                {selectedLog.utilisateur
+                  ? `${selectedLog.utilisateur.firstName || ""} ${selectedLog.utilisateur.lastName || ""}`.trim() ||
+                    selectedLog.utilisateur.email
+                  : "Système"}
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 gap-3 rounded-xl border border-gray-200 bg-gray-50/80 p-3.5 text-xs sm:grid-cols-2 dark:border-gray-800 dark:bg-gray-800/40">
+              <div className="flex items-start gap-2">
+                <Globe className="mt-0.5 h-4 w-4 shrink-0 text-brand-500" />
+                <div>
+                  <span className="block text-[10px] font-semibold uppercase tracking-wider text-gray-500">
+                    Adresse IP de l&apos;appareil
+                  </span>
+                  <span className="font-mono font-semibold text-gray-900 dark:text-white">
+                    {selectedLog.adresseIp || "Non relevée"}
+                  </span>
+                </div>
+              </div>
+              <div className="flex items-start gap-2">
+                <Monitor className="mt-0.5 h-4 w-4 shrink-0 text-brand-500" />
+                <div className="min-w-0">
+                  <span className="block text-[10px] font-semibold uppercase tracking-wider text-gray-500">
+                    Appareil / Navigateur
+                  </span>
+                  <span
+                    className="block truncate text-gray-700 dark:text-gray-300"
+                    title={(selectedLog as any).userAgent || ""}
+                  >
+                    {(selectedLog as any).userAgent || "Non renseigné"}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <span className="mb-1.5 block text-[10px] font-semibold uppercase tracking-wider text-gray-500">
+                Champs modifiés &amp; données
+              </span>
+              <pre className="max-h-60 overflow-x-auto rounded-xl border border-gray-800 bg-gray-950 p-3 text-xs font-mono text-emerald-400">
+                {JSON.stringify(selectedLog.champsModifiesJson || {}, null, 2)}
+              </pre>
+            </div>
+
+            <div className="flex justify-end border-t border-gray-200 pt-3 dark:border-gray-800">
+              <button
+                type="button"
+                onClick={() => setSelectedLog(null)}
+                className="rounded-lg border border-gray-300 bg-white px-4 py-2 text-xs font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
+              >
+                Fermer
+              </button>
+            </div>
+          </div>
+        )}
+      </Modal>
     </div>
   );
 };

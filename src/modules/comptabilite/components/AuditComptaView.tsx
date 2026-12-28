@@ -5,6 +5,8 @@ import { LoadingBlock, useActionFeedback } from "@/shared/components/feedback";
 import { comptabiliteApi } from "../services/comptabiliteApi.service";
 import type { ComptaAuditEntry } from "../types/comptabilite.types";
 import { Select2 } from "@/components/ui/Select2";
+import { Modal } from "@/components/ui/modal";
+import { Eye, Globe, Monitor } from "lucide-react";
 
 const CATEGORY_LABELS: Record<string, string> = {
   PLAN_COMPTABLE: "Plan comptable",
@@ -315,6 +317,7 @@ export const AuditComptaView: React.FC = () => {
   const [categorie, setCategorie] = useState("");
   const [actionFilter, setActionFilter] = useState("");
   const [isLoading, setIsLoading] = useState(true);
+  const [selectedLog, setSelectedLog] = useState<ComptaAuditEntry | null>(null);
 
   const chargerAudit = async () => {
     setIsLoading(true);
@@ -352,6 +355,7 @@ export const AuditComptaView: React.FC = () => {
         formatEntity(log),
         formatActor(log),
         formatAuditDetails(log),
+        log.adresseIp || "",
         log.action,
       ]
         .join(" ")
@@ -368,6 +372,7 @@ export const AuditComptaView: React.FC = () => {
       Action: formatAction(l.action),
       "Élément concerné": formatEntity(l),
       Utilisateur: formatActor(l),
+      "Adresse IP": l.adresseIp || "-",
       Détails: formatAuditDetails(l),
     }));
     const ws = XLSX.utils.json_to_sheet(rows);
@@ -452,18 +457,19 @@ export const AuditComptaView: React.FC = () => {
               <th className="py-3 px-4">Élément concerné</th>
               <th className="py-3 px-4">Utilisateur</th>
               <th className="py-3 px-4">Description</th>
+              <th className="py-3 px-4 text-right">Détails</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
             {isLoading ? (
               <tr>
-                <td colSpan={6} className="py-6 text-center">
+                <td colSpan={7} className="py-6 text-center">
                   <LoadingBlock bare size="md" label="Chargement en cours" />
                 </td>
               </tr>
             ) : filteredLogs.length === 0 ? (
               <tr>
-                <td colSpan={6} className="py-10 text-center text-gray-400">
+                <td colSpan={7} className="py-10 text-center text-gray-400">
                   Aucune trace d&apos;audit enregistrée pour ces critères.
                 </td>
               </tr>
@@ -493,12 +499,107 @@ export const AuditComptaView: React.FC = () => {
                   <td className="py-3 px-4 max-w-md text-gray-600 dark:text-gray-300 leading-relaxed">
                     {formatAuditDetails(log)}
                   </td>
+                  <td className="py-3 px-4 text-right whitespace-nowrap">
+                    <button
+                      type="button"
+                      onClick={() => setSelectedLog(log)}
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-2.5 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 hover:text-gray-900 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700 transition"
+                    >
+                      <Eye className="h-3.5 w-3.5" />
+                      <span>Détails</span>
+                    </button>
+                  </td>
                 </tr>
               ))
             )}
           </tbody>
         </table>
       </div>
+
+      {/* Modal Détails d'Audit Comptable */}
+      <Modal
+        isOpen={Boolean(selectedLog)}
+        onClose={() => setSelectedLog(null)}
+        className="max-w-xl p-4 sm:p-6 max-h-[85vh] overflow-y-auto"
+      >
+        {selectedLog && (
+          <div className="space-y-4">
+            <div className="border-b border-gray-200 pb-3 dark:border-gray-800">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="rounded-md bg-blue-50 px-2.5 py-0.5 text-xs font-semibold text-blue-700 dark:bg-blue-950/60 dark:text-blue-300">
+                  {formatCategory(selectedLog.categorie)}
+                </span>
+                <span className="font-mono text-xs text-gray-400">
+                  {new Date(selectedLog.horodatage).toLocaleString("fr-FR")}
+                </span>
+              </div>
+              <h3 className="mt-1.5 text-base font-bold text-gray-900 dark:text-white">
+                {formatAction(selectedLog.action)}
+              </h3>
+              <p className="mt-0.5 text-xs text-gray-500">
+                Élément : {formatEntity(selectedLog)} - Utilisateur : {formatActor(selectedLog)}
+                {selectedLog.acteurEmail ? ` (${selectedLog.acteurEmail})` : ""}
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 gap-3 rounded-xl border border-gray-200 bg-gray-50/80 p-3.5 text-xs sm:grid-cols-2 dark:border-gray-800 dark:bg-gray-800/40">
+              <div className="flex items-start gap-2">
+                <Globe className="mt-0.5 h-4 w-4 shrink-0 text-brand-500" />
+                <div>
+                  <span className="block text-[10px] font-semibold uppercase tracking-wider text-gray-500">
+                    Adresse IP de l&apos;appareil
+                  </span>
+                  <span className="font-mono font-semibold text-gray-900 dark:text-white">
+                    {selectedLog.adresseIp || "Non relevée"}
+                  </span>
+                </div>
+              </div>
+              <div className="flex items-start gap-2">
+                <Monitor className="mt-0.5 h-4 w-4 shrink-0 text-brand-500" />
+                <div className="min-w-0">
+                  <span className="block text-[10px] font-semibold uppercase tracking-wider text-gray-500">
+                    Appareil / Navigateur
+                  </span>
+                  <span
+                    className="block truncate text-gray-700 dark:text-gray-300"
+                    title={selectedLog.userAgent || ""}
+                  >
+                    {selectedLog.userAgent || "Non renseigné"}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div className="rounded-xl border border-gray-200 p-3.5 text-xs text-gray-700 dark:border-gray-800 dark:text-gray-200">
+              <span className="mb-1 block text-[10px] font-semibold uppercase tracking-wider text-gray-500">
+                Résumé de l&apos;opération
+              </span>
+              <p>{formatAuditDetails(selectedLog)}</p>
+            </div>
+
+            {selectedLog.detailsJson && (
+              <div>
+                <span className="mb-1.5 block text-[10px] font-semibold uppercase tracking-wider text-gray-500">
+                  Détails techniques complets
+                </span>
+                <pre className="max-h-60 overflow-x-auto rounded-xl border border-gray-800 bg-gray-950 p-3 text-xs font-mono text-emerald-400">
+                  {JSON.stringify(selectedLog.detailsJson, null, 2)}
+                </pre>
+              </div>
+            )}
+
+            <div className="flex justify-end border-t border-gray-200 pt-3 dark:border-gray-800">
+              <button
+                type="button"
+                onClick={() => setSelectedLog(null)}
+                className="rounded-lg border border-gray-300 bg-white px-4 py-2 text-xs font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
+              >
+                Fermer
+              </button>
+            </div>
+          </div>
+        )}
+      </Modal>
     </div>
   );
 };

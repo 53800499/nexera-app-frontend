@@ -241,18 +241,14 @@ export default function PlatformAuditPage() {
                     </TableCell>
 
                     <TableCell className="py-3 px-4 text-right">
-                      {log.details && Object.keys(log.details).length > 0 ? (
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          onClick={() => setSelectedLog(log)}
-                          startIcon={<Code2 className="w-3.5 h-3.5" />}
-                        >
-                          Voir JSON
-                        </Button>
-                      ) : (
-                        <span className="text-gray-400 text-xs">-</span>
-                      )}
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => setSelectedLog(log)}
+                        startIcon={<Code2 className="w-3.5 h-3.5" />}
+                      >
+                        Détails
+                      </Button>
                     </TableCell>
                   </TableRow>
                 );
@@ -320,12 +316,59 @@ export default function PlatformAuditPage() {
                 </div>
               </div>
 
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 rounded-xl border border-gray-200 bg-gray-50/70 p-3.5 text-xs dark:border-gray-800 dark:bg-gray-800/40">
+                <div className="flex items-start gap-2">
+                  <Globe className="w-4 h-4 text-brand-500 shrink-0 mt-0.5" />
+                  <div>
+                    <span className="block text-[10px] font-semibold uppercase tracking-wider text-gray-500">
+                      Adresse IP de l&apos;appareil
+                    </span>
+                    <span className="font-mono font-semibold text-gray-900 dark:text-white">
+                      {selectedLog.ipAddress || 'Non relevée'}
+                    </span>
+                  </div>
+                </div>
+                <div className="flex items-start gap-2">
+                  <User className="w-4 h-4 text-brand-500 shrink-0 mt-0.5" />
+                  <div>
+                    <span className="block text-[10px] font-semibold uppercase tracking-wider text-gray-500">
+                      Administrateur
+                    </span>
+                    <span className="font-medium text-gray-900 dark:text-white">
+                      {selectedLog.adminEmail || 'Système'}
+                    </span>
+                  </div>
+                </div>
+                <div className="flex items-start gap-2">
+                  <Calendar className="w-4 h-4 text-brand-500 shrink-0 mt-0.5" />
+                  <div>
+                    <span className="block text-[10px] font-semibold uppercase tracking-wider text-gray-500">
+                      Horodatage
+                    </span>
+                    <span className="font-mono text-gray-800 dark:text-gray-200">
+                      {new Date(selectedLog.createdAt).toLocaleString('fr-FR')}
+                    </span>
+                  </div>
+                </div>
+                <div className="flex items-start gap-2">
+                  <Tag className="w-4 h-4 text-brand-500 shrink-0 mt-0.5" />
+                  <div className="min-w-0">
+                    <span className="block text-[10px] font-semibold uppercase tracking-wider text-gray-500">
+                      Appareil / Navigateur
+                    </span>
+                    <span className="block truncate text-gray-700 dark:text-gray-300" title={selectedLog.userAgent || ''}>
+                      {selectedLog.userAgent || 'Non renseigné'}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
               <div>
                 <span className="text-xs font-bold text-gray-700 dark:text-gray-300 uppercase tracking-wider block mb-2">
                   Métadonnées & Données Modifiées :
                 </span>
                 <pre className="p-3.5 rounded-xl bg-gray-950 text-emerald-400 border border-gray-800 text-xs font-mono overflow-x-auto max-h-72">
-                  {JSON.stringify(selectedLog.details, null, 2)}
+                  {JSON.stringify(selectedLog.details || {}, null, 2)}
                 </pre>
               </div>
 

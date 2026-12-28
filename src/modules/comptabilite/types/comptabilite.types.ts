@@ -456,6 +456,8 @@ export interface ComptaAuditEntry {
   acteurId: string;
   acteurNom?: string | null;
   acteurEmail?: string | null;
+  adresseIp?: string | null;
+  userAgent?: string | null;
   horodatage: string;
 }
 

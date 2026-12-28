@@ -960,6 +960,8 @@ export interface RhJournalAuditEntry {
   entiteId?: string | null;
   actionAudit: "CREATION" | "MODIFICATION" | "SUPPRESSION" | "CONSULTATION" | "EXPORT" | "VALIDATION_PAIE" | "IMPRESSION_BULLETIN";
   champsModifiesJson?: any;
+  adresseIp?: string | null;
+  userAgent?: string | null;
   dateAction: string;
   utilisateur?: {
     id: string;
