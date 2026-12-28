@@ -121,20 +121,19 @@ export const AuditRhView: React.FC = () => {
                   <th className="px-6 py-3">Entité</th>
                   <th className="px-6 py-3">Action</th>
                   <th className="px-6 py-3">Utilisateur</th>
-                  <th className="px-6 py-3">Détails</th>
-                  <th className="px-6 py-3 text-right">Actions</th>
+                  <th className="px-6 py-3 text-right">Détails</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
                 {loading ? (
                   <tr>
-                    <td colSpan={6} className="py-6 text-center">
+                    <td colSpan={5} className="py-6 text-center">
                       <LoadingBlock bare size="md" label="Chargement en cours" />
                     </td>
                   </tr>
                 ) : logs.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="py-10 text-center text-gray-400">
+                    <td colSpan={5} className="py-10 text-center text-gray-400">
                       Aucune trace d&apos;audit RH enregistrée pour ces filtres.
                     </td>
                   </tr>
@@ -161,9 +160,6 @@ export const AuditRhView: React.FC = () => {
                           </span>
                         </td>
                         <td className="px-6 py-3 text-xs">{userLabel}</td>
-                        <td className="px-6 py-3 text-xs text-gray-600 dark:text-gray-300 max-w-md truncate">
-                          {formatAuditDetails(log.champsModifiesJson)}
-                        </td>
                         <td className="px-6 py-3 text-right whitespace-nowrap">
                           <button
                             type="button"
@@ -239,6 +235,17 @@ export const AuditRhView: React.FC = () => {
                   </span>
                 </div>
               </div>
+            </div>
+
+            <div className="rounded-xl border border-gray-200 p-3.5 text-xs text-gray-700 dark:border-gray-800 dark:text-gray-200">
+              <span className="mb-1 block text-[10px] font-semibold uppercase tracking-wider text-gray-500">
+                Description
+              </span>
+              <p className="leading-relaxed">
+                {formatAuditDetails(selectedLog.champsModifiesJson) !== "-"
+                  ? formatAuditDetails(selectedLog.champsModifiesJson)
+                  : "Aucune information complémentaire"}
+              </p>
             </div>
 
             <div>

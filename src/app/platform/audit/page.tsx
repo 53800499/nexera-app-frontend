@@ -210,15 +210,12 @@ export default function PlatformAuditPage() {
                       </TableCell>
 
                       <TableCell className="py-3 px-4">
-                        <div className="space-y-1">
+                        <div className="space-y-0.5">
                           <Badge variant="light" color={actionDef.badgeColor} size="sm">
                             {actionDef.label}
                           </Badge>
                           <span className="text-[10px] font-mono text-gray-400 block">
                             [{log.action}]
-                          </span>
-                          <span className="text-[11px] text-gray-500 dark:text-gray-400 block line-clamp-1">
-                            {actionDef.description}
                           </span>
                         </div>
                       </TableCell>
@@ -361,6 +358,13 @@ export default function PlatformAuditPage() {
                     </span>
                   </div>
                 </div>
+              </div>
+
+              <div className="rounded-xl border border-gray-200 p-3.5 text-xs text-gray-700 dark:border-gray-800 dark:text-gray-200">
+                <span className="mb-1 block text-[10px] font-semibold uppercase tracking-wider text-gray-500">
+                  Description
+                </span>
+                <p className="leading-relaxed">{actionDef.description}</p>
               </div>
 
               <div>

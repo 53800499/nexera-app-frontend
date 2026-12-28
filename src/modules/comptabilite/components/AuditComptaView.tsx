@@ -456,20 +456,19 @@ export const AuditComptaView: React.FC = () => {
               <th className="py-3 px-4">Opération effectuée</th>
               <th className="py-3 px-4">Élément concerné</th>
               <th className="py-3 px-4">Utilisateur</th>
-              <th className="py-3 px-4">Description</th>
               <th className="py-3 px-4 text-right">Détails</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
             {isLoading ? (
               <tr>
-                <td colSpan={7} className="py-6 text-center">
+                <td colSpan={6} className="py-6 text-center">
                   <LoadingBlock bare size="md" label="Chargement en cours" />
                 </td>
               </tr>
             ) : filteredLogs.length === 0 ? (
               <tr>
-                <td colSpan={7} className="py-10 text-center text-gray-400">
+                <td colSpan={6} className="py-10 text-center text-gray-400">
                   Aucune trace d&apos;audit enregistrée pour ces critères.
                 </td>
               </tr>
@@ -495,9 +494,6 @@ export const AuditComptaView: React.FC = () => {
                     {log.acteurEmail ? (
                       <div className="text-[11px] text-gray-400">{log.acteurEmail}</div>
                     ) : null}
-                  </td>
-                  <td className="py-3 px-4 max-w-md text-gray-600 dark:text-gray-300 leading-relaxed">
-                    {formatAuditDetails(log)}
                   </td>
                   <td className="py-3 px-4 text-right whitespace-nowrap">
                     <button
@@ -572,9 +568,9 @@ export const AuditComptaView: React.FC = () => {
 
             <div className="rounded-xl border border-gray-200 p-3.5 text-xs text-gray-700 dark:border-gray-800 dark:text-gray-200">
               <span className="mb-1 block text-[10px] font-semibold uppercase tracking-wider text-gray-500">
-                Résumé de l&apos;opération
+                Description
               </span>
-              <p>{formatAuditDetails(selectedLog)}</p>
+              <p className="leading-relaxed">{formatAuditDetails(selectedLog)}</p>
             </div>
 
             {selectedLog.detailsJson && (
