@@ -33,6 +33,7 @@ import { formatComptaErrorMessage } from "../utils/comptaErrorGuide";
 import { authorizedFetch } from "@/shared/http/authorizedFetch";
 import { QuickCreateCompteModal } from "./QuickCreateCompteModal";
 import { QuickCreateTiersModal } from "./QuickCreateTiersModal";
+import { QuickKilometerSaisiePanel } from "./QuickKilometerSaisiePanel";
 import { exportStructuredPdf } from "@/shared/utils/exportGenericPdf";
 
 interface NouvelleLigne {
@@ -55,11 +56,13 @@ export const EcrituresJournalView: React.FC = () => {
   const [comptes, setComptes] = useState<ComptaCompte[]>([]);
   const [auxiliaires, setAuxiliaires] = useState<ComptaCompteAuxiliaire[]>([]);
   const [quickTiersTarget, setQuickTiersTarget] = useState<{
-    mode: "create" | "edit";
+    mode: "create" | "edit" | "kilometer";
     lineIndex: number;
     compte: ComptaCompte;
     tiersType: "CLIENT" | "FOURNISSEUR";
+    onDone?: (aux: ComptaCompteAuxiliaire) => void;
   } | null>(null);
+  const [showKilometerMode, setShowKilometerMode] = useState(false);
   const sectionsQuery = useQuery<Array<{ id: string; code: string; libelle: string; actif?: boolean }>>({
     queryKey: TENANT_QUERY_KEYS.analytiqueSections(tenantId),
     queryFn: async () => {
@@ -73,9 +76,11 @@ export const EcrituresJournalView: React.FC = () => {
   const sectionsAnalytiques = sectionsQuery.data ?? [];
   const [modelesSaisie, setModelesSaisie] = useState<ComptaModeleSaisie[]>([]);
   const [showJournauxModal, setShowJournauxModal] = useState(false);
-  const [quickCompteTarget, setQuickCompteTarget] = useState<
-    { mode: "create" | "edit"; lineIndex: number } | null
-  >(null);
+  const [quickCompteTarget, setQuickCompteTarget] = useState<{
+    mode: "create" | "edit" | "kilometer";
+    lineIndex: number;
+    onDone?: (compte: ComptaCompte) => void;
+  } | null>(null);
   const [newJournalCode, setNewJournalCode] = useState("");
   const [newJournalLibelle, setNewJournalLibelle] = useState("");
   const [newJournalType, setNewJournalType] = useState<string>("OD");
@@ -932,14 +937,51 @@ export const EcrituresJournalView: React.FC = () => {
             Saisie manuelle multi-lignes, contrôle strict d'équilibre Débit/Crédit et traçabilité par journal.
           </p>
         </div>
-        <button
-          onClick={() => setShowModal(true)}
-          className="inline-flex items-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white shadow-theme-xs hover:bg-brand-600 transition justify-center"
-        >
-          <PlusIcon className="w-4 h-4" />
-          Saisir une Écriture
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setShowKilometerMode((v) => !v)}
+            className={`inline-flex items-center gap-2 rounded-lg border px-4 py-2.5 text-sm font-medium shadow-theme-xs transition justify-center ${
+              showKilometerMode
+                ? "border-brand-500 bg-brand-50 text-brand-700 dark:border-brand-400 dark:bg-brand-500/15 dark:text-brand-300"
+                : "border-gray-300 bg-white text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700"
+            }`}
+          >
+            {showKilometerMode ? "Masquer saisie rapide" : "Saisie rapide (clavier)"}
+          </button>
+          <button
+            onClick={() => setShowModal(true)}
+            className="inline-flex items-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white shadow-theme-xs hover:bg-brand-600 transition justify-center"
+          >
+            <PlusIcon className="w-4 h-4" />
+            Saisir une Écriture
+          </button>
+        </div>
       </div>
+
+      {/* Mode Saisie Rapide au Clavier (façon Perfecto) */}
+      {showKilometerMode && (
+        <QuickKilometerSaisiePanel
+          journaux={journaux}
+          comptesImputables={comptesImputables}
+          auxiliaires={auxiliaires}
+          defaultJournalId={selectedJournal || journalId || journaux[0]?.id}
+          onClose={() => setShowKilometerMode(false)}
+          onEntrySaved={chargerEcritures}
+          onRequestCreateCompte={(cb) =>
+            setQuickCompteTarget({ mode: "kilometer", lineIndex: 0, onDone: cb })
+          }
+          onRequestCreateTiers={(compte, tiersType, cb) =>
+            setQuickTiersTarget({
+              mode: "kilometer",
+              lineIndex: 0,
+              compte,
+              tiersType,
+              onDone: cb,
+            })
+          }
+        />
+      )}
 
       {/* Barre d'outils Journaux (UC-03) & Modèles de Saisie (UC-05) */}
       <div className="flex flex-wrap items-center justify-end gap-2">
@@ -2452,6 +2494,10 @@ j                    </div>
             );
           });
           if (!quickCompteTarget) return;
+          if (quickCompteTarget.mode === "kilometer") {
+            quickCompteTarget.onDone?.(created);
+            return;
+          }
           if (quickCompteTarget.mode === "create") {
             const nextLabel = created.intitule || created.libelle || "";
             setLignes((prev) => {
@@ -2509,6 +2555,18 @@ j                    </div>
             );
           });
           if (!quickTiersTarget) return;
+          if (quickTiersTarget.mode === "kilometer") {
+            quickTiersTarget.onDone?.(aux);
+            showResult({
+              variant: "success",
+              title:
+                quickTiersTarget.tiersType === "CLIENT"
+                  ? "Client & auxiliaire créés"
+                  : "Fournisseur & auxiliaire créés",
+              message: `${aux.codeAuxiliaire} — ${aux.intitule} a été ajouté et sélectionné sur la ligne.`,
+            });
+            return;
+          }
           const prefixLabel =
             quickTiersTarget.tiersType === "CLIENT" ? "Client" : "Fournisseur";
           const suggestedLineLabel = `${prefixLabel} ${aux.intitule}`;
