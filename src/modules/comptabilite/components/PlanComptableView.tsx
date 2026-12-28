@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import * as XLSX from "xlsx";
+import dynamic from "next/dynamic";
 import { LoadingBlock, useActionFeedback, useActionFeedbackStore } from "@/shared/components/feedback";
 import { comptabiliteApi } from "../services/comptabiliteApi.service";
 import type {
@@ -17,7 +17,10 @@ import {
   PowerIcon,
 } from "./ComptaIcons";
 import { Select2 } from "@/components/ui/Select2";
-import { ImportPlanComptableModal } from "./ImportPlanComptableModal";
+const ImportPlanComptableModal = dynamic(
+  () => import("./ImportPlanComptableModal").then((m) => m.ImportPlanComptableModal),
+  { ssr: false },
+);
 import { OnboardingPlanComptableBanner } from "./OnboardingPlanComptableBanner";
 
 const CLASSES_SYSCOHADA = [
@@ -354,7 +357,8 @@ export const PlanComptableView: React.FC = () => {
     }
   };
 
-  const handleExportPlan = (format: "xlsx" | "csv") => {
+  const handleExportPlan = async (format: "xlsx" | "csv") => {
+    const XLSX = await import("xlsx");
     const dataToExport = comptesFiltres.map((c) => ({
       "Numéro de Compte": c.numero,
       "Intitulé du Compte": c.intitule,

@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import * as XLSX from "xlsx";
 import { rhApi } from "../services/rhApi.service";
 import type { RhDeclarationSocialeFiscale } from "../types/rh.types";
 import { DocsIcon, DownloadIcon } from "@/icons";
@@ -47,8 +46,9 @@ export const DeclarationsSocialesFiscalesView: React.FC = () => {
 
   const safeDeclarations = Array.isArray(declarations) ? declarations : [];
 
-  const handleExportDeclarations = (format: "csv" | "xlsx") => {
+  const handleExportDeclarations = async (format: "csv" | "xlsx") => {
     if (safeDeclarations.length === 0) return;
+    const XLSX = await import("xlsx");
     const rows = safeDeclarations.map((d) => ({
       Periode: d.periodeDeclaration,
       TypeDeclaration: d.typeDeclaration,

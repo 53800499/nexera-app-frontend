@@ -2,7 +2,6 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import * as XLSX from "xlsx";
 import { rhApi } from "../services/rhApi.service";
 import type {
   RhCyclePaie,
@@ -336,6 +335,7 @@ export const CyclePaieDetailView: React.FC<Props> = ({ cycleId }) => {
     if (!file) return;
 
     const buffer = await file.arrayBuffer();
+    const XLSX = await import("xlsx");
     const wb = XLSX.read(buffer, { type: "array" });
     const ws = wb.Sheets[wb.SheetNames[0]];
     const rawRows = XLSX.utils.sheet_to_json<Record<string, any>>(ws);

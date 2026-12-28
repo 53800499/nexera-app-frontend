@@ -2,7 +2,6 @@
 
 import { Search } from "lucide-react";
 import React, { useEffect, useState } from "react";
-import * as XLSX from "xlsx";
 import { rhApi } from "../services/rhApi.service";
 import type { RhEmploye } from "../types/rh.types";
 import { EmployeDetail360Modal } from "./EmployeDetail360Modal";
@@ -97,7 +96,8 @@ export const EmployeListView: React.FC = () => {
     });
   };
 
-  const handleExportExcel = () => {
+  const handleExportExcel = async () => {
+    const XLSX = await import("xlsx");
     const fileName = `salaries_nexera_${new Date().toISOString().slice(0, 10)}.xlsx`;
     const rows = safeEmployes.map((e) => ({
       Matricule: e.matricule,

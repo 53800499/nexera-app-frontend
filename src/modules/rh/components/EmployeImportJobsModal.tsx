@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import * as XLSX from "xlsx";
 import { Modal } from "@/components/ui/modal";
 import { Select2 } from "@/components/ui/Select2";
 import { LoadingBlock, Spinner, useActionFeedback, useToast } from "@/shared/components/feedback";
@@ -126,6 +125,7 @@ export const EmployeImportSimulationModal: React.FC<EmployeImportDialogProps> = 
     if (!file) return;
 
     const buffer = await file.arrayBuffer();
+    const XLSX = await import("xlsx");
     const wb = XLSX.read(buffer, { type: "array" });
     const ws = wb.Sheets[wb.SheetNames[0]];
     const rows = XLSX.utils.sheet_to_json<Record<string, any>>(ws);

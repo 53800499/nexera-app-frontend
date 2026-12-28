@@ -2,7 +2,6 @@
 
 import { RefreshCw } from "lucide-react";
 import React, { useEffect, useState, useMemo, useRef } from "react";
-import * as XLSX from "xlsx";
 import { rhApi } from "../services/rhApi.service";
 import { useRhAccess } from "../hooks/useRhAccess";
 import type { RhAbsence, RhEmploye, RhEtablissement, RhPlanningHoraire, RhReleveTemps, RhSoldeConge } from "../types/rh.types";
@@ -399,6 +398,7 @@ export const TempsAbsencesView: React.FC = () => {
     if (!file) return;
 
     const buffer = await file.arrayBuffer();
+    const XLSX = await import("xlsx");
     const wb = XLSX.read(buffer, { type: "array" });
     const ws = wb.Sheets[wb.SheetNames[0]];
     const rawRows = XLSX.utils.sheet_to_json<Record<string, any>>(ws);

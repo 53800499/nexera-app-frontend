@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useRef, useState } from "react";
-import * as XLSX from "xlsx";
 import { Spinner, useActionFeedback, useActionFeedbackStore } from "@/shared/components/feedback";
 import { comptabiliteApi } from "../services/comptabiliteApi.service";
 
@@ -48,7 +47,7 @@ export const ImportPlanComptableModal: React.FC<ImportPlanComptableModalProps> =
 
   // ---------------- TÉLÉCHARGEMENT DU MODÈLE TYPE ----------------
 
-  const downloadSampleTemplate = (format: "xlsx" | "csv") => {
+  const downloadSampleTemplate = async (format: "xlsx" | "csv") => {
     const sampleData = [
       {
         "Numéro de Compte": "101100",
@@ -100,6 +99,7 @@ export const ImportPlanComptableModal: React.FC<ImportPlanComptableModalProps> =
       },
     ];
 
+    const XLSX = await import("xlsx");
     const ws = XLSX.utils.json_to_sheet(sampleData);
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, "Plan_Comptable");
@@ -172,8 +172,9 @@ export const ImportPlanComptableModal: React.FC<ImportPlanComptableModalProps> =
     const isCsv = file.name.toLowerCase().endsWith(".csv");
     const reader = new FileReader();
 
-    reader.onload = (event) => {
+    reader.onload = async (event) => {
       try {
+        const XLSX = await import("xlsx");
         const result = event.target?.result;
         const workbook = isCsv
           ? XLSX.read(String(result ?? "").replace(/^\uFEFF/, ""), { type: "string" })

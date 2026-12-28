@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
-import * as XLSX from "xlsx";
 import { LoadingBlock, useActionFeedback } from "@/shared/components/feedback";
 import { comptabiliteApi } from "../services/comptabiliteApi.service";
 import type { ComptaAuditEntry } from "../types/comptabilite.types";
@@ -361,7 +360,8 @@ export const AuditComptaView: React.FC = () => {
     });
   }, [actionFilter, logs]);
 
-  const handleExportAudit = () => {
+  const handleExportAudit = async () => {
+    const XLSX = await import("xlsx");
     const rows = filteredLogs.map((l) => ({
       Date: new Date(l.horodatage).toLocaleString("fr-FR"),
       Catégorie: formatCategory(l.categorie),
