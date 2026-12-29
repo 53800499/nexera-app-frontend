@@ -276,19 +276,56 @@ export const ExercicesClotureView: React.FC = () => {
     }
   };
 
-  const handleGenererANouveaux = async () => {
-    if (!selectedExercice) return;
-    const prevClosed = exercices.find(
-      (e) =>
-        e.id !== selectedExercice.id &&
-        (e.statut === "CLOTURE" || e.statut === "ARCHIVE") &&
-        new Date(e.dateFin) < new Date(selectedExercice.dateDebut),
+  const findPreviousClosedExercice = (target: ComptaExercice | null) => {
+    if (!target) return null;
+    const targetYear = Number(
+      target.annee || (target.dateDebut ? new Date(target.dateDebut).getFullYear() : 0),
     );
+    const targetStartMs = target.dateDebut ? new Date(target.dateDebut).getTime() : NaN;
+
+    const candidates = exercices
+      .filter((e) => {
+        if (e.id === target.id) return false;
+        const st = String(e.statut || "").toUpperCase();
+        if (st !== "CLOTURE" && st !== "ARCHIVE" && st !== "EN_CLOTURE") return false;
+        const exYear = Number(
+          e.annee || (e.dateDebut ? new Date(e.dateDebut).getFullYear() : 0),
+        );
+        const exEndMs = e.dateFin ? new Date(e.dateFin).getTime() : NaN;
+        const isEarlierByYear = targetYear > 0 && exYear > 0 && exYear < targetYear;
+        const isEarlierByDate =
+          Number.isFinite(exEndMs) &&
+          Number.isFinite(targetStartMs) &&
+          exEndMs <= targetStartMs;
+        return isEarlierByYear || isEarlierByDate;
+      })
+      .sort((a, b) => {
+        const ya = Number(a.annee || 0);
+        const yb = Number(b.annee || 0);
+        if (yb !== ya) return yb - ya;
+        return new Date(b.dateFin || 0).getTime() - new Date(a.dateFin || 0).getTime();
+      });
+
+    return candidates[0] || null;
+  };
+
+  const handleGenererANouveaux = async (exerciceCible?: ComptaExercice) => {
+    const cible = exerciceCible ?? selectedExercice;
+    if (!cible) return;
+    const prevClosed = findPreviousClosedExercice(cible);
     if (!prevClosed) {
+      const closedYears = exercices
+        .filter((e) => e.statut === "CLOTURE" || e.statut === "ARCHIVE")
+        .map((e) => e.annee)
+        .filter(Boolean);
+      const hint =
+        closedYears.length > 0
+          ? ` Exercice(s) clôturé(s) détecté(s) : ${closedYears.join(", ")}. Sélectionnez l'exercice suivant (ex. ${Math.max(...closedYears) + 1}) puis relancez la reprise.`
+          : " Clôturez d'abord l'exercice N-1 avant de générer les à-nouveaux sur l'exercice N.";
       showResult({
         variant: "error",
-        title: "Aucun exercice antérieur clôturé",
-        message: "Un exercice précédent clôturé ou archivé est requis pour reprendre les à-nouveaux.",
+        title: `Aucun exercice antérieur à ${cible.annee} clôturé`,
+        message: `Aucun exercice antérieur à ${cible.annee} n'est actuellement au statut CLOTURE ou ARCHIVE.${hint}`,
       });
       return;
     }
@@ -296,14 +333,14 @@ export const ExercicesClotureView: React.FC = () => {
     setIsProcessing(true);
     useActionFeedbackStore
       .getState()
-      .startLoading("Génération des écritures À-Nouveaux en cours...");
+      .startLoading(`Génération des À-Nouveaux (${prevClosed.annee} -> ${cible.annee})...`);
     try {
-      const res = await comptabiliteApi.genererANouveaux(selectedExercice.id, prevClosed.id);
-      await chargerExercices(selectedExercice.id);
+      const res = await comptabiliteApi.genererANouveaux(cible.id, prevClosed.id);
+      await chargerExercices(cible.id);
       useActionFeedbackStore.getState().stopLoading();
       showResult({
         variant: "success",
-        title: "À-Nouveaux (REPORT)",
+        title: `À-Nouveaux ${prevClosed.annee} -> ${cible.annee} (REPORT)`,
         message: res.message || "Écriture de reprise des soldes générée.",
       });
     } catch (err: any) {
@@ -380,15 +417,21 @@ export const ExercicesClotureView: React.FC = () => {
             <PlusIcon className="w-4 h-4" />
             Nouvel Exercice
           </button>
-          {selectedExercice?.statut === "OUVERT" && (
+          {selectedExercice?.statut === "OUVERT" && (() => {
+            const prevForSelected = findPreviousClosedExercice(selectedExercice);
+            return (
             <>
               <button
                 type="button"
-                onClick={handleGenererANouveaux}
+                onClick={() => handleGenererANouveaux(selectedExercice)}
                 disabled={isProcessing}
                 className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-600 bg-emerald-50 px-4 py-2.5 text-sm font-medium text-emerald-700 hover:bg-emerald-100 disabled:opacity-50 dark:bg-emerald-950/40 dark:text-emerald-300 justify-center transition"
               >
-                {isProcessing ? "Génération..." : "Reprendre À-Nouveaux (REPORT)"}
+                {isProcessing
+                  ? "Génération..."
+                  : prevForSelected
+                    ? `Reprendre À-Nouveaux (${prevForSelected.annee} -> ${selectedExercice.annee})`
+                    : `Reprendre À-Nouveaux (${selectedExercice.annee})`}
               </button>
               <button
                 onClick={() => handleCloturerExercice()}
@@ -399,7 +442,8 @@ export const ExercicesClotureView: React.FC = () => {
               {isProcessing ? "Clôture en cours..." : `Clôturer l'Exercice ${selectedExercice.annee}`}
             </button>
             </>
-          )}
+            );
+          })()}
           {selectedExercice?.statut === "CLOTURE" && (
             <button
               onClick={() => handleArchiverExercice()}
@@ -493,6 +537,21 @@ export const ExercicesClotureView: React.FC = () => {
                           aria-label="Sélectionner"
                           className="inline-flex gap-1.5 px-2.5 py-1.5 text-xs font-medium whitespace-nowrap items-center justify-center rounded-lg border border-brand-200 bg-brand-50/70 text-brand-600 hover:bg-brand-100 disabled:opacity-50 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-400 dark:hover:bg-brand-500/20 transition shadow-theme-xs"
                         ><CursorArrowRaysIcon className="w-3.5 h-3.5" /> <span>Sélectionner</span></button>
+                      )}
+                      {ex.statut === "OUVERT" && findPreviousClosedExercice(ex) && (
+                        <button
+                          type="button"
+                          disabled={isProcessing}
+                          onClick={() => {
+                            setSelectedExercice(ex);
+                            setStoredActiveExerciceId(ex.id, tenantId);
+                            handleGenererANouveaux(ex);
+                          }}
+                          title={`Reprendre les à-nouveaux depuis l'exercice ${findPreviousClosedExercice(ex)?.annee}`}
+                          className="inline-flex gap-1.5 px-2.5 py-1.5 text-xs font-medium whitespace-nowrap items-center justify-center rounded-lg border border-teal-200 bg-teal-50/70 text-teal-700 hover:bg-teal-100 disabled:opacity-50 dark:border-teal-500/30 dark:bg-teal-500/10 dark:text-teal-300 dark:hover:bg-teal-500/20 transition shadow-theme-xs"
+                        >
+                          <span>À-Nouveaux</span>
+                        </button>
                       )}
                       {ex.statut === "OUVERT" && (
                         <button
