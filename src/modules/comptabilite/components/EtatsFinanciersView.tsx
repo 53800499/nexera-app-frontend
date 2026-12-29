@@ -9,6 +9,7 @@ import type {
 } from "../types/comptabilite.types";
 import { Select2 } from "@/components/ui/Select2";
 import { exportStructuredPdf } from "@/shared/utils/exportGenericPdf";
+import { formatAppCurrency, getCurrencySymbol } from "@/shared/utils/currency";
 import { useAuthStore } from "@/modules/auth/store/authStore";
 import {
   resolveDefaultExercice,
@@ -129,11 +130,7 @@ export const EtatsFinanciersView: React.FC = () => {
   };
 
   const formatCurrency = (val?: number | null) =>
-    new Intl.NumberFormat("fr-FR", {
-      style: "currency",
-      currency: etat?.entite?.devise || "XOF",
-      maximumFractionDigits: 0,
-    }).format(val || 0);
+    formatAppCurrency(val, etat?.entite?.devise);
 
   const actifPostes = (etat?.postesBilan || []).filter((p) => {
     if (p.section !== "ACTIF") return false;
@@ -397,14 +394,27 @@ export const EtatsFinanciersView: React.FC = () => {
             type="button"
             onClick={() => {
               const ex = exercices.find((e) => e.id === selectedExercice);
-              const bilanRows = ((etat as any)?.postesBilan || []).slice(0, 60).map((p: any) => [
-                p.ref || "",
-                p.libelle || "",
-                Number(p.netN || 0).toLocaleString("fr-FR"),
-                Number(p.netN1 || 0).toLocaleString("fr-FR"),
-              ]);
-              const crRows = ((etat as any)?.postesResultat || []).slice(0, 50).map((r: any) => [
-                r.ref || "",
+              const devSym = getCurrencySymbol(etat?.entite?.devise);
+              const actifRows = ((etat as any)?.postesBilan || [])
+                .filter((p: any) => p.section === "ACTIF")
+                .map((p: any) => [
+                  p.ref || "",
+                  p.libelle || "",
+                  Number(p.brutN || 0).toLocaleString("fr-FR"),
+                  Number(p.amortProvN || 0).toLocaleString("fr-FR"),
+                  Number(p.netN || 0).toLocaleString("fr-FR"),
+                  Number(p.netN1 || 0).toLocaleString("fr-FR"),
+                ]);
+              const passifRows = ((etat as any)?.postesBilan || [])
+                .filter((p: any) => p.section === "PASSIF")
+                .map((p: any) => [
+                  p.ref || "",
+                  p.libelle || "",
+                  Number(p.netN || 0).toLocaleString("fr-FR"),
+                  Number(p.netN1 || 0).toLocaleString("fr-FR"),
+                ]);
+              const crRows = ((etat as any)?.postesResultat || []).map((r: any) => [
+                r.code || r.refExcel || "",
                 r.libelle || "",
                 Number(r.netN || 0).toLocaleString("fr-FR"),
                 Number(r.netN1 || 0).toLocaleString("fr-FR"),
@@ -416,19 +426,27 @@ export const EtatsFinanciersView: React.FC = () => {
                 meta: [
                   { label: "IFU", value: etat?.entite?.ifu || "Non renseigné" },
                   { label: "RCCM", value: etat?.entite?.rccm || "Non renseigné" },
+                  { label: "Devise", value: devSym },
                 ],
                 sections: [
                   {
                     type: "table",
-                    heading: "Bilan (Actif & Passif)",
-                    headers: ["Réf", "Poste", "Net N (XOF)", "Net N-1 (XOF)"],
+                    heading: "Bilan - ACTIF",
+                    headers: ["Réf", "Poste", `Brut N (${devSym})`, `Amort/Prov (${devSym})`, `Net N (${devSym})`, `Net N-1 (${devSym})`],
+                    rightAlignCols: [2, 3, 4, 5],
+                    rows: actifRows.length > 0 ? actifRows : [["-", "Aucune donnée générée", "0", "0", "0", "0"]],
+                  },
+                  {
+                    type: "table",
+                    heading: "Bilan - PASSIF",
+                    headers: ["Réf", "Poste", `Net N (${devSym})`, `Net N-1 (${devSym})`],
                     rightAlignCols: [2, 3],
-                    rows: bilanRows.length > 0 ? bilanRows : [["-", "Aucune donnée générée", "0", "0"]],
+                    rows: passifRows.length > 0 ? passifRows : [["-", "Aucune donnée générée", "0", "0"]],
                   },
                   {
                     type: "table",
                     heading: "Compte de Résultat",
-                    headers: ["Réf", "Poste", "Net N (XOF)", "Net N-1 (XOF)"],
+                    headers: ["Réf", "Poste", `Net N (${devSym})`, `Net N-1 (${devSym})`],
                     rightAlignCols: [2, 3],
                     rows: crRows.length > 0 ? crRows : [["-", "Aucune donnée générée", "0", "0"]],
                   },
