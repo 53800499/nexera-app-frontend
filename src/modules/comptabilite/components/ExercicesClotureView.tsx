@@ -276,7 +276,7 @@ export const ExercicesClotureView: React.FC = () => {
     }
   };
 
-  const findPreviousClosedExercice = (target: ComptaExercice | null) => {
+  const findPreviousExercice = (target: ComptaExercice | null) => {
     if (!target) return null;
     const targetYear = Number(
       target.annee || (target.dateDebut ? new Date(target.dateDebut).getFullYear() : 0),
@@ -286,8 +286,6 @@ export const ExercicesClotureView: React.FC = () => {
     const candidates = exercices
       .filter((e) => {
         if (e.id === target.id) return false;
-        const st = String(e.statut || "").toUpperCase();
-        if (st !== "CLOTURE" && st !== "ARCHIVE" && st !== "EN_CLOTURE") return false;
         const exYear = Number(
           e.annee || (e.dateDebut ? new Date(e.dateDebut).getFullYear() : 0),
         );
@@ -312,35 +310,39 @@ export const ExercicesClotureView: React.FC = () => {
   const handleGenererANouveaux = async (exerciceCible?: ComptaExercice) => {
     const cible = exerciceCible ?? selectedExercice;
     if (!cible) return;
-    const prevClosed = findPreviousClosedExercice(cible);
-    if (!prevClosed) {
-      const closedYears = exercices
-        .filter((e) => e.statut === "CLOTURE" || e.statut === "ARCHIVE")
-        .map((e) => e.annee)
-        .filter(Boolean);
-      const hint =
-        closedYears.length > 0
-          ? ` Exercice(s) clôturé(s) détecté(s) : ${closedYears.join(", ")}. Sélectionnez l'exercice suivant (ex. ${Math.max(...closedYears) + 1}) puis relancez la reprise.`
-          : " Clôturez d'abord l'exercice N-1 avant de générer les à-nouveaux sur l'exercice N.";
+    const prevEx = findPreviousExercice(cible);
+    if (!prevEx) {
       showResult({
         variant: "error",
-        title: `Aucun exercice antérieur à ${cible.annee} clôturé`,
-        message: `Aucun exercice antérieur à ${cible.annee} n'est actuellement au statut CLOTURE ou ARCHIVE.${hint}`,
+        title: `Aucun exercice antérieur à ${cible.annee}`,
+        message: `Aucun exercice comptable antérieur à ${cible.annee} n'existe dans votre dossier. S'il s'agit de votre premier exercice, saisissez votre balance d'ouverture dans le journal AN ou via le menu Migration.`,
       });
       return;
+    }
+
+    const isProvisoire = prevEx.statut === "OUVERT";
+    if (isProvisoire) {
+      const ok = await confirm({
+        title: `Générer des À-Nouveaux provisoires (${prevEx.annee} -> ${cible.annee}) ?`,
+        message: `L'exercice ${prevEx.annee} est encore OUVERT. Les soldes validés actuels de ${prevEx.annee} seront repris en À-Nouveaux PROVISOIRES sur ${cible.annee}. Vous pourrez relancer cette action pour les actualiser après la clôture définitive de ${prevEx.annee}.`,
+        confirmLabel: "Générer les À-Nouveaux provisoires",
+      });
+      if (!ok) return;
     }
 
     setIsProcessing(true);
     useActionFeedbackStore
       .getState()
-      .startLoading(`Génération des À-Nouveaux (${prevClosed.annee} -> ${cible.annee})...`);
+      .startLoading(
+        `Génération des À-Nouveaux${isProvisoire ? " provisoires" : ""} (${prevEx.annee} -> ${cible.annee})...`,
+      );
     try {
-      const res = await comptabiliteApi.genererANouveaux(cible.id, prevClosed.id);
+      const res = await comptabiliteApi.genererANouveaux(cible.id, prevEx.id);
       await chargerExercices(cible.id);
       useActionFeedbackStore.getState().stopLoading();
       showResult({
         variant: "success",
-        title: `À-Nouveaux ${prevClosed.annee} -> ${cible.annee} (REPORT)`,
+        title: `À-Nouveaux${isProvisoire ? " provisoires" : ""} ${prevEx.annee} -> ${cible.annee} (REPORT)`,
         message: res.message || "Écriture de reprise des soldes générée.",
       });
     } catch (err: any) {
@@ -418,7 +420,7 @@ export const ExercicesClotureView: React.FC = () => {
             Nouvel Exercice
           </button>
           {selectedExercice?.statut === "OUVERT" && (() => {
-            const prevForSelected = findPreviousClosedExercice(selectedExercice);
+            const prevForSelected = findPreviousExercice(selectedExercice);
             return (
             <>
               <button
@@ -430,7 +432,9 @@ export const ExercicesClotureView: React.FC = () => {
                 {isProcessing
                   ? "Génération..."
                   : prevForSelected
-                    ? `Reprendre À-Nouveaux (${prevForSelected.annee} -> ${selectedExercice.annee})`
+                    ? prevForSelected.statut === "OUVERT"
+                      ? `À-Nouveaux provisoires (${prevForSelected.annee} -> ${selectedExercice.annee})`
+                      : `Reprendre À-Nouveaux (${prevForSelected.annee} -> ${selectedExercice.annee})`
                     : `Reprendre À-Nouveaux (${selectedExercice.annee})`}
               </button>
               <button
@@ -538,7 +542,10 @@ export const ExercicesClotureView: React.FC = () => {
                           className="inline-flex gap-1.5 px-2.5 py-1.5 text-xs font-medium whitespace-nowrap items-center justify-center rounded-lg border border-brand-200 bg-brand-50/70 text-brand-600 hover:bg-brand-100 disabled:opacity-50 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-400 dark:hover:bg-brand-500/20 transition shadow-theme-xs"
                         ><CursorArrowRaysIcon className="w-3.5 h-3.5" /> <span>Sélectionner</span></button>
                       )}
-                      {ex.statut === "OUVERT" && findPreviousClosedExercice(ex) && (
+                      {ex.statut === "OUVERT" && (() => {
+                        const prev = findPreviousExercice(ex);
+                        if (!prev) return null;
+                        return (
                         <button
                           type="button"
                           disabled={isProcessing}
@@ -547,12 +554,17 @@ export const ExercicesClotureView: React.FC = () => {
                             setStoredActiveExerciceId(ex.id, tenantId);
                             handleGenererANouveaux(ex);
                           }}
-                          title={`Reprendre les à-nouveaux depuis l'exercice ${findPreviousClosedExercice(ex)?.annee}`}
+                          title={
+                            prev.statut === "OUVERT"
+                              ? `Reprendre des à-nouveaux provisoires depuis ${prev.annee} (ouvert)`
+                              : `Reprendre les à-nouveaux depuis l'exercice ${prev.annee}`
+                          }
                           className="inline-flex gap-1.5 px-2.5 py-1.5 text-xs font-medium whitespace-nowrap items-center justify-center rounded-lg border border-teal-200 bg-teal-50/70 text-teal-700 hover:bg-teal-100 disabled:opacity-50 dark:border-teal-500/30 dark:bg-teal-500/10 dark:text-teal-300 dark:hover:bg-teal-500/20 transition shadow-theme-xs"
                         >
-                          <span>À-Nouveaux</span>
+                          <span>{prev.statut === "OUVERT" ? "À-Nouveaux (Prov.)" : "À-Nouveaux"}</span>
                         </button>
-                      )}
+                        );
+                      })()}
                       {ex.statut === "OUVERT" && (
                         <button
                           type="button"
