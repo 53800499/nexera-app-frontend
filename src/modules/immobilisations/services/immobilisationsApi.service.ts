@@ -7,8 +7,10 @@ import type {
 } from "../types/immobilisations.types";
 
 export const immobilisationsApi = {
-  getSummary: () =>
-    authorizedFetch<ImmobilisationsSummary>("/immobilisations/synthese"),
+  getSummary: (year?: number) =>
+    authorizedFetch<ImmobilisationsSummary>(
+      year ? `/immobilisations/synthese?year=${year}` : "/immobilisations/synthese",
+    ),
 
   listAssets: (params?: { search?: string; category?: string; status?: string }) => {
     const q = new URLSearchParams();

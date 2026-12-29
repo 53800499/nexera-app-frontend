@@ -49,6 +49,7 @@ export interface FixedAssetItem {
 
 export interface ImmobilisationsSummary {
   currentYear: number;
+  availableYears?: number[];
   totalAssets: number;
   actifsCount: number;
   cedesCount: number;

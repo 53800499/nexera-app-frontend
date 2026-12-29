@@ -68,6 +68,7 @@ export function ImmobilisationsView() {
   const [search, setSearch] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("ALL");
   const [statusFilter, setStatusFilter] = useState("ALL");
+  const [selectedYear, setSelectedYear] = useState<number | undefined>(undefined);
   const [postingYear, setPostingYear] = useState(false);
 
   // Create Modal
@@ -143,11 +144,12 @@ export function ImmobilisationsView() {
   };
 
   const loadAll = async () => {
+    const targetYear = selectedYear;
     try {
       setLoading(true);
       setError(null);
       const [sumRes, listRes] = await Promise.all([
-        immobilisationsApi.getSummary(),
+        immobilisationsApi.getSummary(targetYear),
         immobilisationsApi.listAssets({
           search: search.trim() || undefined,
           category: categoryFilter !== "ALL" ? categoryFilter : undefined,
@@ -155,6 +157,9 @@ export function ImmobilisationsView() {
         }),
       ]);
       setSummary(sumRes);
+      if (targetYear === undefined && sumRes?.currentYear) {
+        setSelectedYear(sumRes.currentYear);
+      }
       setAssets(listRes);
     } catch (err: any) {
       setError(err?.message || "Impossible de charger le registre des immobilisations.");
@@ -166,7 +171,7 @@ export function ImmobilisationsView() {
   useEffect(() => {
     void loadAll();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [categoryFilter, statusFilter]);
+  }, [categoryFilter, statusFilter, selectedYear]);
 
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -209,7 +214,7 @@ export function ImmobilisationsView() {
   };
 
   const handlePostAnnual = async () => {
-    const year = summary?.currentYear || new Date().getFullYear();
+    const year = selectedYear || summary?.currentYear || new Date().getFullYear();
     const ok = await confirm({
       title: `Comptabiliser les dotations ${year} ?`,
       message: `Cette action génère l'écriture d'amortissement OD (Débit 681 / Crédit 28x) pour toutes les immobilisations actives en attente sur l'exercice ${year}.`,
@@ -327,6 +332,21 @@ export function ImmobilisationsView() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
+            <select
+              value={selectedYear ?? summary?.currentYear ?? new Date().getFullYear()}
+              onChange={(e) => setSelectedYear(Number(e.target.value))}
+              aria-label="Exercice fiscal des amortissements"
+              className="h-9 rounded-lg border border-gray-300 bg-white px-3 text-xs font-semibold text-gray-800 shadow-theme-xs focus:border-brand-400 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white"
+            >
+              {(summary?.availableYears?.length
+                ? summary.availableYears
+                : [summary?.currentYear || new Date().getFullYear()]
+              ).map((yr) => (
+                <option key={yr} value={yr}>
+                  Exercice {yr}
+                </option>
+              ))}
+            </select>
             <Button
               size="sm"
               variant="outline"
@@ -345,7 +365,7 @@ export function ImmobilisationsView() {
             >
               {postingYear
                 ? "Comptabilisation..."
-                : `Dotations ${summary?.currentYear || new Date().getFullYear()} (${summary?.dotationsEnAttenteCount ?? 0})`}
+                : `Dotations ${selectedYear ?? summary?.currentYear ?? new Date().getFullYear()} (${summary?.dotationsEnAttenteCount ?? 0})`}
             </Button>
             <Button
               size="sm"
