@@ -1429,14 +1429,14 @@ export function NexeraVitrineView() {
         <section
           id="architecture"
           aria-labelledby="architecture-heading"
-          className="border-y border-slate-200/80 bg-[#071626] text-white py-20 lg:py-24 relative overflow-hidden"
+          className="border-y border-slate-200/80 bg-slate-50/90 text-[#0A2540] py-20 lg:py-24 relative overflow-hidden"
         >
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 opacity-20"
+            className="pointer-events-none absolute inset-0 opacity-45"
             style={{
               backgroundImage:
-                "linear-gradient(to right, rgba(148,163,184,0.18) 1px, transparent 1px), linear-gradient(to bottom, rgba(148,163,184,0.18) 1px, transparent 1px)",
+                "linear-gradient(to right, rgba(148,163,184,0.16) 1px, transparent 1px), linear-gradient(to bottom, rgba(148,163,184,0.16) 1px, transparent 1px)",
               backgroundSize: "48px 48px",
             }}
           />
@@ -1444,33 +1444,36 @@ export function NexeraVitrineView() {
             <Reveal>
               <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
                 <div className="max-w-2xl">
-                  <span className="inline-flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-widest text-[#00D4FF]">
-                    <span className="h-1.5 w-1.5 rounded-full bg-[#00D4FF]" />
+                  <span className="inline-flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-widest text-[#635BFF]">
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#635BFF]" />
                     Architecture &amp; Single Source of Truth
                   </span>
                   <h2
                     id="architecture-heading"
-                    className="mt-2.5 text-3xl font-extrabold tracking-tight text-white sm:text-4xl"
+                    className="mt-2.5 text-3xl font-extrabold tracking-tight text-[#0A2540] sm:text-4xl"
                   >
                     Conçu comme un moteur financier, pas comme un simple tableau CRUD.
                   </h2>
-                  <p className="mt-3 text-sm sm:text-base text-slate-300 leading-relaxed">
+                  <p className="mt-3 text-sm sm:text-base text-[#425466] leading-relaxed">
                     Chaque module métier écrit dans un noyau comptable unique (
-                    <code className="rounded bg-white/10 px-1.5 py-0.5 font-mono text-xs text-[#7de8ff]">
+                    <code className="rounded bg-[#635BFF]/10 px-1.5 py-0.5 font-mono text-xs font-semibold text-[#635BFF]">
                       compta_ecriture_ligne
                     </code>
-                    ) en précision <code className="font-mono text-xs text-[#7de8ff]">Decimal(18,2)</code>.
-                    Cliquez sur un module pour inspecter son flux comptable et ses garanties SQL.
+                    ) en précision{" "}
+                    <code className="rounded bg-slate-200/80 px-1.5 py-0.5 font-mono text-xs font-semibold text-[#0A2540]">
+                      Decimal(18,2)
+                    </code>
+                    . Cliquez sur un module pour inspecter son flux comptable et ses garanties SQL.
                   </p>
                 </div>
                 <div className="flex flex-wrap gap-2 font-mono text-[11px]">
-                  <span className="rounded-md border border-white/15 bg-white/5 px-2.5 py-1 text-slate-200">
+                  <span className="rounded-md border border-slate-200 bg-white px-2.5 py-1 font-semibold text-[#0A2540] shadow-2xs">
                     PostgreSQL SQL Agg
                   </span>
-                  <span className="rounded-md border border-white/15 bg-white/5 px-2.5 py-1 text-slate-200">
+                  <span className="rounded-md border border-slate-200 bg-white px-2.5 py-1 font-semibold text-[#0A2540] shadow-2xs">
                     Multi-Tenant Isolé
                   </span>
-                  <span className="rounded-md border border-white/15 bg-white/5 px-2.5 py-1 text-slate-200">
+                  <span className="rounded-md border border-slate-200 bg-white px-2.5 py-1 font-semibold text-[#0A2540] shadow-2xs">
                     Decimal(18,2)
                   </span>
                 </div>
@@ -1480,31 +1483,41 @@ export function NexeraVitrineView() {
             {/* Blueprint interactif : Sources -> Noyau SYSCOHADA -> Restitutions */}
             <div className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-12 items-stretch">
               {/* Colonne gauche : Sélecteur des 6 flux sources */}
-              <div className="lg:col-span-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2.5">
+              <div
+                role="tablist"
+                aria-label="Flux d'architecture comptable"
+                className="lg:col-span-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2.5"
+              >
                 {ARCH_FLOW_NODES.map((node) => {
                   const selected = activeArchNode === node.id;
                   return (
                     <button
                       key={node.id}
                       type="button"
+                      role="tab"
+                      aria-selected={selected}
                       onClick={() => setActiveArchNode(node.id)}
-                      className={`group flex items-center justify-between rounded-xl border px-4 py-3 text-left transition-all ${
+                      className={`group flex items-center justify-between rounded-xl border px-4 py-3 text-left transition-all ${FOCUS_RING} ${
                         selected
-                          ? "border-[#00D4FF] bg-[#0D2E4E] shadow-lg shadow-[#00D4FF]/10"
-                          : "border-white/10 bg-white/[0.03] hover:border-white/25 hover:bg-white/[0.06]"
+                          ? "border-[#635BFF] bg-[#635BFF] text-white shadow-md shadow-[#635BFF]/20"
+                          : "border-slate-200 bg-white text-[#0A2540] hover:border-[#635BFF]/40 hover:bg-slate-50 shadow-2xs"
                       }`}
                     >
                       <div>
-                        <div className="font-mono text-[10px] font-bold tracking-wider text-[#00D4FF]">
+                        <div
+                          className={`font-mono text-[10px] font-bold tracking-wider ${
+                            selected ? "text-indigo-100" : "text-[#635BFF]"
+                          }`}
+                        >
                           {node.code}
                         </div>
-                        <div className="mt-0.5 text-sm font-bold text-white">{node.label}</div>
+                        <div className="mt-0.5 text-sm font-bold">{node.label}</div>
                       </div>
                       <ChevronRight
                         className={`h-4 w-4 transition-transform ${
                           selected
-                            ? "text-[#00D4FF] translate-x-0.5"
-                            : "text-slate-400 group-hover:translate-x-0.5"
+                            ? "text-white translate-x-0.5"
+                            : "text-slate-400 group-hover:text-[#635BFF] group-hover:translate-x-0.5"
                         }`}
                       />
                     </button>
@@ -1519,54 +1532,55 @@ export function NexeraVitrineView() {
                 return (
                   <div
                     key={node.id}
-                    className="vitrine-panel-in lg:col-span-7 flex flex-col justify-between rounded-2xl border border-white/15 bg-[#0B2239] p-6 sm:p-7 shadow-2xl"
+                    role="tabpanel"
+                    className="vitrine-panel-in lg:col-span-7 flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6 sm:p-7 shadow-lg shadow-slate-900/5"
                   >
                     <div>
-                      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-4">
+                      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-4">
                         <div>
-                          <span className="font-mono text-[11px] font-bold text-[#00D4FF]">
+                          <span className="font-mono text-[11px] font-bold text-[#635BFF]">
                             {node.code} → NOYAU COMPTABLE SYSCOHADA
                           </span>
-                          <h3 className="mt-1 text-xl font-extrabold text-white">
+                          <h3 className="mt-1 text-xl font-extrabold text-[#0A2540]">
                             {node.label}
                           </h3>
                         </div>
-                        <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 border border-emerald-400/30 px-3 py-1 font-mono text-[11px] font-semibold text-emerald-300">
-                          <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                        <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 font-mono text-[11px] font-semibold text-emerald-700">
+                          <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
                           ÉQUILIBRE D = C GARANTI
                         </span>
                       </div>
 
                       <div className="mt-5 space-y-4">
-                        <div className="rounded-xl border border-white/10 bg-[#071626] p-4">
-                          <div className="font-mono text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                        <div className="rounded-xl border border-slate-200 bg-[#0A2540] p-4">
+                          <div className="font-mono text-[10px] font-bold uppercase tracking-wider text-slate-300">
                             Imputation comptable automatique
                           </div>
-                          <div className="mt-1.5 font-mono text-xs sm:text-sm text-[#7de8ff] leading-relaxed">
+                          <div className="mt-1.5 font-mono text-xs sm:text-sm text-white leading-relaxed">
                             {node.accounts}
                           </div>
                         </div>
 
-                        <div className="rounded-xl border border-white/10 bg-[#071626] p-4">
-                          <div className="font-mono text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                        <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+                          <div className="font-mono text-[10px] font-bold uppercase tracking-wider text-slate-600">
                             Garantie d&apos;intégrité &amp; moteur SQL
                           </div>
-                          <p className="mt-1.5 text-xs sm:text-sm text-slate-200 leading-relaxed">
+                          <p className="mt-1.5 text-xs sm:text-sm text-[#0A2540] leading-relaxed">
                             {node.sqlRule}
                           </p>
                         </div>
 
                         <div>
-                          <div className="font-mono text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-2">
+                          <div className="font-mono text-[10px] font-bold uppercase tracking-wider text-slate-600 mb-2">
                             États alimentés en temps réel (zéro ressaisie)
                           </div>
                           <div className="flex flex-wrap gap-2">
                             {node.outputs.map((out) => (
                               <span
                                 key={out}
-                                className="inline-flex items-center gap-1.5 rounded-lg border border-[#635BFF]/40 bg-[#635BFF]/15 px-3 py-1.5 text-xs font-semibold text-white"
+                                className="inline-flex items-center gap-1.5 rounded-lg border border-[#635BFF]/25 bg-[#635BFF]/[0.07] px-3 py-1.5 text-xs font-semibold text-[#0A2540]"
                               >
-                                <CheckCircle2 className="h-3.5 w-3.5 text-[#00D4FF]" />
+                                <CheckCircle2 className="h-3.5 w-3.5 text-[#635BFF]" />
                                 {out}
                               </span>
                             ))}
@@ -1575,13 +1589,13 @@ export function NexeraVitrineView() {
                       </div>
                     </div>
 
-                    <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-4 text-xs text-slate-300">
+                    <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4 text-xs text-[#425466]">
                       <span className="font-mono text-[11px]">
-                        Identité vérifiée : <strong className="text-white">Trésorerie Cl. 5 ≡ Grand Livre</strong>
+                        Identité vérifiée : <strong className="text-[#0A2540]">Trésorerie Cl. 5 ≡ Grand Livre</strong>
                       </span>
                       <Link
                         href="/documentation"
-                        className="inline-flex items-center gap-1.5 font-semibold text-[#00D4FF] hover:underline"
+                        className={`inline-flex items-center gap-1.5 font-semibold text-[#635BFF] hover:underline ${FOCUS_RING}`}
                       >
                         Lire les spécifications fonctionnelles
                         <ArrowRight className="h-3.5 w-3.5" />
@@ -1617,12 +1631,12 @@ export function NexeraVitrineView() {
                 },
               ].map((card, idx) => (
                 <Reveal key={card.code} delay={idx * 70}>
-                  <div className="h-full rounded-xl border border-white/10 bg-white/[0.03] p-5 transition hover:border-[#00D4FF]/40 hover:bg-white/[0.06]">
-                    <span className="font-mono text-[11px] font-bold text-[#00D4FF]">
+                  <div className="h-full rounded-xl border border-slate-200 bg-white p-5 shadow-2xs transition hover:-translate-y-1 hover:border-[#635BFF]/40 hover:shadow-md">
+                    <span className="font-mono text-[11px] font-bold text-[#635BFF]">
                       {card.code}
                     </span>
-                    <h3 className="mt-2 text-sm font-extrabold text-white">{card.title}</h3>
-                    <p className="mt-1.5 text-xs leading-relaxed text-slate-300">{card.desc}</p>
+                    <h3 className="mt-2 text-sm font-extrabold text-[#0A2540]">{card.title}</h3>
+                    <p className="mt-1.5 text-xs leading-relaxed text-[#425466]">{card.desc}</p>
                   </div>
                 </Reveal>
               ))}
