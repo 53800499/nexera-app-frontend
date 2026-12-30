@@ -16,12 +16,6 @@ import {
   buildIsBordereauPreviewState,
   buildLiasseFiscalePreviewState,
   buildTvaDeclarationPreviewState,
-  downloadAibAttestationPdf,
-  downloadAibRecapPdf,
-  downloadCalendrierFiscalPdf,
-  downloadIsBordereauPdf,
-  downloadLiasseFiscalePdf,
-  downloadTvaDeclarationPdf,
 } from "./fiscalitePdf.service";
 import { useToast } from "@/shared/components/feedback";
 import { revokePdfPreviewUrl } from "@/shared/pdf/pdfBlob";
@@ -81,24 +75,9 @@ export function useFiscalitePdf() {
       declaration: TaxDeclarationTva,
       contribuable?: TaxContribuable | null
     ) => {
-      try {
-        setIsExporting(true);
-        await downloadTvaDeclarationPdf(declaration, contribuable);
-        toast.success(
-          "Déclaration TVA exportée",
-          `La déclaration pour la période ${declaration.periode} a été téléchargée en PDF.`
-        );
-      } catch (err) {
-        console.warn("Erreur génération PDF TVA:", err instanceof Error ? err.message : String(err));
-        toast.error(
-          "Erreur d'exportation",
-          "Impossible de générer le document PDF de la déclaration TVA."
-        );
-      } finally {
-        setIsExporting(false);
-      }
+      await previewTva(declaration, contribuable);
     },
-    [toast]
+    [previewTva]
   );
 
   const exportTva = async (
@@ -142,24 +121,9 @@ export function useFiscalitePdf() {
       exercice: TaxExerciceFiscal,
       contribuable?: TaxContribuable | null
     ) => {
-      try {
-        setIsExporting(true);
-        await downloadIsBordereauPdf(exercice, contribuable);
-        toast.success(
-          "Bordereau IS exporté",
-          "Le bordereau d'IS de l'exercice a été téléchargé en PDF."
-        );
-      } catch (err) {
-        console.warn("Erreur génération PDF IS:", err instanceof Error ? err.message : String(err));
-        toast.error(
-          "Erreur d'exportation",
-          "Impossible de générer le bordereau PDF de liquidation de l'IS."
-        );
-      } finally {
-        setIsExporting(false);
-      }
+      await previewIs(exercice, contribuable);
     },
-    [toast]
+    [previewIs]
   );
 
   const exportIs = async (
@@ -203,24 +167,9 @@ export function useFiscalitePdf() {
       liasse: TaxLiasseFiscale,
       contribuable?: TaxContribuable | null
     ) => {
-      try {
-        setIsExporting(true);
-        await downloadLiasseFiscalePdf(liasse, contribuable);
-        toast.success(
-          "Liasse Fiscale exportée",
-          "La liasse fiscale SYSCOHADA a été générée et téléchargée en PDF."
-        );
-      } catch (err) {
-        console.warn("Erreur génération PDF Liasse:", err instanceof Error ? err.message : String(err));
-        toast.error(
-          "Erreur d'exportation",
-          "Impossible de générer la liasse fiscale PDF."
-        );
-      } finally {
-        setIsExporting(false);
-      }
+      await previewLiasse(liasse, contribuable);
     },
-    [toast]
+    [previewLiasse]
   );
 
   const exportLiasse = async (
@@ -267,24 +216,9 @@ export function useFiscalitePdf() {
       echeances: TaxEcheance[],
       contribuable?: TaxContribuable | null
     ) => {
-      try {
-        setIsExporting(true);
-        await downloadCalendrierFiscalPdf(echeances, contribuable);
-        toast.success(
-          "Échéancier fiscal exporté",
-          "Le calendrier consolidé des échéances a été téléchargé en PDF."
-        );
-      } catch (err) {
-        console.warn("Erreur génération PDF Calendrier:", err instanceof Error ? err.message : String(err));
-        toast.error(
-          "Erreur d'exportation",
-          "Impossible de générer le calendrier fiscal en PDF."
-        );
-      } finally {
-        setIsExporting(false);
-      }
+      await previewCalendrier(echeances, contribuable);
     },
-    [toast]
+    [previewCalendrier]
   );
 
   const exportCalendrier = async (
@@ -331,24 +265,9 @@ export function useFiscalitePdf() {
       retenue: TaxRetenueAib,
       contribuable?: TaxContribuable | null
     ) => {
-      try {
-        setIsExporting(true);
-        await downloadAibAttestationPdf(retenue, contribuable);
-        toast.success(
-          "Attestation AIB exportée",
-          "L'attestation de retenue à la source a été générée en PDF."
-        );
-      } catch (err) {
-        console.warn("Erreur génération PDF AIB:", err instanceof Error ? err.message : String(err));
-        toast.error(
-          "Erreur d'exportation",
-          "Impossible de générer l'attestation PDF AIB."
-        );
-      } finally {
-        setIsExporting(false);
-      }
+      await previewAib(retenue, contribuable);
     },
-    [toast]
+    [previewAib]
   );
 
   const exportAib = async (
@@ -406,24 +325,9 @@ export function useFiscalitePdf() {
       } | null,
       contribuable?: TaxContribuable | null
     ) => {
-      try {
-        setIsExporting(true);
-        await downloadAibRecapPdf(retenues, recap, contribuable);
-        toast.success(
-          "Récapitulatif AIB exporté",
-          "L'état récapitulatif des retenues AIB a été téléchargé en PDF."
-        );
-      } catch (err) {
-        console.warn("Erreur génération PDF Récap AIB:", err instanceof Error ? err.message : String(err));
-        toast.error(
-          "Erreur d'exportation",
-          "Impossible de générer le récapitulatif PDF AIB."
-        );
-      } finally {
-        setIsExporting(false);
-      }
+      await previewAibRecap(retenues, recap, contribuable);
     },
-    [toast]
+    [previewAibRecap]
   );
 
   return {

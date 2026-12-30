@@ -62,9 +62,16 @@ export const FecExportView: React.FC = () => {
 
   const handleDownload = () => {
     if (!resultat) return;
+    const audit = resultat.auditConformite;
     void previewAndDownloadFile(resultat.contenuFichier, resultat.nomFichier, {
       title: "Fichier des Écritures Comptables (FEC - Arrêté 1085-C)",
       mimeType: resultat.mimeType,
+      summary: [
+        { label: "Fichier", value: resultat.nomFichier },
+        { label: "Lignes d'écritures", value: String(audit?.nombreLignes ?? resultat.lignes?.length ?? 0) },
+        { label: "Total Débit", value: formatCurrency(audit?.totalDebit ?? 0) },
+        { label: "Conformité", value: audit?.conforme === false ? "À vérifier" : "Conforme Arrêté 1085-C" },
+      ],
     });
   };
 

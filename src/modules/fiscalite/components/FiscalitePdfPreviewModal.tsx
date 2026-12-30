@@ -43,7 +43,10 @@ export const FiscalitePdfPreviewModal: React.FC<Props> = ({
       className="max-w-5xl w-[95vw]"
       showCloseButton
     >
-      <div className="flex flex-col p-4 pt-12 sm:p-6 sm:pt-14">
+      <div
+        data-pdf-preview-modal="true"
+        className="flex flex-col p-4 pt-12 sm:p-6 sm:pt-14"
+      >
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-gray-100 pb-3 dark:border-gray-800">
           <div>
             <h2 className="text-lg font-bold text-gray-900 dark:text-white">
@@ -67,7 +70,9 @@ export const FiscalitePdfPreviewModal: React.FC<Props> = ({
             </button>
             <button
               type="button"
-              onClick={() => downloadPdfBlob(preview.blob, preview.fileName)}
+              onClick={() =>
+                downloadPdfBlob(preview.blob, preview.fileName, { skipPreview: true })
+              }
               className="inline-flex items-center gap-1.5 rounded-lg bg-brand-500 px-3.5 py-1.5 text-xs font-medium text-white hover:bg-brand-600 transition shadow-theme-xs justify-center"
               title="Télécharger le fichier PDF sur votre ordinateur"
             >
