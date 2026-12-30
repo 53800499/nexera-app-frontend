@@ -591,12 +591,30 @@ export const rhApi = {
       body: JSON.stringify(payload),
     }),
 
-  // ---------------- INTERFACES (OD & DÉCLARATIONS) ----------------
+  // ---------------- INTERFACES (OD, VIREMENT & DÉCLARATIONS) ----------------
   getOdPaie: (cycleId: string) =>
     authorizedFetch<RhEcritureComptablePaie>(`/rh/interfaces/od-paie/${cycleId}`),
   generateOdPaie: (cycleId: string) =>
     authorizedFetch<RhEcritureComptablePaie>(`/rh/interfaces/od-paie/${cycleId}/generer`, {
       method: "POST",
+    }),
+  transferOdPaieToCompta: (cycleId: string) =>
+    authorizedFetch<RhEcritureComptablePaie>(`/rh/interfaces/od-paie/${cycleId}/transferer`, {
+      method: "POST",
+    }),
+  getOrdreVirement: (cycleId: string) =>
+    authorizedFetch<any>(`/rh/interfaces/virement/${cycleId}`),
+  payerSalairesCycle: (
+    cycleId: string,
+    payload?: {
+      modePaiement?: "VIREMENT_BANCAIRE" | "ESPECES" | "CHEQUE" | "MOBILE_MONEY";
+      datePaiement?: string;
+      referenceVirement?: string;
+    },
+  ) =>
+    authorizedFetch<any>(`/rh/interfaces/virement/${cycleId}/payer`, {
+      method: "POST",
+      body: JSON.stringify(payload || {}),
     }),
   getOdStc: (stcId: string) =>
     authorizedFetch<RhEcritureComptablePaie>(`/rh/interfaces/od-stc/${stcId}`),
@@ -618,6 +636,19 @@ export const rhApi = {
     });
     return normalizeArray<RhDeclarationSocialeFiscale>(res);
   },
+  updateDeclarationStatus: (
+    id: string,
+    payload: {
+      statut: "TRANSMIS_M7" | "ACCEPTE" | "PAYE";
+      referenceObjetM7?: string;
+      datePaiement?: string;
+      modePaiement?: "VIREMENT_BANCAIRE" | "ESPECES" | "CHEQUE" | "MOBILE_MONEY";
+    },
+  ) =>
+    authorizedFetch<RhDeclarationSocialeFiscale>(`/rh/interfaces/declarations/${id}/statut`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
 
   // ---------------- AUDIT RH ----------------
   listAuditLogs: async (params?: { entiteNom?: string; actionAudit?: string; limit?: number }) => {

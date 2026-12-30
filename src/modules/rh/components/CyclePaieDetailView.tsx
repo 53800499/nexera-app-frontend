@@ -211,7 +211,7 @@ export const CyclePaieDetailView: React.FC<Props> = ({ cycleId }) => {
       await runAction({
         confirm: {
           title: "Générer les déclarations fiscales et sociales officielles ?",
-          message: "Compile les bordereaux déclaratifs mensuels ITS, VPS (DGI) et cotisations CNSS pour ce cycle.",
+          message: "Compile les bordereaux déclaratifs mensuels ITS, VPS (DGI - échéance le 10) et cotisations CNSS (échéance le 15) pour ce cycle.",
           confirmLabel: "Générer les déclarations",
           variant: "default",
         },
@@ -226,6 +226,76 @@ export const CyclePaieDetailView: React.FC<Props> = ({ cycleId }) => {
         },
         action: async () => {
           await rhApi.generateDeclarations(cycleId);
+          await loadCycle();
+        },
+      });
+    } finally {
+      setIsOperating(false);
+    }
+  };
+
+  const handleExportOrdreVirement = async () => {
+    setIsOperating(true);
+    try {
+      const ordre = await rhApi.getOrdreVirement(cycleId);
+      const rows = (ordre?.beneficiaires || []).map((b: any) => ({
+        Matricule: b.matricule,
+        Beneficiaire: b.nomComplet,
+        ModePaiement: b.modePaiement,
+        Banque: b.banqueNom || "",
+        RIB_IBAN_MobileMoney: b.ibanOuRib || "NON RENSEIGNE",
+        NetAPayer: b.netAPayer,
+        Statut: b.statutBulletin,
+      }));
+      if (rows.length === 0) {
+        toast.warning("Aucun bénéficiaire", "Calculez d'abord les bulletins de ce cycle.");
+        return;
+      }
+      const XLSX = await import("xlsx");
+      const ws = XLSX.utils.json_to_sheet(rows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Ordre_Virement");
+      const fileName = `Ordre_Virement_${ordre.codeCycle || cycle?.codeCycle || "Paie"}.xlsx`;
+      XLSX.writeFile(wb, fileName);
+      if (ordre.nombreSansCoordonnees > 0) {
+        toast.warning(
+          "Ordre de virement exporté (RIB manquants)",
+          `${ordre.nombreSansCoordonnees} salarié(s) n'ont pas encore de coordonnées bancaires / Mobile Money renseignées.`,
+        );
+      } else {
+        toast.success(
+          "Ordre de virement exporté",
+          `${rows.length} bénéficiaire(s) - Total : ${formatCurrency(ordre.totalNetAPayer)}.`,
+        );
+      }
+    } catch (err: any) {
+      toast.error("Erreur export virement", err?.message || "Impossible de générer l'ordre de virement.");
+    } finally {
+      setIsOperating(false);
+    }
+  };
+
+  const handlePayerSalaires = async () => {
+    setIsOperating(true);
+    try {
+      await runAction({
+        confirm: {
+          title: "Confirmer le paiement des salaires du cycle ?",
+          message: `Montant total net à payer : ${formatCurrency(totalNet)}. Cette action marque tous les bulletins PAYE, clôture le cycle et comptabilise le règlement en Trésorerie (Débit 422 / Crédit 5211).`,
+          confirmLabel: "Confirmer le paiement",
+          variant: "warning",
+        },
+        loadingMessage: "Enregistrement du paiement des salaires et écriture de trésorerie...",
+        success: {
+          title: "Salaires payés et comptabilisés",
+          message: "Tous les bulletins ont été marqués PAYE et le décaissement (422 -> 5211) a été enregistré en Comptabilité.",
+        },
+        error: {
+          title: "Erreur de paiement",
+          message: "Impossible d'enregistrer le paiement des salaires.",
+        },
+        action: async () => {
+          await rhApi.payerSalairesCycle(cycleId, { modePaiement: "VIREMENT_BANCAIRE" });
           await loadCycle();
         },
       });
@@ -559,6 +629,31 @@ export const CyclePaieDetailView: React.FC<Props> = ({ cycleId }) => {
               <span>Déclarations fiscales & sociales</span>
             </button>
           )}
+
+          {(cycle.bulletinsPaie?.length || 0) > 0 && (
+            <button
+              type="button"
+              onClick={handleExportOrdreVirement}
+              disabled={calculating || isOperating}
+              className="inline-flex items-center gap-2 rounded-lg border border-brand-200 bg-brand-50/70 px-4 py-2.5 text-sm font-medium text-brand-700 hover:bg-brand-100 disabled:opacity-50 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-300 transition-colors shadow-theme-xs justify-center"
+            >
+              <DownloadIcon className="h-5 w-5 shrink-0" />
+              <span>Ordre de virement</span>
+            </button>
+          )}
+
+          {canValidatePayroll &&
+            ["VALIDE", "COMPTABILISE"].includes(cycle.statut) &&
+            (cycle.bulletinsPaie || []).some((b) => b.statut !== "PAYE") && (
+              <button
+                type="button"
+                onClick={handlePayerSalaires}
+                disabled={calculating || isOperating}
+                className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-medium text-white shadow-theme-xs hover:bg-indigo-700 disabled:opacity-50 transition-all active:scale-[0.98] justify-center"
+              >
+                <span>Payer les salaires</span>
+              </button>
+            )}
         </div>
       </div>
 

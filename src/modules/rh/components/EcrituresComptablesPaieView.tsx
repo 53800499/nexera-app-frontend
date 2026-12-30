@@ -32,7 +32,7 @@ export const EcrituresComptablesPaieView: React.FC = () => {
   const loadInitialData = () => {
     setError(null);
     Promise.allSettled([
-      rhApi.listCycles(2026),
+      rhApi.listCycles(),
       rhApi.listSoldesToutCompte(),
     ]).then(([cycsRes, soldesRes]) => {
       const cycs = cycsRes.status === "fulfilled" && Array.isArray(cycsRes.value)
@@ -112,7 +112,7 @@ export const EcrituresComptablesPaieView: React.FC = () => {
         confirm: {
           title: "Générer la pièce comptable d'OD du cycle ?",
           message:
-            "Cette opération génère les lignes d'écritures SYSCOHADA (charges 64/66, dettes 421/431/447) pour le cycle sélectionné.",
+            "Cette opération génère les lignes d'écritures SYSCOHADA (charges 64/66, dettes 422/431/447) pour le cycle sélectionné.",
           confirmLabel: "Générer l'OD Paie",
           variant: "default",
         },
@@ -320,25 +320,64 @@ export const EcrituresComptablesPaieView: React.FC = () => {
                 {od.employe && ` • Salarié : ${od.employe.matricule} - ${od.employe.nom} ${od.employe.prenoms}`}
               </p>
             </div>
-            <span
-              className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold ${
-                od.estEquilibree
-                  ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300"
-                  : "bg-red-100 text-red-800 dark:bg-red-950/50 dark:text-red-300"
-              }`}
-            >
-              {od.estEquilibree ? (
-                <>
-                  <CheckCircleIcon className="h-4 w-4 shrink-0" />
-                  <span>Écriture Équilibrée</span>
-                </>
-              ) : (
-                <>
-                  <CloseIcon className="h-4 w-4 shrink-0" />
-                  <span>Déséquilibrée</span>
-                </>
+            <div className="flex flex-wrap items-center gap-2">
+              {activeTab === "CYCLES" && od.estEquilibree && od.statut !== "TRANSMIS_M3" && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    runAction({
+                      confirm: {
+                        title: "Transférer cette OD en Comptabilité ?",
+                        message:
+                          "Les lignes détaillées seront enregistrées dans le Journal de Paie (PAIE) du module Comptabilité.",
+                        confirmLabel: "Transférer en Comptabilité",
+                        variant: "default",
+                      },
+                      loadingMessage: "Transfert vers la Comptabilité...",
+                      success: {
+                        title: "OD transférée en Comptabilité",
+                        message: "L'écriture de paie a été transmise au Journal PAIE.",
+                      },
+                      error: {
+                        title: "Erreur de transfert",
+                        message: "Impossible de transférer l'OD vers la Comptabilité.",
+                      },
+                      action: async () => {
+                        const updated = await rhApi.transferOdPaieToCompta(selectedCycleId);
+                        setOd(updated);
+                      },
+                    })
+                  }
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-brand-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-brand-500 transition"
+                >
+                  Transférer en Comptabilité
+                </button>
               )}
-            </span>
+              {od.statut === "TRANSMIS_M3" && (
+                <span className="inline-flex items-center gap-1 rounded-full bg-blue-100 px-3 py-1 text-xs font-semibold text-blue-800 dark:bg-blue-950/50 dark:text-blue-300">
+                  Transmis en Comptabilité
+                </span>
+              )}
+              <span
+                className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold ${
+                  od.estEquilibree
+                    ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300"
+                    : "bg-red-100 text-red-800 dark:bg-red-950/50 dark:text-red-300"
+                }`}
+              >
+                {od.estEquilibree ? (
+                  <>
+                    <CheckCircleIcon className="h-4 w-4 shrink-0" />
+                    <span>Écriture Équilibrée</span>
+                  </>
+                ) : (
+                  <>
+                    <CloseIcon className="h-4 w-4 shrink-0" />
+                    <span>Déséquilibrée</span>
+                  </>
+                )}
+              </span>
+            </div>
           </div>
 
           <div className="overflow-x-auto">
