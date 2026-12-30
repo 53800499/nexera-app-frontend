@@ -14,7 +14,6 @@ import { revokePdfPreviewUrl } from "@/shared/pdf/pdfBlob";
 import type { InvoiceDetail } from "../types/invoice.types";
 import {
   createInvoicePreviewUrl,
-  downloadInvoicePdf,
 } from "./invoicePdf.service";
 
 export type InvoicePdfPreviewState = {
@@ -66,10 +65,9 @@ export function useInvoicePdf() {
 
   const downloadPdf = useCallback(
     async (invoice: InvoiceDetail) => {
-      const cached = getCachedSettings();
-      await downloadInvoicePdf(invoice, cached);
+      await openPreview(invoice);
     },
-    [getCachedSettings],
+    [openPreview],
   );
 
   return {

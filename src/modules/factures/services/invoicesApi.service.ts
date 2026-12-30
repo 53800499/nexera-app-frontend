@@ -104,8 +104,8 @@ export const invoicesApi = {
     const response = await fetch(url, { headers: authHeaders() });
     if (!response.ok) throw new Error("Impossible d'ouvrir le document");
     const blob = await response.blob();
-    const objectUrl = URL.createObjectURL(blob);
-    window.open(objectUrl, "_blank");
-    setTimeout(() => URL.revokeObjectURL(objectUrl), 60_000);
+    const { previewAndDownloadFile } = await import("@/shared/utils/exportPreview");
+    const fileName = url.includes("/pdf") ? "facture.pdf" : "document.pdf";
+    await previewAndDownloadFile(blob, fileName, { title: "Aperçu du document" });
   },
 };

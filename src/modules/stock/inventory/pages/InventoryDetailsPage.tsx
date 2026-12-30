@@ -72,17 +72,20 @@ export default function InventoryDetailsPage({
     await runAction({
       loadingMessage:
         type === "sheet"
-          ? "Génération de la feuille de comptage..."
-          : "Génération du rapport PDF d'inventaire...",
-      success: { title: "Document PDF téléchargé" },
-      error: { title: "Impossible de télécharger le PDF" },
+          ? "Préparation de l'aperçu de la feuille de comptage..."
+          : "Préparation de l'aperçu du rapport d'inventaire...",
+      error: { title: "Impossible de générer l'aperçu PDF" },
       action: async () => {
         const blob = await inventoryApi.downloadPdf(sessionId, type);
         const filename =
           type === "sheet"
             ? `feuille-comptage-${session.number}.pdf`
             : `rapport-inventaire-${session.number}.pdf`;
-        downloadPdfBlob(blob, filename);
+        const title =
+          type === "sheet"
+            ? `Feuille de comptage - ${session.number}`
+            : `Rapport d'inventaire - ${session.number}`;
+        downloadPdfBlob(blob, filename, { title });
       },
     });
     setIsDownloadingPdf(false);

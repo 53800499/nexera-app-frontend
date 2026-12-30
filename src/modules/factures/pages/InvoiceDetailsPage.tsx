@@ -183,8 +183,7 @@ export default function InvoiceDetailsPage({ id }: { id: string }) {
   const handleDownloadPdf = () => {
     if (!invoice) return;
     void runAction({
-      loadingMessage: "Génération du PDF...",
-      success: { title: "PDF téléchargé" },
+      loadingMessage: "Préparation de l'aperçu PDF...",
       showResultOnError: false,
       rethrowOnError: true,
       action: () => downloadPdf(invoice),
