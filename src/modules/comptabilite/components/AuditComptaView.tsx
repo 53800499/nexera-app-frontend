@@ -7,6 +7,7 @@ import type { ComptaAuditEntry } from "../types/comptabilite.types";
 import { Select2 } from "@/components/ui/Select2";
 import { Modal } from "@/components/ui/modal";
 import { Eye, Globe, Monitor } from "lucide-react";
+import { previewAndDownloadFile } from "@/shared/utils/exportPreview";
 import { usePagination } from "@/shared/components/table/usePagination";
 import { TablePaginationBar } from "@/shared/components/table/TablePaginationBar";
 
@@ -379,10 +380,43 @@ export const AuditComptaView: React.FC = () => {
       "Adresse IP": l.adresseIp || "-",
       Détails: formatAuditDetails(l),
     }));
+    const headers = [
+      "Date",
+      "Catégorie",
+      "Action",
+      "Élément concerné",
+      "Utilisateur",
+      "Adresse IP",
+      "Détails",
+    ];
+    const previewRows = rows.map((r) => [
+      r.Date,
+      r.Catégorie,
+      r.Action,
+      r["Élément concerné"],
+      r.Utilisateur,
+      r["Adresse IP"],
+      r.Détails,
+    ]);
     const ws = XLSX.utils.json_to_sheet(rows);
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, "Journal_Audit");
-    XLSX.writeFile(wb, "journal_audit_comptable.xlsx");
+    const wbOut = XLSX.write(wb, { bookType: "xlsx", type: "array" });
+    const blob = new Blob([wbOut], {
+      type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    });
+    await previewAndDownloadFile(blob, "journal_audit_comptable.xlsx", {
+      title: "Journal d'Audit Comptable (Excel)",
+      summary: [
+        { label: "Événements exportés", value: String(rows.length) },
+        { label: "Format", value: "Excel (.xlsx)" },
+      ],
+      previewTable: {
+        headers,
+        rows: previewRows,
+        totalRows: rows.length,
+      },
+    });
   };
 
   return (

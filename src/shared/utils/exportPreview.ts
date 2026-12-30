@@ -6,6 +6,7 @@ export interface ExportPreviewOptions {
   title?: string;
   mimeType?: string;
   summary?: Array<{ label: string; value: string }>;
+  previewTable?: { headers: string[]; rows: string[][]; totalRows?: number };
   onDownloaded?: () => void;
 }
 
@@ -174,9 +175,15 @@ export async function previewAndDownloadFile(
     body.appendChild(grid);
   }
 
-  if (lower.endsWith(".csv")) {
-    const text = typeof blobOrContent === "string" ? blobOrContent : await blob.text();
-    const { headers, rows, totalRows } = parseCsvPreview(text);
+  if (options.previewTable || lower.endsWith(".csv")) {
+    const parsed = options.previewTable
+      ? {
+          headers: options.previewTable.headers,
+          rows: options.previewTable.rows.slice(0, 30),
+          totalRows: options.previewTable.totalRows ?? options.previewTable.rows.length,
+        }
+      : parseCsvPreview(typeof blobOrContent === "string" ? blobOrContent : await blob.text());
+    const { headers, rows, totalRows } = parsed;
 
     const info = document.createElement("div");
     info.textContent =

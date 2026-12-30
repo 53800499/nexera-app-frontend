@@ -17,6 +17,7 @@ import {
   PowerIcon,
 } from "./ComptaIcons";
 import { Select2 } from "@/components/ui/Select2";
+import { previewAndDownloadFile } from "@/shared/utils/exportPreview";
 import { usePagination } from "@/shared/components/table/usePagination";
 import { TablePaginationBar } from "@/shared/components/table/TablePaginationBar";
 const ImportPlanComptableModal = dynamic(
@@ -370,12 +371,55 @@ export const PlanComptableView: React.FC = () => {
       "Mouvementé": c.mouvemente ? "OUI" : "NON",
     }));
 
+    const headers = [
+      "Numéro de Compte",
+      "Intitulé du Compte",
+      "Classe",
+      "Sens Attendu",
+      "Statut",
+      "Mouvementé",
+    ];
+    const previewRows = dataToExport.map((r) => [
+      String(r["Numéro de Compte"] ?? ""),
+      String(r["Intitulé du Compte"] ?? ""),
+      String(r["Classe"] ?? ""),
+      String(r["Sens Attendu"] ?? ""),
+      String(r["Statut"] ?? ""),
+      String(r["Mouvementé"] ?? ""),
+    ]);
+
     const ws = XLSX.utils.json_to_sheet(dataToExport);
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, "Plan_Comptable");
-    XLSX.writeFile(wb, `plan_comptable_syscohada.${format}`, {
-      bookType: format === "csv" ? "csv" : "xlsx",
-    });
+
+    const fileName = `plan_comptable_syscohada.${format}`;
+    if (format === "csv") {
+      const csvText = "\uFEFF" + XLSX.utils.sheet_to_csv(ws, { FS: ";" });
+      await previewAndDownloadFile(csvText, fileName, {
+        title: "Plan Comptable SYSCOHADA (CSV)",
+        summary: [
+          { label: "Comptes exportés", value: String(dataToExport.length) },
+          { label: "Format", value: "CSV (UTF-8, séparateur ;)" },
+        ],
+      });
+    } else {
+      const wbOut = XLSX.write(wb, { bookType: "xlsx", type: "array" });
+      const blob = new Blob([wbOut], {
+        type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      });
+      await previewAndDownloadFile(blob, fileName, {
+        title: "Plan Comptable SYSCOHADA (Excel)",
+        summary: [
+          { label: "Comptes exportés", value: String(dataToExport.length) },
+          { label: "Format", value: "Excel (.xlsx)" },
+        ],
+        previewTable: {
+          headers,
+          rows: previewRows,
+          totalRows: dataToExport.length,
+        },
+      });
+    }
   };
 
   const comptesFiltres = filtrerComptes();
