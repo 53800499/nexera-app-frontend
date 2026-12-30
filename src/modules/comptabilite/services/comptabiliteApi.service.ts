@@ -721,11 +721,20 @@ export const comptabiliteApi = {
       const token = tokenStorage.getAccessToken();
       const headers: Record<string, string> = { "Content-Type": "application/json" };
       if (token) headers.Authorization = `Bearer ${token}`;
-      return fetch(`${env.apiBaseUrl}/compta/etats-financiers/export-xlsx`, {
+      const init: RequestInit = {
         method: "POST",
         headers,
+        credentials: "include",
         body: JSON.stringify(data),
-      });
+      };
+      try {
+        return await fetch(`${env.apiBaseUrl}/compta/etats-financiers/export-xlsx`, init);
+      } catch (err) {
+        if (env.apiBaseUrl !== "/api/backend" && typeof window !== "undefined") {
+          return fetch(`/api/backend/compta/etats-financiers/export-xlsx`, init);
+        }
+        throw err;
+      }
     };
     let response = await doFetch();
     if (response.status === 401) {
