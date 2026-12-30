@@ -1,6 +1,7 @@
 "use client";
 
 import { usePagination } from "@/shared/components/table/usePagination";
+import { previewAndDownloadFile } from "@/shared/utils/exportPreview";
 import { TablePaginationBar } from "@/shared/components/table/TablePaginationBar";
 
 import React, { useEffect, useState } from "react";
@@ -384,25 +385,21 @@ export function ImmobilisationsView() {
         ].join(";"),
       ),
     ];
-    const blob = new Blob(["\uFEFF" + rows.join("\r\n")], {
-      type: "text/csv;charset=utf-8;",
-    });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.setAttribute(
-      "download",
+    await previewAndDownloadFile(
+      "\uFEFF" + rows.join("\r\n"),
       `nexera-registre-immobilisations-${new Date().toISOString().slice(0, 10)}.csv`,
+      {
+        title: "Registre des Immobilisations & Amortissements",
+        summary: [{ label: "Immobilisations", value: `${assets.length} bien(s)` }],
+        onDownloaded: () => {
+          void showResult({
+            variant: "success",
+            title: "Registre exporté",
+            message: `${assets.length} immobilisation(s) exportée(s) au format CSV.`,
+          });
+        },
+      },
     );
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
-    await showResult({
-      variant: "success",
-      title: "Registre exporté",
-      message: `${assets.length} immobilisation(s) exportée(s) au format CSV.`,
-    });
   };
 
   return (

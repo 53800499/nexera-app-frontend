@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
+import { previewAndDownloadFile } from "@/shared/utils/exportPreview";
 import { Download, Plus, RefreshCw, Search, ShieldCheck } from "lucide-react";
 import Button from "@/components/ui/button/Button";
 import Badge from "@/components/ui/badge/Badge";
@@ -197,20 +198,21 @@ export function KycLbcFtPanel({
         ].join(";");
       }),
     ];
-    const blob = new Blob(["\uFEFF" + rows.join("\r\n")], { type: "text/csv;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.setAttribute("download", `nexera-registre-kyc-lbcft-${new Date().toISOString().slice(0, 10)}.csv`);
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
-    await showResult({
-      variant: "success",
-      title: "Registre KYC exporté",
-      message: `${filteredItems.length} dossier(s) KYC/LBC-FT exporté(s).`,
-    });
+    await previewAndDownloadFile(
+      "\uFEFF" + rows.join("\r\n"),
+      `nexera-registre-kyc-lbcft-${new Date().toISOString().slice(0, 10)}.csv`,
+      {
+        title: "Registre de Vigilance KYC / LBC-FT",
+        summary: [{ label: "Dossiers KYC", value: `${filteredItems.length} dossier(s)` }],
+        onDownloaded: () => {
+          void showResult({
+            variant: "success",
+            title: "Registre KYC exporté",
+            message: `${filteredItems.length} dossier(s) KYC/LBC-FT exporté(s).`,
+          });
+        },
+      },
+    );
   };
 
   return (

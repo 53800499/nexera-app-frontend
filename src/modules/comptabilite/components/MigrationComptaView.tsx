@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { previewAndDownloadFile } from "@/shared/utils/exportPreview";
 import { useActionFeedback, useActionFeedbackStore } from "@/shared/components/feedback";
 import { comptabiliteApi } from "../services/comptabiliteApi.service";
 import type { ComptaExercice } from "../types/comptabilite.types";
@@ -172,15 +173,16 @@ export const MigrationComptaView: React.FC = () => {
       const data = await comptabiliteApi.exporterBaseComplete(
         tousExercices ? undefined : selectedExercice || undefined,
       );
-      const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
-      const url = window.URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `nexera_base_comptable_${tousExercices ? "complete" : "exercice"}.json`;
-      document.body.appendChild(a);
-      a.click();
-      window.URL.revokeObjectURL(url);
-      document.body.removeChild(a);
+      await previewAndDownloadFile(
+        JSON.stringify(data, null, 2),
+        `nexera_base_comptable_${tousExercices ? "complete" : "exercice"}.json`,
+        {
+          title: tousExercices
+            ? "Export Base Comptable Complète (JSON)"
+            : "Export Exercice Comptable (JSON)",
+          mimeType: "application/json",
+        },
+      );
     } catch (err: any) {
       showResult({
         variant: "error",

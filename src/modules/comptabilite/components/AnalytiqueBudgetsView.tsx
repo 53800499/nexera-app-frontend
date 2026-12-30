@@ -1,5 +1,6 @@
 "use client";
 import { formatAppCurrency } from "@/shared/utils/currency";
+import { previewAndDownloadFile } from "@/shared/utils/exportPreview";
 
 import React, { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -224,13 +225,14 @@ export function AnalytiqueBudgetsView() {
     const csv = [header, ...rows]
       .map((line) => line.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(";"))
       .join("\n");
-    const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `analytique-budgets-${annee}.csv`;
-    a.click();
-    URL.revokeObjectURL(url);
+    void previewAndDownloadFile(
+      "\uFEFF" + csv,
+      `analytique-budgets-${annee}.csv`,
+      {
+        title: `Analytique & Suivi Budgétaire (${annee})`,
+        summary: [{ label: "Sections analytiques", value: `${visibleSections.length}` }],
+      },
+    );
   };
 
   return (

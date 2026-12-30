@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
+import { previewAndDownloadFile } from "@/shared/utils/exportPreview";
 import Link from "next/link";
 import {
   CheckCircle2,
@@ -502,13 +503,14 @@ export function PlatformFeaturesCatalogView() {
     const csv = [header, ...rows]
       .map((line) => line.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(";"))
       .join("\n");
-    const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `nexera-catalogue-fonctionnalites-${new Date().toISOString().slice(0, 10)}.csv`;
-    a.click();
-    URL.revokeObjectURL(url);
+    void previewAndDownloadFile(
+      "\uFEFF" + csv,
+      `nexera-catalogue-fonctionnalites-${new Date().toISOString().slice(0, 10)}.csv`,
+      {
+        title: "Catalogue des Fonctionnalités NEXERA",
+        summary: [{ label: "Fonctionnalités", value: `${filtered.length}` }],
+      },
+    );
   };
 
   return (

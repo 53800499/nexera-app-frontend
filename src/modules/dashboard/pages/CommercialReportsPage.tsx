@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { previewAndDownloadFile } from "@/shared/utils/exportPreview";
 import { useMemo, useState } from "react";
 import {
   AlertTriangle,
@@ -122,26 +123,20 @@ export default function CommercialReportsPage() {
       ),
     ];
 
-    const blob = new Blob(["\uFEFF" + lines.join("\r\n")], {
-      type: "text/csv;charset=utf-8;",
-    });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.setAttribute(
-      "download",
+    await previewAndDownloadFile(
+      "\uFEFF" + lines.join("\r\n"),
       `nexera-rapport-commercial-${dashboard.period.from}-${dashboard.period.to}.csv`,
+      {
+        title: `Rapport Commercial (${formatPeriodLabel(dashboard.period.from, dashboard.period.to)})`,
+        onDownloaded: () => {
+          void showResult({
+            variant: "success",
+            title: "Rapport exporté",
+            message: `Le fichier CSV de la période ${formatPeriodLabel(dashboard.period.from, dashboard.period.to)} a été téléchargé.`,
+          });
+        },
+      },
     );
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
-
-    await showResult({
-      variant: "success",
-      title: "Rapport exporté",
-      message: `Le fichier CSV de la période ${formatPeriodLabel(dashboard.period.from, dashboard.period.to)} a été téléchargé.`,
-    });
   };
 
   return (

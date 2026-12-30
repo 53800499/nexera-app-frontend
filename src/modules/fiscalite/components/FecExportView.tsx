@@ -1,5 +1,6 @@
 "use client";
 import { formatAppCurrency } from "@/shared/utils/currency";
+import { previewAndDownloadFile } from "@/shared/utils/exportPreview";
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
@@ -61,15 +62,10 @@ export const FecExportView: React.FC = () => {
 
   const handleDownload = () => {
     if (!resultat) return;
-    const blob = new Blob([resultat.contenuFichier], { type: resultat.mimeType });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = resultat.nomFichier;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
+    void previewAndDownloadFile(resultat.contenuFichier, resultat.nomFichier, {
+      title: "Fichier des Écritures Comptables (FEC - Arrêté 1085-C)",
+      mimeType: resultat.mimeType,
+    });
   };
 
   const formatCurrency = (val?: number) =>

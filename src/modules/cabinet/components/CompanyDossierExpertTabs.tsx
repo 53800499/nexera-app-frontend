@@ -1,5 +1,6 @@
 "use client";
 import { formatAppCurrency } from "@/shared/utils/currency";
+import { previewAndDownloadFile } from "@/shared/utils/exportPreview";
 
 import React, { useEffect, useState } from "react";
 import { ErrorState, LoadingBlock, useActionFeedback } from "@/shared/components/feedback";
@@ -574,13 +575,13 @@ export function CompanyFeuillesMaitressesTab({ companyTenantId }: { companyTenan
     const csv = [header, ...rows]
       .map((line) => line.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(";"))
       .join("\n");
-    const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `feuilles-maitresses-${data.exerciceN?.code || "N"}.csv`;
-    a.click();
-    URL.revokeObjectURL(url);
+    void previewAndDownloadFile(
+      "\uFEFF" + csv,
+      `feuilles-maitresses-${data.exerciceN?.code || "N"}.csv`,
+      {
+        title: `Feuilles Maîtresses de Révision (${data.exerciceN?.code || "N"})`,
+      },
+    );
   };
 
   return (

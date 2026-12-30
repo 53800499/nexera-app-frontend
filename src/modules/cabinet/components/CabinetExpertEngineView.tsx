@@ -1,5 +1,6 @@
 "use client";
 import { formatAppCurrency } from "@/shared/utils/currency";
+import { previewAndDownloadFile } from "@/shared/utils/exportPreview";
 
 import React, { useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -289,13 +290,14 @@ export function CabinetExpertEngineView({ companies }: { companies: CompanyOptio
     if (!companyId) return;
     try {
       const dat = await authorizedFetch(`/cabinet/expert/${companyId}/dat-export?annee=${annee}`);
-      const blob = new Blob([JSON.stringify(dat, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `DAT_${annee}_${companyId.slice(0, 8)}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
+      await previewAndDownloadFile(
+        JSON.stringify(dat, null, 2),
+        `DAT_${annee}_${companyId.slice(0, 8)}.json`,
+        {
+          title: `Dossier Annuel de Travail (DAT ${annee})`,
+          mimeType: "application/json",
+        },
+      );
     } catch (err: any) {
       await showResult({ variant: "error", title: "Export DAT impossible", message: err?.message || "Erreur export." });
     }

@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import { previewAndDownloadFile } from '@/shared/utils/exportPreview';
 import { PlatformPageHeader } from '@/modules/platform/components/PlatformPageHeader';
 import ComponentCard from '@/components/common/ComponentCard';
 import Badge from '@/components/ui/badge/Badge';
@@ -173,14 +174,14 @@ export default function PlatformTenantsPage() {
   const handleExportCsv = async () => {
     try {
       const csvData = await platformApi.exportTenants();
-      const blob = new Blob([csvData], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.setAttribute('download', `nexera-tenants-${new Date().toISOString().slice(0, 10)}.csv`);
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
+      await previewAndDownloadFile(
+        csvData,
+        `nexera-tenants-${new Date().toISOString().slice(0, 10)}.csv`,
+        {
+          title: 'Liste des Organisations (Tenants)',
+          mimeType: 'text/csv;charset=utf-8;',
+        },
+      );
     } catch (err: any) {
       await showResult({ variant: 'error', title: 'Export impossible', message: err?.message || "Erreur lors de l'exportation CSV." });
     }

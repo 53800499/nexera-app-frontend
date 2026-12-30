@@ -1,6 +1,7 @@
 "use client";
 
 import { usePagination } from "@/shared/components/table/usePagination";
+import { previewAndDownloadFile } from "@/shared/utils/exportPreview";
 import { TablePaginationBar } from "@/shared/components/table/TablePaginationBar";
 
 import React, { useEffect, useMemo, useState } from "react";
@@ -304,22 +305,21 @@ export function AchatsView() {
         ].join(";"),
       ),
     ];
-    const blob = new Blob(["\uFEFF" + rows.join("\r\n")], {
-      type: "text/csv;charset=utf-8;",
-    });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.setAttribute("download", `nexera-registre-achats-${new Date().toISOString().slice(0, 10)}.csv`);
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
-    await showResult({
-      variant: "success",
-      title: "Registre des achats exporté",
-      message: `${invoices.length} facture(s) d'achat exportée(s) au format CSV.`,
-    });
+    await previewAndDownloadFile(
+      "\uFEFF" + rows.join("\r\n"),
+      `nexera-registre-achats-${new Date().toISOString().slice(0, 10)}.csv`,
+      {
+        title: "Registre des Achats & Factures Fournisseurs",
+        summary: [{ label: "Factures", value: `${invoices.length} ligne(s)` }],
+        onDownloaded: () => {
+          void showResult({
+            variant: "success",
+            title: "Registre des achats exporté",
+            message: `${invoices.length} facture(s) d'achat exportée(s) au format CSV.`,
+          });
+        },
+      },
+    );
   };
 
   return (
