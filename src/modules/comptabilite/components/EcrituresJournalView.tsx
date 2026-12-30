@@ -550,6 +550,11 @@ export const EcrituresJournalView: React.FC = () => {
   const formatCurrency = (val: number) =>
     formatAppCurrency(val || 0);
 
+  const formatAmount = (val: number) =>
+    new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 2 })
+      .format(Number(val || 0))
+      .replace(/[\u00A0\u202F]/g, " ");
+
   const openEdit = (e: ComptaEcriture) => {
     setEditEcriture(e);
     setEditDateEcriture(e.dateEcriture ? e.dateEcriture.substring(0, 10) : "");
@@ -1244,16 +1249,16 @@ export const EcrituresJournalView: React.FC = () => {
                       </span>
                     </td>
                     <td className="py-3 px-4 text-gray-600 dark:text-gray-300 font-mono" title={e.pieceRef || ""}>
-                      {formatPieceRef(e.pieceRef)}
+                      {e.pieceRef}
                     </td>
                     <td className="py-3 px-4 font-medium text-gray-800 dark:text-gray-200 max-w-xs truncate" title={formatEcritureLibelle(e.libelle)}>
-                      {formatEcritureLibelle(e.libelle)}
+                      {e.libelle}
                     </td>
                     <td className="py-3 px-4 text-right font-mono text-gray-900 dark:text-white">
-                      {formatCurrency(totalDeb)}
+                      {formatAmount(totalDeb)}
                     </td>
                     <td className="py-3 px-4 text-right font-mono text-gray-900 dark:text-white">
-                      {formatCurrency(totalCred)}
+                      {formatAmount(totalCred)}
                     </td>
                     <td className="py-3 px-4 text-center">
                       {(() => {
@@ -2247,10 +2252,10 @@ export const EcrituresJournalView: React.FC = () => {
                         {formatEcritureLibelle(l.libelleLigne || detailEcriture.libelle)}
                       </td>
                       <td className="py-2.5 px-3 text-right font-mono text-gray-900 dark:text-white">
-                        {Number(l.montantDebit) > 0 ? formatCurrency(Number(l.montantDebit)) : "-"}
+                        {Number(l.montantDebit) !== 0 ? formatAmount(Number(l.montantDebit)) : "-"}
                       </td>
                       <td className="py-2.5 px-3 text-right font-mono text-gray-900 dark:text-white">
-                        {Number(l.montantCredit) > 0 ? formatCurrency(Number(l.montantCredit)) : "-"}
+                        {Number(l.montantCredit) !== 0 ? formatAmount(Number(l.montantCredit)) : "-"}
                       </td>
                     </tr>
                   ))}
@@ -2261,12 +2266,12 @@ export const EcrituresJournalView: React.FC = () => {
                       Totaux :
                     </td>
                     <td className="py-2.5 px-3 text-right text-blue-600 dark:text-blue-400">
-                      {formatCurrency(
+                      {formatAmount(
                         detailEcriture.lignes?.reduce((s, l) => s + (Number(l.montantDebit) || 0), 0) || 0,
                       )}
                     </td>
                     <td className="py-2.5 px-3 text-right text-purple-600 dark:text-purple-400">
-                      {formatCurrency(
+                      {formatAmount(
                         detailEcriture.lignes?.reduce((s, l) => s + (Number(l.montantCredit) || 0), 0) || 0,
                       )}
                     </td>
@@ -2298,8 +2303,8 @@ export const EcrituresJournalView: React.FC = () => {
                           rows: (detailEcriture.lignes || []).map((l: any) => [
                             `${l.compte?.numero || l.compteNumero || ""} ${l.compte?.intitule || l.compteIntitule || ""}`.trim(),
                             l.libelleLigne || detailEcriture.libelle,
-                            formatCurrency(l.montantDebit || 0),
-                            formatCurrency(l.montantCredit || 0),
+                            formatAmount(l.montantDebit || 0),
+                            formatAmount(l.montantCredit || 0),
                           ]),
                         },
                       ],
