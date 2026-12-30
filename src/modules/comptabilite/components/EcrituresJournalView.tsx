@@ -113,7 +113,28 @@ export const EcrituresJournalView: React.FC = () => {
   const [selectedStatut, setSelectedStatut] = useState<string>("");
   const [isInitialized, setIsInitialized] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
-  const ecrituresPagination = usePagination(ecritures, 15);
+
+  const filteredEcritures = ecritures.filter((e) => {
+    if (!selectedStatut) return true;
+    if (selectedStatut === "CONTRE_PASSEE") {
+      return Boolean(e.estContrePassee || e.contrepassationEnCours);
+    }
+    if (selectedStatut === "EXTOURNE") {
+      return Boolean(e.estExtourne || isEcritureExtourne(e));
+    }
+    return e.statut === selectedStatut;
+  });
+
+  const statutCounts = {
+    ALL: ecritures.length,
+    BROUILLON: ecritures.filter((e) => e.statut === "BROUILLON").length,
+    EN_ATTENTE_VALIDATION: ecritures.filter((e) => e.statut === "EN_ATTENTE_VALIDATION").length,
+    VALIDEE: ecritures.filter((e) => e.statut === "VALIDEE").length,
+    REJETEE: ecritures.filter((e) => e.statut === "REJETEE").length,
+    ANNULEE: ecritures.filter((e) => e.statut === "ANNULEE").length,
+  };
+
+  const ecrituresPagination = usePagination(filteredEcritures, 15);
 
   // Modal Saisie
   const [showModal, setShowModal] = useState(false);
@@ -148,7 +169,7 @@ export const EcrituresJournalView: React.FC = () => {
   useEffect(() => {
     if (!isInitialized) return;
     chargerEcritures();
-  }, [isInitialized, selectedJournal, selectedExercice, selectedStatut]);
+  }, [isInitialized, selectedJournal, selectedExercice]);
 
   const initialiser = async () => {
     setIsLoading(true);
@@ -194,13 +215,13 @@ export const EcrituresJournalView: React.FC = () => {
     }
   };
 
-  const chargerEcritures = async () => {
+  const chargerEcritures = async (overrideExerciceId?: string) => {
     setIsLoading(true);
     try {
+      const targetExId = overrideExerciceId ?? selectedExercice;
       const data = await comptabiliteApi.getEcritures({
         journalId: selectedJournal || undefined,
-        exerciceId: selectedExercice || undefined,
-        statut: selectedStatut || undefined,
+        exerciceId: targetExId || undefined,
       });
       setEcritures(data);
     } catch (err: any) {
@@ -456,7 +477,22 @@ export const EcrituresJournalView: React.FC = () => {
 
       setShowModal(false);
       resetForm();
-      await chargerEcritures();
+      // Garantir que l'écriture créée/soumise reste immédiatement visible (y compris en statut EN_ATTENTE_VALIDATION)
+      const targetStatus = soumettreDirectement ? "EN_ATTENTE_VALIDATION" : "BROUILLON";
+      if (selectedStatut && selectedStatut !== targetStatus) {
+        setSelectedStatut("");
+      }
+      if (selectedJournal && journalId && selectedJournal !== journalId) {
+        setSelectedJournal("");
+      }
+      const createdExId = res?.exerciceId || exerciceId;
+      if (createdExId && createdExId !== selectedExercice) {
+        setSelectedExercice(createdExId);
+        setStoredActiveExerciceId(createdExId, tenantId);
+        await chargerEcritures(createdExId);
+      } else {
+        await chargerEcritures();
+      }
       useActionFeedbackStore.getState().stopLoading();
       showResult({
         variant: "success",
@@ -659,6 +695,9 @@ export const EcrituresJournalView: React.FC = () => {
       }
 
       setEditEcriture(null);
+      if (soumettreDirectement && selectedStatut && selectedStatut !== "EN_ATTENTE_VALIDATION") {
+        setSelectedStatut("");
+      }
       await chargerEcritures();
       useActionFeedbackStore.getState().stopLoading();
       showResult({
@@ -1044,12 +1083,49 @@ export const EcrituresJournalView: React.FC = () => {
 
         <div className="flex items-end">
           <button
-            onClick={chargerEcritures}
+            onClick={() => chargerEcritures()}
             className="inline-flex items-center justify-center gap-2 w-full rounded-lg bg-gray-100 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-300 transition"
           >
             Actualiser
           </button>
         </div>
+      </div>
+
+      {/* Bandeau rapide de tous les statuts d'écritures (y compris En attente de validation) */}
+      <div className="flex flex-wrap items-center gap-2">
+        {[
+          { key: "", label: "Toutes", count: statutCounts.ALL, activeCls: "bg-gray-900 text-white dark:bg-white dark:text-gray-900" },
+          { key: "BROUILLON", label: "Brouillons", count: statutCounts.BROUILLON, activeCls: "bg-slate-700 text-white" },
+          { key: "EN_ATTENTE_VALIDATION", label: "En attente de validation", count: statutCounts.EN_ATTENTE_VALIDATION, activeCls: "bg-amber-600 text-white" },
+          { key: "VALIDEE", label: "Validées", count: statutCounts.VALIDEE, activeCls: "bg-emerald-600 text-white" },
+          { key: "REJETEE", label: "Rejetées", count: statutCounts.REJETEE, activeCls: "bg-rose-600 text-white" },
+          { key: "ANNULEE", label: "Annulées", count: statutCounts.ANNULEE, activeCls: "bg-slate-500 text-white" },
+        ].map((pill) => {
+          const isActive = selectedStatut === pill.key;
+          return (
+            <button
+              key={pill.key || "ALL"}
+              type="button"
+              onClick={() => setSelectedStatut(pill.key)}
+              className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition border ${
+                isActive
+                  ? `${pill.activeCls} border-transparent shadow-xs`
+                  : "border-gray-200 bg-white text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 dark:hover:bg-gray-800"
+              }`}
+            >
+              <span>{pill.label}</span>
+              <span
+                className={`rounded-full px-1.5 py-0.5 text-[10px] font-mono ${
+                  isActive
+                    ? "bg-white/20 text-current"
+                    : "bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-300"
+                }`}
+              >
+                {pill.count}
+              </span>
+            </button>
+          );
+        })}
       </div>
 
       {/* Entries Table */}
@@ -1075,7 +1151,7 @@ export const EcrituresJournalView: React.FC = () => {
                   <LoadingBlock bare size="md" label="Chargement en cours" />
                 </td>
               </tr>
-            ) : ecritures.length === 0 ? (
+            ) : filteredEcritures.length === 0 ? (
               <tr>
                 <td colSpan={9} className="py-10 text-center text-gray-400">
                   Aucune écriture trouvée pour ces critères.
@@ -1179,6 +1255,9 @@ export const EcrituresJournalView: React.FC = () => {
                                     .startLoading("Soumission de l'écriture au circuit de validation...");
                                   try {
                                     await comptabiliteApi.soumettreValidation(e.id);
+                                    if (selectedStatut && selectedStatut !== "EN_ATTENTE_VALIDATION") {
+                                      setSelectedStatut("");
+                                    }
                                     await chargerEcritures();
                                     useActionFeedbackStore.getState().stopLoading();
                                     showResult({
@@ -2192,6 +2271,9 @@ export const EcrituresJournalView: React.FC = () => {
                       try {
                         await comptabiliteApi.soumettreValidation(targetId);
                         setDetailEcriture(null);
+                        if (selectedStatut && selectedStatut !== "EN_ATTENTE_VALIDATION") {
+                          setSelectedStatut("");
+                        }
                         await chargerEcritures();
                         useActionFeedbackStore.getState().stopLoading();
                         showResult({
