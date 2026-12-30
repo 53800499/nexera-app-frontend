@@ -935,3 +935,107 @@ body {
     z-index: 5;
   }
 }
+
+/* =========================================================
+   VITRINE NEXERA - ANIMATIONS MODERNES & MICRO-INTERACTIONS
+   ========================================================= */
+@keyframes vitrine-aurora {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  33% {
+    transform: translate3d(3%, -2%, 0) scale(1.06);
+  }
+  66% {
+    transform: translate3d(-2%, 3%, 0) scale(0.97);
+  }
+}
+
+@keyframes vitrine-float {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes vitrine-marquee {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes vitrine-panel-in {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.99);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes vitrine-shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.vitrine-aurora-slow {
+  animation: vitrine-aurora 16s ease-in-out infinite;
+}
+
+.vitrine-aurora-reverse {
+  animation: vitrine-aurora 20s ease-in-out infinite reverse;
+}
+
+.vitrine-float {
+  animation: vitrine-float 5.5s ease-in-out infinite;
+}
+
+.vitrine-float-delayed {
+  animation: vitrine-float 6.5s ease-in-out 1.4s infinite;
+}
+
+.vitrine-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: vitrine-marquee 32s linear infinite;
+}
+
+.vitrine-marquee-track:hover {
+  animation-play-state: paused;
+}
+
+.vitrine-panel-in {
+  animation: vitrine-panel-in 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.vitrine-shimmer-text {
+  background: linear-gradient(90deg, #ffffff 0%, #7de8ff 35%, #a5a0ff 65%, #ffffff 100%);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: vitrine-shimmer 7s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vitrine-aurora-slow,
+  .vitrine-aurora-reverse,
+  .vitrine-float,
+  .vitrine-float-delayed,
+  .vitrine-marquee-track,
+  .vitrine-panel-in,
+  .vitrine-shimmer-text {
+    animation: none !important;
+  }
+}
