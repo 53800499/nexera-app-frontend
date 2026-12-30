@@ -937,6 +937,77 @@ body {
 }
 
 /* =========================================================
+   UNIFORMISATION GLOBALE DES DATATABLES (TOUS LES MODULES)
+   ========================================================= */
+.nexera-workspace-main table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.nexera-workspace-main table thead {
+  background-color: #f8fafc;
+  border-bottom: 1px solid #e4e7ec;
+}
+
+.dark .nexera-workspace-main table thead {
+  background-color: rgba(30, 41, 59, 0.75);
+  border-bottom-color: rgba(255, 255, 255, 0.08);
+}
+
+.nexera-workspace-main table thead th {
+  padding: 0.7rem 1rem;
+  font-size: 0.6875rem;
+  line-height: 1rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #475467;
+  background-color: #f8fafc;
+  white-space: nowrap;
+}
+
+.dark .nexera-workspace-main table thead th {
+  color: #cbd5e1;
+  background-color: #1e293b;
+}
+
+.nexera-workspace-main table tbody tr {
+  border-bottom: 1px solid #f2f4f7;
+  transition: background-color 150ms ease;
+}
+
+.dark .nexera-workspace-main table tbody tr {
+  border-bottom-color: rgba(255, 255, 255, 0.06);
+}
+
+.nexera-workspace-main table tbody tr:hover {
+  background-color: rgba(27, 58, 107, 0.035);
+}
+
+.dark .nexera-workspace-main table tbody tr:hover {
+  background-color: rgba(255, 255, 255, 0.035);
+}
+
+.nexera-workspace-main table tbody td {
+  padding: 0.65rem 1rem;
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+  vertical-align: middle;
+}
+
+.nexera-workspace-main table tfoot tr {
+  background-color: #f8fafc;
+  border-top: 2px solid #e4e7ec;
+  font-weight: 700;
+}
+
+.dark .nexera-workspace-main table tfoot tr {
+  background-color: rgba(30, 41, 59, 0.75);
+  border-top-color: rgba(255, 255, 255, 0.12);
+}
+
+/* =========================================================
    VITRINE NEXERA - ANIMATIONS MODERNES & MICRO-INTERACTIONS
    ========================================================= */
 @keyframes vitrine-aurora {

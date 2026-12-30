@@ -2,7 +2,16 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { env } from "@/shared/config/env";
 
-const PUBLIC_PATHS = ["/accueil", "/signin", "/signup", "/forgot-password", "/reset-password", "/portail-client"];
+const PUBLIC_PATHS = [
+  "/accueil",
+  "/fonctionnalites",
+  "/documentation",
+  "/signin",
+  "/signup",
+  "/forgot-password",
+  "/reset-password",
+  "/portail-client",
+];
 
 interface TokenPayload {
   tenantType?: string;
@@ -85,12 +94,17 @@ export function middleware(request: NextRequest) {
   }
 
   // --- Gestion des routes publiques de l'application standard ---
-  const isVitrineRoute = pathname === "/accueil" || pathname.startsWith("/accueil/");
+  const isVitrineRoute =
+    pathname === "/accueil" ||
+    pathname.startsWith("/accueil/") ||
+    pathname === "/fonctionnalites" ||
+    pathname.startsWith("/fonctionnalites/") ||
+    pathname === "/documentation" ||
+    pathname.startsWith("/documentation/");
   const isPublicRoute = PUBLIC_PATHS.some((path) => pathname.startsWith(path));
 
-  // La vitrine /accueil reste toujours accessible à tout moment (connecté ou non) :
-  // les boutons d'authentification s'adaptent directement dans l'interface pour rediriger
-  // un utilisateur déjà connecté vers son espace (Entreprise "/", Cabinet "/cabinet", Plateforme).
+  // La vitrine /accueil, /fonctionnalites et /documentation restent toujours accessibles
+  // à tout moment (connecté ou non) : les boutons d'authentification s'adaptent dans l'interface.
   if (isVitrineRoute) {
     return NextResponse.next();
   }

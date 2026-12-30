@@ -36,9 +36,9 @@ type DataTableProps<T> = {
 };
 
 const DEFAULT_HEADER_CELL_CLASS =
-  "px-5 py-3 font-medium text-gray-500 text-start text-theme-xs dark:text-gray-400";
+  "px-4 py-3 text-[11px] font-semibold uppercase tracking-wider text-slate-600 text-start dark:text-gray-300 whitespace-nowrap";
 const DEFAULT_BODY_CELL_CLASS =
-  "px-4 py-3 text-gray-500 text-start text-theme-sm dark:text-gray-400";
+  "px-4 py-2.5 text-[13px] text-gray-700 text-start dark:text-gray-200 tabular-nums align-middle";
 
 export function DataTable<T>({
   data,
@@ -46,8 +46,8 @@ export function DataTable<T>({
   rowKey,
   emptyState,
   tableClassName,
-  headerClassName = "border-b border-gray-100 dark:border-white/[0.05]",
-  bodyClassName = "divide-y divide-gray-100 dark:divide-white/[0.05]",
+  headerClassName = "border-b border-gray-200 bg-slate-50/90 dark:border-gray-800 dark:bg-gray-800/80",
+  bodyClassName = "divide-y divide-gray-100 bg-white dark:divide-gray-800/80 dark:bg-transparent",
   rowClassName,
   pageSize = DEFAULT_PAGE_SIZE,
   disablePagination = false,
@@ -65,8 +65,9 @@ export function DataTable<T>({
     );
 
   return (
-    <div>
-      <Table className={tableClassName}>
+    <div className="nexera-datatable-shell w-full overflow-hidden">
+      <div className="w-full overflow-x-auto custom-scrollbar">
+        <Table className={`w-full border-collapse ${tableClassName ?? ""}`}>
         <TableHeader className={headerClassName}>
           <TableRow>
             {columns.map((column) => {
@@ -98,7 +99,10 @@ export function DataTable<T>({
             </TableRow>
           ) : (
             rowsToRender.map((row, rowIndex) => (
-              <TableRow key={rowKey(row, rowIndex)} className={rowClassName?.(row, rowIndex)}>
+              <TableRow
+                key={rowKey(row, rowIndex)}
+                className={`transition-colors hover:bg-brand-50/40 dark:hover:bg-white/[0.03] ${rowClassName?.(row, rowIndex) ?? ""}`}
+              >
                 {columns.map((column) => {
                   const isActionsCol =
                     column.key === "actions" ||
@@ -122,6 +126,7 @@ export function DataTable<T>({
           )}
         </TableBody>
       </Table>
+      </div>
 
       {!disablePagination && data.length > 0 && (
         <TablePaginationBar

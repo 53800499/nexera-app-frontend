@@ -392,12 +392,11 @@ const FAQ_ITEMS = [
 ];
 
 const NAV_LINKS = [
+  { id: "apercu", label: "Dashboard" },
   { id: "suites", label: "Suites" },
-  { id: "demarrer", label: "Parcours" },
   { id: "conformite", label: "Conformité" },
   { id: "cabinets", label: "Cabinets" },
   { id: "tarifs", label: "Tarifs" },
-  { id: "faq", label: "FAQ" },
 ];
 
 const FOCUS_RING =
@@ -630,7 +629,7 @@ export function NexeraVitrineView() {
                   key={link.id}
                   href={`#${link.id}`}
                   aria-current={isCurrent ? "location" : undefined}
-                  className={`rounded-full px-3.5 py-2 text-sm font-semibold transition-all duration-200 ${FOCUS_RING} ${
+                  className={`rounded-full px-3 py-2 text-sm font-semibold transition-all duration-200 ${FOCUS_RING} ${
                     isCurrent
                       ? "bg-[#635BFF]/10 text-[#635BFF]"
                       : "text-[#425466] hover:bg-slate-100 hover:text-[#0A2540]"
@@ -640,6 +639,18 @@ export function NexeraVitrineView() {
                 </a>
               );
             })}
+            <Link
+              href="/fonctionnalites"
+              className={`rounded-full px-3 py-2 text-sm font-semibold text-[#425466] hover:bg-slate-100 hover:text-[#635BFF] transition ${FOCUS_RING}`}
+            >
+              Fonctionnalités
+            </Link>
+            <Link
+              href="/documentation"
+              className={`rounded-full px-3 py-2 text-sm font-semibold text-[#425466] hover:bg-slate-100 hover:text-[#635BFF] transition ${FOCUS_RING}`}
+            >
+              Documentation
+            </Link>
           </nav>
 
           <div className="hidden md:flex items-center gap-2.5">
@@ -704,6 +715,20 @@ export function NexeraVitrineView() {
                   {link.label}
                 </a>
               ))}
+              <Link
+                href="/fonctionnalites"
+                onClick={() => setMobileMenuOpen(false)}
+                className="rounded-lg px-3 py-2.5 text-[#635BFF] hover:bg-slate-50"
+              >
+                Parcourir les fonctionnalités
+              </Link>
+              <Link
+                href="/documentation"
+                onClick={() => setMobileMenuOpen(false)}
+                className="rounded-lg px-3 py-2.5 text-[#635BFF] hover:bg-slate-50"
+              >
+                Documentation fonctionnelle
+              </Link>
               <div className="mt-3 flex flex-col gap-2 border-t border-slate-100 pt-3">
                 {isAuthenticated ? (
                   <Link
@@ -1075,6 +1100,125 @@ export function NexeraVitrineView() {
                 </div>
               ))}
             </div>
+          </div>
+        </section>
+
+        {/* ================================================================= */}
+        {/* APERCU REEL DU DASHBOARD + PREUVES DE DIGITALISATION COMPTABLE    */}
+        {/* ================================================================= */}
+        <section
+          id="apercu"
+          aria-labelledby="apercu-heading"
+          className="mx-auto max-w-6xl px-6 pt-16 pb-8 lg:pt-24 lg:pb-12"
+        >
+          <Reveal>
+            <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+              <div className="max-w-2xl">
+                <span className="text-sm font-bold tracking-wide text-[#635BFF]">
+                  Digitalisation comptable de bout en bout
+                </span>
+                <h2
+                  id="apercu-heading"
+                  className="mt-2 text-3xl font-extrabold tracking-tight text-[#0A2540] sm:text-4xl"
+                >
+                  Voyez l&apos;interface réelle qui remplace Excel, papier et ressaisies.
+                </h2>
+                <p className="mt-3 text-base text-[#425466]">
+                  Chaque facture, encaissement, mouvement de stock ou amortissement alimente
+                  instantanément votre tableau de bord, vos journaux et vos états officiels DGI.
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-2.5">
+                <Link
+                  href="/fonctionnalites"
+                  className={`inline-flex items-center gap-1.5 rounded-full border border-slate-300 bg-white px-4 py-2.5 text-xs font-bold text-[#0A2540] hover:border-[#635BFF] hover:text-[#635BFF] transition ${FOCUS_RING}`}
+                >
+                  Parcourir les fonctionnalités
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
+                <Link
+                  href="/documentation"
+                  className={`inline-flex items-center gap-1.5 rounded-full bg-[#635BFF]/10 px-4 py-2.5 text-xs font-bold text-[#635BFF] hover:bg-[#635BFF]/15 transition ${FOCUS_RING}`}
+                >
+                  <BookOpen className="h-3.5 w-3.5" />
+                  Documentation fonctionnelle
+                </Link>
+              </div>
+            </div>
+          </Reveal>
+
+          {/* Cadre navigateur moderne avec l'image réelle du Dashboard NEXERA */}
+          <Reveal delay={90}>
+            <div className="mt-9 overflow-hidden rounded-2xl border border-slate-200 bg-[#0A2540] shadow-[0_28px_70px_-20px_rgba(10,37,64,0.35)]">
+              <div className="flex items-center justify-between border-b border-white/10 bg-[#0D2E4E] px-4 py-2.5 text-xs text-slate-300">
+                <div className="flex items-center gap-2">
+                  <span className="h-2.5 w-2.5 rounded-full bg-rose-400" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-amber-400" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-emerald-400" />
+                  <span className="ml-3 rounded-md bg-white/10 px-3 py-0.5 font-mono text-[11px] text-slate-200">
+                    app.nexera-erp.com / tableau-de-bord
+                  </span>
+                </div>
+                <span className="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-300">
+                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                  Interface réelle • FCFA
+                </span>
+              </div>
+              <div className="relative bg-slate-100">
+                <img
+                  src="/images/vitrine/nexera-dashboard-preview.jpg"
+                  alt="Aperçu du tableau de bord NEXERA ERP SYSCOHADA avec trésorerie Classe 5, chiffre d'affaires, graphique et journal d'écritures"
+                  className="w-full h-auto block object-cover"
+                />
+              </div>
+            </div>
+          </Reveal>
+
+          {/* Preuves concrètes de digitalisation comptable complète (Avant -> Après) */}
+          <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {[
+              {
+                badge: "ZÉRO RESSAISIE",
+                title: "Facture -> Écriture auto",
+                before: "Avant : saisie manuelle dans 2 logiciels",
+                after: "NEXERA : 100% imputé (411 / 70x / 443 / 5x) en 1 clic",
+              },
+              {
+                badge: "LIASSE OFFICIELLE",
+                title: "67 feuilles DGI prêtes",
+                before: "Avant : 5 jours de copier-coller sur Excel",
+                after: "NEXERA : export DGI complet avec formules natives actives",
+              },
+              {
+                badge: "CONTRÔLE FISCAL",
+                title: "FEC Arrêté N°1085",
+                before: "Avant : fichiers rejetés ou incohérents",
+                after: "NEXERA : 18 champs normés, CSV/TXT & empreinte SHA-256",
+              },
+              {
+                badge: "COLLABORATION LIVE",
+                title: "Audit Cabinet en direct",
+                before: "Avant : classeurs papier & pièces par email",
+                after: "NEXERA : révision temps réel, feuilles maîtresses & audit IP",
+              },
+            ].map((proof, idx) => (
+              <Reveal key={proof.title} delay={idx * 80}>
+                <div className="h-full rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs transition-all hover:-translate-y-1 hover:border-[#635BFF]/40 hover:shadow-md">
+                  <span className="inline-block rounded-full bg-[#635BFF]/10 px-2.5 py-0.5 text-[10px] font-bold text-[#635BFF]">
+                    {proof.badge}
+                  </span>
+                  <h3 className="mt-3 text-sm font-extrabold text-[#0A2540]">
+                    {proof.title}
+                  </h3>
+                  <p className="mt-2 text-[11px] text-slate-400 line-through">
+                    {proof.before}
+                  </p>
+                  <p className="mt-1.5 text-xs font-semibold text-emerald-700 leading-relaxed">
+                    {proof.after}
+                  </p>
+                </div>
+              </Reveal>
+            ))}
           </div>
         </section>
 
@@ -1832,8 +1976,18 @@ export function NexeraVitrineView() {
             </div>
 
             <div>
-              <div className="font-bold text-[#0A2540] mb-3">Accès rapide</div>
+              <div className="font-bold text-[#0A2540] mb-3">Ressources</div>
               <ul className="space-y-2">
+                <li>
+                  <Link href="/fonctionnalites" className="hover:text-[#635BFF]">
+                    Parcourir les fonctionnalités
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/documentation" className="hover:text-[#635BFF]">
+                    Documentation fonctionnelle
+                  </Link>
+                </li>
                 {isAuthenticated ? (
                   <li>
                     <Link href={workspaceHref} className="hover:text-[#635BFF]">
@@ -1846,7 +2000,6 @@ export function NexeraVitrineView() {
                     <li><Link href="/signup" className="hover:text-[#635BFF]">Créer un compte</Link></li>
                   </>
                 )}
-                <li><a href="#tarifs" className="hover:text-[#635BFF]">Tarifs FCFA</a></li>
               </ul>
             </div>
           </div>
