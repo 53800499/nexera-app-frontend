@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { env } from "@/shared/config/env";
 
-const PUBLIC_PATHS = ["/signin", "/signup", "/forgot-password", "/reset-password"];
+const PUBLIC_PATHS = ["/accueil", "/signin", "/signup", "/forgot-password", "/reset-password", "/portail-client"];
 
 interface TokenPayload {
   tenantType?: string;
@@ -85,15 +85,26 @@ export function middleware(request: NextRequest) {
   }
 
   // --- Gestion des routes publiques de l'application standard ---
+  const isVitrineRoute = pathname === "/accueil" || pathname.startsWith("/accueil/");
   const isPublicRoute = PUBLIC_PATHS.some((path) => pathname.startsWith(path));
 
-  if (isPublicRoute && hasUsableSessionCookie) {
+  // La vitrine /accueil reste toujours accessible même connecté (pour démo / consultation)
+  if (isVitrineRoute) {
+    return NextResponse.next();
+  }
+
+  if (isPublicRoute && hasUsableSessionCookie && !pathname.startsWith("/portail-client")) {
     const destination = isSuperAdmin
       ? "/platform/dashboard"
       : payload?.tenantType === "cabinet"
       ? "/cabinet"
       : "/";
     return NextResponse.redirect(new URL(destination, request.url));
+  }
+
+  // Un visiteur non connecté arrivant sur la racine "/" découvre la vitrine Nexera (/accueil)
+  if (pathname === "/" && !hasUsableSessionCookie) {
+    return NextResponse.redirect(new URL("/accueil", request.url));
   }
 
   if (!isPublicRoute && !hasUsableSessionCookie && !pathname.startsWith("/_next")) {
