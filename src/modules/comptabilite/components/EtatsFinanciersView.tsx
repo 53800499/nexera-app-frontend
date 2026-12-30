@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { Loader2, RefreshCw } from "lucide-react";
 import { useActionFeedback } from "@/shared/components/feedback";
 import { comptabiliteApi } from "../services/comptabiliteApi.service";
 import type {
@@ -29,10 +30,26 @@ export const EtatsFinanciersView: React.FC = () => {
   const [activeTab, setActiveTab] = useState<
     "BILAN" | "RESULTAT" | "FLUX" | "NOTES" | "HISTORIQUE"
   >("BILAN");
+  const [isLoadingInit, setIsLoadingInit] = useState(true);
   const [isGenerating, setIsGenerating] = useState(false);
   const [isExportingExcel, setIsExportingExcel] = useState(false);
+  const [isExportingPdf, setIsExportingPdf] = useState(false);
+
+  const isBusy = isLoadingInit || isGenerating || isExportingExcel || isExportingPdf;
+  const activeActionLabel = isLoadingInit
+    ? "Chargement des exercices comptables..."
+    : isGenerating
+      ? "Calcul et génération des états financiers SYSCOHADA en cours..."
+      : isExportingExcel
+        ? systeme === "SMT"
+          ? "Génération du classeur Excel SMT (9 feuilles) en cours..."
+          : "Génération du classeur Excel officiel DGI (67 feuilles) en cours..."
+        : isExportingPdf
+          ? "Génération du rapport PDF en cours..."
+          : "";
 
   useEffect(() => {
+    setIsLoadingInit(true);
     comptabiliteApi
       .getExercices()
       .then((exs) => {
@@ -51,6 +68,9 @@ export const EtatsFinanciersView: React.FC = () => {
           title: "Chargement impossible",
           message: err?.message || "Impossible de charger les exercices comptables.",
         });
+      })
+      .finally(() => {
+        setIsLoadingInit(false);
       });
   }, []);
 
@@ -109,7 +129,7 @@ export const EtatsFinanciersView: React.FC = () => {
         message:
           systeme === "SMT"
             ? "Le classeur officiel SMT (9 feuilles SYSCOHADA) a été téléchargé."
-            : "Le classeur officiel Système Normal (55 feuilles SYSCOHADA) a été téléchargé.",
+            : "Le classeur officiel DGI Système Normal (67 feuilles SYSCOHADA) a été téléchargé.",
       });
     } catch (err: any) {
       showResult({
@@ -119,6 +139,80 @@ export const EtatsFinanciersView: React.FC = () => {
       });
     } finally {
       setIsExportingExcel(false);
+    }
+  };
+
+  const handleExportPdf = async () => {
+    if (!etat || isExportingPdf) return;
+    setIsExportingPdf(true);
+    try {
+      const ex = exercices.find((e) => e.id === selectedExercice);
+      const devSym = getCurrencySymbol(etat?.entite?.devise);
+      const actifRows = ((etat as any)?.postesBilan || [])
+        .filter((p: any) => p.section === "ACTIF")
+        .map((p: any) => [
+          p.ref || "",
+          p.libelle || "",
+          Number(p.brutN || 0).toLocaleString("fr-FR"),
+          Number(p.amortProvN || 0).toLocaleString("fr-FR"),
+          Number(p.netN || 0).toLocaleString("fr-FR"),
+          Number(p.netN1 || 0).toLocaleString("fr-FR"),
+        ]);
+      const passifRows = ((etat as any)?.postesBilan || [])
+        .filter((p: any) => p.section === "PASSIF")
+        .map((p: any) => [
+          p.ref || "",
+          p.libelle || "",
+          Number(p.netN || 0).toLocaleString("fr-FR"),
+          Number(p.netN1 || 0).toLocaleString("fr-FR"),
+        ]);
+      const crRows = ((etat as any)?.postesResultat || []).map((r: any) => [
+        r.code || r.refExcel || "",
+        r.libelle || "",
+        Number(r.netN || 0).toLocaleString("fr-FR"),
+        Number(r.netN1 || 0).toLocaleString("fr-FR"),
+      ]);
+      await exportStructuredPdf({
+        fileName: `Etats_Financiers_SYSCOHADA_${ex?.annee || "Exercice"}.pdf`,
+        title: `États Financiers SYSCOHADA - Exercice ${ex?.annee || ""}`,
+        subtitle: etat?.entite?.nom || "Synthèse Bilan & Compte de Résultat",
+        meta: [
+          { label: "IFU", value: etat?.entite?.ifu || "Non renseigné" },
+          { label: "RCCM", value: etat?.entite?.rccm || "Non renseigné" },
+          { label: "Devise", value: devSym },
+        ],
+        sections: [
+          {
+            type: "table",
+            heading: "Bilan - ACTIF",
+            headers: ["Réf", "Poste", `Brut N (${devSym})`, `Amort/Prov (${devSym})`, `Net N (${devSym})`, `Net N-1 (${devSym})`],
+            rightAlignCols: [2, 3, 4, 5],
+            rows: actifRows.length > 0 ? actifRows : [["-", "Aucune donnée générée", "0", "0", "0", "0"]],
+          },
+          {
+            type: "table",
+            heading: "Bilan - PASSIF",
+            headers: ["Réf", "Poste", `Net N (${devSym})`, `Net N-1 (${devSym})`],
+            rightAlignCols: [2, 3],
+            rows: passifRows.length > 0 ? passifRows : [["-", "Aucune donnée générée", "0", "0"]],
+          },
+          {
+            type: "table",
+            heading: "Compte de Résultat",
+            headers: ["Réf", "Poste", `Net N (${devSym})`, `Net N-1 (${devSym})`],
+            rightAlignCols: [2, 3],
+            rows: crRows.length > 0 ? crRows : [["-", "Aucune donnée générée", "0", "0"]],
+          },
+        ],
+      });
+    } catch (err: any) {
+      showResult({
+        variant: "error",
+        title: "Erreur export PDF",
+        message: err?.message || "Impossible de générer le PDF des états financiers.",
+      });
+    } finally {
+      setIsExportingPdf(false);
     }
   };
 
@@ -321,7 +415,7 @@ export const EtatsFinanciersView: React.FC = () => {
             États Financiers Annuels SYSCOHADA Révisé
           </h1>
           <p className="mt-1 text-sm text-gray-500">
-            Conformité officielle AUDCIF : Système Normal (55 feuilles) &amp; Système Minimal de Trésorerie (9 feuilles).
+            Conformité officielle AUDCIF : Modèle DGI Système Normal (67 feuilles) &amp; Système Minimal de Trésorerie (9 feuilles).
           </p>
         </div>
 
@@ -338,13 +432,28 @@ export const EtatsFinanciersView: React.FC = () => {
 
           <button
             type="button"
+            onClick={() => selectedExercice && genererEtat(selectedExercice, "PROVISOIRE")}
+            disabled={!selectedExercice || isGenerating}
+            className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 text-sm font-medium text-gray-700 shadow-theme-xs hover:bg-gray-50 disabled:opacity-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700 transition"
+          >
+            {isGenerating ? (
+              <Loader2 className="h-4 w-4 animate-spin text-brand-600" />
+            ) : (
+              <RefreshCw className="h-4 w-4" />
+            )}
+            <span>{isGenerating ? "Calcul..." : "Actualiser"}</span>
+          </button>
+
+          <button
+            type="button"
             onClick={handleExportExcelOfficiel}
-            disabled={!etat || isExportingExcel}
+            disabled={!etat || isExportingExcel || isGenerating}
             className="inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-medium text-white shadow-theme-xs hover:bg-emerald-500 disabled:opacity-50 transition"
           >
+            {isExportingExcel && <Loader2 className="h-4 w-4 animate-spin" />}
             {isExportingExcel
-              ? "Génération Excel..."
-              : `Exporter Excel officiel (${systeme === "SMT" ? "9 feuilles" : "55 feuilles"})`}
+              ? "Génération Excel DGI..."
+              : `Exporter Excel officiel (${systeme === "SMT" ? "9 feuilles" : "67 feuilles DGI"})`}
           </button>
 
           <button
@@ -358,11 +467,13 @@ export const EtatsFinanciersView: React.FC = () => {
             title="Disponible uniquement sur exercice CLÔTURÉ ou ARCHIVÉ (EF-067)"
             className="inline-flex items-center justify-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white shadow-theme-xs hover:bg-brand-600 disabled:opacity-50 transition"
           >
+            {isGenerating && <Loader2 className="h-4 w-4 animate-spin" />}
             Édition Définitive
           </button>
 
           <Select2
             value={systeme}
+            disabled={isGenerating}
             onChange={(e: any) => {
               const nextSys = e.target.value as "SN" | "SMT";
               setSysteme(nextSys);
@@ -370,12 +481,13 @@ export const EtatsFinanciersView: React.FC = () => {
             }}
             className="rounded-lg border border-gray-300 bg-white p-2 text-xs font-semibold text-gray-700 shadow-sm dark:border-gray-700 dark:bg-gray-800 dark:text-white"
           >
-            <option value="SN">Système Normal (SN - 55 feuilles)</option>
+            <option value="SN">Système Normal (SN - 67 feuilles DGI)</option>
             <option value="SMT">Système Minimal de Trésorerie (SMT - 9 feuilles)</option>
           </Select2>
 
           <Select2
             value={selectedExercice}
+            disabled={isGenerating}
             onChange={(e: any) => {
               setSelectedExercice(e.target.value);
               setStoredActiveExerciceId(e.target.value, tenantId);
@@ -392,73 +504,45 @@ export const EtatsFinanciersView: React.FC = () => {
 
           <button
             type="button"
-            onClick={() => {
-              const ex = exercices.find((e) => e.id === selectedExercice);
-              const devSym = getCurrencySymbol(etat?.entite?.devise);
-              const actifRows = ((etat as any)?.postesBilan || [])
-                .filter((p: any) => p.section === "ACTIF")
-                .map((p: any) => [
-                  p.ref || "",
-                  p.libelle || "",
-                  Number(p.brutN || 0).toLocaleString("fr-FR"),
-                  Number(p.amortProvN || 0).toLocaleString("fr-FR"),
-                  Number(p.netN || 0).toLocaleString("fr-FR"),
-                  Number(p.netN1 || 0).toLocaleString("fr-FR"),
-                ]);
-              const passifRows = ((etat as any)?.postesBilan || [])
-                .filter((p: any) => p.section === "PASSIF")
-                .map((p: any) => [
-                  p.ref || "",
-                  p.libelle || "",
-                  Number(p.netN || 0).toLocaleString("fr-FR"),
-                  Number(p.netN1 || 0).toLocaleString("fr-FR"),
-                ]);
-              const crRows = ((etat as any)?.postesResultat || []).map((r: any) => [
-                r.code || r.refExcel || "",
-                r.libelle || "",
-                Number(r.netN || 0).toLocaleString("fr-FR"),
-                Number(r.netN1 || 0).toLocaleString("fr-FR"),
-              ]);
-              void exportStructuredPdf({
-                fileName: `Etats_Financiers_SYSCOHADA_${ex?.annee || "Exercice"}.pdf`,
-                title: `États Financiers SYSCOHADA - Exercice ${ex?.annee || ""}`,
-                subtitle: etat?.entite?.nom || "Synthèse Bilan & Compte de Résultat",
-                meta: [
-                  { label: "IFU", value: etat?.entite?.ifu || "Non renseigné" },
-                  { label: "RCCM", value: etat?.entite?.rccm || "Non renseigné" },
-                  { label: "Devise", value: devSym },
-                ],
-                sections: [
-                  {
-                    type: "table",
-                    heading: "Bilan - ACTIF",
-                    headers: ["Réf", "Poste", `Brut N (${devSym})`, `Amort/Prov (${devSym})`, `Net N (${devSym})`, `Net N-1 (${devSym})`],
-                    rightAlignCols: [2, 3, 4, 5],
-                    rows: actifRows.length > 0 ? actifRows : [["-", "Aucune donnée générée", "0", "0", "0", "0"]],
-                  },
-                  {
-                    type: "table",
-                    heading: "Bilan - PASSIF",
-                    headers: ["Réf", "Poste", `Net N (${devSym})`, `Net N-1 (${devSym})`],
-                    rightAlignCols: [2, 3],
-                    rows: passifRows.length > 0 ? passifRows : [["-", "Aucune donnée générée", "0", "0"]],
-                  },
-                  {
-                    type: "table",
-                    heading: "Compte de Résultat",
-                    headers: ["Réf", "Poste", `Net N (${devSym})`, `Net N-1 (${devSym})`],
-                    rightAlignCols: [2, 3],
-                    rows: crRows.length > 0 ? crRows : [["-", "Aucune donnée générée", "0", "0"]],
-                  },
-                ],
-              });
-            }}
-            className="inline-flex items-center justify-center gap-2 rounded-lg border border-brand-200 bg-brand-50/70 px-4 py-2.5 text-sm font-medium text-brand-700 shadow-theme-xs hover:bg-brand-100 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-300 transition"
+            onClick={handleExportPdf}
+            disabled={!etat || isExportingPdf || isGenerating}
+            className="inline-flex items-center justify-center gap-2 rounded-lg border border-brand-200 bg-brand-50/70 px-4 py-2.5 text-sm font-medium text-brand-700 shadow-theme-xs hover:bg-brand-100 disabled:opacity-50 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-300 transition"
           >
-            Exporter PDF
+            {isExportingPdf && <Loader2 className="h-4 w-4 animate-spin" />}
+            {isExportingPdf ? "Génération PDF..." : "Exporter PDF"}
           </button>
         </div>
       </div>
+
+      {/* Bandeau Loader visible dès qu'une action est en cours */}
+      {isBusy && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="flex items-center gap-3 rounded-xl border border-brand-200 bg-brand-50/80 px-4 py-3 text-sm font-medium text-brand-800 shadow-xs dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-200"
+        >
+          <Loader2 className="h-5 w-5 shrink-0 animate-spin text-brand-600 dark:text-brand-400" />
+          <div className="flex-1">
+            <div>{activeActionLabel}</div>
+            <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-brand-200/70 dark:bg-brand-900/60">
+              <div className="h-full w-1/2 animate-pulse rounded-full bg-brand-600 dark:bg-brand-400" />
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Loader plein écran initial tant que le premier calcul n'est pas arrivé */}
+      {!etat && (isLoadingInit || isGenerating) && (
+        <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-gray-200 bg-white py-16 text-center shadow-sm dark:border-gray-800 dark:bg-gray-900/50">
+          <Loader2 className="h-8 w-8 animate-spin text-brand-600 dark:text-brand-400" />
+          <p className="text-sm font-semibold text-gray-800 dark:text-gray-200">
+            {activeActionLabel || "Chargement des états financiers..."}
+          </p>
+          <p className="text-xs text-gray-500">
+            Agrégation de la balance générale, du bilan, du compte de résultat et des notes annexes SYSCOHADA.
+          </p>
+        </div>
+      )}
 
       {/* Fiche Identification Entité & Contrôles (EF-060 / EF-061 / EF-066) */}
       {etat && (
@@ -482,7 +566,7 @@ export const EtatsFinanciersView: React.FC = () => {
           <div>
             <div className="text-[11px] uppercase tracking-wide text-gray-500">Régime / Seuil CA</div>
             <div className="font-semibold text-sm text-gray-900 dark:text-white">
-              {etat.systemeComptable} ({etat.feuillesOfficielCount ?? (etat.systemeComptable === "SMT" ? 9 : 55)} feuilles)
+              {etat.systemeComptable} ({etat.feuillesOfficielCount ?? (etat.systemeComptable === "SMT" ? 9 : 67)} feuilles)
             </div>
             <div className="text-xs text-gray-500">
               CA: {formatCurrency(etat.caExercice)} • Suggéré: <strong>{etat.systemeSuggere}</strong>
