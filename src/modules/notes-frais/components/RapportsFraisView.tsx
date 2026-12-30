@@ -1,5 +1,6 @@
 "use client";
 import { formatAppCurrency } from "@/shared/utils/currency";
+import { exportStructuredPdf } from "@/shared/utils/exportGenericPdf";
 
 import React, { useState } from "react";
 import { useEmployes } from "@/modules/rh/hooks/useEmployes";
@@ -120,15 +121,71 @@ export const RapportsFraisView: React.FC = () => {
             Regroupement mensuel ou par mission, soumission au workflow hiérarchique et suivi de remboursement
           </p>
         </div>
-        <button
-          onClick={() => {
-            if (employes.length > 0 && !employeRefId) setEmployeRefId(employes[0].id);
-            setIsModalCreateOpen(true);
-          }}
-          className="inline-flex items-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white shadow-theme-xs hover:bg-brand-600 transition justify-center"
-        >
-          <span>+ Créer un Rapport</span>
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            disabled={rapports.length === 0}
+            onClick={() =>
+              exportStructuredPdf({
+                fileName: `Rapports_Frais_${new Date().toISOString().slice(0, 10)}.pdf`,
+                title: "Registre des Rapports de Frais",
+                subtitle: `${rapports.length} rapport(s) enregistré(s)`,
+                sections: [
+                  {
+                    type: "table",
+                    heading: "Synthèse des Rapports de Frais",
+                    headers: ["N° Rapport", "Salarié", "Objet", "Montant Total", "TVA Déductible", "Statut"],
+                    rightAlignCols: [3, 4],
+                    rows: rapports.map((r) => [
+                      r.numeroRapport || "-",
+                      r.employe ? `${r.employe.nom} ${r.employe.prenoms}` : "-",
+                      r.objet || "-",
+                      Math.round(Number(r.montantTotal || 0)).toLocaleString("fr-FR"),
+                      Math.round(Number(r.montantTvaRecuperableTotal || 0)).toLocaleString("fr-FR"),
+                      r.statut || "-",
+                    ]),
+                  },
+                ],
+              })
+            }
+            className="inline-flex items-center gap-1.5 rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 transition shadow-theme-xs"
+          >
+            <span>Exporter PDF</span>
+          </button>
+          <button
+            type="button"
+            disabled={rapports.length === 0}
+            onClick={async () => {
+              const XLSX = await import("xlsx");
+              const rows = rapports.map((r) => ({
+                Numero_Rapport: r.numeroRapport,
+                Salarie: r.employe ? `${r.employe.nom} ${r.employe.prenoms}` : "",
+                Objet: r.objet,
+                Periode_Debut: r.periodeDebut ? new Date(r.periodeDebut).toISOString().slice(0, 10) : "",
+                Periode_Fin: r.periodeFin ? new Date(r.periodeFin).toISOString().slice(0, 10) : "",
+                Montant_Total: r.montantTotal || 0,
+                TVA_Deductible: r.montantTvaRecuperableTotal || 0,
+                Statut: r.statut,
+              }));
+              const ws = XLSX.utils.json_to_sheet(rows);
+              const wb = XLSX.utils.book_new();
+              XLSX.utils.book_append_sheet(wb, ws, "Rapports_Frais");
+              XLSX.writeFile(wb, `Rapports_Frais_${new Date().toISOString().slice(0, 10)}.xlsx`);
+            }}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-brand-200 bg-brand-50/70 px-3.5 py-2.5 text-sm font-medium text-brand-700 hover:bg-brand-100 disabled:opacity-50 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-300 transition shadow-theme-xs"
+          >
+            <span>Export Excel</span>
+          </button>
+          <button
+            onClick={() => {
+              if (employes.length > 0 && !employeRefId) setEmployeRefId(employes[0].id);
+              setIsModalCreateOpen(true);
+            }}
+            className="inline-flex items-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white shadow-theme-xs hover:bg-brand-600 transition justify-center"
+          >
+            <span>+ Créer un Rapport</span>
+          </button>
+        </div>
       </div>
 
       {/* Tableau des Rapports */}

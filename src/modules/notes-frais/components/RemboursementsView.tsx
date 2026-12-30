@@ -1,5 +1,6 @@
 "use client";
 import { formatAppCurrency } from "@/shared/utils/currency";
+import { exportStructuredPdf } from "@/shared/utils/exportGenericPdf";
 
 import React, { useState } from "react";
 import { useEmployes } from "@/modules/rh/hooks/useEmployes";
@@ -158,11 +159,72 @@ export const RemboursementsView: React.FC = () => {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
-            Remboursements & Cartes Affaires
+            Remboursements &amp; Cartes Affaires
           </h1>
           <p className="text-sm text-gray-500 dark:text-gray-400">
-            Exécution des règlements, intégration en paie et rapprochement bancaire des cartes d'entreprise
+            Exécution des règlements (4261 -&gt; 5211/5711), intégration en paie et rapprochement bancaire des cartes d&apos;entreprise
           </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            disabled={remboursements.length === 0}
+            onClick={() =>
+              exportStructuredPdf({
+                fileName: `Remboursements_NDF_${new Date().toISOString().slice(0, 10)}.pdf`,
+                title: "Registre des Remboursements de Notes de Frais",
+                subtitle: `${remboursements.length} ordre(s) de remboursement`,
+                sections: [
+                  {
+                    type: "table",
+                    heading: "Ordres de Remboursement",
+                    headers: ["N° Rapport", "Salarié", "Mode", "Montant", "Référence", "Statut"],
+                    rightAlignCols: [3],
+                    rows: remboursements.map((r: any) => [
+                      r.rapportFrais?.numeroRapport || "-",
+                      r.rapportFrais?.employe
+                        ? `${r.rapportFrais.employe.nom} ${r.rapportFrais.employe.prenoms}`
+                        : "-",
+                      r.modeRemboursement || "-",
+                      Math.round(Number(r.montant || 0)).toLocaleString("fr-FR"),
+                      r.referenceBancaire || "-",
+                      r.statut || "-",
+                    ]),
+                  },
+                ],
+              })
+            }
+            className="inline-flex items-center gap-1.5 rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-xs font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 transition shadow-theme-xs"
+          >
+            <span>Exporter PDF</span>
+          </button>
+          <button
+            type="button"
+            disabled={remboursements.length === 0}
+            onClick={async () => {
+              const XLSX = await import("xlsx");
+              const rows = remboursements.map((r: any) => ({
+                Numero_Rapport: r.rapportFrais?.numeroRapport || "",
+                Salarie: r.rapportFrais?.employe
+                  ? `${r.rapportFrais.employe.nom} ${r.rapportFrais.employe.prenoms}`
+                  : "",
+                Mode: r.modeRemboursement,
+                Montant: r.montant || 0,
+                Date_Remboursement: r.dateRemboursement
+                  ? new Date(r.dateRemboursement).toISOString().slice(0, 10)
+                  : "",
+                Reference: r.referenceBancaire || "",
+                Statut: r.statut,
+              }));
+              const ws = XLSX.utils.json_to_sheet(rows);
+              const wb = XLSX.utils.book_new();
+              XLSX.utils.book_append_sheet(wb, ws, "Remboursements");
+              XLSX.writeFile(wb, `Remboursements_NDF_${new Date().toISOString().slice(0, 10)}.xlsx`);
+            }}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-brand-200 bg-brand-50/70 px-3.5 py-2 text-xs font-semibold text-brand-700 hover:bg-brand-100 disabled:opacity-50 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-300 transition shadow-theme-xs"
+          >
+            <span>Export Excel</span>
+          </button>
         </div>
       </div>
 
