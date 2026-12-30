@@ -730,7 +730,11 @@ export const comptabiliteApi = {
       try {
         return await fetch(`${env.apiBaseUrl}/compta/etats-financiers/export-xlsx`, init);
       } catch (err) {
-        if (env.apiBaseUrl !== "/api/backend" && typeof window !== "undefined") {
+        const isLocalHost =
+          typeof window !== "undefined" &&
+          (window.location.hostname === "localhost" ||
+            window.location.hostname === "127.0.0.1");
+        if (isLocalHost && env.apiBaseUrl !== "/api/backend") {
           return fetch(`/api/backend/compta/etats-financiers/export-xlsx`, init);
         }
         throw err;
