@@ -393,10 +393,70 @@ const FAQ_ITEMS = [
 
 const NAV_LINKS = [
   { id: "apercu", label: "Dashboard" },
+  { id: "architecture", label: "Architecture" },
   { id: "suites", label: "Suites" },
   { id: "conformite", label: "Conformité" },
-  { id: "cabinets", label: "Cabinets" },
   { id: "tarifs", label: "Tarifs" },
+];
+
+type ArchNodeId = "ventes" | "achats" | "immo" | "stocks" | "paie" | "ndf";
+
+const ARCH_FLOW_NODES: Array<{
+  id: ArchNodeId;
+  code: string;
+  label: string;
+  accounts: string;
+  sqlRule: string;
+  outputs: string[];
+}> = [
+  {
+    id: "ventes",
+    code: "M1 · VENTES",
+    label: "Facturation & e-MECeF",
+    accounts: "Débit 411x / Crédit 70x + 443x · Encaissement : Débit 52x/55x/57x / Crédit 411x",
+    sqlRule: "Agrégation SQL directe Classe 7 & Classe 5 VALIDEE · Exclusion automatique des avoirs CREDIT_NOTE du prévisionnel",
+    outputs: ["Journal VE & BQ", "Balance Âgée 411", "Trésorerie Cl. 5", "Déclaration TVA"],
+  },
+  {
+    id: "achats",
+    code: "M2 · ACHATS",
+    label: "Fournisseurs & AIB",
+    accounts: "Débit 60x/61x + 445x / Crédit 401x + 447x (AIB) · Règlement : Débit 401x / Crédit 52x",
+    sqlRule: "Calcul TVA déductible + retenue AIB automatique · Alimentation temps réel des sorties prévues 30/60/90j",
+    outputs: ["Journal AC", "Dettes Fournisseurs 401", "Attestations AIB", "Plan de Trésorerie"],
+  },
+  {
+    id: "immo",
+    code: "M3 · IMMOS",
+    label: "Immobilisations & OD",
+    accounts: "Acquisition : Débit 2x / Crédit 404x · Dotations : Débit 681x / Crédit 28x/29x",
+    sqlRule: "Génération automatique des écritures d'acquisition (ACQ-IMM-*) et dotations annuelles sans doublon",
+    outputs: ["Bilan Actif (Brut / Amort / Net)", "Note 3C & 3D DGI", "VNC Dashboard"],
+  },
+  {
+    id: "stocks",
+    code: "M4 · STOCKS",
+    label: "Entrepôts & CMUP",
+    accounts: "Valorisation CMUP temps réel · Inventaires physiques & écarts -> OD 603x / 3x",
+    sqlRule: "Moteur offline-first (IndexedDB + file de synchro) et valorisation multi-entrepôts en SQL",
+    outputs: ["Valeur Stock CMUP", "Alertes Rupture", "Bilan Actif Circulant"],
+  },
+  {
+    id: "paie",
+    code: "M5 · RH & PAIE",
+    label: "Paie CNSS & IPTS",
+    accounts: "OD Paie : Débit 661x + 664x / Crédit 422x + 431x (CNSS) + 447x (IPTS)",
+    sqlRule: "Ventilation automatique des charges de personnel et cotisations sociales vers la Note 27B",
+    outputs: ["Bulletins PDF", "Note 27B DGI", "Échéances Paie Trésorerie"],
+  },
+  {
+    id: "ndf",
+    code: "M6 · DÉPENSES",
+    label: "Notes de Frais & Avances",
+    accounts: "Validation NDF -> A_PAYER · Remboursement : Débit 421x / Crédit 521x (NDF-REMB-*)",
+    sqlRule: "Impact direct sur la Trésorerie Classe 5 dès remboursement + intégration des NDF A_PAYER au prévisionnel",
+    outputs: ["Sorties Prévues 30j", "Grand Livre 521x", "Piste d'Audit IP"],
+  },
 ];
 
 const FOCUS_RING =
@@ -519,6 +579,7 @@ export function NexeraVitrineView() {
     "Mon compte";
 
   const [activeSuite, setActiveSuite] = useState<SuiteKey>("compta");
+  const [activeArchNode, setActiveArchNode] = useState<ArchNodeId>("ventes");
   const [heroPeriod, setHeroPeriod] = useState<HeroPeriod>("exercice");
   const [hoveredBar, setHoveredBar] = useState<number | null>(null);
   const [activeEventIdx, setActiveEventIdx] = useState(0);
@@ -1363,53 +1424,205 @@ export function NexeraVitrineView() {
         </section>
 
         {/* ================================================================= */}
-        {/* GUIDAGE : PARCOURS EN 3 ETAPES SIMPLES                            */}
+        {/* ARCHITECTURE & INGENIERIE (BLUEPRINT INTERACTIF SINGLE SOURCE)    */}
         {/* ================================================================= */}
         <section
-          id="demarrer"
-          aria-labelledby="demarrer-heading"
-          className="border-y border-slate-200/80 bg-slate-50/70 py-16 lg:py-20"
+          id="architecture"
+          aria-labelledby="architecture-heading"
+          className="border-y border-slate-200/80 bg-[#071626] text-white py-20 lg:py-24 relative overflow-hidden"
         >
-          <div className="mx-auto max-w-6xl px-6">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 opacity-20"
+            style={{
+              backgroundImage:
+                "linear-gradient(to right, rgba(148,163,184,0.18) 1px, transparent 1px), linear-gradient(to bottom, rgba(148,163,184,0.18) 1px, transparent 1px)",
+              backgroundSize: "48px 48px",
+            }}
+          />
+          <div className="relative z-10 mx-auto max-w-6xl px-6">
             <Reveal>
-              <div className="max-w-2xl">
-                <span className="text-sm font-bold tracking-wide text-[#635BFF]">
-                  Prise en main guidée
-                </span>
-                <h2
-                  id="demarrer-heading"
-                  className="mt-2 text-2xl font-extrabold tracking-tight text-[#0A2540] sm:text-3xl"
-                >
-                  Opérationnel en 3 étapes claires, sans paramétrage complexe.
-                </h2>
+              <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+                <div className="max-w-2xl">
+                  <span className="inline-flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-widest text-[#00D4FF]">
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#00D4FF]" />
+                    Architecture &amp; Single Source of Truth
+                  </span>
+                  <h2
+                    id="architecture-heading"
+                    className="mt-2.5 text-3xl font-extrabold tracking-tight text-white sm:text-4xl"
+                  >
+                    Conçu comme un moteur financier, pas comme un simple tableau CRUD.
+                  </h2>
+                  <p className="mt-3 text-sm sm:text-base text-slate-300 leading-relaxed">
+                    Chaque module métier écrit dans un noyau comptable unique (
+                    <code className="rounded bg-white/10 px-1.5 py-0.5 font-mono text-xs text-[#7de8ff]">
+                      compta_ecriture_ligne
+                    </code>
+                    ) en précision <code className="font-mono text-xs text-[#7de8ff]">Decimal(18,2)</code>.
+                    Cliquez sur un module pour inspecter son flux comptable et ses garanties SQL.
+                  </p>
+                </div>
+                <div className="flex flex-wrap gap-2 font-mono text-[11px]">
+                  <span className="rounded-md border border-white/15 bg-white/5 px-2.5 py-1 text-slate-200">
+                    PostgreSQL SQL Agg
+                  </span>
+                  <span className="rounded-md border border-white/15 bg-white/5 px-2.5 py-1 text-slate-200">
+                    Multi-Tenant Isolé
+                  </span>
+                  <span className="rounded-md border border-white/15 bg-white/5 px-2.5 py-1 text-slate-200">
+                    Decimal(18,2)
+                  </span>
+                </div>
               </div>
             </Reveal>
 
-            <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-3">
+            {/* Blueprint interactif : Sources -> Noyau SYSCOHADA -> Restitutions */}
+            <div className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-12 items-stretch">
+              {/* Colonne gauche : Sélecteur des 6 flux sources */}
+              <div className="lg:col-span-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2.5">
+                {ARCH_FLOW_NODES.map((node) => {
+                  const selected = activeArchNode === node.id;
+                  return (
+                    <button
+                      key={node.id}
+                      type="button"
+                      onClick={() => setActiveArchNode(node.id)}
+                      className={`group flex items-center justify-between rounded-xl border px-4 py-3 text-left transition-all ${
+                        selected
+                          ? "border-[#00D4FF] bg-[#0D2E4E] shadow-lg shadow-[#00D4FF]/10"
+                          : "border-white/10 bg-white/[0.03] hover:border-white/25 hover:bg-white/[0.06]"
+                      }`}
+                    >
+                      <div>
+                        <div className="font-mono text-[10px] font-bold tracking-wider text-[#00D4FF]">
+                          {node.code}
+                        </div>
+                        <div className="mt-0.5 text-sm font-bold text-white">{node.label}</div>
+                      </div>
+                      <ChevronRight
+                        className={`h-4 w-4 transition-transform ${
+                          selected
+                            ? "text-[#00D4FF] translate-x-0.5"
+                            : "text-slate-400 group-hover:translate-x-0.5"
+                        }`}
+                      />
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Colonne droite : Panneau d'inspection du noyau comptable */}
+              {(() => {
+                const node =
+                  ARCH_FLOW_NODES.find((n) => n.id === activeArchNode) || ARCH_FLOW_NODES[0];
+                return (
+                  <div
+                    key={node.id}
+                    className="vitrine-panel-in lg:col-span-7 flex flex-col justify-between rounded-2xl border border-white/15 bg-[#0B2239] p-6 sm:p-7 shadow-2xl"
+                  >
+                    <div>
+                      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-4">
+                        <div>
+                          <span className="font-mono text-[11px] font-bold text-[#00D4FF]">
+                            {node.code} → NOYAU COMPTABLE SYSCOHADA
+                          </span>
+                          <h3 className="mt-1 text-xl font-extrabold text-white">
+                            {node.label}
+                          </h3>
+                        </div>
+                        <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 border border-emerald-400/30 px-3 py-1 font-mono text-[11px] font-semibold text-emerald-300">
+                          <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                          ÉQUILIBRE D = C GARANTI
+                        </span>
+                      </div>
+
+                      <div className="mt-5 space-y-4">
+                        <div className="rounded-xl border border-white/10 bg-[#071626] p-4">
+                          <div className="font-mono text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                            Imputation comptable automatique
+                          </div>
+                          <div className="mt-1.5 font-mono text-xs sm:text-sm text-[#7de8ff] leading-relaxed">
+                            {node.accounts}
+                          </div>
+                        </div>
+
+                        <div className="rounded-xl border border-white/10 bg-[#071626] p-4">
+                          <div className="font-mono text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                            Garantie d&apos;intégrité &amp; moteur SQL
+                          </div>
+                          <p className="mt-1.5 text-xs sm:text-sm text-slate-200 leading-relaxed">
+                            {node.sqlRule}
+                          </p>
+                        </div>
+
+                        <div>
+                          <div className="font-mono text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-2">
+                            États alimentés en temps réel (zéro ressaisie)
+                          </div>
+                          <div className="flex flex-wrap gap-2">
+                            {node.outputs.map((out) => (
+                              <span
+                                key={out}
+                                className="inline-flex items-center gap-1.5 rounded-lg border border-[#635BFF]/40 bg-[#635BFF]/15 px-3 py-1.5 text-xs font-semibold text-white"
+                              >
+                                <CheckCircle2 className="h-3.5 w-3.5 text-[#00D4FF]" />
+                                {out}
+                              </span>
+                            ))}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-4 text-xs text-slate-300">
+                      <span className="font-mono text-[11px]">
+                        Identité vérifiée : <strong className="text-white">Trésorerie Cl. 5 ≡ Grand Livre</strong>
+                      </span>
+                      <Link
+                        href="/documentation"
+                        className="inline-flex items-center gap-1.5 font-semibold text-[#00D4FF] hover:underline"
+                      >
+                        Lire les spécifications fonctionnelles
+                        <ArrowRight className="h-3.5 w-3.5" />
+                      </Link>
+                    </div>
+                  </div>
+                );
+              })()}
+            </div>
+
+            {/* Bento Ingénierie : 4 piliers techniques senior */}
+            <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {[
                 {
-                  step: "01",
-                  title: "Créez votre espace en 2 min",
-                  desc: "Renseignez votre raison sociale, votre IFU et votre devise (FCFA par défaut). Votre plan comptable SYSCOHADA et vos journaux sont prêts immédiatement.",
+                  code: "01 · SQL",
+                  title: "Agrégations SQL natives",
+                  desc: "Balance, Grand Livre, Trésorerie et Audit OHADA exécutés en SQL PostgreSQL (Decimal 18,2), sans surcharge mémoire.",
                 },
                 {
-                  step: "02",
-                  title: "Facturez, gérez & automatisez",
-                  desc: "Émettez vos factures e-MECeF, enregistrez vos achats, stocks, immobilisations et paies : chaque opération génère son écriture comptable équilibrée.",
+                  code: "02 · DGI",
+                  title: "Injection Excel 67 feuilles",
+                  desc: "Remplissage dynamique du modèle officiel DGI Système Normal en conservant 100 % des formules natives intactes.",
                 },
                 {
-                  step: "03",
-                  title: "Exportez vos états officiels",
-                  desc: "Prévisualisez puis téléchargez votre liasse officielle DGI 67 feuilles, votre FEC Arrêté 1085 ou vos rapports PDF prêts pour la DGI et votre cabinet.",
+                  code: "03 · SEC",
+                  title: "Isolation & Session unique",
+                  desc: "Cloisonnement strict par tenant_id, session active unique, journal d'audit IP réel et scellement SHA-256 FEC.",
                 },
-              ].map((s, idx) => (
-                <Reveal key={s.step} delay={idx * 110}>
-                  <div className="group h-full rounded-2xl border border-slate-200 bg-white p-6 shadow-2xs transition-all duration-300 hover:-translate-y-1.5 hover:border-[#635BFF]/40 hover:shadow-lg hover:shadow-[#635BFF]/10">
-                    <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#635BFF]/10 font-mono text-sm font-extrabold text-[#635BFF] transition-colors group-hover:bg-[#635BFF] group-hover:text-white">
-                      {s.step}
+                {
+                  code: "04 · UX",
+                  title: "Ergonomie & Offline-First",
+                  desc: "Caches React Query isolés par société, DataTables uniformes paginées, aperçu obligatoire avant tout export et mode hors-ligne Stocks.",
+                },
+              ].map((card, idx) => (
+                <Reveal key={card.code} delay={idx * 70}>
+                  <div className="h-full rounded-xl border border-white/10 bg-white/[0.03] p-5 transition hover:border-[#00D4FF]/40 hover:bg-white/[0.06]">
+                    <span className="font-mono text-[11px] font-bold text-[#00D4FF]">
+                      {card.code}
                     </span>
-                    <h3 className="mt-4 text-base font-bold text-[#0A2540]">{s.title}</h3>
-                    <p className="mt-2 text-xs leading-relaxed text-[#425466]">{s.desc}</p>
+                    <h3 className="mt-2 text-sm font-extrabold text-white">{card.title}</h3>
+                    <p className="mt-1.5 text-xs leading-relaxed text-slate-300">{card.desc}</p>
                   </div>
                 </Reveal>
               ))}

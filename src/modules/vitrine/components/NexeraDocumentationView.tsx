@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useAuthStore } from "@/modules/auth/store/authStore";
 import {
@@ -246,6 +246,21 @@ export function NexeraDocumentationView() {
         : "/";
 
   const [query, setQuery] = useState("");
+  const [activeDocId, setActiveDocId] = useState<string>(DOC_SECTIONS[0].id);
+
+  useEffect(() => {
+    const onScroll = () => {
+      for (const sec of [...DOC_SECTIONS].reverse()) {
+        const el = document.getElementById(sec.id);
+        if (el && el.getBoundingClientRect().top <= 160) {
+          setActiveDocId(sec.id);
+          break;
+        }
+      }
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   const filteredSections = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -359,24 +374,32 @@ export function NexeraDocumentationView() {
         </div>
       </section>
 
-      {/* Corps Documentation avec sommaire latéral */}
-      <div className="mx-auto max-w-6xl px-6 py-10 grid grid-cols-1 gap-8 lg:grid-cols-12">
+      {/* Corps Documentation avec sommaire latéral fixe jusqu'à la fin de la colonne droite */}
+      <div className="mx-auto max-w-6xl px-6 py-10 grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
         {/* Sommaire sticky */}
-        <aside className="lg:col-span-4 xl:col-span-3">
-          <div className="sticky top-24 rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs">
+        <aside className="lg:col-span-4 xl:col-span-3 lg:sticky lg:top-24 lg:self-start">
+          <div className="max-h-[calc(100vh-7.5rem)] overflow-y-auto custom-scrollbar rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs">
             <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500 px-2 pb-2">
               Sommaire fonctionnel
             </div>
             <nav aria-label="Sommaire documentation" className="space-y-1">
-              {DOC_SECTIONS.map((sec) => (
-                <a
-                  key={sec.id}
-                  href={`#${sec.id}`}
-                  className="block rounded-lg px-2.5 py-2 text-xs font-semibold text-[#425466] hover:bg-[#635BFF]/10 hover:text-[#635BFF] transition"
-                >
-                  {sec.badge} · {sec.title.split(",")[0]}
-                </a>
-              ))}
+              {DOC_SECTIONS.map((sec) => {
+                const isActive = activeDocId === sec.id;
+                return (
+                  <a
+                    key={sec.id}
+                    href={`#${sec.id}`}
+                    aria-current={isActive ? "location" : undefined}
+                    className={`block rounded-lg px-2.5 py-2 text-xs font-semibold transition ${
+                      isActive
+                        ? "bg-[#635BFF]/10 text-[#635BFF] border-l-2 border-[#635BFF]"
+                        : "text-[#425466] hover:bg-slate-100 hover:text-[#0A2540]"
+                    }`}
+                  >
+                    {sec.badge} · {sec.title.split(",")[0]}
+                  </a>
+                );
+              })}
             </nav>
 
             <div className="mt-4 border-t border-slate-100 pt-4 px-2">

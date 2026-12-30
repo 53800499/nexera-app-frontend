@@ -855,10 +855,10 @@ span.flatpickr-weekday,
   cursor: grabbing; /* Changes the cursor to indicate dragging */
 }
 
-/* Ergonomie & densité d'affichage Nexera : réduire le défilement vertical/horizontal sur tous les écrans */
+/* Ergonomie & densité d'affichage Nexera : overflow-x: clip préserve position: sticky */
 html,
 body {
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 .nexera-workspace-main {
