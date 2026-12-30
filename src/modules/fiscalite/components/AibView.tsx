@@ -115,7 +115,7 @@ export const AibView: React.FC = () => {
             </h1>
           </div>
           <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-            Acompte sur Impôt assis sur les Bénéfices (CGI Bénin 2026 Art. 130-133) • Taux 1% (achats biens/marchandises) ou 5% (prestations services) • Imputable sur l&apos;IS dû.
+            Acompte sur Impôt assis sur les Bénéfices (CGI Bénin 2026 Art. 130-133) • Taux 1% (achats biens/marchandises IFU), 3% (prestations de services IFU) ou 5% (non-immatriculés IFU) • Imputable sur l&apos;IS dû.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2.5">
@@ -203,8 +203,8 @@ export const AibView: React.FC = () => {
               }}
               className="w-full rounded-lg border border-gray-300 p-2 text-sm dark:border-gray-700 dark:bg-gray-900 dark:text-white"
             >
-              <option value="PRESTATION_SERVICE_IFU">Prestations de services – Fournisseur IFU (5%)</option>
-              <option value="ACHAT_COMMERCIAL_IFU">Achat de marchandises – Fournisseur IFU (1%)</option>
+              <option value="PRESTATION_SERVICE_IFU">Prestations de services - Fournisseur IFU (3%)</option>
+              <option value="ACHAT_COMMERCIAL_IFU">Achat de marchandises - Fournisseur IFU (1%)</option>
               <option value="ACHAT_NON_IMMATRICULE">Fournisseur non-immatriculé (5%)</option>
               <option value="IMPORTATION">Importation (1%)</option>
             </Select2>
@@ -231,12 +231,12 @@ export const AibView: React.FC = () => {
             <div className="rounded-xl border border-amber-200 bg-amber-50/60 p-4 dark:border-amber-900/40 dark:bg-amber-950/20 space-y-2">
               <div className="flex items-center justify-between text-xs text-amber-900 dark:text-amber-200">
                 <span>Taux applicable :</span>
-                <span className="font-bold text-sm">{simResult.taux}%</span>
+                <span className="font-bold text-sm">{simResult.taux ?? simResult.tauxApplique ?? 0}%</span>
               </div>
               <div className="flex items-center justify-between text-xs text-amber-900 dark:text-amber-200">
                 <span>Montant de la retenue AIB :</span>
                 <span className="font-bold text-base text-amber-800 dark:text-amber-300">
-                  {formatCurrency(simResult.montantAib)}
+                  {formatCurrency(simResult.montantAib ?? simResult.montantRetenu)}
                 </span>
               </div>
               <div className="flex items-center justify-between text-xs text-gray-600 dark:text-gray-300 pt-2 border-t border-amber-200 dark:border-amber-800">
@@ -246,7 +246,7 @@ export const AibView: React.FC = () => {
                 </span>
               </div>
               <p className="text-[11px] text-gray-500 pt-1">
-                Base légale : {simResult.articleCgi || "CGI Bénin 2026 Art. 130"}
+                Base légale : {simResult.articleCgi || simResult.referenceLegale || "CGI Bénin 2026 Art. 130 à 133"}
               </p>
             </div>
           )}
