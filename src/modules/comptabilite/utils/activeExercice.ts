@@ -40,19 +40,30 @@ export function resolveDefaultExercice(
 ): ComptaExercice | null {
   if (!Array.isArray(exercices) || exercices.length === 0) return null;
 
-  const storedId = getStoredActiveExerciceId(tenantId);
-  if (storedId) {
-    const storedMatch = exercices.find((e) => e.id === storedId);
-    if (storedMatch) return storedMatch;
-  }
+  const isOpenStatus = (statut?: string | null) =>
+    statut === "OUVERT" || statut === "EN_CLOTURE";
 
   const openExercices = exercices
-    .filter((e) => e.statut === "OUVERT")
+    .filter((e) => isOpenStatus(String(e.statut)))
     .sort((a, b) => {
       const da = a.dateDebut ? new Date(a.dateDebut).getTime() : (a.annee || 0);
       const db = b.dateDebut ? new Date(b.dateDebut).getTime() : (b.annee || 0);
       return da - db;
     });
+
+  const storedId = getStoredActiveExerciceId(tenantId);
+  if (storedId) {
+    const storedMatch = exercices.find((e) => e.id === storedId);
+    // Ne conserver l'exercice mémorisé en localStorage que s'il est encore OUVERT/EN_CLOTURE
+    // (ou s'il n'existe plus aucun exercice ouvert), pour éviter que deux utilisateurs d'une même
+    // entreprise ne se retrouvent sur des exercices différents (l'un figé sur un exercice clôturé).
+    if (
+      storedMatch &&
+      (openExercices.length === 0 || isOpenStatus(String(storedMatch.statut)))
+    ) {
+      return storedMatch;
+    }
+  }
 
   if (openExercices.length > 0) {
     return openExercices[0];

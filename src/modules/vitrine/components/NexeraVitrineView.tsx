@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
+import { useAuthStore } from "@/modules/auth/store/authStore";
 import {
   ArrowRight,
   ArrowUp,
@@ -233,6 +234,19 @@ const formatFcfa = (val: number) =>
   `${val.toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ")} FCFA`;
 
 export function NexeraVitrineView() {
+  const user = useAuthStore((s) => s.user);
+  const isAuthenticated = Boolean(user);
+  const workspaceHref =
+    user?.isSuperAdmin && (!user?.tenantId || user.tenantId === "platform")
+      ? "/platform/dashboard"
+      : user?.workspace === "cabinet" || user?.tenantType === "cabinet"
+        ? "/cabinet"
+        : "/";
+  const userDisplayName =
+    [user?.firstName, user?.lastName].filter(Boolean).join(" ").trim() ||
+    user?.email ||
+    "Mon compte";
+
   const [activeSuite, setActiveSuite] = useState<SuiteKey>("compta");
   const [annualBilling, setAnnualBilling] = useState(true);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -328,19 +342,37 @@ export function NexeraVitrineView() {
           </nav>
 
           <div className="hidden md:flex items-center gap-2.5">
-            <Link
-              href="/signin"
-              className={`rounded-full border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-[#0A2540] hover:bg-slate-50 transition ${FOCUS_RING}`}
-            >
-              Se connecter
-            </Link>
-            <Link
-              href="/signup"
-              className={`inline-flex items-center gap-1.5 rounded-full bg-[#635BFF] px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-[#5248FF] transition ${FOCUS_RING}`}
-            >
-              Créer un compte
-              <ChevronRight className="h-4 w-4" />
-            </Link>
+            {isAuthenticated ? (
+              <>
+                <span className="hidden lg:inline-flex items-center gap-2 rounded-full bg-slate-100 px-3.5 py-1.5 text-xs font-semibold text-[#0A2540]">
+                  <span className="h-2 w-2 rounded-full bg-emerald-500" />
+                  {userDisplayName}
+                </span>
+                <Link
+                  href={workspaceHref}
+                  className={`inline-flex items-center gap-1.5 rounded-full bg-[#635BFF] px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-[#5248FF] transition ${FOCUS_RING}`}
+                >
+                  Accéder à mon espace
+                  <ChevronRight className="h-4 w-4" />
+                </Link>
+              </>
+            ) : (
+              <>
+                <Link
+                  href="/signin"
+                  className={`rounded-full border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-[#0A2540] hover:bg-slate-50 transition ${FOCUS_RING}`}
+                >
+                  Se connecter
+                </Link>
+                <Link
+                  href="/signup"
+                  className={`inline-flex items-center gap-1.5 rounded-full bg-[#635BFF] px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-[#5248FF] transition ${FOCUS_RING}`}
+                >
+                  Créer un compte
+                  <ChevronRight className="h-4 w-4" />
+                </Link>
+              </>
+            )}
           </div>
 
           <button
@@ -369,18 +401,29 @@ export function NexeraVitrineView() {
                 </a>
               ))}
               <div className="mt-3 flex flex-col gap-2 border-t border-slate-100 pt-3">
-                <Link
-                  href="/signin"
-                  className="rounded-full border border-slate-300 py-2.5 text-center text-sm font-semibold text-[#0A2540]"
-                >
-                  Se connecter
-                </Link>
-                <Link
-                  href="/signup"
-                  className="rounded-full bg-[#635BFF] py-2.5 text-center text-sm font-semibold text-white"
-                >
-                  Créer mon compte gratuit
-                </Link>
+                {isAuthenticated ? (
+                  <Link
+                    href={workspaceHref}
+                    className="rounded-full bg-[#635BFF] py-2.5 text-center text-sm font-semibold text-white"
+                  >
+                    Accéder à mon espace ({userDisplayName})
+                  </Link>
+                ) : (
+                  <>
+                    <Link
+                      href="/signin"
+                      className="rounded-full border border-slate-300 py-2.5 text-center text-sm font-semibold text-[#0A2540]"
+                    >
+                      Se connecter
+                    </Link>
+                    <Link
+                      href="/signup"
+                      className="rounded-full bg-[#635BFF] py-2.5 text-center text-sm font-semibold text-white"
+                    >
+                      Créer mon compte gratuit
+                    </Link>
+                  </>
+                )}
               </div>
             </nav>
           </div>
@@ -432,20 +475,32 @@ export function NexeraVitrineView() {
                 </p>
 
                 <div className="mt-8 flex flex-wrap items-center gap-3.5">
-                  <Link
-                    href="/signup"
-                    className={`inline-flex items-center gap-2 rounded-full bg-[#635BFF] px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-indigo-950/35 hover:bg-[#5248FF] transition ${FOCUS_RING}`}
-                  >
-                    Créer mon compte entreprise
-                    <ArrowRight className="h-4 w-4" />
-                  </Link>
-                  <Link
-                    href="/signin"
-                    className={`inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-6 py-3.5 text-sm font-semibold text-white backdrop-blur-xs hover:bg-white/20 transition ${FOCUS_RING}`}
-                  >
-                    Accéder à mon espace
-                    <ChevronRight className="h-4 w-4 text-[#00D4FF]" />
-                  </Link>
+                  {isAuthenticated ? (
+                    <Link
+                      href={workspaceHref}
+                      className={`inline-flex items-center gap-2 rounded-full bg-[#635BFF] px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-indigo-950/35 hover:bg-[#5248FF] transition ${FOCUS_RING}`}
+                    >
+                      Ouvrir mon tableau de bord
+                      <ArrowRight className="h-4 w-4" />
+                    </Link>
+                  ) : (
+                    <>
+                      <Link
+                        href="/signup"
+                        className={`inline-flex items-center gap-2 rounded-full bg-[#635BFF] px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-indigo-950/35 hover:bg-[#5248FF] transition ${FOCUS_RING}`}
+                      >
+                        Créer mon compte entreprise
+                        <ArrowRight className="h-4 w-4" />
+                      </Link>
+                      <Link
+                        href="/signin"
+                        className={`inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-6 py-3.5 text-sm font-semibold text-white backdrop-blur-xs hover:bg-white/20 transition ${FOCUS_RING}`}
+                      >
+                        Accéder à mon espace
+                        <ChevronRight className="h-4 w-4 text-[#00D4FF]" />
+                      </Link>
+                    </>
+                  )}
                 </div>
 
                 <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-medium text-slate-200">
@@ -1190,19 +1245,31 @@ export function NexeraVitrineView() {
                 </p>
               </div>
               <div className="flex flex-wrap gap-3">
-                <Link
-                  href="/signup"
-                  className={`inline-flex items-center gap-2 rounded-full bg-[#00D4FF] px-6 py-3.5 text-sm font-bold text-[#0A2540] hover:bg-[#38E1FF] transition ${FOCUS_RING}`}
-                >
-                  Créer mon compte maintenant
-                  <ArrowRight className="h-4 w-4" />
-                </Link>
-                <Link
-                  href="/signin"
-                  className={`inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-6 py-3.5 text-sm font-semibold text-white hover:bg-white/20 transition ${FOCUS_RING}`}
-                >
-                  Se connecter
-                </Link>
+                {isAuthenticated ? (
+                  <Link
+                    href={workspaceHref}
+                    className={`inline-flex items-center gap-2 rounded-full bg-[#00D4FF] px-6 py-3.5 text-sm font-bold text-[#0A2540] hover:bg-[#38E1FF] transition ${FOCUS_RING}`}
+                  >
+                    Accéder à mon tableau de bord
+                    <ArrowRight className="h-4 w-4" />
+                  </Link>
+                ) : (
+                  <>
+                    <Link
+                      href="/signup"
+                      className={`inline-flex items-center gap-2 rounded-full bg-[#00D4FF] px-6 py-3.5 text-sm font-bold text-[#0A2540] hover:bg-[#38E1FF] transition ${FOCUS_RING}`}
+                    >
+                      Créer mon compte maintenant
+                      <ArrowRight className="h-4 w-4" />
+                    </Link>
+                    <Link
+                      href="/signin"
+                      className={`inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-6 py-3.5 text-sm font-semibold text-white hover:bg-white/20 transition ${FOCUS_RING}`}
+                    >
+                      Se connecter
+                    </Link>
+                  </>
+                )}
               </div>
             </div>
           </div>
@@ -1256,8 +1323,18 @@ export function NexeraVitrineView() {
             <div>
               <div className="font-bold text-[#0A2540] mb-3">Accès rapide</div>
               <ul className="space-y-2">
-                <li><Link href="/signin" className="hover:text-[#635BFF]">Connexion</Link></li>
-                <li><Link href="/signup" className="hover:text-[#635BFF]">Créer un compte</Link></li>
+                {isAuthenticated ? (
+                  <li>
+                    <Link href={workspaceHref} className="hover:text-[#635BFF]">
+                      Mon tableau de bord
+                    </Link>
+                  </li>
+                ) : (
+                  <>
+                    <li><Link href="/signin" className="hover:text-[#635BFF]">Connexion</Link></li>
+                    <li><Link href="/signup" className="hover:text-[#635BFF]">Créer un compte</Link></li>
+                  </>
+                )}
                 <li><a href="#tarifs" className="hover:text-[#635BFF]">Tarifs FCFA</a></li>
               </ul>
             </div>

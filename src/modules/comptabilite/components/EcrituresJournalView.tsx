@@ -1049,10 +1049,11 @@ export const EcrituresJournalView: React.FC = () => {
             onChange={(e) => {
               const nextId = e.target.value;
               setSelectedExercice(nextId);
-              setStoredActiveExerciceId(nextId, tenantId);
+              if (nextId) setStoredActiveExerciceId(nextId, tenantId);
             }}
             className="mt-1 w-full rounded-lg border border-gray-300 p-2 text-xs dark:border-gray-700 dark:bg-gray-800 dark:text-white"
           >
+            <option value="">Tous les exercices</option>
             {exercices.map((ex) => (
               <option key={ex.id} value={ex.id}>
                 {ex.annee} ({ex.statut})
