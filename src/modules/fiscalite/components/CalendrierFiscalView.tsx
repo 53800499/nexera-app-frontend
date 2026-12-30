@@ -26,6 +26,7 @@ export const CalendrierFiscalView: React.FC = () => {
 
   const [contribuable, setContribuable] = useState<TaxContribuable | null>(null);
   const [echeances, setEcheances] = useState<TaxEcheance[]>([]);
+  const [obligationsPaie, setObligationsPaie] = useState<any[]>([]);
   const [filterStatut, setFilterStatut] = useState<string>("ALL");
   const [searchQuery, setSearchQuery] = useState("");
   const [isLoading, setIsLoading] = useState(true);
@@ -37,8 +38,12 @@ export const CalendrierFiscalView: React.FC = () => {
       const p = await fiscaliteApi.getMonProfil();
       setContribuable(p);
       if (p?.id) {
-        const list = await fiscaliteApi.listEcheances(p.id);
+        const [list, paieList] = await Promise.all([
+          fiscaliteApi.listEcheances(p.id),
+          fiscaliteApi.listObligationsPaie(p.id).catch(() => []),
+        ]);
         setEcheances(list);
+        setObligationsPaie(paieList);
       }
     } catch (err: any) {
       const msg = err?.message || "Impossible de charger les données fiscales. Réessayez dans quelques instants.";
@@ -331,6 +336,83 @@ export const CalendrierFiscalView: React.FC = () => {
           </table>
         </div>
       )}
+
+      {/* Section dédiée : Obligations salariales reçues de la Paie (ITS / VPS / CNSS) */}
+      <div className="rounded-2xl border border-gray-200 bg-white p-5 shadow-xs dark:border-gray-800 dark:bg-gray-900 space-y-4">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h2 className="text-base font-bold text-gray-900 dark:text-white">
+              Obligations salariales consolidées de la Paie (ITS / VPS / CNSS)
+            </h2>
+            <p className="text-xs text-gray-500 dark:text-gray-400">
+              Alimentées automatiquement à la validation de chaque cycle de paie (DGI ITS/VPS au 10 M+1, CNSS au 15 M+1).
+            </p>
+          </div>
+          <Link
+            href="/rh/declarations"
+            className="inline-flex items-center justify-center rounded-lg border border-brand-200 bg-brand-50/70 px-3 py-1.5 text-xs font-semibold text-brand-700 hover:bg-brand-100 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-300 transition"
+          >
+            Ouvrir les déclarations RH →
+          </Link>
+        </div>
+
+        {obligationsPaie.length === 0 ? (
+          <p className="py-6 text-center text-xs text-gray-400">
+            Aucune obligation salariale consolidée pour le moment. Validez un cycle de paie pour alimenter automatiquement ITS, VPS et CNSS.
+          </p>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs">
+              <thead>
+                <tr className="border-b border-gray-100 bg-gray-50/75 text-gray-500 uppercase dark:border-gray-800 dark:bg-gray-800/40 dark:text-gray-400">
+                  <th className="px-4 py-3">Période</th>
+                  <th className="px-4 py-3">Obligation</th>
+                  <th className="px-4 py-3">Date limite légale</th>
+                  <th className="px-4 py-3 text-right">Montant dû</th>
+                  <th className="px-4 py-3 text-center">Statut</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
+                {obligationsPaie.map((ob: any) => {
+                  const isCnss = String(ob.typeObligation || "").toUpperCase().includes("CNSS");
+                  const isPaid = ob.statut === "PAYEE";
+                  return (
+                    <tr key={ob.id} className="hover:bg-gray-50/60 dark:hover:bg-gray-800/30">
+                      <td className="px-4 py-3 font-mono font-bold text-gray-900 dark:text-white">
+                        {ob.periode}
+                      </td>
+                      <td className="px-4 py-3 font-semibold text-gray-800 dark:text-gray-200">
+                        {isCnss
+                          ? "Cotisations Sociales CNSS (15 M+1)"
+                          : "Retenues & Taxes Salariales DGI - ITS & VPS (10 M+1)"}
+                      </td>
+                      <td className="px-4 py-3 text-gray-600 dark:text-gray-300">
+                        {ob.dateLimiteLegale
+                          ? new Date(ob.dateLimiteLegale).toLocaleDateString("fr-FR")
+                          : "-"}
+                      </td>
+                      <td className="px-4 py-3 text-right font-mono font-bold text-gray-900 dark:text-white">
+                        {formatCurrency(ob.montant)}
+                      </td>
+                      <td className="px-4 py-3 text-center">
+                        <span
+                          className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
+                            isPaid
+                              ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300"
+                              : "bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300"
+                          }`}
+                        >
+                          {isPaid ? "PAYEE" : "A PAYER"}
+                        </span>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
 
       {/* Modal de prévisualisation et impression PDF intégré */}
       <FiscalitePdfPreviewModal preview={preview} onClose={closePreview} />

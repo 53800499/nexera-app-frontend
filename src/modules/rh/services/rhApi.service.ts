@@ -479,6 +479,11 @@ export const rhApi = {
     });
     return normalizeArray<RhSoldeConge>(res);
   },
+  reporterSoldesCongesAnnee: (anneeSource: number, plafondReportJours?: number) =>
+    authorizedFetch<any>("/rh/temps-absences/soldes-conges/reporter-annee", {
+      method: "POST",
+      body: JSON.stringify({ anneeSource, plafondReportJours }),
+    }),
   ajusterSoldeConge: (employeId: string, payload: AdjustSoldeCongePayload) =>
     authorizedFetch<RhSoldeConge>(`/rh/temps-absences/soldes-conges/${employeId}/ajuster`, {
       method: "POST",
@@ -590,6 +595,14 @@ export const rhApi = {
       method: "PATCH",
       body: JSON.stringify(payload),
     }),
+  envoyerBulletinEmail: (bulletinId: string) =>
+    authorizedFetch<any>(`/rh/paie/bulletins/${bulletinId}/envoyer-email`, {
+      method: "POST",
+    }),
+  envoyerBulletinsCycleEmail: (cycleId: string) =>
+    authorizedFetch<any>(`/rh/paie/cycles/${cycleId}/envoyer-bulletins`, {
+      method: "POST",
+    }),
 
   // ---------------- INTERFACES (OD, VIREMENT & DÉCLARATIONS) ----------------
   getOdPaie: (cycleId: string) =>
@@ -649,6 +662,10 @@ export const rhApi = {
       method: "POST",
       body: JSON.stringify(payload),
     }),
+  getDeclarationNominatif: (id: string) =>
+    authorizedFetch<any>(`/rh/interfaces/declarations/${id}/nominatif`),
+  getDasAnnuelle: (annee: number) =>
+    authorizedFetch<any>(`/rh/interfaces/das?annee=${annee}`),
 
   // ---------------- AUDIT RH ----------------
   listAuditLogs: async (params?: { entiteNom?: string; actionAudit?: string; limit?: number }) => {

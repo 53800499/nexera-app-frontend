@@ -450,6 +450,35 @@ export const TempsAbsencesView: React.FC = () => {
   const safeAbsences = Array.isArray(absences) ? absences : [];
   const safeSoldes = Array.isArray(soldes) ? soldes : [];
 
+  const handleReporterSoldesAnnee = async () => {
+    const anneeCible = selectedAnnee + 1;
+    await runAction({
+      confirm: {
+        title: `Reporter les soldes de congés ${selectedAnnee} -> ${anneeCible} ?`,
+        message: `Les jours restants de tous les salariés actifs sur ${selectedAnnee} seront reportés comme solde d'ouverture de ${anneeCible}.`,
+        confirmLabel: `Reporter vers ${anneeCible}`,
+        variant: "default",
+      },
+      loadingMessage: `Report des soldes de congés vers ${anneeCible}...`,
+      success: {
+        title: "Report annuel effectué",
+        message: `Les soldes de congés ${selectedAnnee} ont été reportés vers ${anneeCible}.`,
+      },
+      error: {
+        title: "Erreur de report",
+        message: "Impossible de reporter les soldes de congés.",
+      },
+      action: async () => {
+        const res = await rhApi.reporterSoldesCongesAnnee(selectedAnnee);
+        toast.success(
+          `Report ${selectedAnnee} -> ${anneeCible} terminé`,
+          `${res?.salariesReportes || 0} salarié(s) • ${res?.totalJoursReportes || 0} jour(s) reporté(s).`,
+        );
+        setSelectedAnnee(anneeCible);
+      },
+    });
+  };
+
   const handleRecalculerSoldes = async () => {
     try {
       setIsRecalculating(true);
@@ -846,6 +875,14 @@ export const TempsAbsencesView: React.FC = () => {
                   <RefreshCw className="h-4 w-4 shrink-0 text-brand-600 dark:text-brand-400" strokeWidth={2} aria-hidden="true" />
                 )}
                 <span>Recalculer les droits légaux</span>
+              </button>
+              <button
+                type="button"
+                onClick={handleReporterSoldesAnnee}
+                disabled={isRecalculating || loading}
+                className="inline-flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50/70 px-3.5 py-2.5 text-sm font-semibold text-emerald-700 hover:bg-emerald-100 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300 transition-colors disabled:opacity-50 justify-center"
+              >
+                <span>Reporter vers {selectedAnnee + 1}</span>
               </button>
             </div>
           </div>

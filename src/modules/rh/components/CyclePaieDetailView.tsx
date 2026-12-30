@@ -275,6 +275,45 @@ export const CyclePaieDetailView: React.FC<Props> = ({ cycleId }) => {
     }
   };
 
+  const handleEnvoyerBulletinsEmail = async () => {
+    setIsOperating(true);
+    try {
+      await runAction({
+        confirm: {
+          title: "Envoyer les bulletins de paie par email ?",
+          message: `Chaque salarié disposant d'une adresse email recevra le récapitulatif de son bulletin pour le cycle ${cycle?.codeCycle || ""}.`,
+          confirmLabel: "Envoyer les emails",
+          variant: "default",
+        },
+        loadingMessage: "Envoi des bulletins par email en cours...",
+        success: {
+          title: "Diffusion terminée",
+          message: "La diffusion des bulletins par email a été exécutée.",
+        },
+        error: {
+          title: "Erreur d'envoi",
+          message: "Impossible d'envoyer les bulletins par email.",
+        },
+        action: async () => {
+          const res = await rhApi.envoyerBulletinsCycleEmail(cycleId);
+          if (res?.envoyes > 0) {
+            toast.success(
+              "Bulletins diffusés",
+              `${res.envoyes}/${res.total} envoyé(s)${res.sansEmail ? ` • ${res.sansEmail} sans email` : ""}${res.echecs ? ` • ${res.echecs} échec(s)` : ""}.`,
+            );
+          } else {
+            toast.warning(
+              "Aucun email envoyé",
+              `${res?.sansEmail || 0} salarié(s) sans email, ${res?.echecs || 0} non envoyé(s) (vérifiez la configuration SMTP dans Paramètres).`,
+            );
+          }
+        },
+      });
+    } finally {
+      setIsOperating(false);
+    }
+  };
+
   const handlePayerSalaires = async () => {
     setIsOperating(true);
     try {
@@ -641,6 +680,19 @@ export const CyclePaieDetailView: React.FC<Props> = ({ cycleId }) => {
               <span>Ordre de virement</span>
             </button>
           )}
+
+          {canValidatePayroll &&
+            ["VALIDE", "COMPTABILISE", "CLOTURE"].includes(cycle.statut) &&
+            (cycle.bulletinsPaie?.length || 0) > 0 && (
+              <button
+                type="button"
+                onClick={handleEnvoyerBulletinsEmail}
+                disabled={calculating || isOperating}
+                className="inline-flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 transition-colors shadow-theme-xs justify-center"
+              >
+                <span>Diffuser par email</span>
+              </button>
+            )}
 
           {canValidatePayroll &&
             ["VALIDE", "COMPTABILISE"].includes(cycle.statut) &&

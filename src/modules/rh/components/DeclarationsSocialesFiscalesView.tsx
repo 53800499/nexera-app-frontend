@@ -77,6 +77,85 @@ export const DeclarationsSocialesFiscalesView: React.FC = () => {
       .catch(() => {});
   };
 
+  const handleExportNominatif = async (dec: RhDeclarationSocialeFiscale) => {
+    try {
+      const data = await rhApi.getDeclarationNominatif(dec.id);
+      const rows = (data?.lignes || []).map((l: any) => ({
+        Matricule: l.matricule,
+        Salarie: l.nomComplet,
+        NPI: l.npi,
+        Numero_CNSS: l.numeroCnss,
+        IFU: l.numeroIfu,
+        Enfants: l.nombreEnfants,
+        Salaire_Brut: l.salaireBrut,
+        Brut_Imposable: l.brutImposable,
+        ITS: l.montantIts,
+        VPS_Patronal: l.montantVps,
+        CNSS_Salariale: l.montantCnssSalariale,
+        CNSS_Patronale: l.montantCnssPatronale,
+        Total_CNSS: l.totalCnss,
+        Net_A_Payer: l.netAPayer,
+      }));
+      if (rows.length === 0) return;
+      const XLSX = await import("xlsx");
+      const ws = XLSX.utils.json_to_sheet(rows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Nominatif");
+      const fileName = `Nominatif_${dec.typeDeclaration}_${dec.periodeDeclaration}.xlsx`;
+      XLSX.writeFile(wb, fileName);
+      rhApi
+        .logExportJob({
+          entiteCible: "rh_declaration_nominatif",
+          nomFichier: fileName,
+          nombreLignes: rows.length,
+        })
+        .catch(() => {});
+    } catch (err: any) {
+      setError(err?.message || "Impossible d'exporter l'état nominatif.");
+    }
+  };
+
+  const handleExportDas = async () => {
+    try {
+      const data = await rhApi.getDasAnnuelle(annee);
+      const rows = (data?.lignes || []).map((l: any) => ({
+        Matricule: l.matricule,
+        Salarie: l.nomComplet,
+        NPI: l.npi,
+        Numero_CNSS: l.numeroCnss,
+        IFU: l.numeroIfu,
+        Mois_Travailles: l.moisTravailles,
+        Cumul_Brut: l.totalBrut,
+        Cumul_Brut_Imposable: l.totalBrutImposable,
+        Cumul_ITS: l.totalIts,
+        Cumul_VPS: l.totalVps,
+        Cumul_CNSS_Salariale: l.totalCnssSalariale,
+        Cumul_CNSS_Patronale: l.totalCnssPatronale,
+        Cumul_Total_CNSS: l.totalCnss,
+        Cumul_Net_Paye: l.totalNetAPayer,
+      }));
+      if (rows.length === 0) {
+        setError(`Aucun bulletin trouvé pour générer la DAS ${annee}.`);
+        return;
+      }
+      const XLSX = await import("xlsx");
+      const ws = XLSX.utils.json_to_sheet(rows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, `DAS_${annee}`);
+      const fileName = `DAS_Annuelle_${annee}.xlsx`;
+      XLSX.writeFile(wb, fileName);
+      rhApi
+        .logExportJob({
+          entiteCible: "rh_das_annuelle",
+          nomFichier: fileName,
+          nombreLignes: rows.length,
+        })
+        .catch(() => {});
+    } catch (err: any) {
+      setError(err?.message || "Impossible de générer la DAS annuelle.");
+    }
+  };
+
   const handleUpdateStatut = async (
     dec: RhDeclarationSocialeFiscale,
     statut: "TRANSMIS_M7" | "PAYE",
@@ -145,6 +224,14 @@ export const DeclarationsSocialesFiscalesView: React.FC = () => {
           >
             <DownloadIcon className="h-4 w-4 shrink-0" />
             <span>Export Excel</span>
+          </button>
+          <button
+            type="button"
+            onClick={handleExportDas}
+            className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-2 text-xs font-semibold text-white hover:bg-indigo-500 transition shadow-theme-xs"
+          >
+            <DownloadIcon className="h-4 w-4 shrink-0" />
+            <span>DAS Annuelle ({annee})</span>
           </button>
           <span className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider ml-1">Année :</span>
           <Select2
@@ -259,6 +346,13 @@ export const DeclarationsSocialesFiscalesView: React.FC = () => {
                     </td>
                     <td className="px-6 py-4 text-right">
                       <div className="inline-flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => handleExportNominatif(d)}
+                          className="rounded-lg border border-gray-200 bg-white px-2.5 py-1 text-xs font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
+                        >
+                          Nominatif
+                        </button>
                         {d.statut === "A_DECLARER" && (
                           <button
                             type="button"

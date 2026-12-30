@@ -381,6 +381,13 @@ export const fiscaliteApi = {
     return normalizeArray<TaxEcheance>(res);
   },
 
+  listObligationsPaie: async (taxContribuableId: string) => {
+    const res = await authorizedFetch<any>(
+      `/fiscalite/calendrier/obligations-paie?taxContribuableId=${taxContribuableId}`,
+    );
+    return normalizeArray<any>(res);
+  },
+
   synchroniserEcheances: (taxContribuableId: string) =>
     authorizedFetch<TaxEcheance[]>("/fiscalite/calendrier/synchroniser", {
       method: "POST",
