@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertTriangle, BarChart3, BookOpen, CalendarDays, CheckCircle2, CircleDollarSign, ClipboardList, FileText, Package, ReceiptText, Scale, ShoppingBag, Users } from "lucide-react";
+import { AlertTriangle, BarChart3, BookOpen, CalendarDays, CheckCircle2, CircleDollarSign, ClipboardList, FileText, Landmark, Package, ReceiptText, Scale, ShoppingBag, ShoppingCart, Users } from "lucide-react";
 import React, { useState } from "react";
 import Link from "next/link";
 import { ErrorState, LoadingBlock } from "@/shared/components/feedback";
@@ -230,25 +230,17 @@ export default function CommercialDashboardPage() {
             {activeTab === "overview" && isAuxLoading && <LoadingBlock label="Chargement en cours" minHeight="min-h-[140px]" />}
             {activeTab === "overview" && !isAuxLoading && (
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                {/* KPI 5 : Alertes Stocks & Ruptures */}
+                {/* KPI 5 : Gestion des Stocks & Valorisation réelle */}
                 <ExecutiveKpiCard
-                  label="Gestion des Stocks"
-                  value={
-                    metrics.stock.openAlertsCount > 0
-                      ? `${metrics.stock.openAlertsCount} alerte(s)`
-                      : "Stock Optimal"
-                  }
-                  subtitle={
-                    metrics.stock.pendingReplenishments > 0
-                      ? `${metrics.stock.pendingReplenishments} réapprovisionnement(s) suggéré(s)`
-                      : "Aucune rupture critique"
-                  }
+                  label="Stocks & Valorisation"
+                  value={formatDashboardMoney(dashboard.modules?.stocks.totalStockValue ?? 0)}
+                  subtitle={`${dashboard.modules?.stocks.itemsCount ?? 0} article(s) · ${dashboard.modules?.stocks.warehousesCount ?? 0} entrepôt(s) · ${metrics.stock.openAlertsCount} alerte(s)`}
                   theme={metrics.stock.openAlertsCount > 0 ? "amber" : "emerald"}
-                  href="/stock/alertes"
+                  href="/stock/articles"
                   badge={
                     metrics.stock.openAlertsCount > 0
-                      ? { text: "Seuil Atteint", variant: "warning" }
-                      : { text: "Conforme", variant: "success" }
+                      ? { text: `${metrics.stock.openAlertsCount} Alerte(s)`, variant: "warning" }
+                      : { text: "Stock Optimal", variant: "success" }
                   }
                   icon={
                     <Package className="h-6 w-6" aria-hidden="true" />
@@ -374,6 +366,28 @@ export default function CommercialDashboardPage() {
                     <CalendarDays className="h-6 w-6" aria-hidden="true" />
                   }
                 />
+                <ExecutiveKpiCard
+                  label="Achats Fournisseurs (Période)"
+                  value={formatDashboardMoney(dashboard.modules?.achats.periodTotalTtc ?? 0)}
+                  subtitle={`${dashboard.modules?.achats.periodInvoicesCount ?? 0} facture(s) · Reste à payer : ${formatDashboardMoney(dashboard.modules?.achats.totalRemainingToPay ?? 0)}`}
+                  theme="amber"
+                  href="/achats"
+                  badge={{ text: `${dashboard.modules?.achats.suppliersCount ?? 0} fournisseurs`, variant: "neutral" }}
+                  icon={
+                    <ShoppingCart className="h-6 w-6" aria-hidden="true" />
+                  }
+                />
+                <ExecutiveKpiCard
+                  label="Immobilisations (VNC)"
+                  value={formatDashboardMoney(dashboard.modules?.immobilisations.netBookValue ?? 0)}
+                  subtitle={`${dashboard.modules?.immobilisations.activeAssetsCount ?? 0} actif(s) · Amort. comptabilisés : ${formatDashboardMoney(dashboard.modules?.immobilisations.postedDepreciationTotal ?? 0)}`}
+                  theme="cyan"
+                  href="/immobilisations"
+                  badge={{ text: "OD 681 / 28x", variant: "info" }}
+                  icon={
+                    <Landmark className="h-6 w-6" aria-hidden="true" />
+                  }
+                />
               </div>
             )}
 
@@ -449,8 +463,8 @@ export default function CommercialDashboardPage() {
               totalRevenueHt={dashboard.revenue.revenueHt}
             />
 
-            {/* 8. Full ERP Ecosystem Navigation Grid */}
-            <ModuleEcosystemGrid />
+            {/* 8. Full ERP Ecosystem Navigation Grid (Données réelles par module) */}
+            <ModuleEcosystemGrid dashboard={dashboard} metrics={metrics} />
           </>
         ) : null}
       </div>

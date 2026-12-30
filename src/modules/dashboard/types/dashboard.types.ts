@@ -58,6 +58,35 @@ export type DashboardEncaissementsSummary = {
   nbPaiementsPeriode: number;
 };
 
+export type DashboardModulesSummary = {
+  achats: {
+    suppliersCount: number;
+    periodInvoicesCount: number;
+    periodTotalTtc: number;
+    totalRemainingToPay: number;
+  };
+  immobilisations: {
+    activeAssetsCount: number;
+    grossValue: number;
+    postedDepreciationTotal: number;
+    netBookValue: number;
+  };
+  stocks: {
+    itemsCount: number;
+    warehousesCount: number;
+    openAlertsCount: number;
+    totalStockValue: number;
+  };
+  comptabilite: {
+    activeExerciceLabel: string | null;
+    validatedEntriesCount: number;
+    pendingEntriesCount: number;
+  };
+  fiscalite: {
+    fecExportsCount: number;
+  };
+};
+
 export type CommercialDashboard = {
   period: DashboardPeriod;
   revenue: RevenueKpi;
@@ -70,6 +99,7 @@ export type CommercialDashboard = {
   upcomingDueInvoices: UpcomingDueInvoice[];
   accounting?: DashboardAccountingSummary;
   encaissements?: DashboardEncaissementsSummary;
+  modules?: DashboardModulesSummary;
 };
 
 export type DashboardQueryParams = {
