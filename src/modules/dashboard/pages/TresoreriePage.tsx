@@ -31,11 +31,14 @@ import {
 
 interface TresorerieForecast {
   generatedAt: string;
+  exerciceId?: string | null;
   exerciceLabel?: string | null;
+  exercices?: Array<{ id: string; code: string; libelle: string; statut: string }>;
   soldeBanques: number;
   soldeCaisses: number;
   soldeMobileMoney?: number;
   soldeCreditsTresorerie?: number;
+  soldeAutresClasse5?: number;
   totalDebitClasse5?: number;
   totalCreditClasse5?: number;
   soldeActuel: number;
@@ -89,10 +92,16 @@ export default function TresoreriePage() {
   const tenantId = useAuthStore((s) => s.user?.tenantId) || "anonymous";
   const queryClient = useQueryClient();
   const [activeTab, setActiveTab] = useState<"previsionnel" | "caisses" | "import">("previsionnel");
+  const [selectedExerciceId, setSelectedExerciceId] = useState<string>("");
 
   const forecastQuery = useQuery<TresorerieForecast>({
-    queryKey: TENANT_QUERY_KEYS.tresorerieForecast(tenantId),
-    queryFn: () => authorizedFetch<TresorerieForecast>("/dashboard/tresorerie"),
+    queryKey: [...TENANT_QUERY_KEYS.tresorerieForecast(tenantId), selectedExerciceId || "auto"],
+    queryFn: () =>
+      authorizedFetch<TresorerieForecast>(
+        selectedExerciceId
+          ? `/dashboard/tresorerie?exerciceId=${encodeURIComponent(selectedExerciceId)}`
+          : "/dashboard/tresorerie",
+      ),
     enabled: tenantId !== "anonymous",
   });
 
@@ -152,6 +161,26 @@ export default function TresoreriePage() {
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
+          {data?.exercices && data.exercices.length > 0 && (
+            <select
+              aria-label="Exercice comptable"
+              value={selectedExerciceId || data.exerciceId || ""}
+              onChange={(e) => setSelectedExerciceId(e.target.value)}
+              className="h-9 rounded-lg border border-gray-300 bg-white px-3 text-xs font-medium text-gray-800 shadow-theme-xs focus:border-brand-400 focus:outline-none dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200"
+            >
+              {data.exercices.map((ex) => (
+                <option key={ex.id} value={ex.id}>
+                  {ex.libelle || ex.code} ({ex.statut})
+                </option>
+              ))}
+            </select>
+          )}
+          <Link
+            href="/comptabilite/grand-livre"
+            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-gray-300 bg-white px-3 text-xs font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200 dark:hover:bg-gray-800 transition"
+          >
+            Grand Livre
+          </Link>
           <Button variant="outline" size="sm" onClick={load} disabled={isLoading}>
             <RefreshCw className={`h-4 w-4 ${isLoading ? "animate-spin" : ""}`} />
             Actualiser
@@ -244,6 +273,9 @@ export default function TresoreriePage() {
                   : ""}
                 {Number(data.soldeCreditsTresorerie || 0) !== 0
                   ? ` • Crédits tréso (56x) : ${formatCurrency(data.soldeCreditsTresorerie)}`
+                  : ""}
+                {Number(data.soldeAutresClasse5 || 0) !== 0
+                  ? ` • Autres Cl. 5 : ${formatCurrency(data.soldeAutresClasse5)}`
                   : ""}
               </p>
             </div>
