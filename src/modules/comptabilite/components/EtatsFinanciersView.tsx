@@ -9,6 +9,7 @@ import type {
   EtatFinancierResponse,
 } from "../types/comptabilite.types";
 import { Select2 } from "@/components/ui/Select2";
+import { Modal } from "@/components/ui/modal";
 import { exportStructuredPdf } from "@/shared/utils/exportGenericPdf";
 import { formatAppCurrency, getCurrencySymbol } from "@/shared/utils/currency";
 import { useAuthStore } from "@/modules/auth/store/authStore";
@@ -34,6 +35,7 @@ export const EtatsFinanciersView: React.FC = () => {
   const [isGenerating, setIsGenerating] = useState(false);
   const [isExportingExcel, setIsExportingExcel] = useState(false);
   const [isExportingPdf, setIsExportingPdf] = useState(false);
+  const [showExcelPreviewModal, setShowExcelPreviewModal] = useState(false);
 
   const isBusy = isLoadingInit || isGenerating || isExportingExcel || isExportingPdf;
   const activeActionLabel = isLoadingInit
@@ -123,6 +125,7 @@ export const EtatsFinanciersView: React.FC = () => {
       link.click();
       link.remove();
       window.URL.revokeObjectURL(url);
+      setShowExcelPreviewModal(false);
       showResult({
         variant: "success",
         title: "Classeur officiel exporté",
@@ -446,7 +449,7 @@ export const EtatsFinanciersView: React.FC = () => {
 
           <button
             type="button"
-            onClick={handleExportExcelOfficiel}
+            onClick={() => setShowExcelPreviewModal(true)}
             disabled={!etat || isExportingExcel || isGenerating}
             className="inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-medium text-white shadow-theme-xs hover:bg-emerald-500 disabled:opacity-50 transition"
           >
@@ -1029,6 +1032,86 @@ export const EtatsFinanciersView: React.FC = () => {
             </tbody>
           </table>
         </div>
+      )}
+
+      {/* Modale d'aperçu obligatoire avant export Excel officiel */}
+      {etat && (
+        <Modal
+          isOpen={showExcelPreviewModal}
+          onClose={() => !isExportingExcel && setShowExcelPreviewModal(false)}
+        >
+          <div className="p-5 sm:p-6 space-y-4 text-xs">
+            <div className="border-b border-gray-100 pb-3 dark:border-gray-800">
+              <h3 className="text-base font-bold text-gray-900 dark:text-white">
+                Aperçu avant export - Classeur Excel officiel {systeme === "SMT" ? "SMT (9 feuilles)" : "DGI Système Normal (67 feuilles)"}
+              </h3>
+              <p className="text-gray-500 mt-1">
+                Vérifiez les informations clés ci-dessous avant de générer et télécharger le fichier Excel.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 rounded-xl border border-gray-200 bg-gray-50/70 p-3.5 dark:border-gray-800 dark:bg-gray-900/50">
+              <div>
+                <div className="text-[11px] text-gray-500">Entité</div>
+                <div className="font-semibold text-gray-900 dark:text-white">{etat.entite?.nom || "-"}</div>
+                <div className="text-[11px] text-gray-500">
+                  IFU : {etat.entite?.ifu || "Non renseigné"} {etat.entite?.rccm ? `• RCCM : ${etat.entite.rccm}` : ""}
+                </div>
+              </div>
+              <div>
+                <div className="text-[11px] text-gray-500">Exercice &amp; Modèle</div>
+                <div className="font-semibold text-gray-900 dark:text-white">
+                  Exercice {etat.annee} (clos le {etat.entite?.exerciceClos || `31-12-${etat.annee}`})
+                </div>
+                <div className="text-[11px] text-gray-500">
+                  {systeme === "SMT" ? "9 feuilles SMT" : "67 feuilles DGI (GARDE, R1-R4, Bilan, Résultat, TFT, Notes 1-35)"}
+                </div>
+              </div>
+              <div>
+                <div className="text-[11px] text-gray-500">Bilan (Actif / Passif)</div>
+                <div className="font-mono font-semibold text-gray-900 dark:text-white">
+                  Actif : {formatCurrency(etat.bilan?.actif?.totalActif)}
+                </div>
+                <div className="font-mono text-gray-600 dark:text-gray-300">
+                  Passif : {formatCurrency(etat.bilan?.passif?.totalPassif)}
+                </div>
+              </div>
+              <div>
+                <div className="text-[11px] text-gray-500">Résultat &amp; Équilibre</div>
+                <div className="font-mono font-semibold text-gray-900 dark:text-white">
+                  Résultat net : {formatCurrency(etat.compteResultat?.resultatNet)}
+                </div>
+                <div className={etat.bilan?.equilibre ? "text-emerald-600 font-semibold" : "text-rose-600 font-semibold"}>
+                  {etat.bilan?.equilibre ? "Bilan équilibré (Actif = Passif)" : `Écart détecté : ${formatCurrency(etat.bilan?.ecart)}`}
+                </div>
+              </div>
+            </div>
+
+            <div className="rounded-lg border border-emerald-200/70 bg-emerald-50/50 px-3 py-2 text-[11px] text-emerald-800 dark:border-emerald-500/20 dark:bg-emerald-500/10 dark:text-emerald-300">
+              Options appliquées : <strong>{masquerNulles ? "Lignes nulles masquées" : "Toutes les rubriques affichées"}</strong> • Formules Excel natives et liens inter-feuilles préservés.
+            </div>
+
+            <div className="flex justify-end gap-2 pt-2 border-t border-gray-100 dark:border-gray-800">
+              <button
+                type="button"
+                disabled={isExportingExcel}
+                onClick={() => setShowExcelPreviewModal(false)}
+                className="rounded-lg border border-gray-300 bg-white px-4 py-2 text-xs font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
+              >
+                Annuler
+              </button>
+              <button
+                type="button"
+                disabled={isExportingExcel}
+                onClick={handleExportExcelOfficiel}
+                className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-500 disabled:opacity-50 transition"
+              >
+                {isExportingExcel && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+                {isExportingExcel ? "Génération en cours..." : "Confirmer et télécharger le classeur Excel"}
+              </button>
+            </div>
+          </div>
+        </Modal>
       )}
     </div>
   );

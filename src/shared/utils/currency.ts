@@ -93,26 +93,34 @@ export function formatAppCurrency(
   const maxFrac = options?.maximumFractionDigits ?? (isZeroDec ? 0 : 2);
   const minFrac = options?.minimumFractionDigits ?? (isZeroDec ? 0 : 0);
 
+  const normalizeSpaces = (str: string) => str.replace(/[\u00A0\u202F\u2007\u2009\u200A]/g, " ");
+
   if (code === "XOF" || code === "XAF") {
-    const formatted = new Intl.NumberFormat("fr-FR", {
-      minimumFractionDigits: minFrac,
-      maximumFractionDigits: maxFrac,
-    }).format(safeVal);
+    const formatted = normalizeSpaces(
+      new Intl.NumberFormat("fr-FR", {
+        minimumFractionDigits: minFrac,
+        maximumFractionDigits: maxFrac,
+      }).format(safeVal),
+    );
     return `${formatted} FCFA`;
   }
 
   try {
-    return new Intl.NumberFormat("fr-FR", {
-      style: "currency",
-      currency: code,
-      minimumFractionDigits: minFrac,
-      maximumFractionDigits: maxFrac,
-    }).format(safeVal);
+    return normalizeSpaces(
+      new Intl.NumberFormat("fr-FR", {
+        style: "currency",
+        currency: code,
+        minimumFractionDigits: minFrac,
+        maximumFractionDigits: maxFrac,
+      }).format(safeVal),
+    );
   } catch {
-    const formatted = new Intl.NumberFormat("fr-FR", {
-      minimumFractionDigits: minFrac,
-      maximumFractionDigits: maxFrac,
-    }).format(safeVal);
+    const formatted = normalizeSpaces(
+      new Intl.NumberFormat("fr-FR", {
+        minimumFractionDigits: minFrac,
+        maximumFractionDigits: maxFrac,
+      }).format(safeVal),
+    );
     return `${formatted} ${getCurrencySymbol(code)}`;
   }
 }
