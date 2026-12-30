@@ -26,6 +26,8 @@ import { Select2 } from "@/components/ui/Select2";
 import { Table, TableBody, TableCell, TableHeader, TableRow } from "@/components/ui/table";
 import { ErrorState, LoadingBlock, useActionFeedback } from "@/shared/components/feedback";
 import { useHelpDrawer } from "@/modules/help-center";
+import { comptabiliteApi } from "@/modules/comptabilite/services/comptabiliteApi.service";
+import type { ComptaCompte } from "@/modules/comptabilite/types/comptabilite.types";
 import { immobilisationsApi } from "../services/immobilisationsApi.service";
 import type {
   DepreciationMethod,
@@ -45,6 +47,19 @@ const CATEGORY_LABELS: Record<FixedAssetCategory, string> = {
   MATERIEL_BUREAU_INFO: "Matériel Bureau & Informatique",
   MATERIEL_TRANSPORT: "Matériel de Transport",
   FINANCIERE: "Immobilisation Financière",
+};
+
+const DEFAULT_CATEGORY_ACCOUNTS: Record<
+  FixedAssetCategory,
+  { asset: string; amort: string; expense: string; life: number; method: DepreciationMethod }
+> = {
+  INCORPORELLE: { asset: "213", amort: "2813", expense: "6812", life: 3, method: "LINEAIRE" },
+  TERRAIN: { asset: "222", amort: "282", expense: "6813", life: 1, method: "NON_AMORTISSABLE" },
+  BATIMENT: { asset: "231", amort: "2831", expense: "6813", life: 20, method: "LINEAIRE" },
+  MATERIEL_OUTILLAGE: { asset: "241", amort: "2841", expense: "6813", life: 5, method: "LINEAIRE" },
+  MATERIEL_BUREAU_INFO: { asset: "2442", amort: "2844", expense: "6813", life: 4, method: "LINEAIRE" },
+  MATERIEL_TRANSPORT: { asset: "245", amort: "2845", expense: "6813", life: 5, method: "LINEAIRE" },
+  FINANCIERE: { asset: "261", amort: "296", expense: "687", life: 1, method: "NON_AMORTISSABLE" },
 };
 
 const METHOD_LABELS: Record<DepreciationMethod, string> = {
@@ -84,6 +99,71 @@ export function ImmobilisationsView() {
   const [location, setLocation] = useState("");
   const [serialNumber, setSerialNumber] = useState("");
   const [supplierName, setSupplierName] = useState("");
+  const [assetAccount, setAssetAccount] = useState("2442");
+  const [depreciationAccount, setDepreciationAccount] = useState("2844");
+  const [expenseAccount, setExpenseAccount] = useState("6813");
+  const [counterpartAccount, setCounterpartAccount] = useState("404");
+  const [generateAcquisitionEntry, setGenerateAcquisitionEntry] = useState(true);
+
+  // Plan comptable pour les sélecteurs SYSCOHADA
+  const [planComptes, setPlanComptes] = useState<ComptaCompte[]>([]);
+
+  useEffect(() => {
+    comptabiliteApi
+      .getPlanComptable()
+      .then((list) => {
+        const active = (list || []).filter((c) => c.actif !== false);
+        setPlanComptes(active);
+      })
+      .catch(() => setPlanComptes([]));
+  }, []);
+
+  const findBestAccount = (prefix: string, pool: ComptaCompte[]): string => {
+    if (!prefix) return "";
+    const exact = pool.find((c) => c.numero === prefix);
+    if (exact) return exact.numero;
+    const starts = pool.find((c) => c.numero.startsWith(prefix));
+    if (starts) return starts.numero;
+    const short = pool.find((c) => c.numero.startsWith(prefix.slice(0, 3)));
+    return short ? short.numero : prefix;
+  };
+
+  const assetAccountsPool = planComptes.filter(
+    (c) => c.numero.startsWith("2") && !c.numero.startsWith("28") && !c.numero.startsWith("29"),
+  );
+  const amortAccountsPool = planComptes.filter(
+    (c) => c.numero.startsWith("28") || c.numero.startsWith("29"),
+  );
+  const expenseAccountsPool = planComptes.filter((c) => c.numero.startsWith("68"));
+  const counterpartAccountsPool = planComptes.filter(
+    (c) =>
+      c.numero.startsWith("404") ||
+      c.numero.startsWith("401") ||
+      c.numero.startsWith("52") ||
+      c.numero.startsWith("53") ||
+      c.numero.startsWith("57"),
+  );
+
+  const handleCategoryChange = (cat: FixedAssetCategory) => {
+    setCategory(cat);
+    const def = DEFAULT_CATEGORY_ACCOUNTS[cat];
+    if (!def) return;
+    setUsefulLifeYears(def.life);
+    setDepreciationMethod(def.method);
+    setAssetAccount(findBestAccount(def.asset, assetAccountsPool));
+    setDepreciationAccount(findBestAccount(def.amort, amortAccountsPool));
+    setExpenseAccount(findBestAccount(def.expense, expenseAccountsPool));
+  };
+
+  const handleAssetAccountChange = (num: string) => {
+    setAssetAccount(num);
+    if (num.startsWith("2") && num.length >= 3 && !num.startsWith("28") && !num.startsWith("29")) {
+      const derivedAmort = `28${num.slice(1, 4)}`;
+      setDepreciationAccount(findBestAccount(derivedAmort, amortAccountsPool));
+      const derivedExp = num.startsWith("21") ? "6812" : "6813";
+      setExpenseAccount(findBestAccount(derivedExp, expenseAccountsPool));
+    }
+  };
 
   // Schedule Detail Modal
   const [selectedAsset, setSelectedAsset] = useState<FixedAssetItem | null>(null);
@@ -101,6 +181,9 @@ export function ImmobilisationsView() {
   const [editLocation, setEditLocation] = useState("");
   const [editSerialNumber, setEditSerialNumber] = useState("");
   const [editSupplierName, setEditSupplierName] = useState("");
+  const [editAssetAccount, setEditAssetAccount] = useState("");
+  const [editDepreciationAccount, setEditDepreciationAccount] = useState("");
+  const [editExpenseAccount, setEditExpenseAccount] = useState("");
   const [editNotes, setEditNotes] = useState("");
   const [savingEdit, setSavingEdit] = useState(false);
 
@@ -110,6 +193,9 @@ export function ImmobilisationsView() {
     setEditLocation(a.location || "");
     setEditSerialNumber(a.serialNumber || "");
     setEditSupplierName(a.supplierName || "");
+    setEditAssetAccount(a.assetAccount || "");
+    setEditDepreciationAccount(a.depreciationAccount || "");
+    setEditExpenseAccount(a.expenseAccount || "");
     setEditNotes(a.notes || "");
   };
 
@@ -123,6 +209,9 @@ export function ImmobilisationsView() {
         location: editLocation.trim(),
         serialNumber: editSerialNumber.trim(),
         supplierName: editSupplierName.trim(),
+        assetAccount: editAssetAccount.trim() || undefined,
+        depreciationAccount: editDepreciationAccount.trim() || undefined,
+        expenseAccount: editExpenseAccount.trim() || undefined,
         notes: editNotes.trim(),
       });
       setEditingAsset(null);
@@ -187,6 +276,11 @@ export function ImmobilisationsView() {
         residualValue: Number(residualValue || 0),
         usefulLifeYears: Number(usefulLifeYears),
         depreciationMethod,
+        assetAccount: assetAccount.trim() || undefined,
+        depreciationAccount: depreciationAccount.trim() || undefined,
+        expenseAccount: expenseAccount.trim() || undefined,
+        counterpartAccount: generateAcquisitionEntry ? counterpartAccount.trim() || undefined : undefined,
+        generateAcquisitionEntry,
         location: location.trim() || undefined,
         serialNumber: serialNumber.trim() || undefined,
         supplierName: supplierName.trim() || undefined,
@@ -200,7 +294,7 @@ export function ImmobilisationsView() {
       await showResult({
         variant: "success",
         title: "Immobilisation enregistrée",
-        message: `Le bien « ${created.name} » (${created.code}) a été créé avec son plan d'amortissement sur ${created.depreciations.length} exercice(s).`,
+        message: `Le bien « ${created.name} » (${created.code}) a été créé avec son plan d'amortissement sur ${created.depreciations.length} exercice(s).${created.accountingNote ? ` ${created.accountingNote}` : ""}`,
       });
     } catch (err: any) {
       await showResult({
@@ -639,7 +733,7 @@ export function ImmobilisationsView() {
 
             <div>
               <label className="block font-medium mb-1">Catégorie SYSCOHADA</label>
-              <Select2 value={category} onValueChange={(v) => setCategory(v as FixedAssetCategory)}>
+              <Select2 value={category} onValueChange={(v) => handleCategoryChange(v as FixedAssetCategory)}>
                 {Object.entries(CATEGORY_LABELS).map(([k, v]) => (
                   <option key={k} value={k}>
                     {v}
@@ -725,6 +819,122 @@ export function ImmobilisationsView() {
                 onChange={(e) => setSerialNumber(e.target.value)}
                 className={INPUT_CLASS}
               />
+            </div>
+
+            <div className="sm:col-span-2 rounded-xl border border-indigo-200/70 bg-indigo-50/40 p-3 dark:border-indigo-500/20 dark:bg-indigo-500/5 space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-semibold text-indigo-800 dark:text-indigo-300">
+                  Imputation comptable SYSCOHADA
+                </span>
+                <label className="inline-flex items-center gap-1.5 text-[11px] font-medium text-gray-700 dark:text-gray-300 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={generateAcquisitionEntry}
+                    onChange={(e) => setGenerateAcquisitionEntry(e.target.checked)}
+                    className="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
+                  />
+                  Générer l&apos;écriture d&apos;acquisition (2x / contrepartie)
+                </label>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block font-medium mb-1">Compte d&apos;immobilisation (Classe 2)</label>
+                  {assetAccountsPool.length > 0 ? (
+                    <Select2 value={assetAccount} onValueChange={handleAssetAccountChange}>
+                      {!assetAccountsPool.some((c) => c.numero === assetAccount) && assetAccount && (
+                        <option value={assetAccount}>{assetAccount} (par défaut)</option>
+                      )}
+                      {assetAccountsPool.map((c) => (
+                        <option key={c.id} value={c.numero}>
+                          {c.numero} - {c.libelle}
+                        </option>
+                      ))}
+                    </Select2>
+                  ) : (
+                    <input
+                      type="text"
+                      value={assetAccount}
+                      onChange={(e) => handleAssetAccountChange(e.target.value)}
+                      placeholder="Ex: 2442, 245, 231"
+                      className={INPUT_CLASS}
+                    />
+                  )}
+                </div>
+
+                <div>
+                  <label className="block font-medium mb-1">Compte d&apos;amortissement (28x / 29x)</label>
+                  {amortAccountsPool.length > 0 ? (
+                    <Select2 value={depreciationAccount} onValueChange={setDepreciationAccount}>
+                      {!amortAccountsPool.some((c) => c.numero === depreciationAccount) && depreciationAccount && (
+                        <option value={depreciationAccount}>{depreciationAccount} (par défaut)</option>
+                      )}
+                      {amortAccountsPool.map((c) => (
+                        <option key={c.id} value={c.numero}>
+                          {c.numero} - {c.libelle}
+                        </option>
+                      ))}
+                    </Select2>
+                  ) : (
+                    <input
+                      type="text"
+                      value={depreciationAccount}
+                      onChange={(e) => setDepreciationAccount(e.target.value)}
+                      placeholder="Ex: 2844, 2845"
+                      className={INPUT_CLASS}
+                    />
+                  )}
+                </div>
+
+                <div>
+                  <label className="block font-medium mb-1">Compte de dotation (681x)</label>
+                  {expenseAccountsPool.length > 0 ? (
+                    <Select2 value={expenseAccount} onValueChange={setExpenseAccount}>
+                      {!expenseAccountsPool.some((c) => c.numero === expenseAccount) && expenseAccount && (
+                        <option value={expenseAccount}>{expenseAccount} (par défaut)</option>
+                      )}
+                      {expenseAccountsPool.map((c) => (
+                        <option key={c.id} value={c.numero}>
+                          {c.numero} - {c.libelle}
+                        </option>
+                      ))}
+                    </Select2>
+                  ) : (
+                    <input
+                      type="text"
+                      value={expenseAccount}
+                      onChange={(e) => setExpenseAccount(e.target.value)}
+                      placeholder="Ex: 6813"
+                      className={INPUT_CLASS}
+                    />
+                  )}
+                </div>
+
+                {generateAcquisitionEntry && (
+                  <div>
+                    <label className="block font-medium mb-1">Contrepartie acquisition (404 / 521 / 571)</label>
+                    {counterpartAccountsPool.length > 0 ? (
+                      <Select2 value={counterpartAccount} onValueChange={setCounterpartAccount}>
+                        {!counterpartAccountsPool.some((c) => c.numero === counterpartAccount) && counterpartAccount && (
+                          <option value={counterpartAccount}>{counterpartAccount} (par défaut)</option>
+                        )}
+                        {counterpartAccountsPool.map((c) => (
+                          <option key={c.id} value={c.numero}>
+                            {c.numero} - {c.libelle}
+                          </option>
+                        ))}
+                      </Select2>
+                    ) : (
+                      <input
+                        type="text"
+                        value={counterpartAccount}
+                        onChange={(e) => setCounterpartAccount(e.target.value)}
+                        placeholder="Ex: 404, 521, 571"
+                        className={INPUT_CLASS}
+                      />
+                    )}
+                  </div>
+                )}
+              </div>
             </div>
           </div>
 
@@ -912,6 +1122,36 @@ export function ImmobilisationsView() {
                   type="text"
                   value={editSupplierName}
                   onChange={(e) => setEditSupplierName(e.target.value)}
+                  className={INPUT_CLASS}
+                />
+              </div>
+              <div>
+                <label className="block font-medium mb-1">Compte d&apos;actif (2x)</label>
+                <input
+                  type="text"
+                  value={editAssetAccount}
+                  onChange={(e) => setEditAssetAccount(e.target.value)}
+                  placeholder="Ex: 2442"
+                  className={INPUT_CLASS}
+                />
+              </div>
+              <div>
+                <label className="block font-medium mb-1">Compte d&apos;amortissement (28x)</label>
+                <input
+                  type="text"
+                  value={editDepreciationAccount}
+                  onChange={(e) => setEditDepreciationAccount(e.target.value)}
+                  placeholder="Ex: 2844"
+                  className={INPUT_CLASS}
+                />
+              </div>
+              <div className="sm:col-span-2">
+                <label className="block font-medium mb-1">Compte de dotation (681x)</label>
+                <input
+                  type="text"
+                  value={editExpenseAccount}
+                  onChange={(e) => setEditExpenseAccount(e.target.value)}
+                  placeholder="Ex: 6813"
                   className={INPUT_CLASS}
                 />
               </div>

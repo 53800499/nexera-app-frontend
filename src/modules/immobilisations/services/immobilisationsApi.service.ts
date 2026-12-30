@@ -30,12 +30,17 @@ export const immobilisationsApi = {
     residualValue?: number;
     usefulLifeYears?: number;
     depreciationMethod?: DepreciationMethod;
+    assetAccount?: string;
+    depreciationAccount?: string;
+    expenseAccount?: string;
+    counterpartAccount?: string;
+    generateAcquisitionEntry?: boolean;
     location?: string;
     serialNumber?: string;
     supplierName?: string;
     notes?: string;
   }) =>
-    authorizedFetch<FixedAssetItem>("/immobilisations", {
+    authorizedFetch<FixedAssetItem & { acquisitionEntryId?: string | null; accountingNote?: string | null }>("/immobilisations", {
       method: "POST",
       body: JSON.stringify(payload),
     }),
@@ -79,6 +84,9 @@ export const immobilisationsApi = {
       location?: string;
       serialNumber?: string;
       supplierName?: string;
+      assetAccount?: string;
+      depreciationAccount?: string;
+      expenseAccount?: string;
       notes?: string;
     },
   ) =>
