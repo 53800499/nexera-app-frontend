@@ -33,6 +33,8 @@ interface TresorerieForecast {
   generatedAt: string;
   soldeBanques: number;
   soldeCaisses: number;
+  soldeMobileMoney?: number;
+  soldeCreditsTresorerie?: number;
   soldeActuel: number;
   encaissements30j: number;
   decaissements30j: number;
@@ -165,8 +167,8 @@ export default function TresoreriePage() {
       <div className="flex items-start gap-3 rounded-xl border border-brand-200 bg-brand-50/60 px-4 py-3 text-xs text-brand-900 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-100">
         <Info className="mt-0.5 h-4 w-4 shrink-0 text-brand-600 dark:text-brand-400" />
         <p>
-          Le solde actuel est calculé depuis vos écritures comptables validées de{" "}
-          <strong>Classe 5 (Banques 52x / 53x et Caisses 57x)</strong>. La projection à 90 jours
+          Le solde actuel (Trésorerie Nette SYSCOHADA) est calculé depuis vos écritures comptables validées de{" "}
+          <strong>Classe 5 (Banques 52x/53x, Mobile Money 55x, Caisses 57x et Crédits de trésorerie/découverts 56x)</strong>. La projection à 90 jours
           croise automatiquement vos{" "}
           <Link href="/factures" className="underline font-semibold">
             factures clients impayées
@@ -232,6 +234,12 @@ export default function TresoreriePage() {
               <p className="mt-1 text-xs text-gray-500">
                 Banques : {formatCurrency(data.soldeBanques)} • Caisses :{" "}
                 {formatCurrency(data.soldeCaisses)}
+                {Number(data.soldeMobileMoney || 0) !== 0
+                  ? ` • Mobile Money : ${formatCurrency(data.soldeMobileMoney)}`
+                  : ""}
+                {Number(data.soldeCreditsTresorerie || 0) !== 0
+                  ? ` • Crédits tréso (56x) : ${formatCurrency(data.soldeCreditsTresorerie)}`
+                  : ""}
               </p>
             </div>
 
