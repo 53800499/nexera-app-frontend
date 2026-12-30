@@ -1,5 +1,5 @@
 "use client";
-import { formatAppCurrency } from "@/shared/utils/currency";
+import { formatAppCurrency, useActiveCurrency } from "@/shared/utils/currency";
 
 import React, { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -54,6 +54,7 @@ interface NouvelleLigne {
 }
 
 export const EcrituresJournalView: React.FC = () => {
+  const { symbol: currencySymbol } = useActiveCurrency();
   const { confirm, showResult } = useActionFeedback();
   const tenantId = useAuthStore((s) => s.user?.tenantId) || "anonymous";
   const [ecritures, setEcritures] = useState<ComptaEcriture[]>([]);
@@ -1206,8 +1207,8 @@ export const EcrituresJournalView: React.FC = () => {
               <th className="py-3 px-4">Journal</th>
               <th className="py-3 px-4">Pièce Réf</th>
               <th className="py-3 px-4">Libellé</th>
-              <th className="py-3 px-4 text-right">Débit</th>
-              <th className="py-3 px-4 text-right">Crédit</th>
+              <th className="py-3 px-4 text-right">Débit ({currencySymbol})</th>
+              <th className="py-3 px-4 text-right">Crédit ({currencySymbol})</th>
               <th className="py-3 px-4 text-center">Statut</th>
               <th className="py-3 px-4 text-right whitespace-nowrap">Actions</th>
             </tr>

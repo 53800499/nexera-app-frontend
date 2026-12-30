@@ -1,5 +1,5 @@
 "use client";
-import { formatAppCurrency } from "@/shared/utils/currency";
+import { formatAppCurrency, formatAppNumber, useActiveCurrency } from "@/shared/utils/currency";
 
 import React, { useEffect, useState } from "react";
 import { LoadingBlock, useActionFeedback, useActionFeedbackStore } from "@/shared/components/feedback";
@@ -244,8 +244,11 @@ export const LettrageView: React.FC = () => {
     }
   };
 
+  const { symbol: currencySymbol } = useActiveCurrency();
   const formatCurrency = (val: number) =>
     formatAppCurrency(val || 0);
+  const formatAmount = (val: number) =>
+    formatAppNumber(val || 0);
 
   return (
     <div className="space-y-6">
@@ -411,8 +414,8 @@ export const LettrageView: React.FC = () => {
                 <th className="py-3 px-4">Date</th>
                 <th className="py-3 px-4">N° Écriture</th>
                 <th className="py-3 px-4">Libellé</th>
-                <th className="py-3 px-4 text-right">Débit</th>
-                <th className="py-3 px-4 text-right">Crédit</th>
+                <th className="py-3 px-4 text-right">Débit ({currencySymbol})</th>
+                <th className="py-3 px-4 text-right">Crédit ({currencySymbol})</th>
                 <th className="py-3 px-4 text-right whitespace-nowrap">Actions</th>
               </tr>
             </thead>
@@ -434,8 +437,8 @@ export const LettrageView: React.FC = () => {
                     <td className="py-2.5 px-4">{new Date(l.ecriture?.dateEcriture).toLocaleDateString("fr-FR")}</td>
                     <td className="py-2.5 px-4 font-mono">{l.ecriture?.numEcriture}</td>
                     <td className="py-2.5 px-4">{l.libelleLigne || l.ecriture?.libelle}</td>
-                    <td className="py-2.5 px-4 text-right font-mono">{Number(l.montantDebit) > 0 ? formatCurrency(Number(l.montantDebit)) : "-"}</td>
-                    <td className="py-2.5 px-4 text-right font-mono">{Number(l.montantCredit) > 0 ? formatCurrency(Number(l.montantCredit)) : "-"}</td>
+                    <td className="py-2.5 px-4 text-right font-mono">{Number(l.montantDebit) > 0 ? formatAmount(Number(l.montantDebit)) : "-"}</td>
+                    <td className="py-2.5 px-4 text-right font-mono">{Number(l.montantCredit) > 0 ? formatAmount(Number(l.montantCredit)) : "-"}</td>
                     <td className="py-2.5 px-4 text-right whitespace-nowrap">
                       {l.lettrageId && (
                         <button
@@ -468,8 +471,8 @@ export const LettrageView: React.FC = () => {
               <th className="py-3 px-4">Journal</th>
               <th className="py-3 px-4">Pièce</th>
               <th className="py-3 px-4">Libellé</th>
-              <th className="py-3 px-4 text-right">Débit (Facture)</th>
-              <th className="py-3 px-4 text-right">Crédit (Règlement)</th>
+              <th className="py-3 px-4 text-right">Débit - Facture ({currencySymbol})</th>
+              <th className="py-3 px-4 text-right">Crédit - Règlement ({currencySymbol})</th>
               <th className="py-3 px-4 text-right whitespace-nowrap">Actions</th>
             </tr>
           </thead>
@@ -523,10 +526,10 @@ export const LettrageView: React.FC = () => {
                       {l.libelleLigne || l.ecriture?.libelle}
                     </td>
                     <td className="py-3 px-4 text-right font-mono text-blue-600 dark:text-blue-400 font-bold">
-                      {Number(l.montantDebit) > 0 ? formatCurrency(Number(l.montantDebit)) : "-"}
+                      {Number(l.montantDebit) > 0 ? formatAmount(Number(l.montantDebit)) : "-"}
                     </td>
                     <td className="py-3 px-4 text-right font-mono text-purple-600 dark:text-purple-400 font-bold">
-                      {Number(l.montantCredit) > 0 ? formatCurrency(Number(l.montantCredit)) : "-"}
+                      {Number(l.montantCredit) > 0 ? formatAmount(Number(l.montantCredit)) : "-"}
                     </td>
                     <td
                       className="py-3 px-4 text-right whitespace-nowrap"

@@ -1,5 +1,5 @@
 "use client";
-import { formatAppCurrency } from "@/shared/utils/currency";
+import { formatAppCurrency, formatAppNumber, useActiveCurrency } from "@/shared/utils/currency";
 
 import React, { useEffect, useState } from "react";
 import { LoadingBlock, useActionFeedback, useActionFeedbackStore } from "@/shared/components/feedback";
@@ -148,8 +148,11 @@ export const BalancesView: React.FC = () => {
     }
   };
 
+  const { symbol: currencySymbol } = useActiveCurrency();
   const formatCurrency = (val?: number) =>
     formatAppCurrency(val || 0);
+  const formatAmount = (val?: number) =>
+    formatAppNumber(val || 0);
 
   return (
     <div className="space-y-6">
@@ -293,13 +296,13 @@ export const BalancesView: React.FC = () => {
                     Compte SYSCOHADA
                   </th>
                   <th colSpan={2} className="py-2.5 px-4 border-r border-gray-200 dark:border-gray-800">
-                    Soldes Initiaux (À Nouveaux)
+                    Soldes Initiaux ({currencySymbol})
                   </th>
                   <th colSpan={2} className="py-2.5 px-4 border-r border-gray-200 dark:border-gray-800">
-                    Mouvements de la Période
+                    Mouvements de la Période ({currencySymbol})
                   </th>
                   <th colSpan={2} className="py-2.5 px-4 border-r border-gray-200 dark:border-gray-800">
-                    Soldes Clôture
+                    Soldes Clôture ({currencySymbol})
                   </th>
                   <th className="py-2.5 px-4 text-right whitespace-nowrap">Actions</th>
                 </tr>
@@ -338,22 +341,22 @@ export const BalancesView: React.FC = () => {
                         {l.intitule}
                       </td>
                       <td className="py-2 px-4 text-right font-mono text-gray-700 dark:text-gray-300">
-                        {l.soldeInitialDebit > 0 ? formatCurrency(l.soldeInitialDebit) : "-"}
+                        {l.soldeInitialDebit > 0 ? formatAmount(l.soldeInitialDebit) : "-"}
                       </td>
                       <td className="py-2 px-4 text-right font-mono border-r border-gray-200 text-gray-700 dark:border-gray-800 dark:text-gray-300">
-                        {l.soldeInitialCredit > 0 ? formatCurrency(l.soldeInitialCredit) : "-"}
+                        {l.soldeInitialCredit > 0 ? formatAmount(l.soldeInitialCredit) : "-"}
                       </td>
                       <td className="py-2 px-4 text-right font-mono text-blue-600 dark:text-blue-400 font-semibold">
-                        {l.mouvementsDebit > 0 ? formatCurrency(l.mouvementsDebit) : "-"}
+                        {l.mouvementsDebit > 0 ? formatAmount(l.mouvementsDebit) : "-"}
                       </td>
                       <td className="py-2 px-4 text-right font-mono border-r border-gray-200 text-purple-600 dark:border-gray-800 dark:text-purple-400 font-semibold">
-                        {l.mouvementsCredit > 0 ? formatCurrency(l.mouvementsCredit) : "-"}
+                        {l.mouvementsCredit > 0 ? formatAmount(l.mouvementsCredit) : "-"}
                       </td>
                       <td className="py-2 px-4 text-right font-mono text-gray-900 dark:text-white font-bold">
-                        {l.soldeFinalDebit > 0 ? formatCurrency(l.soldeFinalDebit) : "-"}
+                        {l.soldeFinalDebit > 0 ? formatAmount(l.soldeFinalDebit) : "-"}
                       </td>
                       <td className="py-2 px-4 text-right font-mono border-r border-gray-200 text-gray-900 dark:border-gray-800 dark:text-white font-bold">
-                        {l.soldeFinalCredit > 0 ? formatCurrency(l.soldeFinalCredit) : "-"}
+                        {l.soldeFinalCredit > 0 ? formatAmount(l.soldeFinalCredit) : "-"}
                       </td>
                       <td className="py-2 px-4 text-right whitespace-nowrap">
                         <button
@@ -375,22 +378,22 @@ export const BalancesView: React.FC = () => {
                       TOTAUX GÉNÉRAUX DE CONTRÔLE
                     </td>
                     <td className="py-3 px-4 text-right">
-                      {formatCurrency(balanceGenerale.totaux.soldeInitialDebit)}
+                      {formatAmount(balanceGenerale.totaux.soldeInitialDebit)}
                     </td>
                     <td className="py-3 px-4 text-right border-r border-gray-300 dark:border-gray-700">
-                      {formatCurrency(balanceGenerale.totaux.soldeInitialCredit)}
+                      {formatAmount(balanceGenerale.totaux.soldeInitialCredit)}
                     </td>
                     <td className="py-3 px-4 text-right text-blue-600 dark:text-blue-400">
-                      {formatCurrency(balanceGenerale.totaux.mouvementsDebit)}
+                      {formatAmount(balanceGenerale.totaux.mouvementsDebit)}
                     </td>
                     <td className="py-3 px-4 text-right border-r border-gray-300 text-purple-600 dark:border-gray-700 dark:text-purple-400">
-                      {formatCurrency(balanceGenerale.totaux.mouvementsCredit)}
+                      {formatAmount(balanceGenerale.totaux.mouvementsCredit)}
                     </td>
                     <td className="py-3 px-4 text-right">
-                      {formatCurrency(balanceGenerale.totaux.soldeFinalDebit)}
+                      {formatAmount(balanceGenerale.totaux.soldeFinalDebit)}
                     </td>
                     <td className="py-3 px-4 text-right">
-                      {formatCurrency(balanceGenerale.totaux.soldeFinalCredit)}
+                      {formatAmount(balanceGenerale.totaux.soldeFinalCredit)}
                     </td>
                   </tr>
                 </tfoot>
@@ -420,10 +423,10 @@ export const BalancesView: React.FC = () => {
                 <th className="py-3 px-4">Code Auxiliaire</th>
                 <th className="py-3 px-4">Raison Sociale / Tiers</th>
                 <th className="py-3 px-4">Compte Collectif</th>
-                <th className="py-3 px-4 text-right">Cumul Débit</th>
-                <th className="py-3 px-4 text-right">Cumul Crédit</th>
-                <th className="py-3 px-4 text-right">Solde Débiteur</th>
-                <th className="py-3 px-4 text-right">Solde Créditeur</th>
+                <th className="py-3 px-4 text-right">Cumul Débit ({currencySymbol})</th>
+                <th className="py-3 px-4 text-right">Cumul Crédit ({currencySymbol})</th>
+                <th className="py-3 px-4 text-right">Solde Débiteur ({currencySymbol})</th>
+                <th className="py-3 px-4 text-right">Solde Créditeur ({currencySymbol})</th>
                 <th className="py-3 px-4 text-right whitespace-nowrap">Actions</th>
               </tr>
             </thead>
@@ -453,16 +456,16 @@ export const BalancesView: React.FC = () => {
                       {aux.compteCollectifNumero} - {aux.compteCollectifIntitule}
                     </td>
                     <td className="py-2.5 px-4 text-right font-mono text-gray-900 dark:text-white">
-                      {formatCurrency(aux.totalDebit)}
+                      {formatAmount(aux.totalDebit)}
                     </td>
                     <td className="py-2.5 px-4 text-right font-mono text-gray-900 dark:text-white">
-                      {formatCurrency(aux.totalCredit)}
+                      {formatAmount(aux.totalCredit)}
                     </td>
                     <td className="py-2.5 px-4 text-right font-mono font-bold text-blue-600 dark:text-blue-400">
-                      {aux.soldeDebit > 0 ? formatCurrency(aux.soldeDebit) : "-"}
+                      {aux.soldeDebit > 0 ? formatAmount(aux.soldeDebit) : "-"}
                     </td>
                     <td className="py-2.5 px-4 text-right font-mono font-bold text-purple-600 dark:text-purple-400">
-                      {aux.soldeCredit > 0 ? formatCurrency(aux.soldeCredit) : "-"}
+                      {aux.soldeCredit > 0 ? formatAmount(aux.soldeCredit) : "-"}
                     </td>
                     <td className="py-2.5 px-4 text-right whitespace-nowrap">
                       <div className="inline-flex items-center justify-end gap-1.5">
@@ -650,7 +653,7 @@ export const BalancesView: React.FC = () => {
                     ? `DÉBITEUR : ${formatCurrency(detailLigneGen.soldeFinalDebit)}`
                     : detailLigneGen.soldeFinalCredit > 0
                     ? `CRÉDITEUR : ${formatCurrency(detailLigneGen.soldeFinalCredit)}`
-                    : "SOLDE NUL (0 XOF)"}
+                    : `SOLDE NUL (0 ${currencySymbol})`}
                 </p>
               </div>
             </div>
@@ -718,7 +721,7 @@ export const BalancesView: React.FC = () => {
                     ? `Créance client / Solde débiteur : ${formatCurrency(detailLigneAux.soldeDebit)}`
                     : detailLigneAux.soldeCredit > 0
                     ? `Dette fournisseur / Solde créditeur : ${formatCurrency(detailLigneAux.soldeCredit)}`
-                    : "Compte totalement lettré / Solde nul (0 XOF)"}
+                    : `Compte totalement lettré / Solde nul (0 ${currencySymbol})`}
                 </p>
               </div>
             </div>

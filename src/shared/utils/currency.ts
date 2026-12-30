@@ -125,6 +125,25 @@ export function formatAppCurrency(
   }
 }
 
+export function formatAppNumber(
+  amount?: number | null,
+  currencyOverride?: string | null,
+  options?: { maximumFractionDigits?: number; minimumFractionDigits?: number },
+): string {
+  const numeric = Number(amount ?? 0);
+  const safeVal = Number.isFinite(numeric) ? numeric : 0;
+  const code = normalizeCurrencyCode(currencyOverride || getActiveCurrencyCode());
+  const isZeroDec = ZERO_DECIMAL_CURRENCIES.has(code);
+  const maxFrac = options?.maximumFractionDigits ?? (isZeroDec ? 0 : 2);
+  const minFrac = options?.minimumFractionDigits ?? (isZeroDec ? 0 : 0);
+  return new Intl.NumberFormat("fr-FR", {
+    minimumFractionDigits: minFrac,
+    maximumFractionDigits: maxFrac,
+  })
+    .format(safeVal)
+    .replace(/[\u00A0\u202F\u2007\u2009\u200A]/g, " ");
+}
+
 export function useActiveCurrency() {
   const code = useCurrencyStore((s) => s.code);
   return {
@@ -132,5 +151,7 @@ export function useActiveCurrency() {
     symbol: getCurrencySymbol(code),
     format: (amount?: number | null, override?: string | null) =>
       formatAppCurrency(amount, override || code),
+    formatNumber: (amount?: number | null, override?: string | null) =>
+      formatAppNumber(amount, override || code),
   };
 }

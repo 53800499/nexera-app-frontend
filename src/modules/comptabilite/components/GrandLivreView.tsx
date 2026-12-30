@@ -1,5 +1,5 @@
 "use client";
-import { formatAppCurrency } from "@/shared/utils/currency";
+import { formatAppCurrency, formatAppNumber, useActiveCurrency } from "@/shared/utils/currency";
 
 import React, { useEffect, useState } from "react";
 import { LoadingBlock, useActionFeedback } from "@/shared/components/feedback";
@@ -79,8 +79,11 @@ export const GrandLivreView: React.FC = () => {
     }
   };
 
+  const { symbol: currencySymbol } = useActiveCurrency();
   const formatCurrency = (val: number) =>
     formatAppCurrency(val || 0);
+  const formatAmount = (val: number) =>
+    formatAppNumber(val || 0);
 
   return (
     <div className="space-y-6">
@@ -255,9 +258,9 @@ export const GrandLivreView: React.FC = () => {
                     <th className="py-2.5 px-4">Journal</th>
                     <th className="py-2.5 px-4">Pièce</th>
                     <th className="py-2.5 px-4">Libellé</th>
-                    <th className="py-2.5 px-4 text-right">Débit</th>
-                    <th className="py-2.5 px-4 text-right">Crédit</th>
-                    <th className="py-2.5 px-4 text-right">Solde Progressif</th>
+                    <th className="py-2.5 px-4 text-right">Débit ({currencySymbol})</th>
+                    <th className="py-2.5 px-4 text-right">Crédit ({currencySymbol})</th>
+                    <th className="py-2.5 px-4 text-right">Solde Progressif ({currencySymbol})</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
@@ -284,10 +287,10 @@ export const GrandLivreView: React.FC = () => {
                         )}
                       </td>
                       <td className="py-2.5 px-4 text-right font-mono text-gray-900 dark:text-white">
-                        {l.debit > 0 ? formatCurrency(l.debit) : "-"}
+                        {l.debit > 0 ? formatAmount(l.debit) : "-"}
                       </td>
                       <td className="py-2.5 px-4 text-right font-mono text-gray-900 dark:text-white">
-                        {l.credit > 0 ? formatCurrency(l.credit) : "-"}
+                        {l.credit > 0 ? formatAmount(l.credit) : "-"}
                       </td>
                       <td
                         className={`py-2.5 px-4 text-right font-mono font-bold ${
@@ -296,7 +299,7 @@ export const GrandLivreView: React.FC = () => {
                             : "text-purple-600 dark:text-purple-400"
                         }`}
                       >
-                        {formatCurrency(l.soldeProgressif)}
+                        {formatAmount(l.soldeProgressif)}
                       </td>
                     </tr>
                   ))}

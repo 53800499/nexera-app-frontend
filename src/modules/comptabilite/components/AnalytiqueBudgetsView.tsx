@@ -1,5 +1,5 @@
 "use client";
-import { formatAppCurrency } from "@/shared/utils/currency";
+import { formatAppCurrency, formatAppNumber, useActiveCurrency } from "@/shared/utils/currency";
 import { previewAndDownloadFile } from "@/shared/utils/exportPreview";
 
 import React, { useState } from "react";
@@ -72,7 +72,11 @@ const INPUT_CLASS =
 const formatXof = (val?: number | null) =>
   formatAppCurrency(Number(val || 0));
 
+const formatAmount = (val?: number | null) =>
+  formatAppNumber(Number(val || 0));
+
 export function AnalytiqueBudgetsView() {
+  const { symbol: currencySymbol } = useActiveCurrency();
   const { openHelp } = useHelpDrawer();
   const { showResult } = useActionFeedback();
   const tenantId = useAuthStore((s) => s.user?.tenantId) || "anonymous";
@@ -356,11 +360,11 @@ export function AnalytiqueBudgetsView() {
                 <thead className="border-b border-gray-100 bg-gray-50 text-gray-500 dark:border-gray-800 dark:bg-gray-800/50 dark:text-gray-400">
                   <tr>
                     <th className="px-3 py-3">Section / Axe</th>
-                    <th className="px-3 py-3 text-right">Budget Produits</th>
-                    <th className="px-3 py-3 text-right">Réalisé Produits</th>
-                    <th className="px-3 py-3 text-right">Budget Charges</th>
-                    <th className="px-3 py-3 text-right">Réalisé Charges</th>
-                    <th className="px-3 py-3 text-right">Marge Réalisée</th>
+                    <th className="px-3 py-3 text-right">Budget Produits ({currencySymbol})</th>
+                    <th className="px-3 py-3 text-right">Réalisé Produits ({currencySymbol})</th>
+                    <th className="px-3 py-3 text-right">Budget Charges ({currencySymbol})</th>
+                    <th className="px-3 py-3 text-right">Réalisé Charges ({currencySymbol})</th>
+                    <th className="px-3 py-3 text-right">Marge Réalisée ({currencySymbol})</th>
                     <th className="px-3 py-3 text-center">Conso. Charges</th>
                     <th className="px-3 py-3 text-right">Actions</th>
                   </tr>
@@ -387,16 +391,16 @@ export function AnalytiqueBudgetsView() {
                           </span>
                         </td>
                         <td className="px-3 py-3 text-right font-mono text-gray-600 dark:text-gray-300">
-                          {formatXof(s.budgetProduits)}
+                          {formatAmount(s.budgetProduits)}
                         </td>
                         <td className="px-3 py-3 text-right font-mono font-semibold text-emerald-600 dark:text-emerald-400">
-                          {formatXof(s.realiseProduits)}
+                          {formatAmount(s.realiseProduits)}
                         </td>
                         <td className="px-3 py-3 text-right font-mono text-gray-600 dark:text-gray-300">
-                          {formatXof(s.budgetCharges)}
+                          {formatAmount(s.budgetCharges)}
                         </td>
                         <td className="px-3 py-3 text-right font-mono font-semibold text-amber-600 dark:text-amber-400">
-                          {formatXof(s.realiseCharges)}
+                          {formatAmount(s.realiseCharges)}
                         </td>
                         <td
                           className={`px-3 py-3 text-right font-mono font-bold ${
@@ -405,7 +409,7 @@ export function AnalytiqueBudgetsView() {
                               : "text-rose-600 dark:text-rose-400"
                           }`}
                         >
-                          {formatXof(s.margeRealisee)}
+                          {formatAmount(s.margeRealisee)}
                         </td>
                         <td className="px-3 py-3 text-center">
                           {s.tauxConsommationCharges !== null ? (
@@ -506,7 +510,7 @@ export function AnalytiqueBudgetsView() {
                 </Select2>
               </div>
               <div>
-                <label className="block font-medium mb-1">Budget Produits (Cl. 7, FCFA)</label>
+                <label className="block font-medium mb-1">Budget Produits (Cl. 7, {currencySymbol})</label>
                 <input
                   type="number"
                   min={0}
@@ -516,7 +520,7 @@ export function AnalytiqueBudgetsView() {
                 />
               </div>
               <div>
-                <label className="block font-medium mb-1">Budget Charges (Cl. 6, FCFA)</label>
+                <label className="block font-medium mb-1">Budget Charges (Cl. 6, {currencySymbol})</label>
                 <input
                   type="number"
                   min={0}

@@ -630,7 +630,9 @@ export const EtatsFinanciersView: React.FC = () => {
           {etat.systemeComptable === "SMT" && etat.smtData ? (
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
               <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900">
-                <h3 className="mb-3 text-sm font-bold text-gray-900 dark:text-white">BILAN SMT - ACTIF</h3>
+                <h3 className="mb-3 text-sm font-bold text-gray-900 dark:text-white">
+                  BILAN SMT - ACTIF (en {getCurrencySymbol(etat?.entite?.devise)})
+                </h3>
                 <table className="w-full text-xs">
                   <thead>
                     <tr className="border-b border-gray-200 dark:border-gray-700 text-gray-500">
@@ -654,7 +656,9 @@ export const EtatsFinanciersView: React.FC = () => {
               </div>
 
               <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900">
-                <h3 className="mb-3 text-sm font-bold text-gray-900 dark:text-white">BILAN SMT - PASSIF</h3>
+                <h3 className="mb-3 text-sm font-bold text-gray-900 dark:text-white">
+                  BILAN SMT - PASSIF (en {getCurrencySymbol(etat?.entite?.devise)})
+                </h3>
                 <table className="w-full text-xs">
                   <thead>
                     <tr className="border-b border-gray-200 dark:border-gray-700 text-gray-500">
@@ -682,7 +686,7 @@ export const EtatsFinanciersView: React.FC = () => {
               {/* ACTIF SN */}
               <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900 overflow-x-auto">
                 <h3 className="mb-3 text-sm font-bold text-gray-900 dark:text-white">
-                  BILAN ACTIF ({etat.annee} / {etat.anneeN1 ?? etat.annee - 1})
+                  BILAN ACTIF ({etat.annee} / {etat.anneeN1 ?? etat.annee - 1}) - en {getCurrencySymbol(etat?.entite?.devise)}
                 </h3>
                 <table className="w-full text-xs">
                   <thead>
@@ -724,7 +728,7 @@ export const EtatsFinanciersView: React.FC = () => {
               {/* PASSIF SN */}
               <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900 overflow-x-auto">
                 <h3 className="mb-3 text-sm font-bold text-gray-900 dark:text-white">
-                  BILAN PASSIF ({etat.annee} / {etat.anneeN1 ?? etat.annee - 1})
+                  BILAN PASSIF ({etat.annee} / {etat.anneeN1 ?? etat.annee - 1}) - en {getCurrencySymbol(etat?.entite?.devise)}
                 </h3>
                 <table className="w-full text-xs">
                   <thead>
@@ -1009,8 +1013,8 @@ export const EtatsFinanciersView: React.FC = () => {
                 <th className="py-2 text-left">Date génération</th>
                 <th className="py-2 text-left">Système</th>
                 <th className="py-2 text-left">Édition</th>
-                <th className="py-2 text-right">Total Actif</th>
-                <th className="py-2 text-right">Total Passif</th>
+                <th className="py-2 text-right">Total Actif ({getCurrencySymbol(etat?.entite?.devise)})</th>
+                <th className="py-2 text-right">Total Passif ({getCurrencySymbol(etat?.entite?.devise)})</th>
                 <th className="py-2 text-right">Notes</th>
               </tr>
             </thead>
@@ -1023,8 +1027,8 @@ export const EtatsFinanciersView: React.FC = () => {
                     <td className="py-2">{new Date(h.genereLe).toLocaleString("fr-FR")}</td>
                     <td className="py-2 font-semibold">{h.systemeComptable}</td>
                     <td className="py-2">{h.typeEdition}</td>
-                    <td className="py-2 text-right font-mono">{formatCurrency(Number(h.totalActif))}</td>
-                    <td className="py-2 text-right font-mono">{formatCurrency(Number(h.totalPassif))}</td>
+                    <td className="py-2 text-right font-mono">{formatAmount(Number(h.totalActif))}</td>
+                    <td className="py-2 text-right font-mono">{formatAmount(Number(h.totalPassif))}</td>
                     <td className="py-2 text-right">{h.notesAnnexes?.length ?? 0}</td>
                   </tr>
                 ))
