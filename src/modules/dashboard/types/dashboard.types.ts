@@ -41,8 +41,12 @@ export type UpcomingDueInvoice = {
 
 export type DashboardAccountingSummary = {
   caComptable: number;
+  caComptableExercice?: number;
   chargesComptables: number;
+  chargesComptablesExercice?: number;
   resultatNetComptable: number;
+  resultatNetExercice?: number;
+  activeExerciceLabel?: string | null;
   tresorerieComptable: number;
   encaissementsComptables: number;
   decaissementsComptables: number;

@@ -31,10 +31,13 @@ import {
 
 interface TresorerieForecast {
   generatedAt: string;
+  exerciceLabel?: string | null;
   soldeBanques: number;
   soldeCaisses: number;
   soldeMobileMoney?: number;
   soldeCreditsTresorerie?: number;
+  totalDebitClasse5?: number;
+  totalCreditClasse5?: number;
   soldeActuel: number;
   encaissements30j: number;
   decaissements30j: number;
@@ -43,6 +46,8 @@ interface TresorerieForecast {
   comptesTresorerie: Array<{
     numeroCompte: string;
     libelle: string;
+    totalDebit?: number;
+    totalCredit?: number;
     solde: number;
   }>;
   horizons: Array<{
@@ -363,35 +368,67 @@ export default function TresoreriePage() {
             </div>
           </ComponentCard>
 
-          {/* Détail des comptes Classe 5 */}
+          {/* Détail des comptes Classe 5 (Aligné sur le Grand Livre : Débit, Crédit, Solde) */}
           {data.comptesTresorerie.length > 0 && (
             <ComponentCard
-              title="Détail des Comptes de Trésorerie (Classe 5)"
-              desc="Soldes issus des écritures comptables validées."
+              title={`Détail des Comptes de Trésorerie (Classe 5)${data.exerciceLabel ? ` - ${data.exerciceLabel}` : ""}`}
+              desc="Totaux Débit, Crédit et Soldes issus des écritures comptables validées de l'exercice actif (alignés avec le Grand Livre)."
             >
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                {data.comptesTresorerie.map((c) => (
-                  <div
-                    key={c.numeroCompte}
-                    className="flex items-center justify-between rounded-lg border border-gray-200 bg-gray-50/50 px-4 py-3 dark:border-gray-800 dark:bg-gray-800/30"
-                  >
-                    <div>
-                      <p className="font-mono text-xs font-semibold text-brand-600 dark:text-brand-400">
-                        {c.numeroCompte}
-                      </p>
-                      <p className="text-xs text-gray-600 dark:text-gray-300">{c.libelle}</p>
-                    </div>
-                    <p
-                      className={`font-mono text-sm font-bold ${
-                        c.solde >= 0
-                          ? "text-gray-900 dark:text-white"
-                          : "text-rose-600 dark:text-rose-400"
-                      }`}
-                    >
-                      {formatCurrency(c.solde)}
-                    </p>
-                  </div>
-                ))}
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-sm">
+                  <thead>
+                    <tr>
+                      <th className="px-4 py-3">Compte</th>
+                      <th className="px-4 py-3">Libellé</th>
+                      <th className="px-4 py-3 text-right">Total Débit</th>
+                      <th className="px-4 py-3 text-right">Total Crédit</th>
+                      <th className="px-4 py-3 text-right">Solde (D − C)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {data.comptesTresorerie.map((c) => (
+                      <tr key={c.numeroCompte}>
+                        <td className="px-4 py-3 font-mono text-xs font-semibold text-brand-600 dark:text-brand-400">
+                          {c.numeroCompte}
+                        </td>
+                        <td className="px-4 py-3 text-gray-700 dark:text-gray-200">
+                          {c.libelle}
+                        </td>
+                        <td className="px-4 py-3 text-right font-mono text-emerald-700 dark:text-emerald-400">
+                          {formatCurrency(c.totalDebit ?? 0)}
+                        </td>
+                        <td className="px-4 py-3 text-right font-mono text-rose-700 dark:text-rose-400">
+                          {formatCurrency(c.totalCredit ?? 0)}
+                        </td>
+                        <td
+                          className={`px-4 py-3 text-right font-mono font-bold ${
+                            c.solde >= 0
+                              ? "text-gray-900 dark:text-white"
+                              : "text-rose-600 dark:text-rose-400"
+                          }`}
+                        >
+                          {formatCurrency(c.solde)}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                  <tfoot>
+                    <tr>
+                      <td colSpan={2} className="px-4 py-3 text-right font-semibold">
+                        Totaux Classe 5 :
+                      </td>
+                      <td className="px-4 py-3 text-right font-mono font-bold text-emerald-700 dark:text-emerald-400">
+                        {formatCurrency(data.totalDebitClasse5 ?? 0)}
+                      </td>
+                      <td className="px-4 py-3 text-right font-mono font-bold text-rose-700 dark:text-rose-400">
+                        {formatCurrency(data.totalCreditClasse5 ?? 0)}
+                      </td>
+                      <td className="px-4 py-3 text-right font-mono font-bold text-gray-900 dark:text-white">
+                        {formatCurrency(data.soldeActuel)}
+                      </td>
+                    </tr>
+                  </tfoot>
+                </table>
               </div>
             </ComponentCard>
           )}

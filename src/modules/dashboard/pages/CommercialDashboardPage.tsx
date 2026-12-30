@@ -198,27 +198,51 @@ export default function CommercialDashboardPage() {
 
                 <ExecutiveKpiCard
                   label="CA Comptable (Classe 7)"
-                  value={formatDashboardMoney(dashboard.accounting.caComptable)}
+                  value={formatDashboardMoney(
+                    dashboard.accounting.caComptable !== 0
+                      ? dashboard.accounting.caComptable
+                      : (dashboard.accounting.caComptableExercice ?? 0),
+                  )}
                   subtitle={
-                    Math.abs(dashboard.accounting.ecartCaFactureVsCompta) <= 1
-                      ? "Aligné avec le CA facturé HT"
-                      : `Écart Facturation vs Compta : ${formatDashboardMoney(dashboard.accounting.ecartCaFactureVsCompta)}`
+                    dashboard.accounting.caComptable !== 0
+                      ? Math.abs(dashboard.accounting.ecartCaFactureVsCompta) <= 1
+                        ? `Aligné avec le CA facturé HT · Cumul ex. : ${formatDashboardMoney(dashboard.accounting.caComptableExercice ?? dashboard.accounting.caComptable)}`
+                        : `Écart Facturation vs Compta : ${formatDashboardMoney(dashboard.accounting.ecartCaFactureVsCompta)}`
+                      : (dashboard.accounting.caComptableExercice ?? 0) !== 0
+                        ? `Cumul ${dashboard.accounting.activeExerciceLabel || "exercice actif"} (0 sur la période sélectionnée)`
+                        : "Aucune écriture validée en Classe 7"
                   }
                   theme="indigo"
                   href="/comptabilite/balances"
                   badge={
-                    Math.abs(dashboard.accounting.ecartCaFactureVsCompta) <= 1
-                      ? { text: "Rapproché", variant: "success" }
-                      : { text: "Écart à vérifier", variant: "warning" }
+                    dashboard.accounting.caComptable === 0 && (dashboard.accounting.caComptableExercice ?? 0) !== 0
+                      ? { text: dashboard.accounting.activeExerciceLabel || "Exercice actif", variant: "info" }
+                      : Math.abs(dashboard.accounting.ecartCaFactureVsCompta) <= 1
+                        ? { text: "Rapproché", variant: "success" }
+                        : { text: "Écart à vérifier", variant: "warning" }
                   }
                   icon={<BookOpen className="h-6 w-6" aria-hidden="true" />}
                 />
 
                 <ExecutiveKpiCard
                   label="Résultat Net Comptable"
-                  value={formatDashboardMoney(dashboard.accounting.resultatNetComptable)}
-                  subtitle={`Charges Cl. 6 : ${formatDashboardMoney(dashboard.accounting.chargesComptables)} · 411 : ${formatDashboardMoney(dashboard.accounting.creancesClients411)}`}
-                  theme={dashboard.accounting.resultatNetComptable >= 0 ? "emerald" : "rose"}
+                  value={formatDashboardMoney(
+                    dashboard.accounting.resultatNetComptable !== 0 || dashboard.accounting.caComptable !== 0 || dashboard.accounting.chargesComptables !== 0
+                      ? dashboard.accounting.resultatNetComptable
+                      : (dashboard.accounting.resultatNetExercice ?? 0),
+                  )}
+                  subtitle={
+                    dashboard.accounting.resultatNetComptable !== 0 || dashboard.accounting.caComptable !== 0 || dashboard.accounting.chargesComptables !== 0
+                      ? `Charges Cl. 6 : ${formatDashboardMoney(dashboard.accounting.chargesComptables)} · 411 : ${formatDashboardMoney(dashboard.accounting.creancesClients411)}`
+                      : `Cumul ${dashboard.accounting.activeExerciceLabel || "exercice actif"} · Charges : ${formatDashboardMoney(dashboard.accounting.chargesComptablesExercice ?? 0)}`
+                  }
+                  theme={
+                    (dashboard.accounting.resultatNetComptable !== 0
+                      ? dashboard.accounting.resultatNetComptable
+                      : (dashboard.accounting.resultatNetExercice ?? 0)) >= 0
+                      ? "emerald"
+                      : "rose"
+                  }
                   href="/comptabilite/etats-financiers"
                   badge={{ text: "Cl. 7 − Cl. 6", variant: "neutral" }}
                   icon={<Scale className="h-6 w-6" aria-hidden="true" />}
