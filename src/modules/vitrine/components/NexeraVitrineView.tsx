@@ -155,6 +155,7 @@ const PRICING_PLANS = [
     monthly: 29000,
     annual: 23000,
     cta: "Démarrer avec Starter",
+    href: "/signup?type=company",
     highlighted: false,
     features: [
       "Facturation, devis, commandes & e-MECeF",
@@ -170,6 +171,7 @@ const PRICING_PLANS = [
     monthly: 69000,
     annual: 55000,
     cta: "Démarrer avec Business",
+    href: "/signup?type=company",
     highlighted: true,
     badge: "Recommandé",
     features: [
@@ -187,6 +189,7 @@ const PRICING_PLANS = [
     monthly: 149000,
     annual: 119000,
     cta: "Ouvrir un espace Cabinet",
+    href: "/signup?type=cabinet",
     highlighted: false,
     features: [
       "Supervision multi-dossiers & bascule instantanée",
@@ -991,10 +994,10 @@ export function NexeraVitrineView() {
               </div>
               <div className="mt-6">
                 <Link
-                  href="/signup"
+                  href={isAuthenticated ? workspaceHref : "/signup?type=company"}
                   className={`inline-flex items-center gap-2 rounded-full bg-[#635BFF] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#5248FF] transition ${FOCUS_RING}`}
                 >
-                  Créer mon espace Entreprise
+                  {isAuthenticated ? "Ouvrir mon espace Entreprise" : "Créer mon espace Entreprise"}
                   <ArrowRight className="h-4 w-4" />
                 </Link>
               </div>
@@ -1028,10 +1031,10 @@ export function NexeraVitrineView() {
               </div>
               <div className="mt-6">
                 <Link
-                  href="/signup"
+                  href={isAuthenticated ? workspaceHref : "/signup?type=cabinet"}
                   className={`inline-flex items-center gap-2 rounded-full bg-[#635BFF] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#5248FF] transition ${FOCUS_RING}`}
                 >
-                  Ouvrir un espace Cabinet
+                  {isAuthenticated ? "Ouvrir mon espace Cabinet" : "Ouvrir un espace Cabinet"}
                   <ArrowRight className="h-4 w-4" />
                 </Link>
               </div>
@@ -1157,14 +1160,14 @@ export function NexeraVitrineView() {
 
                     <div className="mt-7">
                       <Link
-                        href="/signup"
+                        href={isAuthenticated ? workspaceHref : plan.href}
                         className={`flex w-full items-center justify-center gap-2 rounded-full py-3 text-sm font-semibold transition ${FOCUS_RING} ${
                           plan.highlighted
                             ? "bg-[#635BFF] text-white hover:bg-[#5248FF]"
                             : "bg-[#635BFF] text-white hover:bg-[#5248FF]"
                         }`}
                       >
-                        {plan.cta}
+                        {isAuthenticated ? "Accéder à mon espace" : plan.cta}
                         <ArrowRight className="h-4 w-4" />
                       </Link>
                     </div>

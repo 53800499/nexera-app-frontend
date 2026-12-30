@@ -88,8 +88,19 @@ export function middleware(request: NextRequest) {
   const isVitrineRoute = pathname === "/accueil" || pathname.startsWith("/accueil/");
   const isPublicRoute = PUBLIC_PATHS.some((path) => pathname.startsWith(path));
 
-  // La vitrine /accueil reste toujours accessible même connecté (pour démo / consultation)
+  // Un utilisateur déjà connecté qui arrive sur /accueil est redirigé vers son espace
+  // (Entreprise "/", Cabinet "/cabinet", ou Plateforme "/platform/dashboard"),
+  // sauf s'il demande explicitement l'aperçu vitrine via ?preview=1.
   if (isVitrineRoute) {
+    const forcePreview = request.nextUrl.searchParams.get("preview") === "1";
+    if (hasUsableSessionCookie && !forcePreview) {
+      const destination = isSuperAdmin
+        ? "/platform/dashboard"
+        : payload?.tenantType === "cabinet"
+        ? "/cabinet"
+        : "/";
+      return NextResponse.redirect(new URL(destination, request.url));
+    }
     return NextResponse.next();
   }
 

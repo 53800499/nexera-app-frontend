@@ -62,7 +62,15 @@ export default function SignUpForm() {
 
   useEffect(() => {
     if (typeof window === "undefined") return;
-    const token = new URLSearchParams(window.location.search).get("invite");
+    const params = new URLSearchParams(window.location.search);
+    const typeParam = (params.get("type") || params.get("espace") || "").toLowerCase();
+    if (typeParam === "cabinet") {
+      setValue("tenantType", "cabinet");
+    } else if (typeParam === "company" || typeParam === "entreprise") {
+      setValue("tenantType", "company");
+    }
+
+    const token = params.get("invite");
     if (!token) return;
     setInviteToken(token);
     fetch(`${env.apiBaseUrl}/public/cabinet-invitations/${encodeURIComponent(token)}`)
