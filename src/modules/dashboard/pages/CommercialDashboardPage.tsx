@@ -205,7 +205,7 @@ export default function CommercialDashboardPage() {
                       : `Écart Facturation vs Compta : ${formatDashboardMoney(dashboard.accounting.ecartCaFactureVsCompta)}`
                   }
                   theme="indigo"
-                  href="/comptabilite/restitutions"
+                  href="/comptabilite/balances"
                   badge={
                     Math.abs(dashboard.accounting.ecartCaFactureVsCompta) <= 1
                       ? { text: "Rapproché", variant: "success" }
