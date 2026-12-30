@@ -275,6 +275,43 @@ export const CyclePaieDetailView: React.FC<Props> = ({ cycleId }) => {
     }
   };
 
+  const handleIntegrerAvances = async () => {
+    setIsOperating(true);
+    try {
+      await runAction({
+        confirm: {
+          title: "Intégrer les retenues d'avances / prêts du mois ?",
+          message: `Toutes les échéances d'avances, acomptes et prêts dues pour ce cycle seront ajoutées automatiquement en retenue sur les variables de paie (compte 421).`,
+          confirmLabel: "Intégrer les échéances",
+          variant: "default",
+        },
+        loadingMessage: "Intégration des échéances d'avances et prêts...",
+        success: {
+          title: "Échéances intégrées",
+          message: "Les retenues d'avances/prêts du mois ont été intégrées dans le cycle.",
+        },
+        error: {
+          title: "Erreur d'intégration",
+          message: "Impossible d'intégrer les avances et prêts.",
+        },
+        action: async () => {
+          const res = await rhApi.integrerAvancesCycle(cycleId);
+          if (res?.count > 0) {
+            toast.success(
+              "Avances / Prêts intégrés",
+              `${res.count} échéance(s) retenue(s) pour un total de ${formatCurrency(res.totalMontant)}.`,
+            );
+          } else {
+            toast.info("Aucune échéance due", "Aucune échéance d'avance ou de prêt n'est due sur cette période.");
+          }
+          await loadCycle();
+        },
+      });
+    } finally {
+      setIsOperating(false);
+    }
+  };
+
   const handleEnvoyerBulletinsEmail = async () => {
     setIsOperating(true);
     try {
@@ -629,6 +666,17 @@ export const CyclePaieDetailView: React.FC<Props> = ({ cycleId }) => {
                 <BoltIcon className="h-6 w-6 shrink-0" />
               )}
               <span>{calculating ? "Calcul en cours..." : "Calculer la Paie (1-Clic)"}</span>
+            </button>
+          )}
+
+          {canCalculatePayroll && !["VALIDE", "COMPTABILISE", "CLOTURE"].includes(cycle.statut) && (
+            <button
+              type="button"
+              onClick={handleIntegrerAvances}
+              disabled={calculating || isOperating}
+              className="inline-flex items-center gap-2 rounded-lg border border-amber-200 bg-amber-50/70 px-4 py-2.5 text-sm font-medium text-amber-800 hover:bg-amber-100 disabled:opacity-50 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-300 transition-colors shadow-theme-xs justify-center"
+            >
+              <span>Intégrer Avances/Prêts (421)</span>
             </button>
           )}
 

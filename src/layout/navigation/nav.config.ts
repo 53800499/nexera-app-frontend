@@ -110,6 +110,7 @@ export const MAIN_NAV_CONFIG: NavItemConfig[] = [
       { name: "Contrats & Carrières", path: "/rh/contrats", canAccess: (p) => Boolean(p.rhAdmin ?? p.rh) },
       { name: "Temps & Congés", path: "/rh/temps-absences", canAccess: (p) => Boolean(p.rhAdmin ?? p.rh) },
       { name: "Cycles de Paie", path: "/rh/paie", canAccess: (p) => Boolean(p.rhAdmin ?? p.rh) },
+      { name: "Avances & Prêts", path: "/rh/avances-prets", canAccess: (p) => Boolean(p.rhAdmin ?? p.rh) },
       { name: "Bulletins de Paie", path: "/rh/bulletins", canAccess: (p) => Boolean(p.rhAdmin ?? p.rh) },
       { name: "Solde de Tout Compte", path: "/rh/solde-tout-compte", canAccess: (p) => Boolean(p.rhAdmin ?? p.rh) },
       { name: "Déclarations Fiscales & Sociales", path: "/rh/declarations", canAccess: (p) => Boolean(p.rhAdmin ?? p.rh) },

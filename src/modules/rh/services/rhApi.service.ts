@@ -603,6 +603,32 @@ export const rhApi = {
     authorizedFetch<any>(`/rh/paie/cycles/${cycleId}/envoyer-bulletins`, {
       method: "POST",
     }),
+  listAvancesPrets: async (params?: { employeId?: string; statut?: string; type?: string }) => {
+    const query = new URLSearchParams();
+    if (params?.employeId) query.append("employeId", params.employeId);
+    if (params?.statut) query.append("statut", params.statut);
+    if (params?.type) query.append("type", params.type);
+    const qs = query.toString() ? `?${query.toString()}` : "";
+    const res = await authorizedFetch<any>(`/rh/paie/avances-prets${qs}`);
+    return normalizeArray<any>(res);
+  },
+  createAvancePret: (payload: any) =>
+    authorizedFetch<any>("/rh/paie/avances-prets", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  annulerAvancePret: (id: string) =>
+    authorizedFetch<any>(`/rh/paie/avances-prets/${id}/annuler`, {
+      method: "PATCH",
+    }),
+  getAvancesAIntegrer: async (cycleId: string) => {
+    const res = await authorizedFetch<any>(`/rh/paie/cycles/${cycleId}/avances-a-integrer`);
+    return normalizeArray<any>(res);
+  },
+  integrerAvancesCycle: (cycleId: string) =>
+    authorizedFetch<any>(`/rh/paie/cycles/${cycleId}/integrer-avances`, {
+      method: "POST",
+    }),
 
   // ---------------- INTERFACES (OD, VIREMENT & DÉCLARATIONS) ----------------
   getOdPaie: (cycleId: string) =>
