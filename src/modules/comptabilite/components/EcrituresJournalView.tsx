@@ -111,6 +111,10 @@ export const EcrituresJournalView: React.FC = () => {
   const [selectedJournal, setSelectedJournal] = useState<string>("");
   const [selectedExercice, setSelectedExercice] = useState<string>("");
   const [selectedStatut, setSelectedStatut] = useState<string>("");
+  const [pendingOtherExercices, setPendingOtherExercices] = useState<{ count: number; annees: number[] }>({
+    count: 0,
+    annees: [],
+  });
   const [isInitialized, setIsInitialized] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
 
@@ -218,12 +222,33 @@ export const EcrituresJournalView: React.FC = () => {
   const chargerEcritures = async (overrideExerciceId?: string) => {
     setIsLoading(true);
     try {
-      const targetExId = overrideExerciceId ?? selectedExercice;
-      const data = await comptabiliteApi.getEcritures({
-        journalId: selectedJournal || undefined,
-        exerciceId: targetExId || undefined,
-      });
+      const targetExId = overrideExerciceId !== undefined ? overrideExerciceId : selectedExercice;
+      const [data, allPending] = await Promise.all([
+        comptabiliteApi.getEcritures({
+          journalId: selectedJournal || undefined,
+          exerciceId: targetExId || undefined,
+        }),
+        targetExId
+          ? comptabiliteApi
+              .getEcritures({ statut: "EN_ATTENTE_VALIDATION" })
+              .catch(() => [])
+          : Promise.resolve([]),
+      ]);
       setEcritures(data);
+
+      if (targetExId && Array.isArray(allPending)) {
+        const others = allPending.filter((item: any) => item.exerciceId && item.exerciceId !== targetExId);
+        const years = Array.from(
+          new Set(
+            others
+              .map((item: any) => item.exercice?.annee || (item.dateEcriture ? new Date(item.dateEcriture).getFullYear() : 0))
+              .filter((y: number) => y > 1990),
+          ),
+        ).sort((a, b) => a - b);
+        setPendingOtherExercices({ count: others.length, annees: years });
+      } else {
+        setPendingOtherExercices({ count: 0, annees: [] });
+      }
     } catch (err: any) {
       const msg = err?.message || "Impossible de charger le journal des écritures.";
       console.warn("Erreur chargement écritures:", msg);
@@ -994,7 +1019,20 @@ export const EcrituresJournalView: React.FC = () => {
           </p>
         </div>
         <button
-          onClick={() => setShowModal(true)}
+          onClick={() => {
+            // Aligner automatiquement l'exercice et la date de saisie sur l'exercice sélectionné
+            const exSel = exercices.find((ex) => ex.id === selectedExercice);
+            if (exSel) {
+              setExerciceId(exSel.id);
+              const todayStr = new Date().toISOString().substring(0, 10);
+              const dStart = exSel.dateDebut ? new Date(exSel.dateDebut).toISOString().substring(0, 10) : `${exSel.annee}-01-01`;
+              const dEnd = exSel.dateFin ? new Date(exSel.dateFin).toISOString().substring(0, 10) : `${exSel.annee}-12-31`;
+              if (todayStr < dStart || todayStr > dEnd) {
+                setDateEcriture(dStart);
+              }
+            }
+            setShowModal(true);
+          }}
           className="inline-flex items-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white shadow-theme-xs hover:bg-brand-600 transition justify-center"
         >
           <PlusIcon className="w-4 h-4" />
@@ -1128,6 +1166,30 @@ export const EcrituresJournalView: React.FC = () => {
           );
         })}
       </div>
+
+      {/* Alerte si des écritures en attente existent sur un autre exercice */}
+      {selectedExercice && pendingOtherExercices.count > 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50/80 px-4 py-3 text-xs text-amber-900 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200">
+          <div>
+            <strong>{pendingOtherExercices.count} écriture(s) en attente de validation</strong>{" "}
+            se trouvent sur un autre exercice
+            {pendingOtherExercices.annees.length > 0
+              ? ` (${pendingOtherExercices.annees.join(", ")})`
+              : ""}
+            . C&apos;est pourquoi elles apparaissent dans la File de validation mais pas sur l&apos;exercice filtré ci-dessus.
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              setSelectedExercice("");
+              setSelectedStatut("EN_ATTENTE_VALIDATION");
+            }}
+            className="shrink-0 rounded-lg bg-amber-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-amber-700 transition"
+          >
+            Afficher ces écritures en attente
+          </button>
+        </div>
+      )}
 
       {/* Entries Table */}
       <div className="overflow-x-auto rounded-xl border border-gray-200 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900">
