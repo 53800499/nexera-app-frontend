@@ -103,5 +103,9 @@ export async function authorizedFetch<T>(
     return undefined as T;
   }
 
-  return response.json() as Promise<T>;
+  const text = await response.text();
+  if (!text || !text.trim()) {
+    return null as T;
+  }
+  return JSON.parse(text) as T;
 }

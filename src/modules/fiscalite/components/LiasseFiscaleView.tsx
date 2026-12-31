@@ -65,8 +65,12 @@ export const LiasseFiscaleView: React.FC = () => {
   const loadLiasse = async (exId: string) => {
     try {
       const l = await fiscaliteApi.getLiasse(exId);
-      setLiasseData(l);
+      setLiasseData(l || null);
     } catch (e: any) {
+      if (e?.statusCode === 404 || e?.status === 404) {
+        setLiasseData(null);
+        return;
+      }
       const msg = e?.message || "Impossible de charger cet élément.";
       console.warn("Erreur chargement fiscalité:", msg);
       toast.error("Chargement impossible", msg);
