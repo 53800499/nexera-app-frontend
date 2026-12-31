@@ -67,6 +67,11 @@ export type NavPermissions = {
   canManageUsers: boolean;
   canManageRoles: boolean;
   canManageSettings: boolean;
+  isCabinetActingMode?: boolean;
+  canManageComptaWrite?: boolean;
+  canValidateCompta?: boolean;
+  canCloseCompta?: boolean;
+  canValidateNotesFrais?: boolean;
 };
 
 export type ResolvedNavItem = {

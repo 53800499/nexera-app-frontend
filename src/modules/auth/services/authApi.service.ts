@@ -20,6 +20,7 @@ import {
 import { USER_ROLES } from "../types/user.types";
 import { WORKSPACE_TYPES } from "../types/user.types";
 import { tokenStorage } from "./tokenStorage.service";
+import { refreshAccessToken } from "@/shared/http/refreshAccessToken";
 
 const ACCESS_TOKEN_TTL_MS = 15 * 60 * 1000;
 const SUPER_ADMIN_ROLES = new Set(["SUPER_ADMIN", "SUPERADMIN", "PLATFORM_ADMIN"]);
@@ -185,6 +186,16 @@ export class AuthApiService {
   }
 
   async refreshSession(): Promise<AuthSession | null> {
+    // En Mode Tenue Cabinet, déléguer au refresh scopé pour ne jamais écraser
+    // la session dossier client par les permissions complètes du cabinet.
+    if (
+      typeof window !== "undefined" &&
+      sessionStorage.getItem("nexera_cabinet_return_session")
+    ) {
+      const ok = await refreshAccessToken();
+      return ok ? getCachedSession() : null;
+    }
+
     const refreshToken = tokenStorage.getRefreshToken();
     if (!refreshToken) return null;
 

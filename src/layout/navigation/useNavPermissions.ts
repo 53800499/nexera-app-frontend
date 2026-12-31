@@ -41,6 +41,30 @@ export function useNavPermissions(): NavPermissions {
   const user = useAuthUser();
 
   return useMemo(() => {
+    const isCabinetActingMode =
+      (typeof window !== "undefined" &&
+        Boolean(sessionStorage.getItem("nexera_cabinet_return_session"))) ||
+      Boolean(user?.roles?.some((r) => String(r).toUpperCase().startsWith("CABINET_")));
+
+    const canManageComptaWrite = hasAnyPermissionCode(user, [
+      "manage:compta",
+      "compta.write",
+      "compta.ecritures.write",
+    ]);
+    const canValidateCompta = hasAnyPermissionCode(user, [
+      "manage:compta",
+      "compta.ecritures.validate",
+    ]);
+    const canCloseCompta = hasAnyPermissionCode(user, [
+      "manage:compta",
+      "compta.cloture.execute",
+    ]);
+    const canValidateNotesFrais = hasAnyPermissionCode(user, [
+      "manage:ndf",
+      "ndf.validate",
+      "ndf.approve",
+    ]);
+
     return {
       dashboard: canReadDashboard(user),
       clients: canReadClients(user),
@@ -53,7 +77,9 @@ export function useNavPermissions(): NavPermissions {
       reminders: canReadReminders(user),
       reports:
         canReadDashboard(user) || hasPermissionCode(user, "reports.read"),
-      settings: canReadSettings(user),
+      settings: isCabinetActingMode
+        ? canManageSettings(user)
+        : canReadSettings(user),
       users: hasPermissionCode(user, PERMISSION_CODES.MANAGE_USERS),
       roles: hasAnyPermissionCode(user, [
         PERMISSION_CODES.MANAGE_ROLES,
@@ -80,6 +106,11 @@ export function useNavPermissions(): NavPermissions {
       canManageUsers: hasPermissionCode(user, PERMISSION_CODES.MANAGE_USERS),
       canManageRoles: hasPermissionCode(user, PERMISSION_CODES.MANAGE_ROLES),
       canManageSettings: canManageSettings(user),
+      isCabinetActingMode,
+      canManageComptaWrite,
+      canValidateCompta,
+      canCloseCompta,
+      canValidateNotesFrais,
     };
   }, [user]);
 }

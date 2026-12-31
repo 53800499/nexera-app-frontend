@@ -23,23 +23,45 @@ export type CabinetNavPermissions = {
 };
 
 export function getCabinetNavPermissions(
-  user: Pick<AuthUser, "permissions"> | null | undefined,
+  user: Pick<AuthUser, "permissions" | "role" | "roles" | "isSuperAdmin"> | null | undefined,
 ): CabinetNavPermissions {
   const permissionsUser = user ?? null;
   const canCabinet = canReadCabinet(permissionsUser);
+  const canManageUsers = hasPermissionCode(permissionsUser, PERMISSION_CODES.MANAGE_USERS);
+  const canManageSettings = hasPermissionCode(permissionsUser, PERMISSION_CODES.MANAGE_SETTINGS);
+  const upperRoles = (user?.roles || []).map((r) => String(r).toUpperCase());
+  const isAssociateOrAdmin = Boolean(
+    user?.isSuperAdmin ||
+      canManageUsers ||
+      canManageSettings ||
+      user?.role === "expert_comptable" ||
+      user?.role === "dirigeant" ||
+      upperRoles.some(
+        (r) =>
+          r.includes("ASSOCIE") ||
+          r.includes("EXPERT") ||
+          r.includes("ADMIN") ||
+          r.includes("DIRECTEUR") ||
+          r.includes("MANAGER"),
+      ),
+  );
+  const isSeniorOrAbove =
+    isAssociateOrAdmin ||
+    upperRoles.some((r) => r.includes("SENIOR") || r.includes("CHEF_MISSION"));
+
   return {
     cockpit: canCabinet,
     dossiers: canCabinet,
     missions: canCabinet,
     calendrier: canCabinet,
-    supervision: canCabinet,
-    validations: canCabinet,
-    honoraires: canCabinet,
+    supervision: canCabinet && isSeniorOrAbove,
+    validations: canCabinet && isSeniorOrAbove,
+    honoraires: canCabinet && isAssociateOrAdmin,
     communication: canCabinet,
-    collaborateurs: canCabinet,
-    deontologie: canCabinet,
-    users: hasPermissionCode(permissionsUser, PERMISSION_CODES.MANAGE_USERS),
-    settings: canReadSettings(permissionsUser),
+    collaborateurs: canCabinet && isAssociateOrAdmin,
+    deontologie: canCabinet && isAssociateOrAdmin,
+    users: canManageUsers,
+    settings: canReadSettings(permissionsUser) && isAssociateOrAdmin,
   };
 }
 

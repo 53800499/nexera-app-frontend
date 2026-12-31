@@ -67,16 +67,17 @@ async function runRefresh(): Promise<boolean> {
             JSON.stringify(updatedReturn),
           );
 
-          const reEnter = await fetchWithOfflineGuard(
-            `${env.apiBaseUrl}/cabinet/companies/${saved.companyId}/enter-workspace`,
-            {
-              method: "POST",
-              headers: {
-                "Content-Type": "application/json",
-                Authorization: `Bearer ${body.access_token}`,
-              },
+          const reEnterEndpoint = saved.isOwnCabinet
+            ? `${env.apiBaseUrl}/cabinet/suite/enter-own-workspace`
+            : `${env.apiBaseUrl}/cabinet/companies/${saved.companyId}/enter-workspace`;
+
+          const reEnter = await fetchWithOfflineGuard(reEnterEndpoint, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${body.access_token}`,
             },
-          );
+          });
 
           if (reEnter.ok) {
             const scoped = await reEnter.json();
@@ -88,6 +89,14 @@ async function runRefresh(): Promise<boolean> {
               },
               false,
             );
+            const currentStored = tokenStorage.getStoredUser();
+            if (currentStored && Array.isArray(scoped.permissions)) {
+              tokenStorage.setStoredUser({
+                ...currentStored,
+                roles: Array.isArray(scoped.roles) ? scoped.roles : currentStored.roles,
+                permissions: scoped.permissions,
+              });
+            }
             return true;
           }
 

@@ -13,6 +13,7 @@ export interface CabinetReturnSession {
   user: AuthUser;
   companyId: string;
   companyName: string;
+  isOwnCabinet?: boolean;
   actingCollaborateurNom?: string;
   actingCabinetRoleLabel?: string;
   actingCabinetNiveau?: string;
@@ -75,9 +76,67 @@ export async function enterClientDossierWorkspace(companyTenantId: string): Prom
     false,
   );
   tokenStorage.setStoredUser(actingUser);
-  useAuthStore.getState().setUser(actingUser);
 
-  window.location.href = "/comptabilite";
+  // Naviguer immédiatement sans muter le store React courant pour éviter tout flash de sidebar
+  window.location.replace("/comptabilite");
+}
+
+export async function switchClientDossierWorkspace(companyTenantId: string): Promise<void> {
+  const saved = getCabinetActingSession();
+  if (!saved) {
+    return enterClientDossierWorkspace(companyTenantId);
+  }
+  if (saved.companyId === companyTenantId && !saved.isOwnCabinet) return;
+
+  const { env } = await import("@/shared/config/env");
+  const response = await fetch(
+    `${env.apiBaseUrl}/cabinet/companies/${companyTenantId}/enter-workspace`,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${saved.accessToken}`,
+      },
+    },
+  );
+  if (!response.ok) {
+    const err = await response.json().catch(() => null);
+    throw new Error(err?.message || "Impossible de basculer vers ce dossier client.");
+  }
+  const res = await response.json();
+
+  const updatedReturn: CabinetReturnSession = {
+    ...saved,
+    companyId: res.company.id,
+    companyName: res.company.name,
+    isOwnCabinet: false,
+    actingCollaborateurNom: res.actingCollaborateurNom,
+    actingCabinetRoleLabel: res.actingCabinetRoleLabel,
+    actingCabinetNiveau: res.actingCabinetNiveau,
+    returnPath: `/cabinet/dossiers/${companyTenantId}`,
+  };
+  sessionStorage.setItem(CABINET_RETURN_SESSION_KEY, JSON.stringify(updatedReturn));
+
+  const actingUser: AuthUser = {
+    ...saved.user,
+    tenantId: res.company.id,
+    tenantType: "company",
+    workspace: WORKSPACE_TYPES.ENTREPRISE,
+    roles: res.roles,
+    permissions: res.permissions,
+  };
+
+  tokenStorage.setTokens(
+    {
+      accessToken: res.accessToken,
+      refreshToken: saved.refreshToken,
+      expiresAt: res.expiresAt,
+    },
+    false,
+  );
+  tokenStorage.setStoredUser(actingUser);
+
+  window.location.replace("/comptabilite");
 }
 
 export async function enterOwnCabinetInternalWorkspace(): Promise<void> {
@@ -109,6 +168,7 @@ export async function enterOwnCabinetInternalWorkspace(): Promise<void> {
     user: currentUser,
     companyId: res.company.id,
     companyName: res.company.name,
+    isOwnCabinet: true,
     actingCollaborateurNom: res.actingCollaborateurNom,
     actingCabinetRoleLabel: res.actingCabinetRoleLabel,
     actingCabinetNiveau: res.actingCabinetNiveau,
@@ -135,15 +195,14 @@ export async function enterOwnCabinetInternalWorkspace(): Promise<void> {
     false,
   );
   tokenStorage.setStoredUser(actingUser);
-  useAuthStore.getState().setUser(actingUser);
 
-  window.location.href = "/comptabilite";
+  window.location.replace("/comptabilite");
 }
 
 export function exitClientDossierWorkspace(): void {
   const saved = getCabinetActingSession();
   if (!saved) {
-    window.location.href = "/cabinet";
+    window.location.replace("/cabinet");
     return;
   }
 
@@ -156,8 +215,7 @@ export function exitClientDossierWorkspace(): void {
     false,
   );
   tokenStorage.setStoredUser(saved.user);
-  useAuthStore.getState().setUser(saved.user);
   sessionStorage.removeItem(CABINET_RETURN_SESSION_KEY);
 
-  window.location.href = saved.returnPath || "/cabinet";
+  window.location.replace(saved.returnPath || "/cabinet");
 }
