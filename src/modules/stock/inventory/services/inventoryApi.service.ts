@@ -97,4 +97,17 @@ export const inventoryApi = {
     authorizedFetch<InventorySession>(`/stock/inventories/${id}/cancel`, {
       method: "POST",
     }),
+
+  comptabiliserVariation: (dateCloture?: string) =>
+    authorizedFetch<{
+      skipped: boolean;
+      stockFinalCmup: number;
+      stockComptableActuel: number;
+      variation: number;
+      sens?: string;
+      message?: string;
+    }>("/stock/inventories/comptabiliser-variation", {
+      method: "POST",
+      body: JSON.stringify(dateCloture ? { dateCloture } : {}),
+    }),
 };

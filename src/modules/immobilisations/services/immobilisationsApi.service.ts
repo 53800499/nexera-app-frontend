@@ -34,6 +34,9 @@ export const immobilisationsApi = {
     depreciationAccount?: string;
     expenseAccount?: string;
     counterpartAccount?: string;
+    tvaRate?: number;
+    tvaAmount?: number;
+    tvaDeductible?: boolean;
     generateAcquisitionEntry?: boolean;
     location?: string;
     serialNumber?: string;
@@ -63,6 +66,8 @@ export const immobilisationsApi = {
     payload: {
       disposalDate: string;
       disposalAmount: number;
+      tvaRate?: number;
+      encaissementImmediat?: boolean;
       mode?: "DISPOSED" | "SCRAPPED";
       notes?: string;
     },

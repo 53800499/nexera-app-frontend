@@ -1,10 +1,14 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
+import { Calculator } from "lucide-react";
 import {
   ErrorState,
   LoadingBlock,
+  useActionFeedback,
 } from "@/shared/components/feedback";
+import { inventoryApi } from "../services/inventoryApi.service";
 import { RequireStockAccess } from "../../components/RequireStockAccess";
 import { StockSubmoduleNav } from "../../components/StockSubmoduleNav";
 import { useStockAccess } from "../../hooks/useStockAccess";
@@ -105,6 +109,48 @@ function InventoriesTable({ sessions }: { sessions: InventorySession[] }) {
 export default function InventoryListPage() {
   const { canManageStock } = useStockAccess();
   const { listQuery } = useInventories();
+  const { confirm, showResult } = useActionFeedback();
+  const [postingVariation, setPostingVariation] = useState(false);
+
+  const handleComptabiliserVariation = async () => {
+    const ok = await confirm({
+      title: "Comptabiliser l'OD de variation de stock ?",
+      message:
+        "Compare la valorisation actuelle du stock au CMUP avec le solde comptable des comptes 31x sur l'exercice ouvert, puis génère l'OD SYSCOHADA correspondante (3111 / 6031).",
+      confirmLabel: "Comptabiliser l'OD",
+    });
+    if (!ok) return;
+
+    try {
+      setPostingVariation(true);
+      const res = await inventoryApi.comptabiliserVariation();
+      if (res.skipped) {
+        await showResult({
+          variant: "success",
+          title: "Aucune variation à comptabiliser",
+          message:
+            res.message ||
+            `Stock CMUP (${res.stockFinalCmup.toLocaleString("fr-FR")} FCFA) déjà aligné sur le stock comptable 31x.`,
+        });
+      } else {
+        await showResult({
+          variant: "success",
+          title: "OD de variation de stock comptabilisée",
+          message: `${res.sens || "Variation"} : ${Math.abs(res.variation).toLocaleString("fr-FR")} FCFA (Stock CMUP : ${res.stockFinalCmup.toLocaleString("fr-FR")} FCFA vs Comptable 31x : ${res.stockComptableActuel.toLocaleString("fr-FR")} FCFA).`,
+        });
+      }
+    } catch (err: any) {
+      await showResult({
+        variant: "error",
+        title: "Comptabilisation impossible",
+        message:
+          err?.message ||
+          "Impossible de générer l'OD de variation de stock.",
+      });
+    } finally {
+      setPostingVariation(false);
+    }
+  };
 
   return (
     <RequireStockAccess>
@@ -124,12 +170,25 @@ export default function InventoryListPage() {
             </p>
           </div>
           {canManageStock ? (
-            <Link
-              href="/stock/inventaires/nouveau"
-              className="inline-flex items-center justify-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-600 transition shadow-theme-xs"
-            >
-              Nouvel inventaire
-            </Link>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={handleComptabiliserVariation}
+                disabled={postingVariation}
+                className="inline-flex items-center justify-center gap-2 rounded-lg border border-indigo-200 bg-indigo-50 px-3.5 py-2.5 text-sm font-medium text-indigo-700 hover:bg-indigo-100 disabled:opacity-50 dark:border-indigo-500/30 dark:bg-indigo-500/10 dark:text-indigo-300 dark:hover:bg-indigo-500/20 transition shadow-theme-xs"
+              >
+                <Calculator className="w-4 h-4" />
+                {postingVariation
+                  ? "Comptabilisation..."
+                  : "OD Variation stock (3111/6031)"}
+              </button>
+              <Link
+                href="/stock/inventaires/nouveau"
+                className="inline-flex items-center justify-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-600 transition shadow-theme-xs"
+              >
+                Nouvel inventaire
+              </Link>
+            </div>
           ) : null}
         </div>
 

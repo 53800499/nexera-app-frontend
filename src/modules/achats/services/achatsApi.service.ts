@@ -111,6 +111,13 @@ export const achatsApi = {
       message: string;
     }>(`/achats/factures/${id}/entree-stock`, { method: "POST" }),
 
+  createFixedAssetsFromInvoice: (id: string) =>
+    authorizedFetch<{
+      success: boolean;
+      count: number;
+      message: string;
+    }>(`/achats/factures/${id}/creer-immobilisation`, { method: "POST" }),
+
   recordPayment: (
     id: string,
     payload: {

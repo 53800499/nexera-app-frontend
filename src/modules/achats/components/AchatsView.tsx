@@ -584,6 +584,48 @@ export function AchatsView() {
                               </button>
                             </>
                           )}
+                          {(inv.status === "VALIDATED" || inv.status === "PARTIALLY_PAID" || inv.status === "PAID") &&
+                            (inv.lines || []).some((l) => {
+                              const acc = String(l.accountNumber || "").trim();
+                              return acc.startsWith("2") && !acc.startsWith("28") && !acc.startsWith("29");
+                            }) && (
+                              <button
+                                type="button"
+                                disabled={busyId === inv.id}
+                                onClick={async () => {
+                                  const ok = await confirm({
+                                    title: `Créer les fiches d'immobilisations (${inv.internalNumber}) ?`,
+                                    message:
+                                      "Chaque ligne imputée en Classe 2 sera ajoutée au registre des Immobilisations avec son plan d'amortissement automatique (sans doublon d'écriture comptable).",
+                                    confirmLabel: "Créer les immobilisations",
+                                  });
+                                  if (!ok) return;
+                                  setBusyId(inv.id);
+                                  try {
+                                    const res = await achatsApi.createFixedAssetsFromInvoice(inv.id);
+                                    await showResult({
+                                      variant: "success",
+                                      title: "Immobilisations créées",
+                                      message: res.message,
+                                    });
+                                  } catch (err: any) {
+                                    await showResult({
+                                      variant: "error",
+                                      title: "Création impossible",
+                                      message:
+                                        err?.message ||
+                                        "Impossible de créer les fiches d'immobilisations.",
+                                    });
+                                  } finally {
+                                    setBusyId(null);
+                                  }
+                                }}
+                                className="inline-flex items-center gap-1 rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-xs font-medium text-amber-700 hover:bg-amber-100 disabled:opacity-50 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-300"
+                              >
+                                <Building2 className="w-3.5 h-3.5" />
+                                Créer Immo
+                              </button>
+                            )}
                           {(inv.status === "VALIDATED" || inv.status === "PARTIALLY_PAID" || inv.status === "PAID") && (
                             <button
                               type="button"

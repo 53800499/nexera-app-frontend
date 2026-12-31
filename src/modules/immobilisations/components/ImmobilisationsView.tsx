@@ -104,6 +104,8 @@ export function ImmobilisationsView() {
   const [depreciationAccount, setDepreciationAccount] = useState("2844");
   const [expenseAccount, setExpenseAccount] = useState("6813");
   const [counterpartAccount, setCounterpartAccount] = useState("404");
+  const [tvaRate, setTvaRate] = useState(0);
+  const [tvaDeductible, setTvaDeductible] = useState(true);
   const [generateAcquisitionEntry, setGenerateAcquisitionEntry] = useState(true);
 
   // Plan comptable pour les sélecteurs SYSCOHADA
@@ -173,6 +175,8 @@ export function ImmobilisationsView() {
   const [disposingAsset, setDisposingAsset] = useState<FixedAssetItem | null>(null);
   const [disposalDate, setDisposalDate] = useState(new Date().toISOString().slice(0, 10));
   const [disposalAmount, setDisposalAmount] = useState(0);
+  const [disposalTvaRate, setDisposalTvaRate] = useState(0);
+  const [disposalEncaissementImmediat, setDisposalEncaissementImmediat] = useState(false);
   const [disposalMode, setDisposalMode] = useState<"DISPOSED" | "SCRAPPED">("DISPOSED");
   const [disposing, setDisposing] = useState(false);
 
@@ -281,6 +285,8 @@ export function ImmobilisationsView() {
         depreciationAccount: depreciationAccount.trim() || undefined,
         expenseAccount: expenseAccount.trim() || undefined,
         counterpartAccount: generateAcquisitionEntry ? counterpartAccount.trim() || undefined : undefined,
+        tvaRate: generateAcquisitionEntry && Number(tvaRate) > 0 ? Number(tvaRate) : 0,
+        tvaDeductible: generateAcquisitionEntry ? tvaDeductible : false,
         generateAcquisitionEntry,
         location: location.trim() || undefined,
         serialNumber: serialNumber.trim() || undefined,
@@ -291,6 +297,8 @@ export function ImmobilisationsView() {
       setLocation("");
       setSerialNumber("");
       setSupplierName("");
+      setTvaRate(0);
+      setTvaDeductible(true);
       await loadAll();
       await showResult({
         variant: "success",
@@ -345,6 +353,8 @@ export function ImmobilisationsView() {
       const res = await immobilisationsApi.disposeAsset(disposingAsset.id, {
         disposalDate,
         disposalAmount: disposalMode === "SCRAPPED" ? 0 : Number(disposalAmount),
+        tvaRate: disposalMode === "DISPOSED" && Number(disposalTvaRate) > 0 ? Number(disposalTvaRate) : 0,
+        encaissementImmediat: disposalMode === "DISPOSED" ? disposalEncaissementImmediat : false,
         mode: disposalMode,
       });
       setDisposingAsset(null);
@@ -674,6 +684,8 @@ export function ImmobilisationsView() {
                             onClick={() => {
                               setDisposingAsset(a);
                               setDisposalAmount(a.currentVnc);
+                              setDisposalTvaRate(0);
+                              setDisposalEncaissementImmediat(false);
                               setDisposalMode("DISPOSED");
                             }}
                             className="inline-flex items-center gap-1 rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1.5 text-xs font-medium text-rose-700 hover:bg-rose-100 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300"
@@ -907,29 +919,63 @@ export function ImmobilisationsView() {
                 </div>
 
                 {generateAcquisitionEntry && (
-                  <div>
-                    <label className="block font-medium mb-1">Contrepartie acquisition (404 / 521 / 571)</label>
-                    {counterpartAccountsPool.length > 0 ? (
-                      <Select2 value={counterpartAccount} onValueChange={setCounterpartAccount}>
-                        {!counterpartAccountsPool.some((c) => c.numero === counterpartAccount) && counterpartAccount && (
-                          <option value={counterpartAccount}>{counterpartAccount} (par défaut)</option>
-                        )}
-                        {counterpartAccountsPool.map((c) => (
-                          <option key={c.id} value={c.numero}>
-                            {c.numero} - {c.libelle}
-                          </option>
-                        ))}
-                      </Select2>
-                    ) : (
+                  <>
+                    <div>
+                      <label className="block font-medium mb-1">Contrepartie acquisition (404 / 521 / 571)</label>
+                      {counterpartAccountsPool.length > 0 ? (
+                        <Select2 value={counterpartAccount} onValueChange={setCounterpartAccount}>
+                          {!counterpartAccountsPool.some((c) => c.numero === counterpartAccount) && counterpartAccount && (
+                            <option value={counterpartAccount}>{counterpartAccount} (par défaut)</option>
+                          )}
+                          {counterpartAccountsPool.map((c) => (
+                            <option key={c.id} value={c.numero}>
+                              {c.numero} - {c.libelle}
+                            </option>
+                          ))}
+                        </Select2>
+                      ) : (
+                        <input
+                          type="text"
+                          value={counterpartAccount}
+                          onChange={(e) => setCounterpartAccount(e.target.value)}
+                          placeholder="Ex: 404, 521, 571"
+                          className={INPUT_CLASS}
+                        />
+                      )}
+                    </div>
+
+                    <div>
+                      <label className="block font-medium mb-1">TVA sur immobilisation % (Compte 4451)</label>
                       <input
-                        type="text"
-                        value={counterpartAccount}
-                        onChange={(e) => setCounterpartAccount(e.target.value)}
-                        placeholder="Ex: 404, 521, 571"
+                        type="number"
+                        min="0"
+                        max="100"
+                        step="0.5"
+                        value={tvaRate}
+                        onChange={(e) => setTvaRate(Number(e.target.value))}
+                        placeholder="0 ou 18"
                         className={INPUT_CLASS}
                       />
-                    )}
-                  </div>
+                    </div>
+
+                    <div className="flex flex-col justify-end pb-1">
+                      <label className="inline-flex items-center gap-2 text-[11px] font-medium text-gray-700 dark:text-gray-300 cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={tvaDeductible}
+                          onChange={(e) => setTvaDeductible(e.target.checked)}
+                          className="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
+                        />
+                        TVA récupérable (Débit 4451)
+                      </label>
+                      {tvaRate > 0 && (
+                        <span className="text-[11px] text-indigo-700 dark:text-indigo-300 mt-1">
+                          TVA : {formatXof(Math.round((Number(acquisitionValue || 0) * Number(tvaRate)) / 100))} - TTC :{" "}
+                          {formatXof(Math.round(Number(acquisitionValue || 0) * (1 + Number(tvaRate) / 100)))}
+                        </span>
+                      )}
+                    </div>
+                  </>
                 )}
               </div>
             </div>
@@ -1043,17 +1089,49 @@ export function ImmobilisationsView() {
                 />
               </div>
               {disposalMode === "DISPOSED" && (
-                <div className="sm:col-span-2">
-                  <label className="block font-medium mb-1">Prix de cession HT (FCFA) <span className="text-rose-500">*</span></label>
-                  <input
-                    type="number"
-                    min="0"
-                    required
-                    value={disposalAmount}
-                    onChange={(e) => setDisposalAmount(Number(e.target.value))}
-                    className={INPUT_CLASS}
-                  />
-                </div>
+                <>
+                  <div>
+                    <label className="block font-medium mb-1">Prix de cession HT (FCFA) <span className="text-rose-500">*</span></label>
+                    <input
+                      type="number"
+                      min="0"
+                      required
+                      value={disposalAmount}
+                      onChange={(e) => setDisposalAmount(Number(e.target.value))}
+                      className={INPUT_CLASS}
+                    />
+                  </div>
+                  <div>
+                    <label className="block font-medium mb-1">TVA collectée sur cession % (4431)</label>
+                    <input
+                      type="number"
+                      min="0"
+                      max="100"
+                      step="0.5"
+                      value={disposalTvaRate}
+                      onChange={(e) => setDisposalTvaRate(Number(e.target.value))}
+                      placeholder="0 ou 18"
+                      className={INPUT_CLASS}
+                    />
+                  </div>
+                  <div className="sm:col-span-2 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50/60 dark:bg-gray-800/40 p-2.5 space-y-1.5">
+                    <label className="inline-flex items-center gap-2 text-[11px] font-medium text-gray-700 dark:text-gray-300 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={disposalEncaissementImmediat}
+                        onChange={(e) => setDisposalEncaissementImmediat(e.target.checked)}
+                        className="rounded border-gray-300 text-rose-600 focus:ring-rose-500"
+                      />
+                      Encaissement immédiat en banque (Débit 521 au lieu de Créance 485)
+                    </label>
+                    {disposalTvaRate > 0 && (
+                      <p className="text-[11px] text-gray-600 dark:text-gray-400">
+                        TVA 4431 : <strong>{formatXof(Math.round((Number(disposalAmount || 0) * Number(disposalTvaRate)) / 100))}</strong> - Total TTC :{" "}
+                        <strong>{formatXof(Math.round(Number(disposalAmount || 0) * (1 + Number(disposalTvaRate) / 100)))}</strong>
+                      </p>
+                    )}
+                  </div>
+                </>
               )}
             </div>
 
