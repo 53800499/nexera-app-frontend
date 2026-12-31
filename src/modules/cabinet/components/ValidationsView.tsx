@@ -50,6 +50,8 @@ export function ValidationsView() {
   const [objetsEligibles, setObjetsEligibles] = useState<
     { objetType: string; objetId: string; label: string; clientName: string; statut: string }[]
   >([]);
+  const [showManualVisaRef, setShowManualVisaRef] = useState(false);
+  const [showManualSigRef, setShowManualSigRef] = useState(false);
 
   useEffect(() => {
     cabinetApi
@@ -313,42 +315,53 @@ export function ValidationsView() {
                       }}
                       className="mt-1 block w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
                     >
-                      <option value="">Choisir une liasse, paie ou note de frais...</option>
+                      <option value="">Choisir un exercice, TVA, IS, liasse, paie ou NDF...</option>
                       {objetsEligibles.map((o) => (
                         <option key={`visa-${o.objetType}-${o.objetId}`} value={o.objetId}>
                           {o.label}
                         </option>
                       ))}
                     </Select2>
+                    <button
+                      type="button"
+                      onClick={() => setShowManualVisaRef((v) => !v)}
+                      className="mt-1.5 text-[11px] font-medium text-brand-600 hover:underline dark:text-brand-400"
+                    >
+                      {showManualVisaRef ? "Masquer la saisie manuelle" : "Saisie manuelle d'une référence"}
+                    </button>
                   </div>
                 )}
 
-                <div>
-                  <label className="block text-xs font-medium text-gray-700 dark:text-gray-300">
-                    Type d'objet métier <span className="text-rose-500">*</span>
-                  </label>
-                  <input
-                    type="text"
-                    value={visaObjetType}
-                    onChange={(e) => setVisaObjetType(e.target.value)}
-                    required
-                    className="mt-1 w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 block"
-                  />
-                </div>
+                {(objetsEligibles.length === 0 || showManualVisaRef) && (
+                  <>
+                    <div>
+                      <label className="block text-xs font-medium text-gray-700 dark:text-gray-300">
+                        Type d&apos;objet métier <span className="text-rose-500">*</span>
+                      </label>
+                      <input
+                        type="text"
+                        value={visaObjetType}
+                        onChange={(e) => setVisaObjetType(e.target.value)}
+                        required
+                        className="mt-1 w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 block"
+                      />
+                    </div>
 
-                <div>
-                  <label className="block text-xs font-medium text-gray-700 dark:text-gray-300">
-                    ID / Référence de l'objet métier <span className="text-rose-500">*</span>
-                  </label>
-                  <input
-                    type="text"
-                    value={visaObjetId}
-                    onChange={(e) => setVisaObjetId(e.target.value)}
-                    placeholder="Ex: b5f0535e-9a29-450f-9080-1a0678d4baec, rh_cycle_2026_08..."
-                    required
-                    className="mt-1 w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 block"
-                  />
-                </div>
+                    <div>
+                      <label className="block text-xs font-medium text-gray-700 dark:text-gray-300">
+                        ID / Référence de l&apos;objet métier <span className="text-rose-500">*</span>
+                      </label>
+                      <input
+                        type="text"
+                        value={visaObjetId}
+                        onChange={(e) => setVisaObjetId(e.target.value)}
+                        placeholder="Ex: b5f0535e-9a29-450f-9080-1a0678d4baec, rh_cycle_2026_08..."
+                        required
+                        className="mt-1 w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 block"
+                      />
+                    </div>
+                  </>
+                )}
 
                 <div>
                   <label className="block text-xs font-medium text-gray-700 dark:text-gray-300">
@@ -433,42 +446,53 @@ export function ValidationsView() {
                       }}
                       className="mt-1 block w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
                     >
-                      <option value="">Choisir une liasse, paie ou note de frais...</option>
+                      <option value="">Choisir un exercice, TVA, IS, liasse, paie ou NDF...</option>
                       {objetsEligibles.map((o) => (
                         <option key={`${o.objetType}-${o.objetId}`} value={o.objetId}>
                           {o.label}
                         </option>
                       ))}
                     </Select2>
+                    <button
+                      type="button"
+                      onClick={() => setShowManualSigRef((v) => !v)}
+                      className="mt-1.5 text-[11px] font-medium text-brand-600 hover:underline dark:text-brand-400"
+                    >
+                      {showManualSigRef ? "Masquer la saisie manuelle" : "Saisie manuelle d'une référence"}
+                    </button>
                   </div>
                 )}
 
-                <div>
-                  <label className="block text-xs font-medium text-gray-700 dark:text-gray-300">
-                    Type de document / Livrable <span className="text-rose-500">*</span>
-                  </label>
-                  <input
-                    type="text"
-                    value={sigObjetType}
-                    onChange={(e) => setSigObjetType(e.target.value)}
-                    required
-                    className="mt-1 w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 block"
-                  />
-                </div>
+                {(objetsEligibles.length === 0 || showManualSigRef) && (
+                  <>
+                    <div>
+                      <label className="block text-xs font-medium text-gray-700 dark:text-gray-300">
+                        Type de document / Livrable <span className="text-rose-500">*</span>
+                      </label>
+                      <input
+                        type="text"
+                        value={sigObjetType}
+                        onChange={(e) => setSigObjetType(e.target.value)}
+                        required
+                        className="mt-1 w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 block"
+                      />
+                    </div>
 
-                <div>
-                  <label className="block text-xs font-medium text-gray-700 dark:text-gray-300">
-                    ID / Référence du document <span className="text-rose-500">*</span>
-                  </label>
-                  <input
-                    type="text"
-                    value={sigObjetId}
-                    onChange={(e) => setSigObjetId(e.target.value)}
-                    placeholder="Ex: b5f0535e-9a29-450f-9080-1a0678d4baec, tax_liasse_2026..."
-                    required
-                    className="mt-1 w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 block"
-                  />
-                </div>
+                    <div>
+                      <label className="block text-xs font-medium text-gray-700 dark:text-gray-300">
+                        ID / Référence du document <span className="text-rose-500">*</span>
+                      </label>
+                      <input
+                        type="text"
+                        value={sigObjetId}
+                        onChange={(e) => setSigObjetId(e.target.value)}
+                        placeholder="Ex: b5f0535e-9a29-450f-9080-1a0678d4baec, tax_liasse_2026..."
+                        required
+                        className="mt-1 w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 block"
+                      />
+                    </div>
+                  </>
+                )}
 
                 <div>
                   <label className="block text-xs font-medium text-gray-700 dark:text-gray-300">

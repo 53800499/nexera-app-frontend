@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { Calculator, Clock, FileText, Plus, Printer, X } from "lucide-react";
+import { Calculator, Clock, FileText, Mail, Plus, Printer, X } from "lucide-react";
 import { useHonoraires } from "../hooks/useHonoraires";
 import { useMissions } from "../hooks/useMissions";
 import { usePortefeuille } from "../hooks/usePortefeuille";
@@ -20,7 +20,8 @@ export function HonorairesView() {
   const [activeTab, setActiveTab] = useState<"temps" | "notes">("temps");
   const [filterMandat, setFilterMandat] = useState("");
 
-  const { showResult } = useActionFeedback();
+  const { showResult, confirm } = useActionFeedback();
+  const [sendingEmailNoteId, setSendingEmailNoteId] = useState<string | null>(null);
   const {
     tempsQuery,
     notesQuery,
@@ -406,6 +407,42 @@ export function HonorairesView() {
                                 Normaliser e-MECeF
                               </button>
                             )}
+                            <button
+                              type="button"
+                              disabled={sendingEmailNoteId === n.id}
+                              onClick={async () => {
+                                const ok = await confirm({
+                                  title: `Envoyer la note ${n.numero} par email ?`,
+                                  message:
+                                    "La note d'honoraires sera envoyée par email au contact principal du dossier client.",
+                                  confirmLabel: "Envoyer par email",
+                                });
+                                if (!ok) return;
+                                setSendingEmailNoteId(n.id);
+                                try {
+                                  const res = await cabinetApi.sendNoteHonorairesEmail(n.id);
+                                  await showResult({
+                                    variant: "success",
+                                    title: "Note envoyée",
+                                    message: res.message,
+                                  });
+                                } catch (err: any) {
+                                  await showResult({
+                                    variant: "error",
+                                    title: "Envoi impossible",
+                                    message:
+                                      err?.message ||
+                                      "Impossible d'envoyer cette note d'honoraires par email.",
+                                  });
+                                } finally {
+                                  setSendingEmailNoteId(null);
+                                }
+                              }}
+                              className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-medium text-indigo-700 hover:bg-indigo-100 disabled:opacity-50 dark:border-indigo-500/30 dark:bg-indigo-500/10 dark:text-indigo-300 transition shadow-theme-xs whitespace-nowrap"
+                            >
+                              <Mail className="w-3.5 h-3.5" />
+                              {sendingEmailNoteId === n.id ? "Envoi..." : "Envoyer"}
+                            </button>
                             <button
                               type="button"
                               onClick={() => setPreviewNote(n)}

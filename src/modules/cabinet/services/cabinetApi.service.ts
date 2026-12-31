@@ -703,6 +703,15 @@ export const cabinetApi = {
       { method: "POST" },
     ),
 
+  sendNoteHonorairesEmail: (noteId: string, email?: string) =>
+    authorizedFetch<{ success: boolean; sentTo: string; message: string }>(
+      `/cabinet/honoraires/notes/${noteId}/envoyer-email`,
+      {
+        method: "POST",
+        body: JSON.stringify(email ? { email } : {}),
+      },
+    ),
+
   listClientInvitations: () =>
     authorizedFetch<Array<{
       id: string;
