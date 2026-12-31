@@ -113,10 +113,11 @@ export default function InventoryListPage() {
   const [postingVariation, setPostingVariation] = useState(false);
 
   const handleComptabiliserVariation = async () => {
+    const todayLabel = new Date().toLocaleDateString("fr-FR");
     const ok = await confirm({
-      title: "Comptabiliser l'OD de variation de stock ?",
+      title: `Comptabiliser l'OD de variation de stock (${todayLabel}) ?`,
       message:
-        "Compare la valorisation actuelle du stock au CMUP avec le solde comptable des comptes 31x sur l'exercice ouvert, puis génère l'OD SYSCOHADA correspondante (3111 / 6031).",
+        `Compare la valorisation actuelle du stock au CMUP avec le solde comptable des comptes 31x à la date du ${todayLabel}, puis génère l'OD SYSCOHADA correspondante (3111 / 6031).`,
       confirmLabel: "Comptabiliser l'OD",
     });
     if (!ok) return;

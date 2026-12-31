@@ -945,7 +945,25 @@ export function ImmobilisationsView() {
                     </div>
 
                     <div>
-                      <label className="block font-medium mb-1">TVA sur immobilisation % (Compte 4451)</label>
+                      <div className="flex items-center justify-between mb-1">
+                        <label className="block font-medium">TVA sur immobilisation % (4451)</label>
+                        <div className="inline-flex items-center gap-1">
+                          {[0, 18].map((rate) => (
+                            <button
+                              key={rate}
+                              type="button"
+                              onClick={() => setTvaRate(rate)}
+                              className={`rounded px-1.5 py-0.5 text-[10px] font-semibold border transition ${
+                                Number(tvaRate) === rate
+                                  ? "border-indigo-500 bg-indigo-600 text-white"
+                                  : "border-gray-300 bg-white text-gray-600 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300"
+                              }`}
+                            >
+                              {rate}%
+                            </button>
+                          ))}
+                        </div>
+                      </div>
                       <input
                         type="number"
                         min="0"
@@ -959,19 +977,30 @@ export function ImmobilisationsView() {
                     </div>
 
                     <div className="flex flex-col justify-end pb-1">
-                      <label className="inline-flex items-center gap-2 text-[11px] font-medium text-gray-700 dark:text-gray-300 cursor-pointer">
+                      <label
+                        className={`inline-flex items-center gap-2 text-[11px] font-medium ${
+                          tvaRate > 0
+                            ? "text-gray-700 dark:text-gray-300 cursor-pointer"
+                            : "text-gray-400 dark:text-gray-500 cursor-not-allowed"
+                        }`}
+                      >
                         <input
                           type="checkbox"
-                          checked={tvaDeductible}
+                          disabled={tvaRate <= 0}
+                          checked={tvaRate > 0 && tvaDeductible}
                           onChange={(e) => setTvaDeductible(e.target.checked)}
-                          className="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
+                          className="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500 disabled:opacity-50"
                         />
                         TVA récupérable (Débit 4451)
                       </label>
-                      {tvaRate > 0 && (
+                      {tvaRate > 0 ? (
                         <span className="text-[11px] text-indigo-700 dark:text-indigo-300 mt-1">
                           TVA : {formatXof(Math.round((Number(acquisitionValue || 0) * Number(tvaRate)) / 100))} - TTC :{" "}
                           {formatXof(Math.round(Number(acquisitionValue || 0) * (1 + Number(tvaRate) / 100)))}
+                        </span>
+                      ) : (
+                        <span className="text-[11px] text-gray-400 mt-1">
+                          Activez un taux (ex. 18%) pour imputer la TVA 4451
                         </span>
                       )}
                     </div>
@@ -1102,7 +1131,25 @@ export function ImmobilisationsView() {
                     />
                   </div>
                   <div>
-                    <label className="block font-medium mb-1">TVA collectée sur cession % (4431)</label>
+                    <div className="flex items-center justify-between mb-1">
+                      <label className="block font-medium">TVA collectée % (4431)</label>
+                      <div className="inline-flex items-center gap-1">
+                        {[0, 18].map((rate) => (
+                          <button
+                            key={rate}
+                            type="button"
+                            onClick={() => setDisposalTvaRate(rate)}
+                            className={`rounded px-1.5 py-0.5 text-[10px] font-semibold border transition ${
+                              Number(disposalTvaRate) === rate
+                                ? "border-rose-500 bg-rose-600 text-white"
+                                : "border-gray-300 bg-white text-gray-600 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300"
+                            }`}
+                          >
+                            {rate}%
+                          </button>
+                        ))}
+                      </div>
+                    </div>
                     <input
                       type="number"
                       min="0"
@@ -1124,12 +1171,23 @@ export function ImmobilisationsView() {
                       />
                       Encaissement immédiat en banque (Débit 521 au lieu de Créance 485)
                     </label>
-                    {disposalTvaRate > 0 && (
-                      <p className="text-[11px] text-gray-600 dark:text-gray-400">
-                        TVA 4431 : <strong>{formatXof(Math.round((Number(disposalAmount || 0) * Number(disposalTvaRate)) / 100))}</strong> - Total TTC :{" "}
-                        <strong>{formatXof(Math.round(Number(disposalAmount || 0) * (1 + Number(disposalTvaRate) / 100)))}</strong>
-                      </p>
-                    )}
+                    <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-gray-200/70 dark:border-gray-700/70 text-[11px]">
+                      {(() => {
+                        const pv = Number(disposalAmount || 0) - Number(disposingAsset.currentVnc || 0);
+                        return (
+                          <span className={pv >= 0 ? "text-emerald-700 dark:text-emerald-400 font-semibold" : "text-rose-700 dark:text-rose-400 font-semibold"}>
+                            {pv >= 0 ? "Plus-value estimée" : "Moins-value estimée"} : {pv >= 0 ? "+" : ""}
+                            {formatXof(pv)}
+                          </span>
+                        );
+                      })()}
+                      {disposalTvaRate > 0 && (
+                        <span className="text-gray-600 dark:text-gray-400">
+                          TVA 4431 : <strong>{formatXof(Math.round((Number(disposalAmount || 0) * Number(disposalTvaRate)) / 100))}</strong> - TTC :{" "}
+                          <strong>{formatXof(Math.round(Number(disposalAmount || 0) * (1 + Number(disposalTvaRate) / 100)))}</strong>
+                        </span>
+                      )}
+                    </div>
                   </div>
                 </>
               )}
