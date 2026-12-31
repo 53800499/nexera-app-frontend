@@ -61,8 +61,8 @@ export function useNavPermissions(): NavPermissions {
     ]);
     const canValidateNotesFrais = hasAnyPermissionCode(user, [
       "manage:ndf",
-      "ndf.validate",
-      "ndf.approve",
+      "ndf.reports.validate",
+      "ndf.refund.manage",
     ]);
 
     return {
@@ -75,8 +75,8 @@ export function useNavPermissions(): NavPermissions {
       invoices: canReadInvoices(user),
       payments: canReadPayments(user),
       reminders: canReadReminders(user),
-      reports:
-        canReadDashboard(user) || hasPermissionCode(user, "reports.read"),
+      // /rapports est protégé par RequireDashboardAccess (dashboard.read) : ne jamais l'afficher sans cette permission
+      reports: canReadDashboard(user),
       settings: isCabinetActingMode
         ? canManageSettings(user)
         : canReadSettings(user),

@@ -276,36 +276,25 @@ export function canExportAccounting(user: Pick<AuthUser, "permissions"> | null) 
 
 // ----------------------------------------------------
 // NOTES DE FRAIS (M5)
+// Aligné strictement sur les codes @Permissions(...) du backend (zéro menu 403)
 // ----------------------------------------------------
 
-function isNdfAdminOrManager(user: any): boolean {
+export function canReadNotesFrais(user: Pick<AuthUser, "permissions"> | null | undefined) {
   if (!user) return false;
-  return (
-    user.role === "admin" ||
-    user.role === "dirigeant" ||
-    user.roles?.includes("ADMIN") ||
-    user.roles?.includes("CEO") ||
-    user.roles?.includes("RH_MANAGER") ||
-    user.workspace === "entreprise"
-  );
-}
-
-export function canReadNotesFrais(user: any) {
-  if (!user) return false;
-  if (isNdfAdminOrManager(user)) return true;
   return hasAnyPermissionCode(user, [
     "ndf.read",
     "ndf.write",
     "manage:ndf",
     "ndf.expenses.submit",
     "ndf.reports.validate",
-    "dashboard.read",
+    "ndf.refund.manage",
+    "ndf.advances.manage",
+    "ndf.cards.reconcile",
   ]);
 }
 
-export function canSubmitExpenses(user: any) {
+export function canSubmitExpenses(user: Pick<AuthUser, "permissions"> | null | undefined) {
   if (!user) return false;
-  if (isNdfAdminOrManager(user)) return true;
   return hasAnyPermissionCode(user, [
     "ndf.expenses.submit",
     "ndf.write",
@@ -313,27 +302,24 @@ export function canSubmitExpenses(user: any) {
   ]);
 }
 
-export function canValidateExpenseReports(user: any) {
+export function canValidateExpenseReports(user: Pick<AuthUser, "permissions"> | null | undefined) {
   if (!user) return false;
-  if (isNdfAdminOrManager(user)) return true;
   return hasAnyPermissionCode(user, [
     "ndf.reports.validate",
     "manage:ndf",
   ]);
 }
 
-export function canManageReimbursements(user: any) {
+export function canManageReimbursements(user: Pick<AuthUser, "permissions"> | null | undefined) {
   if (!user) return false;
-  if (isNdfAdminOrManager(user)) return true;
   return hasAnyPermissionCode(user, [
     "ndf.refund.manage",
     "manage:ndf",
   ]);
 }
 
-export function canReconcileCorporateCards(user: any) {
+export function canReconcileCorporateCards(user: Pick<AuthUser, "permissions"> | null | undefined) {
   if (!user) return false;
-  if (isNdfAdminOrManager(user)) return true;
   return hasAnyPermissionCode(user, [
     "ndf.cards.reconcile",
     "manage:ndf",
@@ -342,51 +328,33 @@ export function canReconcileCorporateCards(user: any) {
 
 // ----------------------------------------------------
 // FISCALITÉ & DÉCLARATIONS (M7)
+// Aligné strictement sur les codes @Permissions(...) du backend
 // ----------------------------------------------------
 
-export function canReadFiscalite(user: any): boolean {
+export function canReadFiscalite(user: Pick<AuthUser, "permissions"> | null | undefined): boolean {
   if (!user) return false;
-  if (
-    user.role === "admin" ||
-    user.role === "dirigeant" ||
-    user.role === "comptable" ||
-    user.role === "fiscaliste" ||
-    user.roles?.includes("ADMIN") ||
-    user.roles?.includes("CEO") ||
-    user.roles?.includes("COMPTABLE") ||
-    user.roles?.includes("FISCALISTE") ||
-    user.roles?.includes("CABINET_ADMIN") ||
-    user.roles?.includes("CABINET_COLLABORATEUR") ||
-    user.workspace === "entreprise" ||
-    user.workspace === "cabinet"
-  ) {
-    return true;
-  }
   return hasAnyPermissionCode(user, [
     "fiscalite.read",
     "fiscalite.write",
     "manage:fiscalite",
+    "fiscalite.tva.manage",
+    "fiscalite.is.manage",
+    "fiscalite.liasse.manage",
+    "fiscalite.fec.export",
+    "fiscalite.controles.manage",
     "tva.read",
     "is.read",
-    "dashboard.read",
   ]);
 }
 
-export function canManageFiscalite(user: any): boolean {
+export function canManageFiscalite(user: Pick<AuthUser, "permissions"> | null | undefined): boolean {
   if (!user) return false;
-  if (
-    user.role === "admin" ||
-    user.role === "dirigeant" ||
-    user.roles?.includes("ADMIN") ||
-    user.roles?.includes("CEO") ||
-    user.roles?.includes("FISCALISTE") ||
-    user.roles?.includes("CABINET_ADMIN")
-  ) {
-    return true;
-  }
   return hasAnyPermissionCode(user, [
     "fiscalite.write",
     "manage:fiscalite",
+    "fiscalite.tva.manage",
+    "fiscalite.is.manage",
+    "fiscalite.liasse.manage",
     "tva.write",
     "is.write",
   ]);
@@ -394,50 +362,29 @@ export function canManageFiscalite(user: any): boolean {
 
 // ----------------------------------------------------
 // COMPTABILITÉ (M3 - SYSCOHADA)
+// Aligné strictement sur les codes @Permissions(...) du backend
 // ----------------------------------------------------
 
-export function canReadComptabilite(user: any): boolean {
+export function canReadComptabilite(user: Pick<AuthUser, "permissions"> | null | undefined): boolean {
   if (!user) return false;
-  if (
-    user.role === "admin" ||
-    user.role === "dirigeant" ||
-    user.role === "comptable" ||
-    user.role === "expert_comptable" ||
-    user.roles?.includes("ADMIN") ||
-    user.roles?.includes("CEO") ||
-    user.roles?.includes("COMPTABLE") ||
-    user.roles?.includes("EXPERT_COMPTABLE") ||
-    user.roles?.includes("CABINET_ADMIN") ||
-    user.roles?.includes("CABINET_COLLABORATEUR") ||
-    user.workspace === "entreprise" ||
-    user.workspace === "cabinet"
-  ) {
-    return true;
-  }
   return hasAnyPermissionCode(user, [
+    "manage:compta",
+    "compta.read",
+    "compta.write",
     "compta.plan.read",
     "compta.ecritures.read",
     "compta.grandlivre.read",
     "compta.balance.read",
     "compta.etats.read",
-    "dashboard.read",
+    "compta.audit.read",
   ]);
 }
 
-export function canManageComptabilite(user: any): boolean {
+export function canManageComptabilite(user: Pick<AuthUser, "permissions"> | null | undefined): boolean {
   if (!user) return false;
-  if (
-    user.role === "admin" ||
-    user.role === "dirigeant" ||
-    user.role === "comptable" ||
-    user.roles?.includes("ADMIN") ||
-    user.roles?.includes("CEO") ||
-    user.roles?.includes("COMPTABLE") ||
-    user.roles?.includes("CABINET_ADMIN")
-  ) {
-    return true;
-  }
   return hasAnyPermissionCode(user, [
+    "manage:compta",
+    "compta.write",
     "compta.plan.write",
     "compta.ecritures.write",
     "compta.lettrage.execute",
@@ -445,31 +392,19 @@ export function canManageComptabilite(user: any): boolean {
   ]);
 }
 
-export function canValidateComptabilite(user: any): boolean {
+export function canValidateComptabilite(user: Pick<AuthUser, "permissions"> | null | undefined): boolean {
   if (!user) return false;
-  if (
-    user.role === "admin" ||
-    user.role === "dirigeant" ||
-    user.roles?.includes("ADMIN") ||
-    user.roles?.includes("CEO") ||
-    user.roles?.includes("CABINET_ADMIN")
-  ) {
-    return true;
-  }
-  return hasPermissionCode(user, "compta.ecritures.validate");
+  return hasAnyPermissionCode(user, [
+    "manage:compta",
+    "compta.ecritures.validate",
+  ]);
 }
 
-export function canCloseComptabilite(user: any): boolean {
+export function canCloseComptabilite(user: Pick<AuthUser, "permissions"> | null | undefined): boolean {
   if (!user) return false;
-  if (
-    user.role === "admin" ||
-    user.role === "dirigeant" ||
-    user.roles?.includes("ADMIN") ||
-    user.roles?.includes("CEO") ||
-    user.roles?.includes("CABINET_ADMIN")
-  ) {
-    return true;
-  }
-  return hasPermissionCode(user, "compta.cloture.execute");
+  return hasAnyPermissionCode(user, [
+    "manage:compta",
+    "compta.cloture.execute",
+  ]);
 }
 
